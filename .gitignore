@@ -18,7 +18,7 @@ static/Big_Buck_Bunny_4K.webm
 .svelte-kit
 .astro
 build
-src/**/__tests__/__screenshots__
+src/**/__tests__/**/__screenshots__
 __snapshots__
 coverage
 dist

@@ -1,5 +1,6 @@
 const PREFIX = 'preview:'
 const SAVED_POSE_PREFIX = 'saved-pose:'
+const IK_GHOST_PREFIX = 'ik-ghost:'
 
 /**
  * The name a ghost of `frameName` carries.
@@ -18,12 +19,16 @@ export const previewName = (frameName: string): string => `${PREFIX}${frameName}
 export const savedPoseName = (saverName: string, frameName: string): string =>
 	`${SAVED_POSE_PREFIX}${saverName}:${frameName}`
 
+/** The name the IK ghost's twin of `frameName` carries. */
+export const ikGhostName = (frameName: string): string => `${IK_GHOST_PREFIX}${frameName}`
+
 /**
  * The live frame a ghost name mirrors, or the name unchanged when it is already a live one.
  * Read rather than parsed: the prefixes are this module's own, not something RDK wrote.
  */
 export const liveFrameName = (name: string): string => {
 	if (name.startsWith(PREFIX)) return name.slice(PREFIX.length)
+	if (name.startsWith(IK_GHOST_PREFIX)) return name.slice(IK_GHOST_PREFIX.length)
 	if (!name.startsWith(SAVED_POSE_PREFIX)) return name
 
 	const scoped = name.slice(SAVED_POSE_PREFIX.length)

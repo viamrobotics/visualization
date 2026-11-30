@@ -24,6 +24,9 @@ export interface ModelNodeJson {
 
 export interface JointJson extends ModelNodeJson {
 	mimic?: MimicJson
+	/** RDK units: degrees for a revolute joint, mm for a prismatic one. Either may be absent. */
+	min?: number
+	max?: number
 }
 
 /** The members of a model config that decide the chain. */

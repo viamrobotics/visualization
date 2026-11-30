@@ -19,9 +19,11 @@
 		space: 'local' | 'world'
 		/** Reports the dragged transform, world space, on every pointer move. */
 		onDrag: (targetWorldMatrix: Matrix4) => void
+		/** The drag ended, or the gizmo unmounted mid-drag. */
+		onRelease: () => void
 	}
 
-	const { currentWorldMatrix, targetWorldMatrix, mode, space, onDrag }: Props = $props()
+	const { currentWorldMatrix, targetWorldMatrix, mode, space, onDrag, onRelease }: Props = $props()
 
 	const { invalidate } = useThrelte()
 	const settings = useSettings()
@@ -74,12 +76,16 @@
 	const onMouseUp = () => {
 		dragging = false
 		transformControls.setActive(false)
+		onRelease()
 	}
 
 	// Unmounting mid-drag (panel closed, tab switched, gizmo handed off) never
 	// fires `mouseUp`, which would leave the camera controls parked for good.
 	$effect(() => () => {
-		if (dragging) transformControls.setActive(false)
+		if (!dragging) return
+
+		transformControls.setActive(false)
+		onRelease()
 	})
 
 	const { translation, rotation } = $derived(transformSnaps(settings.current))

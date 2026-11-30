@@ -1,5 +1,5 @@
 import { createWorld, type Entity, type World } from 'koota'
-import { Vector3 } from 'three'
+import { Color, Vector3 } from 'three'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { FrameDescriptor } from '#lib/motion/frameDescriptors.js'
@@ -8,7 +8,8 @@ import { Geometry, RectangularPrism, Vector3 as Vector3d } from '#lib/buf/common
 import { traits } from '#lib/ecs/index.js'
 import { Pose } from '#lib/math/index.js'
 
-import { createPreviewGhosts, spawnSavedPoseGhosts } from '../previewGhosts'
+import { IK_GHOST_COLOR } from '../moveGhostColor'
+import { createPreviewGhosts, spawnIkGhosts, spawnSavedPoseGhosts } from '../previewGhosts'
 
 const uuid = () => new Uint8Array(16) as Uint8Array<ArrayBuffer>
 
@@ -91,5 +92,24 @@ describe('spawnSavedPoseGhosts', () => {
 		const slide = twinNamed(world, 'saved-pose:rail-pose-1:rail:slide')
 		expect(slide!.get(traits.Box)).toEqual({ x: 80, y: 30, z: 20 })
 		expect(ghosts.drawn).toBe(1)
+	})
+})
+
+describe('spawnIkGhosts', () => {
+	let world: World
+
+	beforeEach(() => {
+		world = createWorld()
+	})
+
+	afterEach(() => world.destroy())
+
+	it('names each twin with the ik-ghost prefix and paints it IK_GHOST_COLOR', () => {
+		spawnIkGhosts(world, arm, 'arm', [0], createPreviewGhosts())
+
+		const link = twinNamed(world, 'ik-ghost:arm:upper_arm_link')
+		const expected = new Color(IK_GHOST_COLOR)
+		expect(link?.get(traits.Color)).toEqual({ r: expected.r, g: expected.g, b: expected.b })
+		expect(twinNamed(world, 'ik-ghost:arm:shoulder')).toBeDefined()
 	})
 })

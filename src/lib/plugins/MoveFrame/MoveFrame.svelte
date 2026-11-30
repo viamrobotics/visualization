@@ -70,13 +70,21 @@
 	<MoveDashboard />
 	<SavedPoses />
 
+	<!--
+		Keyed by the selected entity, so a new selection mounts a fresh panel: no staged target, plan,
+		or ghost carries over from the previous item.
+	-->
 	{#if only?.has(traits.SavedPose)}
-		<SavedPoseControls entity={only} />
+		{#key only}
+			<SavedPoseControls entity={only} />
+		{/key}
 	{:else if only && onlyFrameName !== undefined}
-		<MoveControls
-			entity={only}
-			frameName={onlyFrameName}
-		/>
+		{#key only}
+			<MoveControls
+				entity={only}
+				frameName={onlyFrameName}
+			/>
+		{/key}
 	{:else if selected.current.length > 0}
 		<SelectionDetails
 			entities={selected.current}

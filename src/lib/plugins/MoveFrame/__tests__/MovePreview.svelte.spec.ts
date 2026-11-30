@@ -38,13 +38,19 @@ const preview = (overrides: Partial<PreviewMove> = {}): PreviewMove => ({
 })
 
 describe('MovePreview', () => {
-	it('offers to plan a preview before one exists, with neither live region on screen', () => {
+	it('shows nothing before a plan is asked for, with no button to ask for one', () => {
 		render(MovePreview, { props: { preview: preview(), frameName: 'arm' } })
 
-		expect(screen.getByRole('button', { name: /preview move/i })).toBeInTheDocument()
+		expect(screen.queryByRole('button')).not.toBeInTheDocument()
 		expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 		expect(screen.queryByRole('status')).not.toBeInTheDocument()
 		expect(screen.queryByRole('slider')).not.toBeInTheDocument()
+	})
+
+	it('says it is planning through role=status', () => {
+		render(MovePreview, { props: { preview: preview({ status: 'planning' }), frameName: 'arm' } })
+
+		expect(screen.getByRole('status')).toHaveTextContent('Planning a path…')
 	})
 
 	it.each([
@@ -60,7 +66,7 @@ describe('MovePreview', () => {
 		}
 	)
 
-	it('offers to re-plan once a preview is ready, and says what playback is made of', () => {
+	it('says what playback is made of once a plan is ready', () => {
 		render(MovePreview, {
 			props: {
 				preview: preview({
@@ -72,11 +78,27 @@ describe('MovePreview', () => {
 			},
 		})
 
-		expect(screen.getByRole('button', { name: /re-plan preview/i })).toBeInTheDocument()
 		expect(screen.getByText('This preview is an approximation')).toBeInTheDocument()
-		expect(screen.getByRole('status')).toHaveTextContent(
-			'12 frames, one per configuration the planner returned'
-		)
+	})
+
+	it('explains the waypoint frames in the tooltip by the toggle', async () => {
+		const user = userEvent.setup()
+		render(MovePreview, {
+			props: {
+				preview: preview({
+					status: 'ready',
+					plannedSteps: 12,
+					player: player({ totalSteps: 12, lastStep: 11 }),
+				}),
+				frameName: 'arm',
+			},
+		})
+
+		await user.hover(screen.getByRole('button', { name: 'About these frames' }))
+
+		expect(
+			await screen.findByText(/12 frames, one per configuration the planner returned/)
+		).toBeInTheDocument()
 	})
 
 	it('spells out the caveat in the approximation notice tooltip', async () => {
@@ -92,7 +114,8 @@ describe('MovePreview', () => {
 		).toBeInTheDocument()
 	})
 
-	it('counts interpolated frames against the waypoints they span', () => {
+	it('counts interpolated frames against the waypoints they span', async () => {
+		const user = userEvent.setup()
 		render(MovePreview, {
 			props: {
 				preview: preview({
@@ -105,7 +128,9 @@ describe('MovePreview', () => {
 			},
 		})
 
-		expect(screen.getByRole('status')).toHaveTextContent('96 frames across 4 planned waypoints')
+		await user.hover(screen.getByRole('button', { name: 'About these frames' }))
+
+		expect(await screen.findByText(/96 frames across 4 planned waypoints/)).toBeInTheDocument()
 	})
 
 	it('switches what a frame represents when the toggle is used', async () => {
@@ -136,37 +161,6 @@ describe('MovePreview', () => {
 
 		expect(screen.getByRole('radio', { name: 'Interpolated' })).toBeChecked()
 		expect(screen.getByRole('radio', { name: 'Waypoints' })).not.toBeChecked()
-	})
-
-	it('plans when the panel has a goal staged', async () => {
-		const requestPreview = vi.fn()
-		render(MovePreview, { props: { preview: preview({ requestPreview }), frameName: 'arm' } })
-
-		await userEvent.click(screen.getByRole('button', { name: /preview move/i }))
-
-		expect(requestPreview).toHaveBeenCalled()
-	})
-
-	it('does not plan again while a request is already open', async () => {
-		const requestPreview = vi.fn()
-		render(MovePreview, {
-			props: { preview: preview({ status: 'planning', requestPreview }), frameName: 'arm' },
-		})
-
-		await userEvent.click(screen.getByRole('button', { name: /preview move/i }))
-
-		expect(requestPreview).not.toHaveBeenCalled()
-	})
-
-	it('does not plan when the panel has nothing to plan', async () => {
-		const requestPreview = vi.fn()
-		render(MovePreview, {
-			props: { preview: preview({ requestPreview }), frameName: 'arm', disabled: true },
-		})
-
-		await userEvent.click(screen.getByRole('button', { name: /preview move/i }))
-
-		expect(requestPreview).not.toHaveBeenCalled()
 	})
 
 	it('offers a scrubber labelled for the frame it previews', () => {

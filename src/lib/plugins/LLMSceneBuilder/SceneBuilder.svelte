@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { mdiAlertCircleOutline } from '@mdi/js'
-	import { Icon, Textarea } from '@viamrobotics/prime-ui'
+	import { Textarea } from '@viamrobotics/prime-ui'
 
+	import CompactBanner from '#lib/components/overlay/CompactBanner.svelte'
 	import DashboardButton from '#lib/components/overlay/dashboard/Button.svelte'
 	import FloatingPanel from '#lib/components/overlay/FloatingPanel.svelte'
 	import DashboardPortal from '#lib/components/overlay/Portals/DashboardPortal.svelte'
@@ -134,7 +134,10 @@
 					{/if}
 
 					{#if sceneBuilder.updateErrors.length > 0}
-						<div class="border-danger-medium bg-danger-light shrink-0 rounded border p-2">
+						<CompactBanner
+							variant="danger"
+							role={null}
+						>
 							<ul class="text-danger-dark space-y-0.5">
 								{#each sceneBuilder.updateErrors as err (err.componentName)}
 									<li class="flex min-w-0 gap-1">
@@ -145,7 +148,7 @@
 									</li>
 								{/each}
 							</ul>
-						</div>
+						</CompactBanner>
 					{/if}
 
 					<div class="mt-auto flex shrink-0 gap-2">
@@ -166,11 +169,11 @@
 			{/if}
 
 			{#if sceneBuilder.uiState === 'error'}
-				<div class="border-danger-medium bg-danger-light flex flex-col gap-2 rounded border p-2.5">
-					<div class="text-danger-dark flex items-center gap-1.5 font-medium">
-						<Icon icon={mdiAlertCircleOutline} />
-						Error
-					</div>
+				<CompactBanner
+					variant="danger"
+					role={null}
+					title="Error"
+				>
 					<p class="text-danger-dark">{sceneBuilder.errorMessage}</p>
 					<button
 						class="border-danger-medium text-danger-dark self-start rounded border px-3 py-1.5 hover:bg-[#F8E1DF]"
@@ -178,7 +181,7 @@
 					>
 						Try again
 					</button>
-				</div>
+				</CompactBanner>
 			{/if}
 		</div>
 	</FloatingPanel>

@@ -8,8 +8,7 @@ open panel. Staged pairs lead, because where the move would put things is the wa
 worth acting on before pressing Execute.
 -->
 <script lang="ts">
-	import { mdiAlertCircle } from '@mdi/js'
-	import { Icon } from '@viamrobotics/prime-ui'
+	import CompactBanner from '#lib/components/overlay/CompactBanner.svelte'
 
 	import { type CollisionReport, collisionReports } from './collisionStore.svelte'
 
@@ -40,15 +39,14 @@ worth acting on before pressing Execute.
 	<strong class="font-semibold">collisions</strong>
 
 	{#if staged.length > 0}
-		<div class="border-danger-medium bg-danger-light flex flex-col gap-1 border px-2 py-1.5">
-			<div class="text-danger-dark flex items-center gap-1.5">
-				<Icon icon={mdiAlertCircle} />
-				<span class="font-semibold">
-					Move would collide ({staged.length})
-				</span>
-			</div>
+		<!-- `role={null}`: staged collisions come and go on every drag frame, so they must not announce. -->
+		<CompactBanner
+			variant="danger"
+			role={null}
+			title="Move would collide ({staged.length})"
+		>
 			{@render pairList(staged)}
-		</div>
+		</CompactBanner>
 	{/if}
 
 	{#if live.length > 0}

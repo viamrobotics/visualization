@@ -58,7 +58,14 @@ export default defineConfig({
 		// its named exports.
 		// The collision tests import rapier3d-compat directly. Discovering it mid-run makes
 		// Vite re-optimize and reload the test worker, which vitest flags as flaky.
-		include: ['@testing-library/svelte > @testing-library/dom', '@dimforge/rapier3d-compat'],
+		// The vendored IK solver's dependencies are discovered the same way by the IK tests.
+		include: [
+			'@testing-library/svelte > @testing-library/dom',
+			'@dimforge/rapier3d-compat',
+			'gl-matrix',
+			'linear-solve',
+			'svd-js',
+		],
 		exclude: ['@testing-library/svelte'],
 	},
 	build: {

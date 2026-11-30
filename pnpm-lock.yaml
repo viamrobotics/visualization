@@ -30,12 +30,21 @@ importers:
       filtrex:
         specifier: ^3.1.0
         version: 3.1.0
+      gl-matrix:
+        specifier: ^3.3.0
+        version: 3.4.4
       koota:
         specifier: 0.6.6
         version: 0.6.6(@types/react@19.2.2)
+      linear-solve:
+        specifier: ^1.2.1
+        version: 1.2.1
       lodash-es:
         specifier: 4.18.1
         version: 4.18.1
+      svd-js:
+        specifier: ^1.1.1
+        version: 1.1.1
       svelte-tweakpane-ui:
         specifier: 1.5.20
         version: 1.5.20(svelte@5.58.0(@typescript-eslint/types@8.73.0))
@@ -3722,6 +3731,9 @@ packages:
     resolution: {integrity: sha512-utWOt/GHzuUxnLKxB6dk81RoOeoNeHgbrXiuGk4yyF5qlRz+iIVWu56E2fqGHFrXz0QNUhLB/8nKqvRH66JKGQ==}
     engines: {node: '>=10'}
 
+  linear-solve@1.2.1:
+    resolution: {integrity: sha512-YysEUwkRRtxvjJto9kArBJdH/NCnakI8YOrSDD8yK1EV3+t8UjNzqdCQSU+FaNtYLTCBdlI7fwV6Fbn1EEyLew==}
+
   locate-character@3.0.0:
     resolution: {integrity: sha512-SW13ws7BjaeJ6p7Q6CO2nchbYEc3X3J6WrmTTDto7yMPqVSZTUyY5Tjbid+Ab8gLnATtygYtiDIJGQRRn2ZOiA==}
 
@@ -4596,6 +4608,9 @@ packages:
   supports-color@8.1.1:
     resolution: {integrity: sha512-MpUEN2OodtUzxvKQl72cUF7RQ5EiHsGvSsVG0ia9c5RbWGL2CI4C7EpPS8UTBIplnlzZiNuV56w+FuNxy3ty2Q==}
     engines: {node: '>=10'}
+
+  svd-js@1.1.1:
+    resolution: {integrity: sha512-3Mpd08lu7HPD/aDMnHvhLBKHLdoUv+w9411ZLGjZYIR51e05CFNAY+MYMXLs7leo6jljZ8PGkoCSI1I4lF1Z4Q==}
 
   svelte-check@4.7.8:
     resolution: {integrity: sha512-laZ49GFHZ3b0z2PWinJWL0syehc/PTR8aHaUaTiBkWJ+4Y38nhxjmXsSz7CbGa3VdKopViVbrBH3bGNqIAI0bQ==}
@@ -8837,6 +8852,8 @@ snapshots:
 
   lilconfig@2.1.0: {}
 
+  linear-solve@1.2.1: {}
+
   locate-character@3.0.0: {}
 
   locate-path@5.0.0:
@@ -9593,6 +9610,8 @@ snapshots:
   supports-color@8.1.1:
     dependencies:
       has-flag: 4.0.0
+
+  svd-js@1.1.1: {}
 
   svelte-check@4.7.8(picomatch@4.0.7)(svelte@5.58.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3):
     dependencies:

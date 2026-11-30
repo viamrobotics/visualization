@@ -2,7 +2,7 @@ import type { ResourceName } from '@viamrobotics/sdk'
 import type { Entity } from 'koota'
 
 import '@testing-library/jest-dom/vitest'
-import { fireEvent, render, screen, within } from '@testing-library/svelte'
+import { render, screen } from '@testing-library/svelte'
 import { createResourceClient, useResourceStatuses } from '@viamrobotics/svelte-sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -12,7 +12,7 @@ import { Pose } from '#lib/math/index.js'
 
 import MoveControls from '../MoveControls.svelte'
 
-// Render the panel body without Threlte — the shell reads the scene and the ECS.
+// Render the panel body without Threlte. The shell reads the scene and the ECS.
 vi.mock('#lib/components/overlay/details/DetailsPanel.svelte', async () => {
 	const MockDetailsPanel = await import('./__fixtures__/MockDetailsPanel.svelte')
 	return { default: MockDetailsPanel.default }
@@ -85,8 +85,6 @@ describe('MoveControls', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 		moved.matrix = undefined
-		// The panel remembers its tab in storage, so one test's tab choice would open the next on it.
-		localStorage.clear()
 
 		vi.mocked(usePartID).mockReturnValue({ current: partID } as never)
 		// A service name comes from cache, but commanding needs a connected client. The panel gates on
@@ -116,33 +114,36 @@ describe('MoveControls', () => {
 		expect(screen.getByRole('combobox', { name: 'motion service' })).toHaveTextContent('planner')
 	})
 
-	it('opens on the Move tab, with Move and without the preview', () => {
+	it('renders one panel, with Move and no Move or Preview tab', () => {
 		vi.mocked(useResourceStatuses).mockReturnValue({ current: [service('builtin')] } as never)
 
 		render(MoveControls, { props: { entity, frameName: 'arm' } })
 
 		expect(screen.getByRole('button', { name: 'Move' })).toBeInTheDocument()
+		expect(screen.queryByRole('tab', { name: 'Move' })).not.toBeInTheDocument()
+		expect(screen.queryByRole('tab', { name: 'Preview' })).not.toBeInTheDocument()
 		expect(screen.queryByRole('button', { name: /preview move/i })).not.toBeInTheDocument()
 	})
 
-	it('offers the preview on the Preview tab', async () => {
+	it('backs the panel body with an opaque surface, so the scene does not show through', () => {
 		vi.mocked(useResourceStatuses).mockReturnValue({ current: [service('builtin')] } as never)
+
 		render(MoveControls, { props: { entity, frameName: 'arm' } })
 
-		await fireEvent.click(screen.getByRole('tab', { name: 'Preview' }))
-
-		expect(await screen.findByRole('button', { name: /preview move/i })).toBeInTheDocument()
+		expect(screen.getByRole('region', { name: 'Target' }).parentElement).toHaveClass(
+			'bg-extralight'
+		)
 	})
 
-	it('mounts the plan action disabled rather than hiding it until a plan exists', async () => {
+	it('mounts Move disabled, saying why, rather than hiding it until a target is staged', () => {
 		vi.mocked(useResourceStatuses).mockReturnValue({ current: [service('builtin')] } as never)
+		moved.matrix = new Pose(100, -250, 40).toMatrix4()
+
 		render(MoveControls, { props: { entity, frameName: 'arm' } })
 
-		await fireEvent.click(screen.getByRole('tab', { name: 'Preview' }))
-
-		expect(await screen.findByRole('button', { name: 'Execute plan' })).toHaveAttribute(
-			'aria-disabled',
-			'true'
+		expect(screen.getByRole('button', { name: 'Move' })).toHaveAttribute('aria-disabled', 'true')
+		expect(screen.getByRole('button', { name: 'Move' })).toHaveAccessibleDescription(
+			'Drag the gizmo or edit the pose to stage a target.'
 		)
 	})
 
@@ -157,6 +158,9 @@ describe('MoveControls', () => {
 
 		expect(screen.getByRole('button', { name: /reset/i })).not.toHaveAttribute('aria-disabled')
 		expect(screen.getByRole('button', { name: 'Move' })).toHaveAttribute('aria-disabled', 'true')
+		expect(screen.getByRole('button', { name: 'Move' })).toHaveAccessibleDescription(
+			'No motion service is connected.'
+		)
 	})
 
 	it('waits for the frame pose before offering the pose inputs', () => {
@@ -198,8 +202,8 @@ describe('MoveControls', () => {
 		expect(screen.getByRole('button', { name: /reset/i })).not.toHaveAttribute('aria-disabled')
 		expect(screen.getByRole('button', { name: 'Move' })).not.toHaveAttribute('aria-disabled')
 		expect(
-			within(screen.getByRole('tabpanel', { name: 'Move' })).getByText(/400\.0 mm · 0\.0°/),
-			'400 mm of travel along x, no rotation'
+			screen.getByText('Travel: 400.0 mm'),
+			'400 mm of travel along x, no rotation, so no angle'
 		).toBeInTheDocument()
 	})
 })
