@@ -224,16 +224,10 @@ export const GLTF = trait(() => ({
 }))
 
 /**
- * What a model drawing's root was spawned from. An update that matches it only moves the root, so
- * the loaded assets survive a drawing that streams new poses.
+ * The model a model drawing's root spawned its asset children from. An update carrying an equal
+ * model keeps those children, so the loaded assets survive a drawing that streams new poses.
  */
-export const ModelSource = trait(() => ({
-	model: undefined as ModelMessage | undefined,
-	name: '',
-	invisible: false,
-	showAxesHelper: false,
-	opacities: undefined as Uint8Array | undefined,
-}))
+export const ModelSource = trait((): ModelMessage | undefined => undefined)
 
 export const FramesAPI = trait(() => true)
 

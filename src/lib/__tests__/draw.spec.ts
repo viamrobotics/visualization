@@ -870,11 +870,13 @@ describe('createChunkLoader', () => {
 	})
 })
 
+const HALF_OPACITY = new Uint8Array([128])
+
 describe('updateModel', () => {
 	let world: World
 	afterEach(() => world?.destroy())
 
-	const modelDrawing = (url: string, pose: Pose, parent = 'world') =>
+	const modelDrawing = (url: string, pose: Pose, parent = 'world', metadata?: Metadata) =>
 		new Drawing({
 			referenceFrame: 'streamed-model',
 			poseInObserverFrame: { referenceFrame: parent, pose },
@@ -886,6 +888,7 @@ describe('updateModel', () => {
 					}),
 				},
 			}),
+			metadata,
 		})
 
 	it('moves the root and keeps the loaded asset when only the pose changes', () => {
@@ -909,6 +912,33 @@ describe('updateModel', () => {
 		expect([...world.query(relations.ChildOf(root))]).toStrictEqual([asset])
 		expect(updated.get(traits.Matrix)?.elements[12]).toBeCloseTo(0.1)
 		expect(hierarchy.getParentName(updated)).toBe('arm')
+	})
+
+	it('applies visibility and opacity in place, keeping the loaded asset', () => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			modelDrawing('https://example.com/link.glb', new Pose()),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(root))
+
+		updateModel(
+			world,
+			root,
+			modelDrawing(
+				'https://example.com/link.glb',
+				new Pose(),
+				'world',
+				new Metadata({ invisible: true, opacities: HALF_OPACITY })
+			),
+			traits.SnapshotAPI
+		)
+
+		expect(world.has(asset)).toBe(true)
+		expect(root.has(traits.Invisible)).toBe(true)
+		expect(asset.has(traits.Invisible)).toBe(true)
+		expect(asset.get(traits.Opacity)).toBeCloseTo(128 / 255)
 	})
 
 	it('respawns when the assets change', () => {

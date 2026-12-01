@@ -285,7 +285,7 @@ export const updateModel = (
 	{ removable = true }: DrawOptions = {}
 ): DrawingResult => {
 	if (world.has(entity) && isModel(drawing) && keepsLoadedAssets(entity, drawing)) {
-		return moveModel(entity, drawing, { removable })
+		return updateModelInPlace(world, entity, drawing, { removable })
 	}
 
 	if (world.has(entity)) hierarchy.destroyEntityTree(world, entity)
@@ -293,54 +293,45 @@ export const updateModel = (
 	return drawDrawing(world, drawing, api, { removable })
 }
 
-const modelSourceOf = ({ referenceFrame, physicalObject, metadata }: ModelDrawing) => ({
-	model: physicalObject.geometryType.value,
-	name: referenceFrame,
-	invisible: Boolean(metadata?.invisible),
-	showAxesHelper: Boolean(metadata?.showAxesHelper),
-	opacities: metadata?.opacities,
-})
-
-const bytesEqual = (left: Uint8Array | undefined, right: Uint8Array | undefined): boolean => {
-	if (left === right) return true
-	if (!left || !right || left.length !== right.length) return false
-	return left.every((value, index) => value === right[index])
-}
-
-/** Whether the root's asset children were spawned from what `drawing` would spawn. */
-const keepsLoadedAssets = (entity: Entity, drawing: ModelDrawing): boolean => {
-	const previous = entity.get(traits.ModelSource)
-	const next = modelSourceOf(drawing)
-	if (!previous?.model) return false
-
-	return (
-		previous.name === next.name &&
-		previous.invisible === next.invisible &&
-		previous.showAxesHelper === next.showAxesHelper &&
-		bytesEqual(previous.opacities, next.opacities) &&
-		previous.model.equals(next.model)
-	)
-}
-
-const moveModel = (
+/** Whether the root's asset children are the ones `drawing` would spawn. Their names derive from the root's. */
+const keepsLoadedAssets = (
 	entity: Entity,
+	{ referenceFrame, physicalObject }: ModelDrawing
+): boolean =>
+	entity.get(traits.Name) === referenceFrame &&
+	entity.get(traits.ModelSource)?.equals(physicalObject.geometryType.value) === true
+
+const setTraitPresence = (entity: Entity, trait: Trait, isPresent: boolean): void => {
+	if (isPresent) entity.add(trait)
+	else entity.remove(trait)
+}
+
+const updateModelInPlace = (
+	world: World,
+	root: Entity,
 	{ poseInObserverFrame, metadata }: ModelDrawing,
 	{ removable }: Required<DrawOptions>
 ): DrawingResult => {
-	const matrix = entity.get(traits.Matrix)
+	const matrix = root.get(traits.Matrix)
 	if (matrix) {
 		tempPose.copy(poseInObserverFrame?.pose).toMatrix4(matrix)
-		entity.changed(traits.Matrix)
+		root.changed(traits.Matrix)
 	} else {
-		entity.add(traits.Matrix(tempPose.copy(poseInObserverFrame?.pose).toMatrix4()))
+		root.add(traits.Matrix(tempPose.copy(poseInObserverFrame?.pose).toMatrix4()))
 	}
 
-	hierarchy.setParent(entity, poseInObserverFrame?.referenceFrame)
+	hierarchy.setParent(root, poseInObserverFrame?.referenceFrame)
+	setTraitPresence(root, traits.Removable, removable)
 
-	if (removable) entity.add(traits.Removable)
-	else entity.remove(traits.Removable)
+	const assets = world.query(relations.ChildOf(root), traits.GLTF)
+	for (const entity of [root, ...assets]) {
+		setTraitPresence(entity, traits.Invisible, Boolean(metadata?.invisible))
+		setTraitPresence(entity, traits.ShowAxesHelper, Boolean(metadata?.showAxesHelper))
+	}
+	const opacity = asOpacity(metadata?.opacities, DEFAULT_OPACITY)
+	for (const asset of assets) setOrAddTrait(asset, traits.Opacity, opacity)
 
-	return { entity, relationships: metadata?.relationships }
+	return { entity: root, relationships: metadata?.relationships }
 }
 
 const applyShape = (entity: Entity, { physicalObject, metadata }: Drawing): void => {
@@ -483,7 +474,7 @@ const drawModel = (
 	if (removable) baseTraits.push(traits.Removable)
 	if (metadata?.invisible) baseTraits.push(traits.Invisible)
 	if (metadata?.showAxesHelper) baseTraits.push(traits.ShowAxesHelper)
-	baseTraits.push(traits.ModelSource(modelSourceOf(model)))
+	baseTraits.push(traits.ModelSource(physicalObject.geometryType.value))
 
 	const root = world.spawn(...baseTraits, traits.ReferenceFrame)
 	let i = 1
