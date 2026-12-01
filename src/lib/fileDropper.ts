@@ -2,6 +2,7 @@ import type { BufferGeometry } from 'three'
 
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
 import type { SuccessMessage } from '#lib/loaders/pcd/messages.js'
+import type { UrdfPart } from '#lib/plugins/FileDrop/urdf-part.js'
 
 interface FileDropSuccess {
 	success: true
@@ -21,6 +22,13 @@ export interface PointcloudFileDropSuccess extends FileDropSuccess {
 export interface PlyFileDropSuccess extends FileDropSuccess {
 	type: 'ply'
 	ply: BufferGeometry
+}
+
+export interface UrdfFileDropSuccess extends FileDropSuccess {
+	type: 'urdf'
+	parts: UrdfPart[]
+	/** One line per mesh that failed to load. The parts that did load still display. */
+	warnings: string[]
 }
 
 export class FileDropperError extends Error {
@@ -48,6 +56,7 @@ export type FileDropperSuccess =
 	| SnapshotFileDropSuccess
 	| PointcloudFileDropSuccess
 	| PlyFileDropSuccess
+	| UrdfFileDropSuccess
 
 export interface FileDropperFailure {
 	success: false

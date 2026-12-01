@@ -42,6 +42,9 @@ importers:
       three-mesh-bvh:
         specifier: ^0.9.14
         version: 0.9.14(three@0.187.0)
+      urdf-loader:
+        specifier: 0.13.1
+        version: 0.13.1(three@0.187.0)
       uuid-tool:
         specifier: ^2.0.3
         version: 2.0.3
@@ -4865,6 +4868,11 @@ packages:
     hasBin: true
     peerDependencies:
       browserslist: '>= 4.21.0'
+
+  urdf-loader@0.13.1:
+    resolution: {integrity: sha512-bHHoh0Yxrgrw91dPAmVnzKleA8HiVMeHy6xYqOVRw3LuZ2hDOwUiQVCbrzPZckO5S30F1Yym8zLCINN0HfcM3w==}
+    peerDependencies:
+      three: '>=0.152.0'
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
@@ -9894,6 +9902,10 @@ snapshots:
       browserslist: 4.28.1
       escalade: 3.2.0
       picocolors: 1.1.1
+
+  urdf-loader@0.13.1(three@0.187.0):
+    dependencies:
+      three: 0.187.0
 
   uri-js@4.4.1:
     dependencies:

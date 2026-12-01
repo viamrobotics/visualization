@@ -8,7 +8,7 @@
 	import { type Entity } from 'koota'
 	import { Check, Copy } from 'lucide-svelte'
 
-	import { traits, useMappedEntitiesTraits, useWorld } from '#lib/ecs/index.js'
+	import { hierarchy, traits, useMappedEntitiesTraits, useWorld } from '#lib/ecs/index.js'
 	import { useEnvironment } from '#lib/hooks/useEnvironment.svelte.js'
 
 	import DomPortal from '../Portals/DomPortal.svelte'
@@ -125,7 +125,10 @@ just the inputs) raises it via `focus-within:z-5`. -->
 								aria-label="Remove from scene"
 								onclick={() => {
 									for (const entity of entities) {
-										if (world.has(entity)) entity.destroy()
+										if (!world.has(entity)) continue
+										// A dropped file's parts mean nothing without it, so they go with it.
+										if (entity.has(traits.DroppedFile)) hierarchy.destroyEntityTree(world, entity)
+										else entity.destroy()
 									}
 								}}
 							>

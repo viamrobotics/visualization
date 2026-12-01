@@ -15,6 +15,7 @@
 	import { spawnSnapshotEntities } from '#lib/snapshot.js'
 	import { attachPointsBvh } from '#lib/three/pointsBvh.js'
 
+	import { spawnUrdf } from './spawn-urdf'
 	import { useFileDrop } from './useFileDrop.svelte'
 
 	const props: HTMLAttributes<HTMLDivElement> = $props()
@@ -86,6 +87,17 @@
 						traits.DroppedFile,
 						traits.Removable
 					)
+					break
+				}
+				case 'urdf': {
+					spawnUrdf(world, result.name, result.parts)
+					if (result.warnings.length > 0) {
+						for (const warning of result.warnings) console.warn(`[urdf] ${warning}`)
+						toast.warning(
+							`${result.name} loaded, but ${result.warnings.length} mesh(es) failed to load. See the console.`
+						)
+						return
+					}
 					break
 				}
 			}
