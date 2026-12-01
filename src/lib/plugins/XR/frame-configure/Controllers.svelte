@@ -7,8 +7,9 @@
 	import { Group, MathUtils, Vector3 } from 'three'
 	import { TransformControls } from 'three/addons/controls/TransformControls.js'
 
-	import { traits, useQuery, useTrait } from '#lib/ecs/index.js'
+	import { traits, useMappedEntitiesTraits, useQuery, useTrait } from '#lib/ecs/index.js'
 	import { FrameEditor } from '#lib/editing/FrameEditor.js'
+	import { type EntityShape, entityShape, SHAPE_TRAITS } from '#lib/entityShape.js'
 	import { useTransformControls } from '#lib/hooks/useControls.svelte.js'
 	import { useFramelessComponents } from '#lib/hooks/useFramelessComponents.svelte.js'
 	import { usePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
@@ -27,11 +28,6 @@
 
 	type Mode = 'translate' | 'rotate' | 'scale'
 	type Handedness = 'left' | 'right'
-
-	type BoxBase = { type: 'box'; x: number; y: number; z: number }
-	type SphereBase = { type: 'sphere'; r: number }
-	type RadiusLengthBase = { type: 'capsule' | 'cylinder'; r: number; l: number }
-	type GeometryBase = BoxBase | SphereBase | RadiusLengthBase
 
 	const { camera, renderer } = useThrelte()
 
@@ -69,18 +65,12 @@
 
 	const frameEditor = new FrameEditor(partConfig.updateFrame, partConfig.deleteFrame)
 
-	const box = useTrait(() => selectedEntity, traits.Box)
-	const sphere = useTrait(() => selectedEntity, traits.Sphere)
-	const capsule = useTrait(() => selectedEntity, traits.Capsule)
-	const cylinder = useTrait(() => selectedEntity, traits.Cylinder)
-
-	const geometryType = $derived.by<GeometryBase['type'] | undefined>(() => {
-		if (box.current) return 'box'
-		if (sphere.current) return 'sphere'
-		if (capsule.current) return 'capsule'
-		if (cylinder.current) return 'cylinder'
-		return undefined
-	})
+	const shapes = useMappedEntitiesTraits(
+		() => (selectedEntity ? [selectedEntity] : []),
+		SHAPE_TRAITS,
+		entityShape
+	)
+	const geometryType = $derived(shapes.current[0]?.type)
 	const hasGeometry = $derived(geometryType !== undefined)
 
 	const controls = new TransformControls(camera.current, renderer.domElement)
@@ -96,7 +86,7 @@
 
 	// Snapshot of the geometry dims at drag start. Used in scale mode to compute
 	// `newDims = base * absoluteScaleFactor` each frame, and cleared on drag end.
-	let geometryBase: GeometryBase | undefined
+	let geometryBase: EntityShape | undefined
 	let frameHistoryEntryOpen = false
 
 	const beginFrameHistoryEntry = () => {
@@ -257,17 +247,7 @@
 		transformControls.setActive(true)
 		beginFrameHistoryEntry()
 		if (mode !== 'scale') return
-		if (box.current) {
-			geometryBase = { type: 'box', x: box.current.x, y: box.current.y, z: box.current.z }
-		} else if (sphere.current) {
-			geometryBase = { type: 'sphere', r: sphere.current.r }
-		} else if (capsule.current) {
-			geometryBase = { type: 'capsule', r: capsule.current.r, l: capsule.current.l }
-		} else if (cylinder.current) {
-			geometryBase = { type: 'cylinder', r: cylinder.current.r, l: cylinder.current.l }
-		} else {
-			geometryBase = undefined
-		}
+		geometryBase = selectedEntity ? entityShape(selectedEntity) : undefined
 	})
 
 	controls.addEventListener('mouseUp', () => {

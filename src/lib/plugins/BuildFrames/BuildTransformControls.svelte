@@ -20,6 +20,7 @@
 		shapeOffsetFromGizmo,
 		withObstacleShapePatches,
 	} from '#lib/editing/obstacleShapeGizmo.js'
+	import { entityShape, SHAPE_TRAITS } from '#lib/entityShape.js'
 	import { isFrameVariableLocked } from '#lib/frameVariableLocks.js'
 	import { transformSnaps } from '#lib/hooks/transformSnaps.js'
 	import { useConfigFrames } from '#lib/hooks/useConfigFrames.svelte.js'
@@ -75,9 +76,7 @@
 			traits.Name,
 			traits.Editable,
 			traits.InheritedInvisible,
-			traits.Box,
-			traits.Sphere,
-			traits.Capsule,
+			...SHAPE_TRAITS,
 			traits.ComplexObstacleShape,
 		],
 		(entity) => {
@@ -120,16 +119,7 @@
 	): ScalableGeometry | undefined {
 		if (obstacleShape) return { ...obstacleShape }
 		if (boundsObstacle) return { type: 'box', ...boundsHintInterior(boundsObstacle.hint) }
-
-		const box = entity.get(traits.Box)
-		if (box) return { type: 'box', ...box }
-		const sphere = entity.get(traits.Sphere)
-		if (sphere) return { type: 'sphere', ...sphere }
-		const capsule = entity.get(traits.Capsule)
-		if (capsule) return { type: 'capsule', ...capsule }
-		const cylinder = entity.get(traits.Cylinder)
-		if (cylinder) return { type: 'cylinder', ...cylinder }
-		return undefined
+		return entityShape(entity)
 	}
 
 	const UNIT_SCALE = new Vector3(1, 1, 1)
