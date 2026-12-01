@@ -34,6 +34,7 @@ inside it.
 	import { provide3DModels } from '#lib/hooks/use3DModels.svelte.js'
 	import { provideArmClient } from '#lib/hooks/useArmClient.svelte.js'
 	import { provideArmKinematics } from '#lib/hooks/useArmKinematics.svelte.js'
+	import { provideComponentInputs } from '#lib/hooks/useComponentInputs.svelte.js'
 	import { provideConfigFrames } from '#lib/hooks/useConfigFrames.svelte.js'
 	import { useEnvironment, useEnvironmentMode } from '#lib/hooks/useEnvironment.svelte.js'
 	import { provideFragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
@@ -113,6 +114,7 @@ inside it.
 	provideConfigFrames()
 	provideResourceAppearance(() => partID)
 	provideFrames(() => partID)
+	provideComponentInputs(() => partID)
 	providePoses(() => partID)
 	provide3DModels(
 		() => partID,

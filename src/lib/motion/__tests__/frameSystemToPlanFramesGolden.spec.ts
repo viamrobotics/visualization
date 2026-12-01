@@ -9,6 +9,8 @@ import {
 	frameSystemGoldenCases,
 	frameSystemGoldenProbes,
 	geometryPosesAgainstGolden,
+	relativeMatricesOf,
+	relativePosesAgainstGolden,
 } from './__fixtures__/frameSystemGolden'
 
 /** The scene as a robot's `FrameSystemConfig` RPC returns it, decoded the way the SDK would. */
@@ -52,6 +54,20 @@ describe('frameSystemToPlanFrames geometry centres, against FrameSystemGeometrie
 			)
 
 			expect(names.toSorted()).toEqual(Object.keys(goldenProbe.probe.geometries).toSorted())
+			expect(actual).toEqual(expected)
+		}
+	)
+})
+
+describe('frameSystemToPlanFrames relative poses, against FrameSystem.Transform into each ancestor', () => {
+	it.each(frameSystemGoldenProbes)(
+		'puts every frame of $name where RDK does relative to its parent and part mounts at probe $index',
+		(goldenProbe) => {
+			const { actual, expected } = relativePosesAgainstGolden(
+				relativeMatricesOf(descriptorsFromParts(goldenProbe.parts), goldenProbe.probe.inputs),
+				goldenProbe
+			)
+
 			expect(actual).toEqual(expected)
 		}
 	)
