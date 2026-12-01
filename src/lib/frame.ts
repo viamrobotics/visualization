@@ -29,6 +29,8 @@ type FrameGeometryMap = {
 	box: { type: 'box'; x: number; y: number; z: number } & FrameGeometryPose
 	sphere: { type: 'sphere'; r: number } & FrameGeometryPose
 	capsule: { type: 'capsule'; r: number; l: number } & FrameGeometryPose
+	/** `capped` false is an open tube. rdk omits the field for a solid cylinder. */
+	cylinder: { type: 'cylinder'; r: number; l: number; capped?: boolean } & FrameGeometryPose
 }
 
 export type FrameGeometry = keyof FrameGeometryMap

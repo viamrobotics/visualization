@@ -127,6 +127,8 @@
 		if (sphere) return { type: 'sphere', ...sphere }
 		const capsule = entity.get(traits.Capsule)
 		if (capsule) return { type: 'capsule', ...capsule }
+		const cylinder = entity.get(traits.Cylinder)
+		if (cylinder) return { type: 'cylinder', ...cylinder }
 		return undefined
 	}
 

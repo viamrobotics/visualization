@@ -5,6 +5,7 @@
 		sharedGeometryDimensions,
 	} from '#lib/components/overlay/details/sharedGeometryDimensions.js'
 	import { defaultFrameGeometry } from '#lib/defaultFrameGeometry.js'
+	import { useCanCreateCylinder } from '#lib/hooks/useCanCreateCylinder.svelte.js'
 	import { type PartComponent, usePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 	import {
 		obstacleGeometriesOf,
@@ -18,6 +19,8 @@
 	}
 
 	const { component }: Props = $props()
+
+	const canCreateCylinder = useCanCreateCylinder()
 
 	const partConfig = usePartConfig()
 
@@ -43,6 +46,7 @@
 		type={entry.type}
 		dimensions={sharedGeometryDimensions([entry as Partial<Record<GeometryDimension, number>>])}
 		includeNone={false}
+		canCreateCylinder={canCreateCylinder.current}
 		ontypechange={(type) => {
 			if (type !== 'none') write(defaultFrameGeometry(type) as ObstacleShape)
 		}}

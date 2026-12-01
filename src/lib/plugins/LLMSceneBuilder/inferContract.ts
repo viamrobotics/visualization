@@ -13,7 +13,7 @@ import { z } from 'zod'
  * {@link SCENE_BUILDER_SYSTEM_PROMPT}.
  */
 
-const GeometryTypeSchema = z.enum(['none', 'box', 'sphere', 'capsule'])
+const GeometryTypeSchema = z.enum(['none', 'box', 'sphere', 'capsule', 'cylinder'])
 
 /** A component's current frame, as sent to the model for context. */
 export const ComponentFrameInfoSchema = z.object({
@@ -74,7 +74,7 @@ export const FrameDeltaSchema = z.object({
 		})
 		.optional()
 		.describe(
-			'geometry change. Omit "type" to resize the current shape (send only changed dims); set "type" to change shape and send that type\'s dims (box → x/y/z, sphere → r, capsule → r/l); set "type" to "none" to REMOVE the geometry. All dims in millimeters. Omit this field entirely to leave geometry unchanged — never send null.'
+			'geometry change. Omit "type" to resize the current shape (send only changed dims); set "type" to change shape and send that type\'s dims (box → x/y/z, sphere → r, capsule → r/l, cylinder → r/l); set "type" to "none" to REMOVE the geometry. All dims in millimeters. Omit this field entirely to leave geometry unchanged — never send null.'
 		),
 	parent: z.string().optional(),
 	explanation: z

@@ -4,7 +4,6 @@
 
 	import { T, useTask, useThrelte } from '@threlte/core/webgpu'
 	import { Controller, useController, useHeadset } from '@threlte/xr'
-	import { onDestroy } from 'svelte'
 	import { Group, MathUtils, Vector3 } from 'three'
 	import { TransformControls } from 'three/addons/controls/TransformControls.js'
 
@@ -31,8 +30,8 @@
 
 	type BoxBase = { type: 'box'; x: number; y: number; z: number }
 	type SphereBase = { type: 'sphere'; r: number }
-	type CapsuleBase = { type: 'capsule'; r: number; l: number }
-	type GeometryBase = BoxBase | SphereBase | CapsuleBase
+	type RadiusLengthBase = { type: 'capsule' | 'cylinder'; r: number; l: number }
+	type GeometryBase = BoxBase | SphereBase | RadiusLengthBase
 
 	const { camera, renderer } = useThrelte()
 
@@ -73,11 +72,13 @@
 	const box = useTrait(() => selectedEntity, traits.Box)
 	const sphere = useTrait(() => selectedEntity, traits.Sphere)
 	const capsule = useTrait(() => selectedEntity, traits.Capsule)
+	const cylinder = useTrait(() => selectedEntity, traits.Cylinder)
 
-	const geometryType = $derived.by<'box' | 'sphere' | 'capsule' | undefined>(() => {
+	const geometryType = $derived.by<GeometryBase['type'] | undefined>(() => {
 		if (box.current) return 'box'
 		if (sphere.current) return 'sphere'
 		if (capsule.current) return 'capsule'
+		if (cylinder.current) return 'cylinder'
 		return undefined
 	})
 	const hasGeometry = $derived(geometryType !== undefined)
@@ -130,7 +131,7 @@
 
 	// Constrain which axes the gizmo exposes while in scale mode:
 	//   box: all three (width/height/depth)
-	//   capsule: X (radius) and Z (length), hiding Y since capsules are radially symmetric
+	//   capsule, cylinder: X (radius) and Z (length), hiding Y since both are radially symmetric
 	//   sphere: X only, a single handle drives the radius
 	// Translate/rotate always show all three.
 	$effect(() => {
@@ -147,7 +148,8 @@
 				controls.showZ = true
 				break
 			}
-			case 'capsule': {
+			case 'capsule':
+			case 'cylinder': {
 				controls.showX = true
 				controls.showY = false
 				controls.showZ = true
@@ -261,6 +263,8 @@
 			geometryBase = { type: 'sphere', r: sphere.current.r }
 		} else if (capsule.current) {
 			geometryBase = { type: 'capsule', r: capsule.current.r, l: capsule.current.l }
+		} else if (cylinder.current) {
+			geometryBase = { type: 'cylinder', r: cylinder.current.r, l: cylinder.current.l }
 		} else {
 			geometryBase = undefined
 		}
@@ -312,7 +316,7 @@
 				})
 			} else {
 				frameEditor.setGeometry(selectedEntity, {
-					type: 'capsule',
+					type: geometryBase.type,
 					r: geometryBase.r * s.x,
 					l: geometryBase.l * s.z,
 				})
@@ -363,11 +367,13 @@
 		)
 	)
 
-	onDestroy(() => {
-		endFrameHistoryEntry()
-		transformControls.setActive(false)
-		controls.detach()
-		controls.dispose()
+	$effect(() => {
+		return () => {
+			endFrameHistoryEntry()
+			transformControls.setActive(false)
+			controls.detach()
+			controls.dispose()
+		}
 	})
 </script>
 

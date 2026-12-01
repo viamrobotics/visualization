@@ -16,8 +16,15 @@ export const defaultFrameGeometry = (
 		case 'capsule': {
 			return { type: 'capsule', r: 20, l: 100 }
 		}
-		default: {
+		case 'cylinder': {
+			return { type: 'cylinder', r: 20, l: 100 }
+		}
+		case 'none': {
 			return { type: 'none' }
+		}
+		default: {
+			const unhandled: never = type
+			return unhandled
 		}
 	}
 }

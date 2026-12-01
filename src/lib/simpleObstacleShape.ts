@@ -35,6 +35,10 @@ export const simpleObstacleShape = (component: PartComponent): ObstacleShape | u
 		case 'capsule': {
 			return { type: 'capsule', r: entry.r, l: entry.l }
 		}
+		case 'cylinder': {
+			const { r, l, capped } = entry
+			return capped === false ? { type: 'cylinder', r, l, capped } : { type: 'cylinder', r, l }
+		}
 		default: {
 			return undefined
 		}
