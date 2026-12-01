@@ -51,6 +51,10 @@ vi.mock('#lib/hooks/useResourceByName.svelte.js', () => ({
 vi.mock('#lib/hooks/useFragmentInfo.svelte.js', () => ({
 	useFragmentInfo: vi.fn(() => ({ current: {} })),
 }))
+// Its `GetVersion` query needs a QueryClient that isolated component tests do not provide.
+vi.mock('#lib/hooks/useCanCreateCylinder.svelte.js', () => ({
+	useCanCreateCylinder: vi.fn(() => ({ current: false })),
+}))
 vi.mock('#lib/hooks/usePartConfig.svelte.js', () => ({
 	usePartConfig: vi.fn(() => ({
 		current: { components: [] },

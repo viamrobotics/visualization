@@ -19,7 +19,7 @@
 
 ```
 make up            # build if needed, start the draw server (5173 app, 3030 RPC)
-pnpm proto         # vendor, lint, format, regenerate all protobuf
+pnpm proto         # update buf.lock, format, lint, regenerate all protobuf
 pnpm check         # svelte-check + go vet
 pnpm lint          # prettier + eslint + golangci-lint
 pnpm lint:client   # golangci-lint for client/

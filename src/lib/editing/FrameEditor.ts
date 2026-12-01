@@ -51,28 +51,45 @@ const resolveGeometry = (entity: Entity, geometry: Partial<Geometry>): Geometry 
 			l: geometry.l ?? cur?.l ?? 0,
 		}
 	}
+	if (geometry.type === 'cylinder') {
+		if (geometry.r === undefined && geometry.l === undefined) return
+		const cur = entity.get(traits.Cylinder)
+		const capped = geometry.capped ?? cur?.capped ?? true
+		return {
+			type: 'cylinder',
+			r: geometry.r ?? cur?.r ?? 0,
+			l: geometry.l ?? cur?.l ?? 0,
+			// rdk writes `capped` only to mark an open tube.
+			...(capped ? {} : { capped }),
+		}
+	}
 	return
 }
 
 /** Write a resolved geometry onto the entity's geometry trait, dropping the others. */
 export const applyGeometryTrait = (entity: Entity, geometry: Geometry): void => {
 	if (geometry.type === 'box') {
-		entity.remove(traits.Sphere, traits.Capsule)
+		entity.remove(traits.Sphere, traits.Capsule, traits.Cylinder)
 		const value = { x: geometry.x, y: geometry.y, z: geometry.z }
 		if (entity.has(traits.Box)) entity.set(traits.Box, value)
 		else entity.add(traits.Box(value))
 	} else if (geometry.type === 'sphere') {
-		entity.remove(traits.Box, traits.Capsule)
+		entity.remove(traits.Box, traits.Capsule, traits.Cylinder)
 		const value = { r: geometry.r }
 		if (entity.has(traits.Sphere)) entity.set(traits.Sphere, value)
 		else entity.add(traits.Sphere(value))
 	} else if (geometry.type === 'capsule') {
-		entity.remove(traits.Box, traits.Sphere)
+		entity.remove(traits.Box, traits.Sphere, traits.Cylinder)
 		const value = { r: geometry.r, l: geometry.l }
 		if (entity.has(traits.Capsule)) entity.set(traits.Capsule, value)
 		else entity.add(traits.Capsule(value))
-	} else {
+	} else if (geometry.type === 'cylinder') {
 		entity.remove(traits.Box, traits.Sphere, traits.Capsule)
+		const value = { r: geometry.r, l: geometry.l, capped: geometry.capped ?? true }
+		if (entity.has(traits.Cylinder)) entity.set(traits.Cylinder, value)
+		else entity.add(traits.Cylinder(value))
+	} else {
+		entity.remove(traits.Box, traits.Sphere, traits.Capsule, traits.Cylinder)
 	}
 }
 

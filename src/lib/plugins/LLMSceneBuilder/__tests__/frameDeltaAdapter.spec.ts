@@ -406,6 +406,64 @@ describe('validateProposedFrameDeltas geometry editing', () => {
 	})
 })
 
+describe('validateProposedFrameDeltas cylinder editing', () => {
+	const boxFrame = () => makeFrame({ geometry: { type: 'box', x: 100, y: 100, z: 100 } })
+	const openCylinderFrame = () =>
+		makeFrame({ geometry: { type: 'cylinder', r: 10, l: 100, capped: false } })
+	const toCylinder: FrameDelta = {
+		componentName: 'arm',
+		geometry: { type: 'cylinder', r: 20, l: 80 },
+	}
+
+	it('turns a box into a cylinder on a server that can run one', () => {
+		const config = makeConfig([{ name: 'arm', frame: boxFrame() }])
+
+		const { prepared, errors } = validateProposedFrameDeltas(
+			[toCylinder],
+			config,
+			{},
+			{
+				canCreateCylinder: true,
+			}
+		)
+
+		expect(errors).toEqual([])
+		expect(prepared[0].geometry).toEqual({ type: 'cylinder', r: 20, l: 80 })
+	})
+
+	it('refuses a new cylinder on an older server and says why', () => {
+		const config = makeConfig([{ name: 'arm', frame: boxFrame() }])
+
+		const { prepared, errors } = validateProposedFrameDeltas(
+			[toCylinder],
+			config,
+			{},
+			{
+				canCreateCylinder: false,
+			}
+		)
+
+		expect(prepared).toEqual([])
+		expect(errors).toEqual([
+			{ componentName: 'arm', reason: 'Cylinders need viam-server v1.18 or newer.' },
+		])
+	})
+
+	it('resizes a cylinder already in the config on an older server, keeping it open', () => {
+		const config = makeConfig([{ name: 'arm', frame: openCylinderFrame() }])
+
+		const { prepared, errors } = validateProposedFrameDeltas(
+			[{ componentName: 'arm', geometry: { r: 15 } }],
+			config,
+			{},
+			{ canCreateCylinder: false }
+		)
+
+		expect(errors).toEqual([])
+		expect(prepared[0].geometry).toEqual({ type: 'cylinder', r: 15, l: 100, capped: false })
+	})
+})
+
 describe('resolveFragmentCurrentFrames', () => {
 	const gripperMeta = makeFragmentMeta()
 

@@ -8,7 +8,7 @@ vi.mock('#lib/loaders/pcd/index.js', () => ({
 import { traits } from '#lib/ecs/index.js'
 import { Pose } from '#lib/math/index.js'
 
-import { FrameEditor } from '../FrameEditor'
+import { applyGeometryTrait, FrameEditor } from '../FrameEditor'
 
 type Mutation = (editor: FrameEditor, entity: Entity) => void
 
@@ -97,5 +97,42 @@ describe('FrameEditor', () => {
 
 			expect(deleteFrame).toHaveBeenCalledWith('arm-1:base')
 		})
+	})
+})
+
+describe('cylinder geometry traits', () => {
+	let world: World
+
+	afterEach(() => {
+		world?.destroy()
+	})
+
+	const spawnCylinder = () => {
+		world = createWorld()
+		return world.spawn(
+			traits.Name('post'),
+			traits.FramesAPI,
+			traits.Editable,
+			traits.Matrix(new Pose().toMatrix4()),
+			traits.Cylinder({ r: 10, l: 100, capped: false })
+		)
+	}
+
+	it('drops the cylinder trait when the frame becomes a box', () => {
+		const entity = spawnCylinder()
+
+		applyGeometryTrait(entity, { type: 'box', x: 1, y: 1, z: 1 })
+
+		expect(entity.has(traits.Cylinder)).toBe(false)
+		expect(entity.has(traits.Box)).toBe(true)
+	})
+
+	it('keeps an open cylinder open when only its radius changes', () => {
+		const entity = spawnCylinder()
+		const updateFrame = vi.fn()
+
+		new FrameEditor(updateFrame, vi.fn()).setGeometry(entity, { type: 'cylinder', r: 20 })
+
+		expect(entity.get(traits.Cylinder)).toEqual({ r: 20, l: 100, capped: false })
 	})
 })

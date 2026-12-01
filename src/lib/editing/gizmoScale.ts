@@ -5,6 +5,7 @@ export type ScalableGeometry =
 	| { type: 'box'; x: number; y: number; z: number }
 	| { type: 'sphere'; r: number }
 	| { type: 'capsule'; r: number; l: number }
+	| { type: 'cylinder'; r: number; l: number; capped?: boolean }
 
 /** Which scale handles the gizmo shows for a selection. */
 export interface ScaleHandles {
@@ -44,7 +45,9 @@ export const scaleHandles = (
 
 	if (!first || !isOneKind || !isAligned) return { showY: false, showZ: false, isUniform: true }
 	if (first.type === 'sphere') return { showY: false, showZ: false, isUniform: true }
-	if (first.type === 'capsule') return { showY: true, showZ: false, isUniform: false }
+	if (first.type === 'capsule' || first.type === 'cylinder') {
+		return { showY: true, showZ: false, isUniform: false }
+	}
 	return { showY: true, showZ: true, isUniform: false }
 }
 
@@ -74,6 +77,9 @@ export const scaledGeometry = (
 		}
 		case 'capsule': {
 			return { type: 'capsule', r: scale(start.r, factor.x), l: scale(start.l, factor.y) }
+		}
+		case 'cylinder': {
+			return { ...start, r: scale(start.r, factor.x), l: scale(start.l, factor.y) }
 		}
 		default: {
 			const unreachable: never = start

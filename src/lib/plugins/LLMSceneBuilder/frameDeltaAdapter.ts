@@ -3,6 +3,7 @@ import type { Transform } from '#lib/geometry.js'
 import type { FragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
 import type { PartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 
+import { CYLINDER_UNAVAILABLE_MESSAGE } from '#lib/cylinderServerSupport.js'
 import { frameGeometryFromTransform } from '#lib/geometry.js'
 import { Pose } from '#lib/math/index.js'
 import { setOrientationFromEuler } from '#lib/math/transform.js'
@@ -65,7 +66,7 @@ export interface FrameDelta {
 	componentName: string
 	translation?: { x?: number; y?: number; z?: number }
 	orientation?: { roll?: number; pitch?: number; yaw?: number }
-	/** Only the changed fields are sent, all in mm. Omit `type` to resize the current shape, and unspecified dims fall back to the current geometry. Include `type` only to change the shape, then send that type's dims (box x/y/z, sphere r, capsule r/l). `type: 'none'` removes the geometry. */
+	/** Only the changed fields are sent, all in mm. Omit `type` to resize the current shape, and unspecified dims fall back to the current geometry. Include `type` only to change the shape, then send that type's dims (box x/y/z, sphere r, capsule r/l, cylinder r/l). `type: 'none'` removes the geometry. */
 	geometry?: {
 		type?: FrameGeometry
 		x?: number
@@ -145,7 +146,8 @@ const isPositive = (v: number | undefined): v is number =>
  */
 function resolveGeometry(
 	delta: NonNullable<FrameDelta['geometry']>,
-	current: Frame['geometry']
+	current: Frame['geometry'],
+	canCreateCylinder: boolean
 ): { geometry?: Frame['geometry']; error?: string } {
 	if (delta.type === 'none') {
 		return { geometry: { type: 'none' } }
@@ -184,6 +186,16 @@ function resolveGeometry(
 			}
 			return { geometry: { type: 'capsule', r, l } }
 		}
+		case 'cylinder': {
+			const cur = current?.type === 'cylinder' ? current : undefined
+			if (!cur && !canCreateCylinder) return { error: CYLINDER_UNAVAILABLE_MESSAGE }
+			const r = delta.r ?? cur?.r
+			const l = delta.l ?? cur?.l
+			if (!isPositive(r) || !isPositive(l)) {
+				return { error: 'Cylinder geometry requires positive radius r and length l' }
+			}
+			return { geometry: { ...cur, type: 'cylinder', r, l } }
+		}
 		default: {
 			const _exhaustive: never = type
 			return { error: `Unknown geometry type: ${_exhaustive}` }
@@ -195,11 +207,15 @@ function resolveGeometry(
  * Validates LLM-proposed frame deltas and computes the resulting changes without
  * applying them. Each PreparedUpdate carries old and new values so the caller
  * can render a diff and confirm via useSceneBuilder's confirm().
+ *
+ * @param canCreateCylinder Whether the part's viam-server can run a new cylinder. Resizing one
+ *   already in the config is allowed either way.
  */
 export function validateProposedFrameDeltas(
 	deltas: FrameDelta[],
 	config: PartConfig,
-	fragmentFrames: Record<string, FragmentInfo> = {}
+	fragmentFrames: Record<string, FragmentInfo> = {},
+	{ canCreateCylinder = false }: { canCreateCylinder?: boolean } = {}
 ): { errors: UpdateError[]; prepared: PreparedUpdate[] } {
 	const errors: UpdateError[] = []
 	const prepared: PreparedUpdate[] = []
@@ -270,7 +286,7 @@ export function validateProposedFrameDeltas(
 
 		let geometry = previousGeometry
 		if (delta.geometry) {
-			const resolved = resolveGeometry(delta.geometry, previousGeometry)
+			const resolved = resolveGeometry(delta.geometry, previousGeometry, canCreateCylinder)
 			if (resolved.error) {
 				errors.push({ componentName: delta.componentName, reason: resolved.error })
 				continue

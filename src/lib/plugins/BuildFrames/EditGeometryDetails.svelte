@@ -10,8 +10,10 @@
 		sharedGeometryDimensions,
 	} from '#lib/components/overlay/details/sharedGeometryDimensions.js'
 	import { MIXED, sharedValue } from '#lib/components/overlay/details/sharedValue.js'
-	import { traits, useMappedEntitiesTraits } from '#lib/ecs/index.js'
+	import { useMappedEntitiesTraits } from '#lib/ecs/index.js'
 	import { FrameEditor } from '#lib/editing/FrameEditor.js'
+	import { entityShape, SHAPE_TRAITS } from '#lib/entityShape.js'
+	import { useCanCreateCylinder } from '#lib/hooks/useCanCreateCylinder.svelte.js'
 	import { usePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 
 	interface Props {
@@ -21,25 +23,16 @@
 
 	const { entities }: Props = $props()
 
+	const canCreateCylinder = useCanCreateCylinder()
+
 	const partConfig = usePartConfig()
 
 	const frameEditor = new FrameEditor(partConfig.updateFrame, partConfig.deleteFrame)
 
 	const geometries = useMappedEntitiesTraits(
 		() => entities,
-		[traits.Box, traits.Sphere, traits.Capsule],
-		(entity): EditableFrameGeometry => {
-			const box = entity.get(traits.Box)
-			if (box) return { type: 'box', x: box.x, y: box.y, z: box.z }
-
-			const sphere = entity.get(traits.Sphere)
-			if (sphere) return { type: 'sphere', r: sphere.r }
-
-			const capsule = entity.get(traits.Capsule)
-			if (capsule) return { type: 'capsule', r: capsule.r, l: capsule.l }
-
-			return { type: 'none' }
-		}
+		SHAPE_TRAITS,
+		(entity): EditableFrameGeometry => entityShape(entity) ?? { type: 'none' }
 	)
 
 	const geometryType = $derived(sharedValue(geometries.current.map((geometry) => geometry.type)))
@@ -59,6 +52,7 @@
 {:else}
 	<GeometryFields
 		includeNone
+		canCreateCylinder={canCreateCylinder.current}
 		type={geometryType}
 		{dimensions}
 		ontypechange={(type) => {
