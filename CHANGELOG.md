@@ -1,5 +1,17 @@
 # visualization
 
+## 4.1.0
+
+### Minor Changes
+
+- d1d97aa: Let the LLM scene builder propose cylinders, and refuse a new one on viam-server older than v1.18.
+- d1d97aa: Offer cylinder geometry in the frame and obstacle editors when viam-server is v1.18 or newer.
+- d1d97aa: Draw cylinder geometries from frame configs, kinematic models, and motion plans.
+
+### Patch Changes
+
+- 0678173: A model drawing whose model is unchanged updates in place instead of respawning, so a snapshot sequence or draw service that streams new poses no longer reloads its GLTF assets on every update.
+
 ## 4.0.0
 
 ### Major Changes
