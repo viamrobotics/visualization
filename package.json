@@ -51,14 +51,13 @@
 		"vet:client": "wireit",
 		"vet:scenes": "wireit",
 		"proto": "wireit",
-		"proto:vendor": "wireit",
 		"proto:dep-update": "buf dep update",
 		"proto:gen-go": "wireit",
 		"proto:gen-ts": "wireit",
 		"proto:lint": "wireit",
 		"proto:format": "buf format -w",
 		"proto:format-check": "wireit",
-		"proto:clean": "rm -rf src/lib/buf protos/vendor",
+		"proto:clean": "rm -rf src/lib/buf",
 		"model-pipeline:run": "wireit",
 		"release": "changeset publish",
 		"docs:dev": "pnpm --dir docs dev",
@@ -480,20 +479,7 @@
 			"clean": true
 		},
 		"proto": {
-			"command": "pnpm proto:dep-update && pnpm proto:format && pnpm proto:lint && pnpm proto:gen-go && pnpm proto:gen-ts",
-			"dependencies": [
-				"proto:vendor"
-			]
-		},
-		"proto:vendor": {
-			"command": "buf export buf.build/viamrobotics/api --output protos/vendor",
-			"files": [
-				"buf.yaml",
-				"buf.lock"
-			],
-			"output": [
-				"protos/vendor/**"
-			]
+			"command": "pnpm proto:dep-update && pnpm proto:format && pnpm proto:lint && pnpm proto:gen-go && pnpm proto:gen-ts"
 		},
 		"proto:gen-go": {
 			"command": "PATH=\"$(go env GOPATH)/bin:$PATH\" buf generate --template buf.gen.go.yaml",
@@ -501,15 +487,11 @@
 				"protos/draw/**",
 				"protos/motionplan/**",
 				"protos/viamlogin/**",
-				"protos/vendor/**",
 				"buf.gen.go.yaml",
 				"buf.yaml",
 				"buf.lock"
 			],
-			"output": [],
-			"dependencies": [
-				"proto:vendor"
-			]
+			"output": []
 		},
 		"proto:gen-ts": {
 			"command": "buf generate --template buf.gen.typescript.yaml",
@@ -517,7 +499,6 @@
 				"protos/draw/**",
 				"protos/motionplan/**",
 				"protos/viamlogin/**",
-				"protos/vendor/**",
 				"buf.gen.typescript.yaml",
 				"buf.yaml",
 				"buf.lock"
@@ -525,10 +506,7 @@
 			"output": [
 				"src/lib/buf/**"
 			],
-			"clean": true,
-			"dependencies": [
-				"proto:vendor"
-			]
+			"clean": true
 		},
 		"proto:lint": {
 			"command": "buf lint",

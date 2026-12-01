@@ -2,6 +2,7 @@ import { getContext, setContext } from 'svelte'
 
 import type { Frame, FrameEulerDegrees } from '#lib/frame.js'
 
+import { useCanCreateCylinder } from '#lib/hooks/useCanCreateCylinder.svelte.js'
 import { useConfigFrames } from '#lib/hooks/useConfigFrames.svelte.js'
 import { useFragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
 import { useFrames } from '#lib/hooks/useFrames.svelte.js'
@@ -76,6 +77,7 @@ const withoutGeometryOffset = (geometry: Frame['geometry']): Frame['geometry'] =
 
 export const provideSceneBuilder = (onInfer: InferCallback): void => {
 	const partConfig = usePartConfig()
+	const canCreateCylinder = useCanCreateCylinder()
 	const fragmentInfo = useFragmentInfo()
 	const frames = useFrames()
 	const configFrames = useConfigFrames()
@@ -99,7 +101,9 @@ export const provideSceneBuilder = (onInfer: InferCallback): void => {
 	// drag changes to unspecified axes are preserved, not overwritten.
 	const validation = $derived.by(() =>
 		deltas.length > 0
-			? validateProposedFrameDeltas(deltas, partConfig.current, fragmentFrames)
+			? validateProposedFrameDeltas(deltas, partConfig.current, fragmentFrames, {
+					canCreateCylinder: canCreateCylinder.current,
+				})
 			: { prepared: [], errors: [] }
 	)
 
@@ -169,7 +173,7 @@ export const provideSceneBuilder = (onInfer: InferCallback): void => {
 					return { 'geometry.type': 'sphere', 'geometry.r': roundMm(g.r) }
 				}
 				return {
-					'geometry.type': 'capsule',
+					'geometry.type': g.type,
 					'geometry.r': roundMm(g.r),
 					'geometry.l': roundMm(g.l),
 				}

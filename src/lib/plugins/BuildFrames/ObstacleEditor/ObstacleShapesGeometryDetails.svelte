@@ -12,6 +12,7 @@ The geometry of several selected Complex obstacle shapes. A dimension that diffe
 	} from '#lib/components/overlay/details/sharedGeometryDimensions.js'
 	import { MIXED, sharedValue } from '#lib/components/overlay/details/sharedValue.js'
 	import { defaultFrameGeometry } from '#lib/defaultFrameGeometry.js'
+	import { useCanCreateCylinder } from '#lib/hooks/useCanCreateCylinder.svelte.js'
 	import { obstacleGeometriesOf, type ObstacleShape } from '#lib/obstacleAttributes.js'
 
 	import { type SelectedObstacleShape, shapePatchEdits } from './selectedObstacleShapes'
@@ -23,6 +24,8 @@ The geometry of several selected Complex obstacle shapes. A dimension that diffe
 	}
 
 	const { shapes }: Props = $props()
+
+	const canCreateCylinder = useCanCreateCylinder()
 
 	const shapeWrites = useObstacleShapeWrites()
 
@@ -56,7 +59,7 @@ The geometry of several selected Complex obstacle shapes. A dimension that diffe
 		label="geometry"
 		message="The selected shapes have different geometry types."
 	/>
-{:else if geometryType !== 'box' && geometryType !== 'sphere' && geometryType !== 'capsule'}
+{:else if geometryType !== 'box' && geometryType !== 'sphere' && geometryType !== 'capsule' && geometryType !== 'cylinder'}
 	<SectionNotice
 		label="geometry"
 		message="The selected shapes have a geometry type that can't be edited here."
@@ -64,6 +67,7 @@ The geometry of several selected Complex obstacle shapes. A dimension that diffe
 {:else}
 	<GeometryFields
 		includeNone={false}
+		canCreateCylinder={canCreateCylinder.current}
 		type={geometryType}
 		{dimensions}
 		ontypechange={(type) => {

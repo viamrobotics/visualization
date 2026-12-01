@@ -32,6 +32,12 @@ const shapeProblem = (geometry: ObstacleGeometryConfig): string | undefined => {
 			}
 			return undefined
 		}
+		// rdk's `NewCylinderWithCapped`. Unlike a capsule, the length has no floor tied to the radius.
+		case 'cylinder': {
+			if (!(geometry.r > 0)) return 'A cylinder radius must be greater than zero.'
+			if (!(geometry.l > 0)) return 'A cylinder length must be greater than zero.'
+			return undefined
+		}
 		default: {
 			return undefined
 		}

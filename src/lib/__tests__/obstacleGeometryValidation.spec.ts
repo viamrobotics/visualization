@@ -39,6 +39,18 @@ describe('validateObstacleGeometries', () => {
 		expect(issues[0].message).toMatch(/length must be greater/)
 	})
 
+	it.each([
+		['radius', { type: 'cylinder', r: 0, l: 10 }],
+		['length', { type: 'cylinder', r: 1, l: 0 }],
+	] as const)('rejects a cylinder %s that is not positive', (dimension, geometry) => {
+		const issues = validateObstacleGeometries([geometry])
+		expect(issues[0].message).toMatch(new RegExp(`cylinder ${dimension}`))
+	})
+
+	it('accepts a cylinder shorter than twice its radius, which a capsule cannot be', () => {
+		expect(validateObstacleGeometries([{ type: 'cylinder', r: 50, l: 10 }])).toEqual([])
+	})
+
 	it('rejects a capsule shorter than twice its radius, and accepts exactly twice', () => {
 		const short = validateObstacleGeometries([{ type: 'capsule', r: 5, l: 9 }])
 		expect(short[0].message).toMatch(/twice/)
@@ -70,9 +82,9 @@ describe('validateObstacleGeometries', () => {
 	})
 
 	it('does not shape-check types it does not author', () => {
-		const cylinder = { type: 'cylinder', r: -1, l: -1 } as unknown as ObstacleGeometryConfig
+		const mesh = { type: 'mesh', mesh_data: '' } as unknown as ObstacleGeometryConfig
 		const untyped = {} as unknown as ObstacleGeometryConfig
-		expect(validateObstacleGeometries([cylinder, untyped])).toEqual([])
+		expect(validateObstacleGeometries([mesh, untyped])).toEqual([])
 	})
 
 	it('reports the first problem per entry only', () => {

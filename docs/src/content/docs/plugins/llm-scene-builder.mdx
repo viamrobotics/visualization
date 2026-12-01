@@ -76,6 +76,7 @@ interface ComponentFrameInfo {
 			| { type: 'box'; x: number; y: number; z: number }
 			| { type: 'sphere'; r: number }
 			| { type: 'capsule'; r: number; l: number }
+			| { type: 'cylinder'; r: number; l: number; capped?: boolean }
 	}
 }
 ```
@@ -95,7 +96,7 @@ interface FrameDelta {
 	orientation?: { roll?: number; pitch?: number; yaw?: number } // degrees, delta applied to current
 	// resize (omit `type`), change shape (set `type`), or remove (`type: 'none'`); send only changed dims
 	geometry?: {
-		type?: 'none' | 'box' | 'sphere' | 'capsule'
+		type?: 'none' | 'box' | 'sphere' | 'capsule' | 'cylinder'
 		x?: number
 		y?: number
 		z?: number
@@ -112,11 +113,14 @@ interface FrameDelta {
 	`orientation` values are **deltas** added to the current Euler angles. `geometry` is like
 	translation/orientation: send only the changed dims (in millimeters). Omit `type` to resize the
 	current shape (unspecified dims keep their value); set `type` to change shape and send that type's
-	dims (`box` → `x`/`y`/`z`, `sphere` → `r`, `capsule` → `r`/`l`). If the component has no geometry,
-	send `type` + dims to add one; send `type: 'none'` to remove an existing geometry.
+	dims (`box` → `x`/`y`/`z`, `sphere` → `r`, `capsule` and `cylinder` → `r`/`l`). If the component
+	has no geometry, send `type` + dims to add one; send `type: 'none'` to remove an existing
+	geometry.
 </Aside>
 
 The plugin validates every delta before showing the diff: unknown component names, self-referential parent assignments, non-finite numbers, and geometry with missing or non-positive dimensions are surfaced as errors without blocking the rest of the update batch.
+
+A new cylinder needs viam-server v1.18 or newer, which the plugin reads from the part's `GetVersion`. On an older server a delta that adds a cylinder, or changes another shape into one, is reported as an error. Resizing a cylinder already in the config is always allowed.
 
 ## The scene-builder contract
 

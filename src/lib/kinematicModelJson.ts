@@ -93,6 +93,15 @@ const geometryJson = (geometry: commonApi.Geometry): RawKinematicsGeometry | und
 				l: geometryType.value.lengthMm,
 			}
 		}
+		// `common.v1.Cylinder` is solid, and rdk omits `capped` for a solid cylinder.
+		case 'cylinder': {
+			return {
+				...json,
+				type: 'cylinder',
+				r: geometryType.value.radiusMm,
+				l: geometryType.value.lengthMm,
+			}
+		}
 		case 'mesh': {
 			return {
 				...json,
