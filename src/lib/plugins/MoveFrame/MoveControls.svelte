@@ -213,8 +213,8 @@
 	const stagePose = (pose: Pose) => {
 		const matrix = fromDestinationPose(pose)
 		targetWorldMatrix = matrix
-		ikGhost.drag(matrix)
 		planOnSettle.edit()
+		ikGhost.drag(matrix)
 	}
 
 	const stagePosePatch = (patch: PosePatch) => {
@@ -555,8 +555,8 @@
 		space={moveGizmoOptions.space}
 		onDrag={(matrix: Matrix4) => {
 			targetWorldMatrix = matrix
-			ikGhost.drag(matrix)
 			planOnSettle.drag()
+			ikGhost.drag(matrix)
 		}}
 		onRelease={planOnSettle.release}
 	/>

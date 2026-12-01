@@ -57,8 +57,6 @@ worth acting on before pressing Execute.
 	{/if}
 
 	{#if staged.length === 0 && live.length === 0}
-		<p class="text-subtle-2">
-			Nothing intersecting. An arm is never checked against its own links.
-		</p>
+		<p class="text-subtle-2">Nothing intersecting.</p>
 	{/if}
 </section>

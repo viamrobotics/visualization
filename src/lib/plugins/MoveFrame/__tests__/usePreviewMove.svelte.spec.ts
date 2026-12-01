@@ -209,6 +209,15 @@ describe('a preview whose panel closed while it was in flight', () => {
 
 		expect(previewHarness.pending[0]!.signal?.aborted).toBe(true)
 	})
+
+	it('sends no request when asked to plan after it closed', () => {
+		const previewHarness = setup()
+		previewHarness.dispose()
+
+		void previewHarness.preview.requestPreview()
+
+		expect(previewHarness.pending).toHaveLength(0)
+	})
 })
 
 describe('a goal the machine is already at', () => {

@@ -85,6 +85,11 @@ const swingDescriptors = (): FrameDescriptor[] => [
 	},
 ]
 
+const zeroAxisDescriptors = (): FrameDescriptor[] =>
+	swingDescriptors().map((descriptor) =>
+		descriptor.kind === 'joint' ? { ...descriptor, axis: { X: 0, Y: 0, Z: 0 } } : descriptor
+	)
+
 const sourceOf = (descriptors: FrameDescriptor[], currentJoints: number[]): IkGhostSource => ({
 	descriptors,
 	arm: ARM,
@@ -179,6 +184,31 @@ describe('updateIkGhost', () => {
 		expect(result).toBeUndefined()
 		expect(world.query(traits.Name)).toHaveLength(0)
 		expect(ghost.ghosts.entities).toHaveLength(0)
+	})
+
+	it('returns undefined without throwing or spawning when a joint has a zero-length axis', () => {
+		const ghost = createIkGhost()
+
+		const result = updateIkGhost(
+			world,
+			ghost,
+			sourceOf(zeroAxisDescriptors(), [0]),
+			goalAt(0.1, 0.1)
+		)
+
+		expect(result).toBeUndefined()
+		expect(ghost.ghosts.entities).toHaveLength(0)
+	})
+
+	it('builds a malformed chain once, not again on every drag frame', () => {
+		const ghost = createIkGhost()
+		const source = sourceOf(zeroAxisDescriptors(), [0])
+		vi.mocked(solveIkModule.buildIkChain).mockClear()
+
+		updateIkGhost(world, ghost, source, goalAt(0.1, 0.1))
+		updateIkGhost(world, ghost, source, goalAt(0.12, 0.08))
+
+		expect(solveIkModule.buildIkChain).toHaveBeenCalledTimes(1)
 	})
 })
 

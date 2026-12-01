@@ -57,18 +57,25 @@ const chainFor = (
 		return cached.chain
 	}
 
-	const chain = buildIkChain(descriptors, arm, endFrame)
+	// A malformed model, such as a zero-length joint axis, gets no ghost. Cached so it is not rebuilt
+	// and thrown again on every drag frame. The plan on release still reports the real problem.
+	let chain: IkChain | undefined
+	try {
+		chain = buildIkChain(descriptors, arm, endFrame)
+	} catch {
+		chain = undefined
+	}
 	state.cachedChain = { descriptors, arm, endFrame, chain }
 	return chain
 }
 
 /**
- * Solve for `goal` (world Matrix4, metres) and pose the ghost. The seed is always the current
+ * Solve for `goal` (world Matrix4, meters) and pose the ghost. The seed is always the current
  * joints, so the ghost does not drift with the drag path. The previous solution is the fallback.
  * Descendants of the arm follow the achieved end effector, not the goal.
  *
- * @returns `undefined`, spawning nothing, when the arm has no chain or `currentJoints.length`
- * differs from the chain's joint count.
+ * @returns `undefined`, spawning nothing, when the arm has no chain, its model cannot be built,
+ * or `currentJoints.length` differs from the chain's joint count.
  */
 export const updateIkGhost = (
 	world: World,
