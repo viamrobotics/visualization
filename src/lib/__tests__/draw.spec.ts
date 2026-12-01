@@ -26,7 +26,14 @@ import { createChunkLoader, type EntityChunk } from '#lib/chunking.js'
 import { traits } from '#lib/ecs/index.js'
 import { Pose } from '#lib/math/index.js'
 
-import { drawDrawing, drawTransform, updateDrawing, updateMetadata, updateTransform } from '../draw'
+import {
+	drawDrawing,
+	drawTransform,
+	updateDrawing,
+	updateMetadata,
+	updateModel,
+	updateTransform,
+} from '../draw'
 
 /** Packs a flat list of float32 pose components into the proto's little-endian byte layout. */
 const packPoses = (...values: number[]): Uint8Array<ArrayBuffer> => {
@@ -860,5 +867,67 @@ describe('createChunkLoader', () => {
 			expect(seenSignal?.aborted).toBe(true)
 			expect(entity.has(traits.ChunkProgress)).toBe(false)
 		})
+	})
+})
+
+describe('updateModel', () => {
+	let world: World
+	afterEach(() => world?.destroy())
+
+	const modelDrawing = (url: string, pose: Pose, parent = 'world') =>
+		new Drawing({
+			referenceFrame: 'streamed-model',
+			poseInObserverFrame: { referenceFrame: parent, pose },
+			physicalObject: new Shape({
+				geometryType: {
+					case: 'model',
+					value: new Model({
+						assets: [new ModelAsset({ content: { case: 'url', value: url } })],
+					}),
+				},
+			}),
+		})
+
+	it('moves the root and keeps the loaded asset when only the pose changes', () => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			modelDrawing('https://example.com/link.glb', new Pose()),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(root))
+
+		const { entity: updated } = updateModel(
+			world,
+			root,
+			modelDrawing('https://example.com/link.glb', new Pose(100, 200, 300), 'arm'),
+			traits.SnapshotAPI
+		)
+
+		expect(updated).toBe(root)
+		expect(world.has(asset)).toBe(true)
+		expect([...world.query(relations.ChildOf(root))]).toStrictEqual([asset])
+		expect(updated.get(traits.Matrix)?.elements[12]).toBeCloseTo(0.1)
+		expect(hierarchy.getParentName(updated)).toBe('arm')
+	})
+
+	it('respawns when the assets change', () => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			modelDrawing('https://example.com/link.glb', new Pose()),
+			traits.SnapshotAPI
+		)
+
+		const { entity: updated } = updateModel(
+			world,
+			root,
+			modelDrawing('https://example.com/other.glb', new Pose()),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(updated))
+
+		expect(world.has(root)).toBe(false)
+		expect(asset.get(traits.GLTF)?.source).toStrictEqual({ url: 'https://example.com/other.glb' })
 	})
 })

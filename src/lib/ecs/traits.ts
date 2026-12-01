@@ -3,6 +3,7 @@ import type { GLTF as ThreeGltf } from 'three/examples/jsm/loaders/GLTFLoader.js
 import { type Entity, type Trait, trait } from 'koota'
 import { Group, Matrix4, BufferGeometry as ThreeBufferGeometry } from 'three'
 
+import type { Model as ModelMessage } from '#lib/buf/draw/v1/drawing_pb.js'
 import type { Intrinsics } from '#lib/cameraIntrinsics.js'
 import type { RawKinematicsModel } from '#lib/kinematicsTransform.js'
 
@@ -220,6 +221,18 @@ export const BufferGeometry = trait(() => new ThreeBufferGeometry())
 export const GLTF = trait(() => ({
 	source: { url: '' } as { url: string } | { gltf: ThreeGltf } | { glb: Uint8Array },
 	animationName: '',
+}))
+
+/**
+ * What a model drawing's root was spawned from. An update that matches it only moves the root, so
+ * the loaded assets survive a drawing that streams new poses.
+ */
+export const ModelSource = trait(() => ({
+	model: undefined as ModelMessage | undefined,
+	name: '',
+	invisible: false,
+	showAxesHelper: false,
+	opacities: undefined as Uint8Array | undefined,
 }))
 
 export const FramesAPI = trait(() => true)

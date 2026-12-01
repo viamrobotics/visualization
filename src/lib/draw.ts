@@ -284,9 +284,63 @@ export const updateModel = (
 	api: Trait,
 	{ removable = true }: DrawOptions = {}
 ): DrawingResult => {
+	if (world.has(entity) && isModel(drawing) && keepsLoadedAssets(entity, drawing)) {
+		return moveModel(entity, drawing, { removable })
+	}
+
 	if (world.has(entity)) hierarchy.destroyEntityTree(world, entity)
 
 	return drawDrawing(world, drawing, api, { removable })
+}
+
+const modelSourceOf = ({ referenceFrame, physicalObject, metadata }: ModelDrawing) => ({
+	model: physicalObject.geometryType.value,
+	name: referenceFrame,
+	invisible: Boolean(metadata?.invisible),
+	showAxesHelper: Boolean(metadata?.showAxesHelper),
+	opacities: metadata?.opacities,
+})
+
+const bytesEqual = (left: Uint8Array | undefined, right: Uint8Array | undefined): boolean => {
+	if (left === right) return true
+	if (!left || !right || left.length !== right.length) return false
+	return left.every((value, index) => value === right[index])
+}
+
+/** Whether the root's asset children were spawned from what `drawing` would spawn. */
+const keepsLoadedAssets = (entity: Entity, drawing: ModelDrawing): boolean => {
+	const previous = entity.get(traits.ModelSource)
+	const next = modelSourceOf(drawing)
+	if (!previous?.model) return false
+
+	return (
+		previous.name === next.name &&
+		previous.invisible === next.invisible &&
+		previous.showAxesHelper === next.showAxesHelper &&
+		bytesEqual(previous.opacities, next.opacities) &&
+		previous.model.equals(next.model)
+	)
+}
+
+const moveModel = (
+	entity: Entity,
+	{ poseInObserverFrame, metadata }: ModelDrawing,
+	{ removable }: Required<DrawOptions>
+): DrawingResult => {
+	const matrix = entity.get(traits.Matrix)
+	if (matrix) {
+		tempPose.copy(poseInObserverFrame?.pose).toMatrix4(matrix)
+		entity.changed(traits.Matrix)
+	} else {
+		entity.add(traits.Matrix(tempPose.copy(poseInObserverFrame?.pose).toMatrix4()))
+	}
+
+	hierarchy.setParent(entity, poseInObserverFrame?.referenceFrame)
+
+	if (removable) entity.add(traits.Removable)
+	else entity.remove(traits.Removable)
+
+	return { entity, relationships: metadata?.relationships }
 }
 
 const applyShape = (entity: Entity, { physicalObject, metadata }: Drawing): void => {
@@ -429,6 +483,7 @@ const drawModel = (
 	if (removable) baseTraits.push(traits.Removable)
 	if (metadata?.invisible) baseTraits.push(traits.Invisible)
 	if (metadata?.showAxesHelper) baseTraits.push(traits.ShowAxesHelper)
+	baseTraits.push(traits.ModelSource(modelSourceOf(model)))
 
 	const root = world.spawn(...baseTraits, traits.ReferenceFrame)
 	let i = 1
