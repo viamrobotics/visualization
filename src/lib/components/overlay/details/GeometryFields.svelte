@@ -6,8 +6,11 @@ that differs across the selection shows as a dash, and an edit reports only the 
 -->
 <script lang="ts">
 	import { Tabs } from '@viamrobotics/prime-controls'
+	import { Tooltip } from '@viamrobotics/prime-ui'
 
 	import type { EditableFrameGeometry } from '#lib/defaultFrameGeometry.js'
+
+	import { CYLINDER_UNAVAILABLE_MESSAGE } from '#lib/cylinderServerSupport.js'
 
 	import type { GeometryDimension } from './sharedGeometryDimensions'
 
@@ -22,24 +25,43 @@ that differs across the selection shows as a dash, and an edit reports only the 
 		dimensions: Partial<Record<GeometryDimension, Shared<number>>>
 		/** Whether `None` is offered. An obstacle geometry always has a shape, a frame may have none. */
 		includeNone: boolean
+		/**
+		 * Whether the part's viam-server can run a cylinder. When false the Cylinder tab stays visible
+		 * but disabled, with a tooltip saying why, unless the selection is already a cylinder.
+		 */
+		canCreateCylinder: boolean
 		/** Called when the user picks another type. The caller swaps in that type's defaults. */
 		ontypechange: (type: GeometryType) => void
 		/** Called with the one dimension the user changed. */
 		ondimensionchange: (patch: Partial<Record<GeometryDimension, number>>) => void
 	}
 
-	const { type, dimensions, includeNone, ontypechange, ondimensionchange }: Props = $props()
+	const {
+		type,
+		dimensions,
+		includeNone,
+		canCreateCylinder,
+		ontypechange,
+		ondimensionchange,
+	}: Props = $props()
 
 	const TYPE_LABELS: Record<GeometryType, string> = {
 		none: 'None',
 		box: 'Box',
 		sphere: 'Sphere',
 		capsule: 'Capsule',
+		cylinder: 'Cylinder',
 	}
 
-	const types = $derived<GeometryType[]>(
-		includeNone ? ['none', 'box', 'sphere', 'capsule'] : ['box', 'sphere', 'capsule']
-	)
+	const types = $derived<GeometryType[]>([
+		...(includeNone ? (['none'] as const) : []),
+		'box',
+		'sphere',
+		'capsule',
+		'cylinder',
+	])
+
+	const isCylinderDisabled = $derived(!canCreateCylinder && type !== 'cylinder')
 
 	// The picked tab shows at once, before the caller's write comes back as `type`.
 	let selectedType = $derived(type)
@@ -50,7 +72,7 @@ that differs across the selection shows as a dash, and an edit reports only the 
 		{ key: 'z', label: 'Z' },
 	] as const
 	const SPHERE_FIELDS = [{ key: 'r', label: 'R' }] as const
-	const CAPSULE_FIELDS = [
+	const RADIUS_LENGTH_FIELDS = [
 		{ key: 'r', label: 'R' },
 		{ key: 'l', label: 'L' },
 	] as const
@@ -80,7 +102,19 @@ that differs across the selection shows as a dash, and an edit reports only the 
 	>
 		<Tabs.List aria-label="geometry type">
 			{#each types as option (option)}
-				<Tabs.Trigger value={option}>{TYPE_LABELS[option]}</Tabs.Trigger>
+				{#if option === 'cylinder' && isCylinderDisabled}
+					<Tooltip>
+						<Tooltip.Trigger>
+							<Tabs.Trigger
+								value={option}
+								disabled>{TYPE_LABELS[option]}</Tabs.Trigger
+							>
+						</Tooltip.Trigger>
+						<Tooltip.Content side="top">{CYLINDER_UNAVAILABLE_MESSAGE}</Tooltip.Content>
+					</Tooltip>
+				{:else}
+					<Tabs.Trigger value={option}>{TYPE_LABELS[option]}</Tabs.Trigger>
+				{/if}
 			{/each}
 		</Tabs.List>
 
@@ -108,7 +142,17 @@ that differs across the selection shows as a dash, and an edit reports only the 
 			<Tabs.Content value="capsule">
 				<SharedNumberFields
 					aria-label="capsule dimensions (mm)"
-					fields={CAPSULE_FIELDS}
+					fields={RADIUS_LENGTH_FIELDS}
+					values={{ r: shown('r'), l: shown('l') }}
+					min={0}
+					onchange={(patch) => changeDimension(patch)}
+				/>
+			</Tabs.Content>
+		{:else if type === 'cylinder'}
+			<Tabs.Content value="cylinder">
+				<SharedNumberFields
+					aria-label="cylinder dimensions (mm)"
+					fields={RADIUS_LENGTH_FIELDS}
 					values={{ r: shown('r'), l: shown('l') }}
 					min={0}
 					onchange={(patch) => changeDimension(patch)}

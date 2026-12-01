@@ -1,6 +1,7 @@
 import type {
 	Capsule,
 	PointCloud,
+	Cylinder as RDKCylinder,
 	Geometry as RDKGeometry,
 	Transform as RDKTransform,
 	RectangularPrism,
@@ -13,19 +14,17 @@ import { Pose } from '#lib/math/index.js'
 import type { Frame } from './frame'
 
 /**
- * Radius and tip-to-tip length in mm about the Z axis. `capped` false is an open tube. Absent means
- * solid, as on the SDK's own `Cylinder`, which has no field for it.
+ * The SDK's cylinder plus `capped`. False is an open tube. Absent means solid, the only kind
+ * `common.v1.Cylinder` can carry.
  */
-export interface Cylinder {
-	radiusMm: number
-	lengthMm: number
+export interface Cylinder extends RDKCylinder {
 	capped?: boolean
 }
 
 /**
  * The geometry union the scene works in: the SDK's, widened with a cylinder that can be an open
- * tube. `common.v1.Cylinder` carries no `capped`, so only `deriveKinematicsFrames` builds one, and
- * its transforms never leave this client. Anything that writes to the wire takes `RDKGeometry`.
+ * tube. Only `deriveKinematicsFrames` builds an open one, and its transforms never leave this
+ * client. Anything that writes to the wire takes `RDKGeometry`.
  */
 export type Geometry = Omit<RDKGeometry, 'geometryType'> & {
 	geometryType: RDKGeometry['geometryType'] | { case: 'cylinder'; value: Cylinder }
@@ -75,8 +74,8 @@ const createGeometryFromRdkConfig = (raw: Record<string, unknown>): RDKGeometry 
 			return undefined
 		}
 		default: {
-			// `cylinder`, `point` and `mesh` have no `common.v1.Geometry` case —
-			// rdk's `Cylinder.ToProtobuf` panics rather than pick a stand-in.
+			// `point` has no `common.v1.Geometry` case, and a frame config's `mesh` names a file
+			// this client cannot read.
 			console.warn(`[frame] geometry type "${raw.type as string}" cannot be drawn — skipping it`)
 			return undefined
 		}
@@ -134,6 +133,19 @@ export const createGeometryFromFrame = (frame: Partial<Frame>): RDKGeometry | un
 				new Pose().setFromFrame(geometry)
 			)
 		}
+		case 'cylinder': {
+			// rdk v1.18 still panics encoding an open cylinder, so a machine with one in its
+			// frame config serves no frames to draw it against.
+			if (geometry.capped === false) {
+				console.warn('[frame] an open cylinder cannot be drawn from a frame config — skipping it')
+				return undefined
+			}
+			return createGeometry(
+				{ case: 'cylinder', value: { radiusMm: geometry.r, lengthMm: geometry.l } },
+				'',
+				new Pose().setFromFrame(geometry)
+			)
+		}
 		default: {
 			// The assignment catches a shape added to the union without a case here.
 			// The call handles what the union does not bound: a config is authored
@@ -183,7 +195,7 @@ export const isPointCloud = (
  * Reads a Transform's geometry back into the frame geometry shape: the dimensions of
  * {@link createGeometryFromFrame}'s output, not its offset. The center is dropped because
  * the visualizer never writes a geometry offset. Anything a frame cannot express, which is
- * every case beyond box, sphere and capsule, resolves to undefined.
+ * every case beyond box, sphere, capsule and cylinder, resolves to undefined.
  */
 export const frameGeometryFromTransform = (transform: Transform): Frame['geometry'] => {
 	const geometryType = transform.physicalObject?.geometryType
@@ -196,6 +208,11 @@ export const frameGeometryFromTransform = (transform: Transform): Frame['geometr
 		}
 		case 'capsule': {
 			return { type: 'capsule', ...createCapsule(geometryType.value) }
+		}
+		case 'cylinder': {
+			const { r, l, capped } = createCylinder(geometryType.value)
+			// rdk writes `capped` only to mark an open tube.
+			return capped ? { type: 'cylinder', r, l } : { type: 'cylinder', r, l, capped }
 		}
 		default: {
 			return undefined

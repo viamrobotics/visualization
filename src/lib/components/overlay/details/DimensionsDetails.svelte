@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { type Entity } from 'koota'
 
-	import { traits, useMappedEntitiesTraits } from '#lib/ecs/index.js'
+	import { useMappedEntitiesTraits } from '#lib/ecs/index.js'
+	import { entityShape, SHAPE_TRAITS } from '#lib/entityShape.js'
 
 	import SectionNotice from './SectionNotice.svelte'
 	import { formatSharedNumber, type Shared, sharedNumber, sharedValue } from './sharedValue'
@@ -13,32 +14,7 @@
 
 	const { entities }: Props = $props()
 
-	const geometries = useMappedEntitiesTraits(
-		() => entities,
-		[traits.Box, traits.Sphere, traits.Capsule, traits.Cylinder],
-		(entity) => {
-			const box = entity.get(traits.Box)
-			if (box) return { type: 'box', x: box.x, y: box.y, z: box.z } as const
-
-			const capsule = entity.get(traits.Capsule)
-			if (capsule) return { type: 'capsule', r: capsule.r, l: capsule.l } as const
-
-			const cylinder = entity.get(traits.Cylinder)
-			if (cylinder) {
-				return {
-					type: 'cylinder',
-					r: cylinder.r,
-					l: cylinder.l,
-					isCapped: cylinder.capped,
-				} as const
-			}
-
-			const sphere = entity.get(traits.Sphere)
-			if (sphere) return { type: 'sphere', r: sphere.r } as const
-
-			return undefined
-		}
-	)
+	const geometries = useMappedEntitiesTraits(() => entities, SHAPE_TRAITS, entityShape)
 
 	const geometryType = $derived(sharedValue(geometries.current.map((geometry) => geometry?.type)))
 	const hasAnyGeometry = $derived(geometries.current.some((geometry) => geometry !== undefined))
@@ -54,7 +30,9 @@
 
 	// A mixed capped flag reads as plain `cylinder`, which every one of them is.
 	const isOpenCylinder = $derived(
-		geometries.current.every((geometry) => geometry?.type === 'cylinder' && !geometry.isCapped)
+		geometries.current.every(
+			(geometry) => geometry?.type === 'cylinder' && geometry.capped === false
+		)
 	)
 </script>
 

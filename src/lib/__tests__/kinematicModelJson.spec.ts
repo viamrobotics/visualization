@@ -55,6 +55,30 @@ describe('kinematicModelToJson', () => {
 		])
 	})
 
+	it('writes a cylinder with no capped field, as rdk writes a solid one', () => {
+		const model = new commonApi.KinematicModel({
+			name: 'gripper',
+			links: [
+				new commonApi.KinematicLink({
+					id: 'finger',
+					collision: [
+						new commonApi.Geometry({
+							label: 'finger-cylinder',
+							geometryType: { case: 'cylinder', value: { radiusMm: 8, lengthMm: 40 } },
+						}),
+					],
+				}),
+			],
+		})
+
+		expect(kinematicModelToJson(model).links?.[0]?.geometry).toEqual({
+			Label: 'finger-cylinder',
+			type: 'cylinder',
+			r: 8,
+			l: 40,
+		})
+	})
+
 	it('writes euler angles in radians, as rdk marshals them', () => {
 		const model = new commonApi.KinematicModel({
 			links: [

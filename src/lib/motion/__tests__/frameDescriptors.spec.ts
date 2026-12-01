@@ -572,6 +572,53 @@ describe('buildFrameDescriptors', () => {
 		expect(buildFrameDescriptors(p)).toHaveLength(0)
 	})
 
+	const cylinderPlan = (capped?: boolean) =>
+		plan(
+			{
+				'gripper:finger': {
+					frame_type: 'named',
+					frame: {
+						inner_frame: {
+							frame_type: 'static',
+							frame: {
+								translation: { X: 0, Y: 0, Z: 0 },
+								orientation: { type: 'quaternion', value: { W: 1, X: 0, Y: 0, Z: 0 } },
+								geometry: {
+									type: 'cylinder',
+									r: 8,
+									l: 40,
+									...(capped === undefined ? {} : { capped }),
+									Label: 'finger',
+								},
+							},
+						},
+					},
+				},
+			},
+			{ 'gripper:finger': 'world' }
+		)
+
+	it('parses a solid cylinder from a static frame', () => {
+		const [descriptor] = buildFrameDescriptors(cylinderPlan())
+		const geometryType =
+			descriptor?.kind === 'static' ? descriptor.geometry?.geometryType : undefined
+
+		expect(geometryType?.case).toBe('cylinder')
+		if (geometryType?.case === 'cylinder') {
+			expect(geometryType.value.radiusMm).toBe(8)
+			expect(geometryType.value.lengthMm).toBe(40)
+		}
+	})
+
+	it('skips an open cylinder rather than draw it solid', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+		const [descriptor] = buildFrameDescriptors(cylinderPlan(false))
+
+		expect(descriptor?.kind === 'static' && descriptor.geometry).toBeNull()
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('open cylinders'))
+	})
+
 	it('parses capsule geometry from a static frame', () => {
 		const p = plan(
 			{

@@ -1,23 +1,16 @@
 import type { Entity } from 'koota'
 
 import { hierarchy, traits } from '#lib/ecs/index.js'
+import { entityShape } from '#lib/entityShape.js'
 
 import { composeDisplayedPose } from './composeDisplayedPose'
 
 const geometryOf = (entity: Entity) => {
-	const box = entity.get(traits.Box)
-	if (box) return { type: 'box', value: box }
+	const shape = entityShape(entity)
+	if (!shape) return { type: 'none', value: undefined }
 
-	const sphere = entity.get(traits.Sphere)
-	if (sphere) return { type: 'sphere', value: sphere }
-
-	const capsule = entity.get(traits.Capsule)
-	if (capsule) return { type: 'capsule', value: capsule }
-
-	const cylinder = entity.get(traits.Cylinder)
-	if (cylinder) return { type: 'cylinder', value: cylinder }
-
-	return { type: 'none', value: undefined }
+	const { type, ...value } = shape
+	return { type, value }
 }
 
 const detailsOf = (entity: Entity) => {

@@ -92,3 +92,24 @@ describe('scaledGeometry', () => {
 		})
 	})
 })
+
+describe('cylinders under the scale gizmo', () => {
+	const openCylinder = { type: 'cylinder', r: 10, l: 50, capped: false } as const
+
+	it('get a radius and a length handle, as a capsule does', () => {
+		expect(scaleHandles([{ geometry: openCylinder, orientation: UNTURNED }], UNTURNED)).toEqual({
+			showY: true,
+			showZ: false,
+			isUniform: false,
+		})
+	})
+
+	it('scale radius by x and length by y, and stay open', () => {
+		expect(scaledGeometry(openCylinder, new Vector3(2, 3, 1), false)).toEqual({
+			type: 'cylinder',
+			r: 20,
+			l: 150,
+			capped: false,
+		})
+	})
+})

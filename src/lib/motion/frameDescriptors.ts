@@ -10,6 +10,7 @@ import { UuidTool } from 'uuid-tool'
 
 import {
 	Capsule,
+	Cylinder,
 	Geometry,
 	Mesh,
 	RectangularPrism,
@@ -235,6 +236,19 @@ export const parseGeometry = (
 				geometryType: {
 					case: 'capsule',
 					value: new Capsule({ radiusMm: (g.r as number) ?? 0, lengthMm: (g.l as number) ?? 0 }),
+				},
+				label,
+			})
+		}
+
+		// `common.v1.Cylinder` is solid. Drawing an open tube as one would misplace its collision volume.
+		case 'cylinder': {
+			if (g.capped === false) return skip('open cylinders have no solid stand-in')
+			return new Geometry({
+				center,
+				geometryType: {
+					case: 'cylinder',
+					value: new Cylinder({ radiusMm: (g.r as number) ?? 0, lengthMm: (g.l as number) ?? 0 }),
 				},
 				label,
 			})

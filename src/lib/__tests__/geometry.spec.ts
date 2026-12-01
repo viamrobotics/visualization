@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { Frame } from '#lib/frame.js'
 
-import { createGeometryFromFrame } from '#lib/geometry.js'
+import {
+	createGeometryFromFrame,
+	frameGeometryFromTransform,
+	type Transform,
+} from '#lib/geometry.js'
 
 /**
  * Every geometry below is one rdk accepts, so none may throw and each resolves
@@ -25,7 +29,8 @@ const shapeOf = (geometry: unknown) => {
 				z: type.value.dimsMm?.z,
 			}
 		}
-		case 'capsule': {
+		case 'capsule':
+		case 'cylinder': {
 			return { case: type.case, r: type.value.radiusMm, l: type.value.lengthMm }
 		}
 		case 'sphere': {
@@ -101,6 +106,10 @@ describe('createGeometryFromFrame', () => {
 				{ type: 'capsule', r: 5, l: 60 },
 				{ case: 'capsule', r: 5, l: 60 },
 			],
+			[
+				{ type: 'cylinder', r: 10, l: 100 },
+				{ case: 'cylinder', r: 10, l: 100 },
+			],
 		])('reads %j', (geometry, expected) => {
 			expect(shapeOf(geometry)).toEqual(expected)
 		})
@@ -162,7 +171,6 @@ describe('createGeometryFromFrame', () => {
 	/** Dropping these is the intent; the warning is what keeps it from being silent. */
 	describe('shapes the SDK union cannot carry', () => {
 		it.each([
-			['cylinder', { type: 'cylinder', r: 10, l: 100 }],
 			['point', { type: 'point' }],
 			['mesh', { type: 'mesh', mesh_data: 'AAAA', mesh_content_type: 'ply' }],
 		])('skips a %s and says so', (type, geometry) => {
@@ -170,6 +178,37 @@ describe('createGeometryFromFrame', () => {
 
 			expect(createGeometryFromFrame(asFrame(geometry))).toBeUndefined()
 			expect(warn).toHaveBeenCalledWith(expect.stringContaining(`"${type}"`))
+		})
+
+		it('skips an open cylinder and says so', () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+			expect(shapeOf({ type: 'cylinder', r: 10, l: 100, capped: false })).toBeUndefined()
+			expect(warn).toHaveBeenCalledWith(expect.stringContaining('open cylinder'))
+		})
+	})
+})
+
+describe('frameGeometryFromTransform', () => {
+	const withCylinder = (capped?: boolean): Transform => ({
+		referenceFrame: 'part',
+		uuid: new Uint8Array(),
+		physicalObject: {
+			label: '',
+			geometryType: { case: 'cylinder', value: { radiusMm: 10, lengthMm: 100, capped } },
+		},
+	})
+
+	it('omits capped for a solid cylinder, as rdk does', () => {
+		expect(frameGeometryFromTransform(withCylinder())).toEqual({ type: 'cylinder', r: 10, l: 100 })
+	})
+
+	it('keeps capped false for an open tube', () => {
+		expect(frameGeometryFromTransform(withCylinder(false))).toEqual({
+			type: 'cylinder',
+			r: 10,
+			l: 100,
+			capped: false,
 		})
 	})
 })

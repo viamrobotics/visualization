@@ -14,6 +14,7 @@
 	import EntityLink from '#lib/components/overlay/EntityLink.svelte'
 	import { defaultFrameGeometry } from '#lib/defaultFrameGeometry.js'
 	import { relations, selectOnly, traits, useTarget, useTrait, useWorld } from '#lib/ecs/index.js'
+	import { useCanCreateCylinder } from '#lib/hooks/useCanCreateCylinder.svelte.js'
 	import { type PartComponent, usePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 	import { internalFrameName } from '#lib/kinematicsFrames.js'
 	import { Pose, type PosePatch } from '#lib/math/index.js'
@@ -45,6 +46,8 @@
 	}
 
 	const { entity, component, index }: Props = $props()
+
+	const canCreateCylinder = useCanCreateCylinder()
 
 	const world = useWorld()
 	const partConfig = usePartConfig()
@@ -185,6 +188,7 @@
 		type={shape.type}
 		dimensions={sharedGeometryDimensions([shape as Partial<Record<GeometryDimension, number>>])}
 		includeNone={false}
+		canCreateCylinder={canCreateCylinder.current}
 		ontypechange={(type) => {
 			if (type !== 'none') commit(defaultFrameGeometry(type) as ObstacleShape, 'shape')
 		}}

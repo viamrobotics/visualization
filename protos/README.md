@@ -25,7 +25,7 @@ The protos use separate buf templates for different languages:
 
 ### Generate Code
 
-**Generate both Go and TypeScript** (vendor, lint, format, then generate):
+**Generate both Go and TypeScript** (update dependencies, format, lint, then generate):
 
 ```bash
 pnpm proto
@@ -39,8 +39,8 @@ pnpm proto:gen-ts       # Generate TypeScript only
 pnpm proto:lint         # Lint proto files
 pnpm proto:format       # Format proto files
 pnpm proto:format-check # Check proto formatting (no writes)
-pnpm proto:clean        # Remove generated TypeScript + vendored deps
-pnpm proto:vendor       # Vendor dependencies
+pnpm proto:clean        # Remove generated TypeScript
+pnpm proto:dep-update   # Move buf.lock to the latest dependency versions
 ```
 
 ## Dependencies
@@ -50,30 +50,16 @@ The Draw API depends on:
 - **`buf.build/viamrobotics/api`**: Provides common Viam types
 - **`buf.build/googleapis/googleapis`**: Provides standard Google types
 
-### Vendored Dependencies
+### Pinned Dependencies
 
-To ensure consistent builds and enable offline development, external protobuf dependencies are vendored (copied locally) to `protos/vendor/`.
+`buf.lock` pins each dependency to a registry commit. `buf generate` resolves imports through that pin, and `include_imports` generates code for the imported Viam types, so the lock alone decides which Viam API the generated code sees. Buf caches fetched modules, so generation works offline once they are cached.
 
-### Managing Vendored Dependencies
-
-**Update vendored dependencies:**
+**Update to a newer Viam API:**
 
 ```bash
-pnpm proto:vendor
+pnpm proto:dep-update
 ```
 
-This command:
+Commit the changed `buf.lock`. CI caches generated code by `buf.lock`, so code that needs a newer API type fails in CI until the lock moves. `pnpm proto` runs this update first.
 
-1. Exports the latest version of `buf.build/viamrobotics/api` to `protos/vendor/`
-2. Preserves the directory structure for proper imports
-3. Overwrites any existing vendored files
-
-**When to re-vendor:**
-
-- When updating to a new version of Viam's API
-- When vendored files are missing or corrupted
-- When setting up a new development environment
-
-> **Note**: `proto:gen-go` and `proto:gen-ts` depend on `proto:vendor` (via wireit), so vendoring runs automatically before code generation when needed.
-
-The buf configuration (`buf.yaml`) handles path resolution for both local and vendored protos.
+`protos/vendor/` is no longer created. `buf.yaml` still excludes it, so a copy left over from the old vendoring step cannot collide with the pinned dependency. Delete it with `rm -rf protos/vendor`.

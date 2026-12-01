@@ -15,6 +15,8 @@ import { Aside } from '@astrojs/starlight/components'
 
 While build mode is active the live frame and pose queries are paused, so staged edits aren't overwritten by the machine.
 
+A frame or obstacle geometry can be a box, sphere, capsule, or cylinder. A new cylinder needs viam-server v1.18 or newer, since older servers accept one in the config and then fail to serve it. On an older server the **Cylinder** tab is disabled, and hovering it says why. A cylinder already in the config can always be resized.
+
 ## Usage
 
 ```svelte

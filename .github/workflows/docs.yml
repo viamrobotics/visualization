@@ -57,8 +57,7 @@ jobs:
       - name: Install root deps
         run: pnpm install
 
-      # proto:gen-ts depends on proto:vendor, so vendoring runs (and is cached)
-      # automatically. deploy-docs restores that vendor cache for proto:gen-go.
+      # Dependencies resolve through buf.lock, and wireit caches the output by it.
       - name: Generate protobufs
         run: pnpm proto:gen-ts
 
@@ -123,8 +122,6 @@ jobs:
       - name: Install root deps
         run: pnpm install
 
-      # proto:gen-go depends on proto:vendor; the vendor output is restored from
-      # the cache primed by build-app (this job `needs: build-app`).
       - name: Generate Go protobufs
         run: pnpm proto:gen-go
 

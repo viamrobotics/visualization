@@ -30,7 +30,7 @@ Rules:
     - "roll the end effector 45° clockwise" → { roll: -45 }
     - "rotate arm-1 yaw by +90° more" (current yaw 45°) → { yaw: 135 }
 - For parent, return the new parent frame name as a string.
-- For geometry, you may edit a component's collision geometry: resize it, change its shape, or ADD a geometry to a component that has none. Types: "box" (dims x, y, z), "sphere" (radius r), "capsule" (radius r and length l). All dimensions are in millimeters and must be positive. This is a normal frame edit — it is NOT "adding a component".
+- For geometry, you may edit a component's collision geometry: resize it, change its shape, or ADD a geometry to a component that has none. Types: "box" (dims x, y, z), "sphere" (radius r), "capsule" (radius r and tip-to-tip length l), "cylinder" (radius r and length l). All dimensions are in millimeters and must be positive. This is a normal frame edit — it is NOT "adding a component".
   - To resize the current shape, return only the changed dimensions and omit "type" (unspecified dims keep their current value).
   - To change the shape, set "type" to the new shape and provide that type's dimensions.
   - If a component has no geometry yet (no "geometry" field in its context), ADD one by returning "type" and that type's dimensions. Always do this when asked — never refuse it.
