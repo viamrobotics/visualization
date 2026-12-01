@@ -1,4 +1,4 @@
-import { createWorld, type World } from 'koota'
+import { createWorld, type Entity, type World } from 'koota'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { hierarchy, relations } from '#lib/ecs/index.js'
@@ -26,7 +26,14 @@ import { createChunkLoader, type EntityChunk } from '#lib/chunking.js'
 import { traits } from '#lib/ecs/index.js'
 import { Pose } from '#lib/math/index.js'
 
-import { drawDrawing, drawTransform, updateDrawing, updateMetadata, updateTransform } from '../draw'
+import {
+	drawDrawing,
+	drawTransform,
+	updateDrawing,
+	updateMetadata,
+	updateModel,
+	updateTransform,
+} from '../draw'
 
 /** Packs a flat list of float32 pose components into the proto's little-endian byte layout. */
 const packPoses = (...values: number[]): Uint8Array<ArrayBuffer> => {
@@ -860,5 +867,240 @@ describe('createChunkLoader', () => {
 			expect(seenSignal?.aborted).toBe(true)
 			expect(entity.has(traits.ChunkProgress)).toBe(false)
 		})
+	})
+})
+
+const HALF_OPACITY = new Uint8Array([128])
+
+describe('updateModel', () => {
+	let world: World
+	afterEach(() => world?.destroy())
+
+	const modelDrawing = (url: string, pose: Pose, parent = 'world', metadata?: Metadata) =>
+		new Drawing({
+			referenceFrame: 'streamed-model',
+			poseInObserverFrame: { referenceFrame: parent, pose },
+			physicalObject: new Shape({
+				geometryType: {
+					case: 'model',
+					value: new Model({
+						assets: [new ModelAsset({ content: { case: 'url', value: url } })],
+					}),
+				},
+			}),
+			metadata,
+		})
+
+	it('moves the root and keeps the loaded asset when only the pose changes', () => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			modelDrawing('https://example.com/link.glb', new Pose()),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(root))
+
+		const { entity: updated } = updateModel(
+			world,
+			root,
+			modelDrawing('https://example.com/link.glb', new Pose(100, 200, 300), 'arm'),
+			traits.SnapshotAPI
+		)
+
+		expect(updated).toBe(root)
+		expect(world.has(asset)).toBe(true)
+		expect([...world.query(relations.ChildOf(root))]).toStrictEqual([asset])
+		expect(updated.get(traits.Matrix)?.elements[12]).toBeCloseTo(0.1)
+		expect(hierarchy.getParentName(updated)).toBe('arm')
+	})
+
+	it('applies visibility and opacity in place, keeping the loaded asset', () => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			modelDrawing('https://example.com/link.glb', new Pose()),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(root))
+
+		updateModel(
+			world,
+			root,
+			modelDrawing(
+				'https://example.com/link.glb',
+				new Pose(),
+				'world',
+				new Metadata({ invisible: true, opacities: HALF_OPACITY })
+			),
+			traits.SnapshotAPI
+		)
+
+		expect(world.has(asset)).toBe(true)
+		expect(root.has(traits.Invisible)).toBe(true)
+		expect(asset.has(traits.Invisible)).toBe(true)
+		expect(asset.get(traits.Opacity)).toBeCloseTo(128 / 255)
+	})
+
+	it('respawns when the assets change', () => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			modelDrawing('https://example.com/link.glb', new Pose()),
+			traits.SnapshotAPI
+		)
+
+		const { entity: updated } = updateModel(
+			world,
+			root,
+			modelDrawing('https://example.com/other.glb', new Pose()),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(updated))
+
+		expect(world.has(root)).toBe(false)
+		expect(asset.get(traits.GLTF)?.source).toStrictEqual({ url: 'https://example.com/other.glb' })
+	})
+
+	const LINK_URL = 'https://example.com/link.glb'
+
+	const urlAsset = (url: string) => new ModelAsset({ content: { case: 'url', value: url } })
+
+	const glbAsset = (...bytes: number[]) =>
+		new ModelAsset({ content: { case: 'data', value: new Uint8Array(bytes) } })
+
+	const drawingOf = (model: Model, referenceFrame = 'streamed-model', metadata?: Metadata) =>
+		new Drawing({
+			referenceFrame,
+			poseInObserverFrame: { referenceFrame: 'world', pose: new Pose() },
+			physicalObject: new Shape({ geometryType: { case: 'model', value: model } }),
+			metadata,
+		})
+
+	it.each([
+		{
+			change: 'scale',
+			next: drawingOf(new Model({ assets: [urlAsset(LINK_URL)], scale: { x: 2, y: 2, z: 2 } })),
+			read: (asset: Entity) => asset.get(traits.Matrix)?.elements[0],
+			expected: 2,
+		},
+		{
+			change: 'animation name',
+			next: drawingOf(new Model({ assets: [urlAsset(LINK_URL)], animationName: 'wave' })),
+			read: (asset: Entity) => asset.get(traits.GLTF)?.animationName,
+			expected: 'wave',
+		},
+		{
+			change: 'reference frame',
+			next: drawingOf(new Model({ assets: [urlAsset(LINK_URL)] }), 'renamed-model'),
+			read: (asset: Entity) => asset.get(traits.Name),
+			expected: 'renamed-model model 1',
+		},
+	])('respawns the asset when the $change changes', ({ next, read, expected }) => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			drawingOf(new Model({ assets: [urlAsset(LINK_URL)] })),
+			traits.SnapshotAPI
+		)
+
+		const { entity: updated } = updateModel(world, root, next, traits.SnapshotAPI)
+		const [asset] = world.query(relations.ChildOf(updated))
+
+		expect(read(asset)).toBe(expected)
+	})
+
+	it('keeps the loaded asset when an inline GLB arrives again with equal bytes', () => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			drawingOf(new Model({ assets: [glbAsset(1, 2, 3)] })),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(root))
+
+		const { entity: updated } = updateModel(
+			world,
+			root,
+			drawingOf(new Model({ assets: [glbAsset(1, 2, 3)] })),
+			traits.SnapshotAPI
+		)
+
+		expect([...world.query(relations.ChildOf(updated))]).toStrictEqual([asset])
+	})
+
+	it('respawns the asset when the inline GLB bytes change', () => {
+		world = createWorld()
+		const { entity: root } = drawDrawing(
+			world,
+			drawingOf(new Model({ assets: [glbAsset(1, 2, 3)] })),
+			traits.SnapshotAPI
+		)
+
+		const { entity: updated } = updateModel(
+			world,
+			root,
+			drawingOf(new Model({ assets: [glbAsset(1, 2, 4)] })),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(updated))
+
+		expect(asset.get(traits.GLTF)?.source).toStrictEqual({ glb: new Uint8Array([1, 2, 4]) })
+	})
+
+	it.each([
+		{ flag: 'invisible' as const, trait: traits.Invisible },
+		{ flag: 'showAxesHelper' as const, trait: traits.ShowAxesHelper },
+	])('clears $flag on the root and the asset in place', ({ flag, trait }) => {
+		world = createWorld()
+		const model = () => new Model({ assets: [urlAsset(LINK_URL)] })
+		const { entity: root } = drawDrawing(
+			world,
+			drawingOf(model(), 'streamed-model', new Metadata({ [flag]: true })),
+			traits.SnapshotAPI
+		)
+		const [asset] = world.query(relations.ChildOf(root))
+
+		updateModel(world, root, drawingOf(model()), traits.SnapshotAPI)
+
+		expect({ root: root.has(trait), asset: asset.has(trait) }).toStrictEqual({
+			root: false,
+			asset: false,
+		})
+	})
+
+	it('drops Removable in place when the update is not removable', () => {
+		world = createWorld()
+		const model = () => new Model({ assets: [urlAsset(LINK_URL)] })
+		const { entity: root } = drawDrawing(world, drawingOf(model()), traits.SnapshotAPI)
+
+		updateModel(world, root, drawingOf(model()), traits.SnapshotAPI, { removable: false })
+
+		expect(
+			{ isAlive: world.has(root), isRemovable: root.has(traits.Removable) },
+			'the root survives and loses Removable'
+		).toStrictEqual({ isAlive: true, isRemovable: false })
+	})
+
+	it('leaves other entities parented to the model frame untouched', () => {
+		world = createWorld()
+		const model = () => new Model({ assets: [urlAsset(LINK_URL)] })
+		const { entity: root } = drawDrawing(world, drawingOf(model()), traits.SnapshotAPI)
+		const gripper = world.spawn(traits.Name('gripper'), relations.ChildOf(root), traits.Opacity(1))
+
+		updateModel(
+			world,
+			root,
+			drawingOf(
+				model(),
+				'streamed-model',
+				new Metadata({ invisible: true, opacities: HALF_OPACITY })
+			),
+			traits.SnapshotAPI
+		)
+
+		expect({
+			isInvisible: gripper.has(traits.Invisible),
+			opacity: gripper.get(traits.Opacity),
+		}).toStrictEqual({ isInvisible: false, opacity: 1 })
 	})
 })

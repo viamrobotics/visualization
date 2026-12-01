@@ -3,6 +3,7 @@ import type { GLTF as ThreeGltf } from 'three/examples/jsm/loaders/GLTFLoader.js
 import { type Entity, type Trait, trait } from 'koota'
 import { Group, Matrix4, BufferGeometry as ThreeBufferGeometry } from 'three'
 
+import type { Model as ModelMessage } from '#lib/buf/draw/v1/drawing_pb.js'
 import type { Intrinsics } from '#lib/cameraIntrinsics.js'
 import type { RawKinematicsModel } from '#lib/kinematicsTransform.js'
 
@@ -221,6 +222,12 @@ export const GLTF = trait(() => ({
 	source: { url: '' } as { url: string } | { gltf: ThreeGltf } | { glb: Uint8Array },
 	animationName: '',
 }))
+
+/**
+ * The model a model drawing's root spawned its asset children from. An update carrying an equal
+ * model keeps those children, so the loaded assets survive a drawing that streams new poses.
+ */
+export const ModelSource = trait((): ModelMessage | undefined => undefined)
 
 export const FramesAPI = trait(() => true)
 

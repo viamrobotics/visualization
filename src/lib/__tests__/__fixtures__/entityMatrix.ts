@@ -39,7 +39,7 @@ export interface EntityTypeDescriptor {
 	 * per-entity `Object3D`, which decides the assertion backend downstream.
 	 */
 	renderer: 'instanced' | 'per-entity'
-	/** Models cannot update in place; `updateModel` destroys and respawns. */
+	/** Models update through `updateModel`, which moves in place only when nothing else changed. */
 	updateVia?: 'model'
 	traits: SharedTrait[]
 	/** Cases that only exist for this type, e.g. line width. */

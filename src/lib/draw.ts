@@ -284,9 +284,54 @@ export const updateModel = (
 	api: Trait,
 	{ removable = true }: DrawOptions = {}
 ): DrawingResult => {
+	if (world.has(entity) && isModel(drawing) && keepsLoadedAssets(entity, drawing)) {
+		return updateModelInPlace(world, entity, drawing, { removable })
+	}
+
 	if (world.has(entity)) hierarchy.destroyEntityTree(world, entity)
 
 	return drawDrawing(world, drawing, api, { removable })
+}
+
+/** Whether the root's asset children are the ones `drawing` would spawn. Their names derive from the root's. */
+const keepsLoadedAssets = (
+	entity: Entity,
+	{ referenceFrame, physicalObject }: ModelDrawing
+): boolean =>
+	entity.get(traits.Name) === referenceFrame &&
+	entity.get(traits.ModelSource)?.equals(physicalObject.geometryType.value) === true
+
+const setTraitPresence = (entity: Entity, trait: Trait, isPresent: boolean): void => {
+	if (isPresent) entity.add(trait)
+	else entity.remove(trait)
+}
+
+const updateModelInPlace = (
+	world: World,
+	root: Entity,
+	{ poseInObserverFrame, metadata }: ModelDrawing,
+	{ removable }: Required<DrawOptions>
+): DrawingResult => {
+	const matrix = root.get(traits.Matrix)
+	if (matrix) {
+		tempPose.copy(poseInObserverFrame?.pose).toMatrix4(matrix)
+		root.changed(traits.Matrix)
+	} else {
+		root.add(traits.Matrix(tempPose.copy(poseInObserverFrame?.pose).toMatrix4()))
+	}
+
+	hierarchy.setParent(root, poseInObserverFrame?.referenceFrame)
+	setTraitPresence(root, traits.Removable, removable)
+
+	const assets = world.query(relations.ChildOf(root), traits.GLTF)
+	for (const entity of [root, ...assets]) {
+		setTraitPresence(entity, traits.Invisible, Boolean(metadata?.invisible))
+		setTraitPresence(entity, traits.ShowAxesHelper, Boolean(metadata?.showAxesHelper))
+	}
+	const opacity = asOpacity(metadata?.opacities, DEFAULT_OPACITY)
+	for (const asset of assets) setOrAddTrait(asset, traits.Opacity, opacity)
+
+	return { entity: root, relationships: metadata?.relationships }
 }
 
 const applyShape = (entity: Entity, { physicalObject, metadata }: Drawing): void => {
@@ -429,6 +474,7 @@ const drawModel = (
 	if (removable) baseTraits.push(traits.Removable)
 	if (metadata?.invisible) baseTraits.push(traits.Invisible)
 	if (metadata?.showAxesHelper) baseTraits.push(traits.ShowAxesHelper)
+	baseTraits.push(traits.ModelSource(physicalObject.geometryType.value))
 
 	const root = world.spawn(...baseTraits, traits.ReferenceFrame)
 	let i = 1
