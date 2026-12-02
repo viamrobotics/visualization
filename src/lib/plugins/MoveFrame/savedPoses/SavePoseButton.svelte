@@ -7,10 +7,11 @@ adds the vmodutils module when the machine has nothing to load that model from.
 <script lang="ts">
 	import { mdiContentSaveOutline } from '@mdi/js'
 	import { TextField } from '@viamrobotics/prime-controls'
-	import { Banner, Dialog, Icon, useToast } from '@viamrobotics/prime-ui'
+	import { Dialog, Icon, useToast } from '@viamrobotics/prime-ui'
 	import { useResourceStatuses, useRobotClient } from '@viamrobotics/svelte-sdk'
 	import { untrack } from 'svelte'
 
+	import CompactBanner from '#lib/components/overlay/CompactBanner.svelte'
 	import { selectOnly, traits, useWorld } from '#lib/ecs/index.js'
 	import { useArmClient } from '#lib/hooks/useArmClient.svelte.js'
 	import { useFragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
@@ -192,12 +193,12 @@ adds the vmodutils module when the machine has nothing to load that model from.
 		<Dialog.Title>Save current pose</Dialog.Title>
 
 		{#if hasStagedMove}
-			<Banner variant="warning">
-				<Banner.Title>A move is staged</Banner.Title>
-				<Banner.Description>
-					This saves where "{arm}" is now, not the target shown by the ghost.
-				</Banner.Description>
-			</Banner>
+			<CompactBanner
+				variant="warning"
+				title="A move is staged"
+			>
+				This saves where "{arm}" is now, not the target shown by the ghost.
+			</CompactBanner>
 		{/if}
 
 		<div>

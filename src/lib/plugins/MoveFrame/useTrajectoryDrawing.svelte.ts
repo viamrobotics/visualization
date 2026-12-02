@@ -5,6 +5,7 @@ import type { TrajectoryStep } from '#lib/motion/jointPose.js'
 import type { TrajectoryPlayer } from '#lib/motion/trajectoryPlayer.svelte.js'
 
 import { traits, useWorld } from '#lib/ecs/index.js'
+import { usePersistedStates } from '#lib/hooks/usePersistedStates.svelte.js'
 import { buildFrameDescriptors } from '#lib/motion/frameDescriptors.js'
 import { frameSystemToPlanFrames } from '#lib/motion/frameSystemToPlanFrames.js'
 import {
@@ -21,6 +22,8 @@ import {
 	type PreviewGhosts,
 	spawnPreviewGhosts,
 } from './previewGhosts'
+
+const PREVIEW_DETAIL_KEY = 'move-preview-detail'
 
 /**
  * What one frame of playback represents: `waypoints` gives each configuration the planner returned
@@ -97,7 +100,8 @@ export const useTrajectoryDrawing = ({
 	// What the scrubber walks. Only `trajectory` is the plan as given.
 	let playbackFrames = $state.raw<TrajectoryStep[]>([])
 	let waypointIndices = $state.raw<number[]>([])
-	let detail = $state<PreviewDetail>('waypoints')
+	// Remembered across panels and reloads, since which framing reads best is a personal preference.
+	const detail = usePersistedStates()<PreviewDetail>(PREVIEW_DETAIL_KEY, 'waypoints')
 
 	// Outside `$state`: koota entities and Three.js matrices want no deep proxy. `const` because
 	// `spawnPreviewGhosts` fills it in place, keeping it the only handle teardown has.
@@ -128,7 +132,7 @@ export const useTrajectoryDrawing = ({
 	/** Rebuild the played frames for the current detail. The plan itself is untouched. */
 	const applyDetail = (planned: TrajectoryStep[]) => {
 		const built =
-			detail === 'waypoints'
+			detail.current === 'waypoints'
 				? waypointFrames(planned)
 				: interpolatedFrames(planned, { motions: jointMotions })
 		playbackFrames = built.steps
@@ -140,6 +144,12 @@ export const useTrajectoryDrawing = ({
 		onStep: renderStep,
 		intervalMs: () => frameIntervalMs,
 	})
+
+	/**
+	 * Park on the last frame, where the arm ends up. The plan replaces the IK ghost at the target,
+	 * so starting anywhere else reads as the arm snapping back to where it began.
+	 */
+	const showFinalStep = () => player.seek(playbackFrames.length - 1)
 
 	const clear = () => {
 		clearPreviewGhosts(ghosts)
@@ -183,6 +193,7 @@ export const useTrajectoryDrawing = ({
 
 		trajectory = planned
 		applyDetail(planned)
+		showFinalStep()
 		return undefined
 	}
 
@@ -200,15 +211,14 @@ export const useTrajectoryDrawing = ({
 			return waypointIndices
 		},
 		get detail() {
-			return detail
+			return detail.current
 		},
 		set detail(next: PreviewDetail) {
-			if (next === detail) return
-			detail = next
+			if (next === detail.current) return
+			detail.current = next
 			if (trajectory.length === 0) return
 			applyDetail(trajectory)
-			player.reset()
-			renderStep(0)
+			showFinalStep()
 		},
 		player,
 		draw,

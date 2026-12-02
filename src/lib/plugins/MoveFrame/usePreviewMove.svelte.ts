@@ -35,8 +35,8 @@ export interface PreviewMoveOptions {
 	 */
 	moveOptions: () => MoveOptions
 	/**
-	 * Every input the plan was computed from, not just the goal: world state, constraints, service.
-	 * A change to any discards the plan rather than leaving a stale answer on screen.
+	 * The goal the plan was computed for. A change discards the plan rather than leaving a stale
+	 * answer on screen. The other plan inputs belong to `usePlanOnSettle`'s `replanOn`.
 	 */
 	invalidateOn: () => unknown
 }
@@ -58,9 +58,9 @@ export interface PreviewMove {
 	/** Which played frames are planned waypoints, for marking them on a scrubber. */
 	readonly waypointIndices: number[]
 	/**
-	 * Setting this rebuilds the played frames for the new framing and restarts playback at frame 0,
-	 * because a frame index does not carry across the two framings. Setting the current value is a
-	 * no-op.
+	 * Setting this rebuilds the played frames for the new framing and parks playback on the final
+	 * step, because a frame index does not carry across the two framings. Setting the current value
+	 * is a no-op.
 	 */
 	detail: PreviewDetail
 	readonly player: TrajectoryPlayer
@@ -93,6 +93,7 @@ export const usePreviewMove = ({
 	 */
 	let generation = 0
 	let inFlight: AbortController | undefined
+	let isDestroyed = false
 
 	/**
 	 * Drop everything a preview owns. The three callers (`clear`, `settle`, and the top of
@@ -127,6 +128,8 @@ export const usePreviewMove = ({
 		const motion = client()
 		const serviceName = service()
 		const goal = destination()
+		// A release fired while the panel unmounts must not plan, or its twins outlive their owner.
+		if (isDestroyed) return
 		// Leaves `status` where it was rather than routing through `fail()`: nothing failed, the caller
 		// is missing a client, a service or a goal, and is relied on to gate the action on all three.
 		if (!motion || !serviceName || !goal) return
@@ -196,6 +199,7 @@ export const usePreviewMove = ({
 	// `$effect` cleanup rather than `onDestroy`: it is the same teardown, and it does not need a
 	// component around it, which is what lets a spec drive this hook.
 	$effect(() => () => {
+		isDestroyed = true
 		generation += 1
 		inFlight?.abort()
 	})

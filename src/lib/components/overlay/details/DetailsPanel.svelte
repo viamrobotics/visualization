@@ -65,7 +65,7 @@
 just the inputs) raises it via `focus-within:z-5`. -->
 		<div
 			id="details-panel"
-			class="border-medium absolute top-10 right-0 z-4 m-2 w-76 border text-xs focus-within:z-5"
+			class="border-medium absolute top-10 right-0 z-4 m-2 flex max-h-[calc(100%-3.5rem)] w-76 flex-col border text-xs focus-within:z-5"
 			role="region"
 			aria-label="Details panel"
 			tabindex="-1"
@@ -78,7 +78,7 @@ just the inputs) raises it via `focus-within:z-5`. -->
 			{...rest}
 		>
 			<div
-				class="bg-extralight flex cursor-move items-center justify-between gap-2 p-2"
+				class="bg-extralight flex shrink-0 cursor-move items-center justify-between gap-2 p-2"
 				bind:this={dragElement}
 			>
 				<div class="flex w-[90%] items-center gap-1">
@@ -137,9 +137,12 @@ just the inputs) raises it via `focus-within:z-5`. -->
 				{/if}
 			</div>
 
-			<div class="border-medium border-b"></div>
+			<div class="border-medium shrink-0 border-b"></div>
 
-			{@render children()}
+			<!-- Capped by the panel's `max-h`, so a long body, such as many collisions, scrolls under the header. -->
+			<div class="min-h-0 overflow-y-auto">
+				{@render children()}
+			</div>
 		</div>
 	</DomPortal>
 {/if}

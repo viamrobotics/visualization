@@ -7,9 +7,9 @@ import type { TrajectoryStep } from '#lib/motion/jointPose.js'
 import { traits } from '#lib/ecs/index.js'
 import { descriptorGeometryTraits, type PosedJoint, spawnPosedFrame } from '#lib/posedFrames.js'
 
-import { MOVE_GHOST_COLOR } from './moveGhostColor'
+import { IK_GHOST_COLOR, MOVE_GHOST_COLOR } from './moveGhostColor'
 import { PreviewGhost } from './previewGhostTrait'
-import { previewName, savedPoseName } from './previewNames'
+import { ikGhostName, previewName, savedPoseName } from './previewNames'
 
 /**
  * Lower than the staged-goal ghost's 0.5: the two are on screen together, a whole ghosted machine
@@ -18,7 +18,8 @@ import { previewName, savedPoseName } from './previewNames'
 const PREVIEW_OPACITY = 0.35
 
 /** Matches `moveGhosts`: `traits.Color` is read back through `Color.setRGB`, which does not convert. */
-const ghostColor = new Color(MOVE_GHOST_COLOR)
+const moveGhostColor = new Color(MOVE_GHOST_COLOR)
+const ikGhostColor = new Color(IK_GHOST_COLOR)
 
 export interface PreviewGhosts {
 	/** Every twin the preview owns, root-most first, which is the order teardown wants. */
@@ -150,6 +151,7 @@ export const spawnPreviewGhosts = (
 		movingComponents(trajectory),
 		trajectory[0] ?? {},
 		previewName,
+		moveGhostColor,
 		ghosts
 	)
 }
@@ -172,6 +174,29 @@ export const spawnSavedPoseGhosts = (
 		new Set([arm]),
 		{ [arm]: joints },
 		(frameName) => savedPoseName(saverName, frameName),
+		moveGhostColor,
+		ghosts
+	)
+}
+
+/**
+ * Fills `ghosts` with a twin of `arm`, and whatever hangs off it, held at `joints`: an IK result.
+ * Twins carry `ikGhostName` and `IK_GHOST_COLOR`.
+ */
+export const spawnIkGhosts = (
+	world: World,
+	descriptors: FrameDescriptor[],
+	arm: string,
+	joints: number[],
+	ghosts: PreviewGhosts
+): void => {
+	spawnGhosts(
+		world,
+		descriptors,
+		new Set([arm]),
+		{ [arm]: joints },
+		ikGhostName,
+		ikGhostColor,
 		ghosts
 	)
 }
@@ -183,6 +208,7 @@ const spawnGhosts = (
 	moving: ReadonlySet<string>,
 	start: TrajectoryStep,
 	ghostName: (frameName: string) => string,
+	color: Color,
 	ghosts: PreviewGhosts
 ): void => {
 	clearPreviewGhosts(ghosts)
@@ -213,7 +239,7 @@ const spawnGhosts = (
 		if (isShown) {
 			if (descriptor.kind === 'static') drawable.push(traits.GhostModelKey(descriptor.name))
 			drawable.push(
-				traits.Color({ r: ghostColor.r, g: ghostColor.g, b: ghostColor.b }),
+				traits.Color({ r: color.r, g: color.g, b: color.b }),
 				traits.Opacity(PREVIEW_OPACITY),
 				...descriptorGeometryTraits(descriptor)
 			)

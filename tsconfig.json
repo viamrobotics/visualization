@@ -4,5 +4,7 @@
 		"sourceMap": true,
 		"strict": true
 	},
-	"include": ["src", "vite.config.ts", "playwright.config.ts"]
+	"include": ["src", "vite.config.ts", "playwright.config.ts"],
+	// Vendored upstream JS. Its own .d.ts files type the adapter's imports, and checkJs on its sources reports upstream errors.
+	"exclude": ["src/lib/motion/ik/closed-chain-ik"]
 }

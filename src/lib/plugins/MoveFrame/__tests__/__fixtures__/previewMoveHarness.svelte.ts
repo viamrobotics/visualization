@@ -6,6 +6,10 @@ import { flushSync, mount, unmount } from 'svelte'
 
 import type { FramesContext } from '#lib/hooks/useFrames.svelte.js'
 
+import {
+	type createPersistedStatesContext,
+	PERSISTED_STATES_CONTEXT_KEY,
+} from '#lib/hooks/usePersistedStates.svelte.js'
 import { Pose } from '#lib/math/index.js'
 
 import type { MoveOptions } from '../../parseMoveOptions'
@@ -53,7 +57,11 @@ export interface PreviewMoveHarness {
  */
 export const createPreviewMoveHarness = (
 	initialParts: robotApi.FrameSystemConfig[] = [],
-	options: { moveOptions?: () => MoveOptions } = {}
+	options: {
+		moveOptions?: () => MoveOptions
+		/** One visualizer's persisted states, to share remembered values across mounts. */
+		persistedStates?: ReturnType<typeof createPersistedStatesContext>
+	} = {}
 ): PreviewMoveHarness => {
 	const pending: PendingCommand[] = []
 
@@ -95,6 +103,9 @@ export const createPreviewMoveHarness = (
 
 	const component = mount(PreviewMoveHost, {
 		target,
+		context: options.persistedStates
+			? new Map([[PERSISTED_STATES_CONTEXT_KEY, options.persistedStates]])
+			: undefined,
 		props: {
 			frames,
 			client: () => client,

@@ -6,6 +6,7 @@ import { PoseInFrame, robotApi, Transform } from '@viamrobotics/sdk'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { traits } from '#lib/ecs/index.js'
+import { createPersistedStatesContext } from '#lib/hooks/usePersistedStates.svelte.js'
 import { parsePlan } from '#lib/plugins/MotionPlanReplayer/parse-plan.js'
 
 import planJson from '../../MotionPlanReplayer/__tests__/__fixtures__/plan.json?raw'
@@ -208,6 +209,15 @@ describe('a preview whose panel closed while it was in flight', () => {
 
 		expect(previewHarness.pending[0]!.signal?.aborted).toBe(true)
 	})
+
+	it('sends no request when asked to plan after it closed', () => {
+		const previewHarness = setup()
+		previewHarness.dispose()
+
+		void previewHarness.preview.requestPreview()
+
+		expect(previewHarness.pending).toHaveLength(0)
+	})
 })
 
 describe('a goal the machine is already at', () => {
@@ -406,22 +416,30 @@ describe('scrubbing the preview', () => {
 		const waistBefore = waist.get(traits.Matrix)!.clone()
 		const linkBefore = link.get(traits.Matrix)!.clone()
 
-		previewHarness.preview.player.seek(1)
+		previewHarness.preview.player.seek(0)
 
 		expect(waist.get(traits.Matrix)!.equals(waistBefore)).toBe(false)
 		expect(link.get(traits.Matrix)!.equals(linkBefore)).toBe(true)
 	})
 
-	it('returns to the pose it drew first when scrubbed back to the start', async () => {
+	it('opens a new plan on its last frame, where the arm ends up', async () => {
+		const previewHarness = setup()
+
+		await planned(previewHarness)
+
+		expect(previewHarness.preview.player.currentStep).toBe(1)
+	})
+
+	it('returns to the final pose it drew first when scrubbed back to the end', async () => {
 		const previewHarness = setup()
 		await planned(previewHarness)
 		const waist = twinNamed(previewHarness, 'preview:left-arm:waist')!
-		const atStart = waist.get(traits.Matrix)!.clone()
+		const atEnd = waist.get(traits.Matrix)!.clone()
 
-		previewHarness.preview.player.seek(1)
 		previewHarness.preview.player.seek(0)
+		previewHarness.preview.player.seek(1)
 
-		expect(waist.get(traits.Matrix)!.equals(atStart)).toBe(true)
+		expect(waist.get(traits.Matrix)!.equals(atEnd)).toBe(true)
 	})
 
 	it('parks playback when the preview is cleared', async () => {
@@ -481,24 +499,38 @@ describe('what the scrubber walks', () => {
 		])
 	})
 
-	it('restarts playback, since a frame index does not carry across the two framings', async () => {
+	it('parks on the last frame of the new framing, since a frame index does not carry across', async () => {
 		const previewHarness = setup()
 		await planned(previewHarness)
-		previewHarness.preview.player.seek(1)
+		previewHarness.preview.player.seek(0)
 
 		previewHarness.preview.detail = 'interpolated'
 
-		expect(previewHarness.preview.player.currentStep).toBe(0)
+		expect(previewHarness.preview.player.currentStep).toBe(previewHarness.preview.player.lastStep)
+		expect(previewHarness.preview.player.lastStep).toBeGreaterThan(1)
+	})
+
+	it('remembers the framing for the next panel in the same visualizer', () => {
+		const persistedStates = createPersistedStatesContext(undefined)
+		const firstPanel = createPreviewMoveHarness([ARM], { persistedStates })
+		firstPanel.preview.detail = 'interpolated'
+		firstPanel.destroy()
+
+		const nextPanel = createPreviewMoveHarness([ARM], { persistedStates })
+		const remembered = nextPanel.preview.detail
+		nextPanel.destroy()
+
+		expect(remembered).toBe('interpolated')
 	})
 
 	it('leaves playback alone when the framing already in effect is reselected', async () => {
 		const previewHarness = setup()
 		await planned(previewHarness)
-		previewHarness.preview.player.seek(1)
+		previewHarness.preview.player.seek(0)
 
 		previewHarness.preview.detail = 'waypoints'
 
-		expect(previewHarness.preview.player.currentStep).toBe(1)
+		expect(previewHarness.preview.player.currentStep).toBe(0)
 	})
 })
 

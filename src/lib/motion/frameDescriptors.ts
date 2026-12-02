@@ -70,6 +70,11 @@ export interface StaticFrameDescriptor {
 	parent: string
 	localPose: Pose
 	geometry: Geometry | null
+	/**
+	 * Present iff this frame is the terminal of the model named here: the frame RDK resolves the
+	 * model to, honoring `output_frames`, and the one frames parented to the model attach to.
+	 */
+	terminalOf?: string
 	uuid: Uint8Array<ArrayBuffer>
 }
 
@@ -92,8 +97,19 @@ export interface JointFrameDescriptor {
 	 * its source's and the value to use is `multiplier * step[jointIndex] + offset`.
 	 */
 	mimic?: { multiplier: number; offset: number }
+	/**
+	 * The model JSON's `min`/`max`, in RDK units: degrees for a rotational joint, mm for a
+	 * translational one. Absent when the model gives neither. A side the model leaves out is
+	 * unbounded: `-Infinity` for `min`, `Infinity` for `max`.
+	 */
+	limits?: { min: number; max: number }
 	/** A prismatic joint's own collider, which moves with the joint. Always null on a rotational one. */
 	geometry: Geometry | null
+	/**
+	 * Present iff this frame is the terminal of the model named here: the frame RDK resolves the
+	 * model to, honoring `output_frames`, and the one frames parented to the model attach to.
+	 */
+	terminalOf?: string
 	uuid: Uint8Array<ArrayBuffer>
 }
 
@@ -422,8 +438,26 @@ interface FrameContext {
 	/** Parent with model frames already resolved away — safe to use as a descriptor's parent. */
 	parent: string
 	/** Present iff a model claims this frame as a joint. Absent means no trajectory column. */
-	joint?: Pick<JointFrameDescriptor, 'componentName' | 'jointIndex' | 'mimic'>
+	joint?: Pick<JointFrameDescriptor, 'componentName' | 'jointIndex' | 'mimic' | 'limits'>
+	/** Present iff this frame is the terminal of a model: the name of that model. */
+	terminalOf?: string
 }
+
+/**
+ * Limits as RDK gives them (degrees or mm). Neither side usable: no limits. One side: the other is
+ * unbounded. A non-finite or non-number value counts as absent.
+ */
+const jointLimits = (
+	joint: { min?: unknown; max?: unknown } | undefined
+): { min: number; max: number } | undefined => {
+	const min = isUsableBound(joint?.min) ? joint.min : undefined
+	const max = isUsableBound(joint?.max) ? joint.max : undefined
+	if (min === undefined && max === undefined) return undefined
+	return { min: min ?? -Infinity, max: max ?? Infinity }
+}
+
+const isUsableBound = (value: unknown): value is number =>
+	typeof value === 'number' && Number.isFinite(value)
 
 const buildFrameContexts = (frameSystem: FrameSystemJson): Map<string, FrameContext> => {
 	const { frames, parents } = frameSystem
@@ -447,11 +481,16 @@ const buildFrameContexts = (frameSystem: FrameSystemJson): Map<string, FrameCont
 		// Which slot of a trajectory step drives which frame. Keyed by frame name because that is how
 		// the frame asks — the join between the two is the `${model}:${id}` convention, nothing else.
 		const { order, columns } = modelJointColumns(model, modelName)
+		const jsonById = new Map(
+			(Array.isArray(model?.joints) ? model.joints : []).map((joint) => [joint.id, joint])
+		)
 		for (const [jointId, column] of columns) {
+			const limits = jointLimits(jsonById.get(jointId))
 			jointOwners.set(`${modelName}:${jointId}`, {
 				componentName: modelName,
 				jointIndex: column.index,
 				mimic: column.mimic,
+				...(limits && { limits }),
 			})
 		}
 
@@ -471,12 +510,18 @@ const buildFrameContexts = (frameSystem: FrameSystemJson): Map<string, FrameCont
 		if (terminal) modelTerminals.set(modelName, terminal)
 	}
 
+	const terminalModels = new Map<string, string>()
+	for (const [modelName, terminalName] of modelTerminals)
+		terminalModels.set(terminalName, modelName)
+
 	const contexts = new Map<string, FrameContext>()
 	for (const frameName of Object.keys(frames)) {
 		const rawParent = parents[frameName] ?? 'world'
+		const terminalOf = terminalModels.get(frameName)
 		contexts.set(frameName, {
 			parent: modelTerminals.get(rawParent) ?? rawParent,
 			joint: jointOwners.get(frameName),
+			...(terminalOf && { terminalOf }),
 		})
 	}
 
@@ -494,6 +539,19 @@ const warnUnhandledFrame = (frameName: string, frameType: unknown): void => {
 }
 
 /**
+ * Sets `terminalOf` on the descriptor named `frameName` among one frame's descriptors. A
+ * multi-collider link also yields collider descriptors, so the match is on the frame's own name.
+ */
+const markTerminal = (
+	frameDescriptors: readonly FrameDescriptor[],
+	frameName: string,
+	terminalOf: string
+): void => {
+	const terminal = frameDescriptors.find((descriptor) => descriptor.name === frameName)
+	if (terminal) terminal.terminalOf = terminalOf
+}
+
+/**
  * A straight map over `frames` — every cross-frame question was already answered by
  * {@link buildFrameContexts}, so each entry is built from itself plus its context.
  */
@@ -504,7 +562,8 @@ const buildDescriptors = (
 	const descriptors: FrameDescriptor[] = []
 
 	for (const [frameName, entry] of Object.entries(frameSystem.frames)) {
-		const { parent, joint } = contexts.get(frameName)!
+		const { parent, joint, terminalOf } = contexts.get(frameName)!
+		const firstIndex = descriptors.length
 
 		switch (entry.frame_type) {
 			// The arm's links and joints are already frames in their own right; a descriptor for
@@ -533,6 +592,7 @@ const buildDescriptors = (
 						componentName: joint.componentName,
 						jointIndex: joint.jointIndex,
 						mimic: joint.mimic,
+						...(joint.limits && { limits: joint.limits }),
 						// `JointConfig.ToFrame` attaches a collider to a prismatic joint only. It is local
 						// to the moved joint, as `translationalFrame.Geometries` places it.
 						geometry:
@@ -584,6 +644,8 @@ const buildDescriptors = (
 				break
 			}
 		}
+
+		if (terminalOf) markTerminal(descriptors.slice(firstIndex), frameName, terminalOf)
 	}
 
 	return descriptors

@@ -8,6 +8,9 @@ import type { FrameSystemJson } from '../frameDescriptors'
 import gantryPlan from '../../plugins/MotionPlanReplayer/__tests__/__fixtures__/gantry-plan.json?raw'
 import pirouettePlan from '../../plugins/MotionPlanReplayer/__tests__/__fixtures__/pirouette-plan.json?raw'
 import planDump from '../../plugins/MotionPlanReplayer/__tests__/__fixtures__/plan.json?raw'
+import gripperModel from '../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-mimic-gripper-model.json'
+import serialModel from '../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-mimic-serial-model.json'
+import { rdkModelPlan } from '../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-model-plan'
 import saladPlan from '../../plugins/MotionPlanReplayer/__tests__/__fixtures__/salad-plan.json?raw'
 import { buildFrameDescriptors } from '../frameDescriptors'
 
@@ -1242,5 +1245,93 @@ describe('buildFrameDescriptors with a captured mesh-geometry plan', () => {
 		)
 
 		expect(boxes.length).toBeGreaterThan(0)
+	})
+})
+
+describe('joint limits', () => {
+	const joints = (model: Parameters<typeof rdkModelPlan>[0]) =>
+		new Map(
+			buildFrameDescriptors(rdkModelPlan(model)).flatMap((descriptor) =>
+				descriptor.kind === 'joint' ? [[descriptor.name, descriptor] as const] : []
+			)
+		)
+
+	it('reads min and max off the serial fixture, and leaves a mimic with no limits key', () => {
+		const byName = joints(serialModel)
+		const name = serialModel.name
+
+		expect(byName.get(`${name}:joint1`)!.limits).toEqual({ min: -180, max: 180 })
+		expect(byName.get(`${name}:joint2`)!.limits).toEqual({ min: -180, max: 180 })
+		const joint3 = byName.get(`${name}:joint3`)!
+		expect(joint3).toBeDefined()
+		expect('limits' in joint3).toBe(false)
+	})
+
+	it('reads a prismatic limit in mm off the gripper fixture', () => {
+		const left = joints(gripperModel).get(`${gripperModel.name}:left_joint`)!
+		expect(left.motion).toBe('translational')
+		expect(left.limits).toEqual({ min: 0, max: 50 })
+	})
+
+	const handBuilt = (limits: Record<string, unknown>) => {
+		const model = {
+			name: 'arm',
+			links: [],
+			joints: [{ id: 'j', type: 'revolute', parent: 'world', axis: { z: 1 }, ...limits }],
+		}
+		return joints(model).get('arm:j')!
+	}
+
+	it('makes the absent side unbounded', () => {
+		expect(handBuilt({ min: -10 }).limits).toEqual({ min: -10, max: Infinity })
+		expect(handBuilt({ max: 10 }).limits).toEqual({ min: -Infinity, max: 10 })
+	})
+
+	it('treats a non-finite or non-number bound as absent', () => {
+		expect('limits' in handBuilt({ min: 'x', max: null })).toBe(false)
+		expect(handBuilt({ min: Number.NaN, max: 5 }).limits).toEqual({ min: -Infinity, max: 5 })
+	})
+})
+
+describe('terminalOf', () => {
+	const marked = (model: Parameters<typeof rdkModelPlan>[0]) =>
+		buildFrameDescriptors(rdkModelPlan(model)).filter(
+			(descriptor) => descriptor.terminalOf !== undefined
+		)
+
+	it('marks only the output frame of the gripper fixture', () => {
+		const descriptors = marked(gripperModel)
+
+		expect(descriptors.map((descriptor) => descriptor.name)).toEqual(['test_mimic_gripper:tcp'])
+		expect(descriptors[0].terminalOf).toBe('test_mimic_gripper')
+	})
+
+	it('marks only the child of the last joint on the serial fixture', () => {
+		const descriptors = marked(serialModel)
+
+		expect(descriptors.map((descriptor) => descriptor.name)).toEqual(['test_mimic_serial:link3'])
+		expect(descriptors[0].terminalOf).toBe('test_mimic_serial')
+	})
+
+	it('reparents a frame parented to the model onto the terminal descriptor', () => {
+		const plan = rdkModelPlan(serialModel)
+		const frameSystem = {
+			...plan,
+			frames: {
+				...plan.frames,
+				payload: {
+					frame_type: 'static',
+					frame: { translation: { X: 0, Y: 0, Z: 0 } },
+				},
+			},
+			parents: { ...plan.parents, payload: 'test_mimic_serial' },
+		} as FrameSystemJson
+		const descriptors = buildFrameDescriptors(frameSystem)
+		const terminal = descriptors.find((descriptor) => descriptor.terminalOf === 'test_mimic_serial')
+
+		expect(terminal!.name).toBe('test_mimic_serial:link3')
+		expect(descriptors.find((descriptor) => descriptor.name === 'payload')!.parent).toBe(
+			'test_mimic_serial:link3'
+		)
 	})
 })

@@ -63,6 +63,11 @@ export default defineConfig(
 	},
 
 	{
+		// Vendored upstream solver, kept byte-identical. See its VENDORED.md.
+		ignores: ['src/lib/motion/ik/closed-chain-ik/**'],
+	},
+
+	{
 		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
 		languageOptions: {
 			parserOptions: {

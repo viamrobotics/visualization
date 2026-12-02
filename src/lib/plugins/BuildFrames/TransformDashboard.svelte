@@ -3,7 +3,7 @@
 	import { Switch } from '@viamrobotics/prime-ui'
 
 	import Button from '#lib/components/overlay/dashboard/Button.svelte'
-	import DropdownPane from '#lib/components/overlay/dashboard/DropdownPane.svelte'
+	import SnappingControls from '#lib/components/overlay/dashboard/SnappingControls.svelte'
 	import DashboardPortal from '#lib/components/overlay/Portals/DashboardPortal.svelte'
 	import { TRANSFORM_KEYBINDINGS } from '#lib/hooks/transformKeybindings.js'
 	import { useEnvironment } from '#lib/hooks/useEnvironment.svelte.js'
@@ -70,65 +70,33 @@
 			/>
 		</fieldset>
 
-		<fieldset class="flex">
-			<Button
-				icon={settings.current.snapping ? 'magnet' : 'magnet-off'}
-				class="rounded-r-none"
-				active={settings.current.snapping}
-				description="Snapping"
-				onclick={() => {
-					settings.current.snapping = !settings.current.snapping
-				}}
+		<SnappingControls>
+			<NumberField
+				label="Scale"
+				disabled={!settings.current.snapIncrement}
+				min={0}
+				step={0.01}
+				bind:value={settings.current.snapScale}
 			/>
-			<DropdownPane
-				title="Snapping"
-				active={settings.current.snapping}
-				description="Snapping settings"
-			>
-				<label class="flex items-center justify-between gap-2">
-					Increment <Switch bind:checked={settings.current.snapIncrement} />
-				</label>
-				<NumberField
-					label="Move (m)"
-					disabled={!settings.current.snapIncrement}
-					min={0}
-					step={0.01}
-					bind:value={settings.current.snapTranslate}
+			<hr class="border-light" />
+			<label class="flex items-center justify-between gap-2">
+				Objects <Switch bind:checked={settings.current.snapObjects} />
+			</label>
+			<label class="flex items-center justify-between gap-2">
+				Ground plane
+				<Switch
+					disabled={!settings.current.snapObjects}
+					bind:checked={settings.current.snapGroundPlane}
 				/>
-				<NumberField
-					label="Rotate (°)"
-					disabled={!settings.current.snapIncrement}
-					min={0}
-					step={0.5}
-					bind:value={settings.current.snapRotate}
+			</label>
+			<label class="flex items-center justify-between gap-2">
+				Align rotation
+				<Switch
+					disabled={!settings.current.snapObjects}
+					bind:checked={settings.current.snapAlignRotation}
 				/>
-				<NumberField
-					label="Scale"
-					disabled={!settings.current.snapIncrement}
-					min={0}
-					step={0.01}
-					bind:value={settings.current.snapScale}
-				/>
-				<hr class="border-light" />
-				<label class="flex items-center justify-between gap-2">
-					Objects <Switch bind:checked={settings.current.snapObjects} />
-				</label>
-				<label class="flex items-center justify-between gap-2">
-					Ground plane
-					<Switch
-						disabled={!settings.current.snapObjects}
-						bind:checked={settings.current.snapGroundPlane}
-					/>
-				</label>
-				<label class="flex items-center justify-between gap-2">
-					Align rotation
-					<Switch
-						disabled={!settings.current.snapObjects}
-						bind:checked={settings.current.snapAlignRotation}
-					/>
-				</label>
-			</DropdownPane>
-		</fieldset>
+			</label>
+		</SnappingControls>
 
 		<fieldset class="flex">
 			<Button

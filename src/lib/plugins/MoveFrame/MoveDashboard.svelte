@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Button from '#lib/components/overlay/dashboard/Button.svelte'
+	import SnappingControls from '#lib/components/overlay/dashboard/SnappingControls.svelte'
 	import DashboardPortal from '#lib/components/overlay/Portals/DashboardPortal.svelte'
 	import { TRANSFORM_KEYBINDINGS } from '#lib/hooks/transformKeybindings.js'
 	import { useTransformGizmo } from '#lib/hooks/useTransformGizmos.svelte.js'
@@ -41,6 +42,9 @@
 			}}
 		/>
 	</fieldset>
+
+	<!-- The move gizmo applies increment snapping only, so no scale or object settings. -->
+	<SnappingControls />
 
 	<fieldset class="flex">
 		<Button

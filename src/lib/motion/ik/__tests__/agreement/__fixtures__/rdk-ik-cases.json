@@ -1,0 +1,2220 @@
+{
+	"rdkVersion": "v1.17.0",
+	"metric": "armplanning.(*PlannerOptions).GetGoalMetric",
+	"cases": [
+		{
+			"id": "test_mimic_serial/fk-random/0/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 9.428715944749568,
+					"y": 0,
+					"z": -118.48176435706306
+				},
+				"quaternion": {
+					"w": 0.18245771593396568,
+					"x": 0,
+					"y": 0.9832137010315509,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					2.5650747669299476,
+					2.7746211630681854
+				],
+				"cost": 4.0212076672132563e-10
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/0/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 9.428715944749568,
+					"y": 0,
+					"z": -118.48176435706306
+				},
+				"quaternion": {
+					"w": 0.18245771593396568,
+					"x": 0,
+					"y": 0.9832137010315509,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					2.5650699843993165,
+					2.7746199982494564
+				],
+				"cost": 4.8691682058309074e-8
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/1/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 175.31579689778556,
+					"y": 0,
+					"z": 204.91061799940098
+				},
+				"quaternion": {
+					"w": 0.9996612704300687,
+					"x": 0,
+					"y": 0.02602584104579,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/1/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 175.31579689778556,
+					"y": 0,
+					"z": 204.91061799940098
+				},
+				"quaternion": {
+					"w": 0.9996612704300687,
+					"x": 0,
+					"y": 0.02602584104579,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0.9915727421145248,
+					0.052057375011709046
+				],
+				"cost": 5.369062291930205e-10
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/2/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": -170.30988697513027,
+					"y": 0,
+					"z": -65.62297352717839
+				},
+				"quaternion": {
+					"w": 0.45045391778415284,
+					"x": 0,
+					"y": -0.8927996796330675,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					-0.536200542629604,
+					-2.207045649399268
+				],
+				"cost": 1.0761536462513298e-8
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/2/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": -170.30988697513027,
+					"y": 0,
+					"z": -65.62297352717839
+				},
+				"quaternion": {
+					"w": 0.45045391778415284,
+					"x": 0,
+					"y": -0.8927996796330675,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					-0.5362052059529737,
+					-2.2070438092097424
+				],
+				"cost": 1.1620746301737105e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/3/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 7.808902375995,
+					"y": 0,
+					"z": -106.45142109621304
+				},
+				"quaternion": {
+					"w": 0.7489577703615077,
+					"x": 0,
+					"y": 0.6626177315882206,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					3.0739558989754356,
+					1.4486162008541235
+				],
+				"cost": 1.1049388436351574e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/3/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 7.808902375995,
+					"y": 0,
+					"z": -106.45142109621304
+				},
+				"quaternion": {
+					"w": 0.7489577703615077,
+					"x": 0,
+					"y": 0.6626177315882206,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					3.0739580898787193,
+					1.4486170339104663
+				],
+				"cost": 1.8957625246941034e-13
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/4/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0.0041854501540667345,
+					"y": 0,
+					"z": -99.55591000885545
+				},
+				"quaternion": {
+					"w": 0.028942394295576768,
+					"x": 0,
+					"y": 0.9995810811597223,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/4/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0.0041854501540667345,
+					"y": 0,
+					"z": -99.55591000885545
+				},
+				"quaternion": {
+					"w": 0.028942394295576768,
+					"x": 0,
+					"y": 0.9995810811597223,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/5/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": -60.00227756353276,
+					"y": 0,
+					"z": -107.41329514269736
+				},
+				"quaternion": {
+					"w": 0.15731165828522317,
+					"x": 0,
+					"y": -0.9875490074763646,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					-0.5617876481052934,
+					-2.825657333998032
+				],
+				"cost": 6.076501858739737e-9
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/5/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": -60.00227756353276,
+					"y": 0,
+					"z": -107.41329514269736
+				},
+				"quaternion": {
+					"w": 0.15731165828522317,
+					"x": 0,
+					"y": -0.9875490074763646,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					-0.5618136460316354,
+					-2.825656999077795
+				],
+				"cost": 5.433764256762647e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/6/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 78.6783234434568,
+					"y": 0,
+					"z": -87.21221220298153
+				},
+				"quaternion": {
+					"w": 0.1994337101376984,
+					"x": 0,
+					"y": 0.9799113201002998,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0.07932023434906647,
+					2.7400333842454425
+				],
+				"cost": 1.2882447902406376e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/6/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 78.6783234434568,
+					"y": 0,
+					"z": -87.21221220298153
+				},
+				"quaternion": {
+					"w": 0.1994337101376984,
+					"x": 0,
+					"y": 0.9799113201002998,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0.07931288673392595,
+					2.740032603237517
+				],
+				"cost": 2.1412884301444032e-10
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/7/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 4.092475223447465,
+					"y": 0,
+					"z": -16.74655637619087
+				},
+				"quaternion": {
+					"w": 0.435174139154508,
+					"x": 0,
+					"y": 0.9003463048245007,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					-2.1428946780204265,
+					2.241129382325869
+				],
+				"cost": 5.6527304364818896e-11
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/7/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 4.092475223447465,
+					"y": 0,
+					"z": -16.74655637619087
+				},
+				"quaternion": {
+					"w": 0.435174139154508,
+					"x": 0,
+					"y": 0.9003463048245007,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/8/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 50.73659423694865,
+					"y": 0,
+					"z": -80.62237367731304
+				},
+				"quaternion": {
+					"w": 0.13929127177325107,
+					"x": 0,
+					"y": 0.9902514537266734,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					-0.450169739339336,
+					2.8621019694551086
+				],
+				"cost": 2.659873513300404e-8
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/8/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 50.73659423694865,
+					"y": 0,
+					"z": -80.62237367731304
+				},
+				"quaternion": {
+					"w": 0.13929127177325107,
+					"x": 0,
+					"y": 0.9902514537266734,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/9/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 93.23180838383955,
+					"y": 0,
+					"z": -127.10070412240783
+				},
+				"quaternion": {
+					"w": 0.8383001258567161,
+					"x": 0,
+					"y": 0.5452090415506823,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					2.554087855397953,
+					1.1532833088104142
+				],
+				"cost": 7.306037566360691e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/9/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 93.23180838383955,
+					"y": 0,
+					"z": -127.10070412240783
+				},
+				"quaternion": {
+					"w": 0.8383001258567161,
+					"x": 0,
+					"y": 0.5452090415506823,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					2.5540899345026635,
+					1.1532758084565662
+				],
+				"cost": 2.839960563618146e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/10/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": -42.704696277407834,
+					"y": 0,
+					"z": -20.264744716195626
+				},
+				"quaternion": {
+					"w": 0.3123837237183199,
+					"x": 0,
+					"y": -0.9499560038001107,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					1.5227795909190078,
+					-2.506189861026327
+				],
+				"cost": 2.6797503698008407e-9
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/10/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": -42.704696277407834,
+					"y": 0,
+					"z": -20.264744716195626
+				},
+				"quaternion": {
+					"w": 0.3123837237183199,
+					"x": 0,
+					"y": -0.9499560038001107,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/11/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": -103.6507929884507,
+					"y": 0,
+					"z": 244.35648257115244
+				},
+				"quaternion": {
+					"w": 0.9079382978505667,
+					"x": 0,
+					"y": -0.41910386218241336,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/11/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": -103.6507929884507,
+					"y": 0,
+					"z": 244.35648257115244
+				},
+				"quaternion": {
+					"w": 0.9079382978505667,
+					"x": 0,
+					"y": -0.41910386218241336,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0.28017817607150836,
+					-0.8649223755862181
+				],
+				"cost": 9.044789280032606e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/12/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": -104.60397221899818,
+					"y": 0,
+					"z": -92.5820255966508
+				},
+				"quaternion": {
+					"w": 0.26749882862458735,
+					"x": 0,
+					"y": -0.963558185417193,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					-0.40001268327417283,
+					-2.599997827472132
+				],
+				"cost": 4.268344778741841e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/fk-random/12/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": -104.60397221899818,
+					"y": 0,
+					"z": -92.5820255966508
+				},
+				"quaternion": {
+					"w": 0.26749882862458735,
+					"x": 0,
+					"y": -0.963558185417193,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					-0.399997286128417,
+					-2.6000010420935995
+				],
+				"cost": 3.589949704935045e-8
+			}
+		},
+		{
+			"id": "test_mimic_serial/near-limit/0/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "near-limit",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0.2085014815483081,
+					"y": 0,
+					"z": -97.47557836578274
+				},
+				"quaternion": {
+					"w": 0.1305563056362622,
+					"x": 0,
+					"y": -0.991440896402106,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/near-limit/0/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "near-limit",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0.2085014815483081,
+					"y": 0,
+					"z": -97.47557836578274
+				},
+				"quaternion": {
+					"w": 0.1305563056362622,
+					"x": 0,
+					"y": -0.991440896402106,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					3.044520808196484,
+					-2.8797298851319506
+				],
+				"cost": 5.341336264522793e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/near-limit/1/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "near-limit",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0.5686966201713382,
+					"y": 0,
+					"z": -103.08740546009915
+				},
+				"quaternion": {
+					"w": 0.11143981912561736,
+					"x": 0,
+					"y": 0.9937711842840128,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					3.000642455233573,
+					2.9182501758183363
+				],
+				"cost": 2.193896278580544e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/near-limit/1/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "near-limit",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0.5686966201713382,
+					"y": 0,
+					"z": -103.08740546009915
+				},
+				"quaternion": {
+					"w": 0.11143981912561736,
+					"x": 0,
+					"y": 0.9937711842840128,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					3.0006073372495106,
+					2.9182496342813877
+				],
+				"cost": 1.0364328938854714e-7
+			}
+		},
+		{
+			"id": "test_mimic_serial/near-limit/2/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "near-limit",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": -0.11306512914990258,
+					"y": 0,
+					"z": -98.02092909977989
+				},
+				"quaternion": {
+					"w": 0.10437566800970058,
+					"x": 0,
+					"y": 0.9945379429300467,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/near-limit/2/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "near-limit",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": -0.11306512914990258,
+					"y": 0,
+					"z": -98.02092909977989
+				},
+				"quaternion": {
+					"w": 0.10437566800970058,
+					"x": 0,
+					"y": 0.9945379429300467,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/large-reorientation/0/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "large-reorientation",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 9.428715944749566,
+					"y": 1.7799504536247488e-15,
+					"z": -118.48176435706307
+				},
+				"quaternion": {
+					"w": 0.37032504328742727,
+					"x": -0.8260071920246568,
+					"y": 0.2510256187691775,
+					"z": -0.34286676677575256
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/large-reorientation/0/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "large-reorientation",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 9.428715944749566,
+					"y": 1.7799504536247488e-15,
+					"z": -118.48176435706307
+				},
+				"quaternion": {
+					"w": 0.37032504328742727,
+					"x": -0.8260071920246568,
+					"y": 0.2510256187691775,
+					"z": -0.34286676677575256
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/large-reorientation/1/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "large-reorientation",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 175.31579689778556,
+					"y": 3.3304684356724244e-15,
+					"z": 204.910617999401
+				},
+				"quaternion": {
+					"w": 0.35995471063216367,
+					"x": 0.3523512137904941,
+					"y": 0.7837990717372534,
+					"z": -0.3632357961130763
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/large-reorientation/1/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "large-reorientation",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": 175.31579689778556,
+					"y": 3.3304684356724244e-15,
+					"z": 204.910617999401
+				},
+				"quaternion": {
+					"w": 0.35995471063216367,
+					"x": 0.3523512137904941,
+					"y": 0.7837990717372534,
+					"z": -0.3632357961130763
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/large-reorientation/2/zero",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "large-reorientation",
+			"seedKind": "zero",
+			"seed": [
+				0,
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": -170.30988697513027,
+					"y": -4.2368845603753064e-16,
+					"z": -65.62297352717837
+				},
+				"quaternion": {
+					"w": -0.2539983621755293,
+					"x": 0.76082880717132,
+					"y": -0.3843778149136041,
+					"z": -0.4570317861950725
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_serial/large-reorientation/2/perturbed",
+			"model": "rdk-mimic-serial-model.json",
+			"componentName": "test_mimic_serial",
+			"category": "large-reorientation",
+			"seedKind": "perturbed",
+			"seed": [
+				0.1,
+				0.1
+			],
+			"goal": {
+				"positionMm": {
+					"x": -170.30988697513027,
+					"y": -4.2368845603753064e-16,
+					"z": -65.62297352717837
+				},
+				"quaternion": {
+					"w": -0.2539983621755293,
+					"x": 0.76082880717132,
+					"y": -0.3843778149136041,
+					"z": -0.4570317861950725
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/0/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/0/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/1/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/1/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/2/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/2/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/3/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/3/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/4/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/4/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/5/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/5/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/6/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/6/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/7/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/7/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/8/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/8/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/9/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/9/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/10/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/10/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/11/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/fk-random/11/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "fk-random",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/near-limit/0/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "near-limit",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/near-limit/0/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "near-limit",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/near-limit/1/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "near-limit",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/near-limit/1/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "near-limit",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/near-limit/2/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "near-limit",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					0
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/near-limit/2/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "near-limit",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 0,
+					"y": 0,
+					"z": 30
+				},
+				"quaternion": {
+					"w": 1,
+					"x": 0,
+					"y": 0,
+					"z": 0
+				}
+			},
+			"rdk": {
+				"status": "solved",
+				"joints": [
+					5
+				],
+				"cost": 0
+			}
+		},
+		{
+			"id": "test_mimic_gripper/large-reorientation/0/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "large-reorientation",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 9.675202273619418e-16,
+					"y": 2.1905852366902118e-16,
+					"z": 29.999999999999996
+				},
+				"quaternion": {
+					"w": 0.25201568328990054,
+					"x": 0.06341934388203942,
+					"y": 0.9447217992271331,
+					"z": 0.19991699343113545
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_gripper/large-reorientation/0/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "large-reorientation",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 9.675202273619418e-16,
+					"y": 2.1905852366902118e-16,
+					"z": 29.999999999999996
+				},
+				"quaternion": {
+					"w": 0.25201568328990054,
+					"x": 0.06341934388203942,
+					"y": 0.9447217992271331,
+					"z": 0.19991699343113545
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_gripper/large-reorientation/1/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "large-reorientation",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 5.220922140140764e-16,
+					"y": 8.337041404962035e-16,
+					"z": 30.000000000000007
+				},
+				"quaternion": {
+					"w": 0.33182501470186015,
+					"x": 0.9149078366401129,
+					"y": 0.07456556696811488,
+					"z": 0.21742995721689934
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_gripper/large-reorientation/1/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "large-reorientation",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 5.220922140140764e-16,
+					"y": 8.337041404962035e-16,
+					"z": 30.000000000000007
+				},
+				"quaternion": {
+					"w": 0.33182501470186015,
+					"x": 0.9149078366401129,
+					"y": 0.07456556696811488,
+					"z": 0.21742995721689934
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_gripper/large-reorientation/2/zero",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "large-reorientation",
+			"seedKind": "zero",
+			"seed": [
+				0
+			],
+			"goal": {
+				"positionMm": {
+					"x": 3.6893057587833845e-16,
+					"y": -4.733398112417773e-16,
+					"z": 30.000000000000007
+				},
+				"quaternion": {
+					"w": 0.4925305904800464,
+					"x": 0.013831231755843975,
+					"y": -0.6932964823243315,
+					"z": 0.5258919110104291
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		},
+		{
+			"id": "test_mimic_gripper/large-reorientation/2/perturbed",
+			"model": "rdk-mimic-gripper-model.json",
+			"componentName": "test_mimic_gripper",
+			"category": "large-reorientation",
+			"seedKind": "perturbed",
+			"seed": [
+				5
+			],
+			"goal": {
+				"positionMm": {
+					"x": 3.6893057587833845e-16,
+					"y": -4.733398112417773e-16,
+					"z": 30.000000000000007
+				},
+				"quaternion": {
+					"w": 0.4925305904800464,
+					"x": 0.013831231755843975,
+					"y": -0.6932964823243315,
+					"z": 0.5258919110104291
+				}
+			},
+			"rdk": {
+				"status": "failed",
+				"error": "unable to solve for position"
+			}
+		}
+	]
+}

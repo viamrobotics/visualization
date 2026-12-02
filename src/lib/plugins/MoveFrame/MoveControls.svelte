@@ -8,11 +8,10 @@
 	import { MotionClient } from '@viamrobotics/sdk'
 	import { createResourceClient, useResourceStatuses } from '@viamrobotics/svelte-sdk'
 
-	import type { DetailsTab } from '#lib/components/overlay/details/DetailsTabs.svelte'
 	import type { Pose, PosePatch } from '#lib/math/index.js'
 
+	import CompactBanner from '#lib/components/overlay/CompactBanner.svelte'
 	import DetailsPanel from '#lib/components/overlay/details/DetailsPanel.svelte'
-	import DetailsTabs from '#lib/components/overlay/details/DetailsTabs.svelte'
 	import {
 		DEFAULT_ORIENTATION_FORMAT,
 		ORIENTATION_FORMAT_KEY,
@@ -27,6 +26,7 @@
 	import { executeCommand } from '#lib/motion/planDoCommand.js'
 
 	import Collisions from './collisions/Collisions.svelte'
+	import { moveButtonAction } from './moveButtonAction'
 	import { defaultMotionService, motionServiceNames } from './moveControls'
 	import { moveExecutionOwner } from './moveExecutionOwner.svelte'
 	import MoveGizmo from './MoveGizmo.svelte'
@@ -37,10 +37,15 @@
 	import MoveTargetGhost from './MoveTargetGhost.svelte'
 	import { fromDestinationPose, moveDelta, toDestinationPose } from './moveTargetPose'
 	import { parseMoveOptions } from './parseMoveOptions'
+	import { residualReadout } from './residualReadout'
 	import SavePoseButton from './savedPoses/SavePoseButton.svelte'
 	import StopMoveButton from './StopMoveButton.svelte'
+	import { travelReadout } from './travelReadout'
+	import { useGhostHandoff } from './useGhostHandoff.svelte'
+	import { useIkGhost } from './useIkGhost.svelte'
 	import { useMovedFrameMatrix } from './useMovedFrameMatrix.svelte'
 	import { useMoveGhosts } from './useMoveGhosts.svelte'
+	import { usePlanOnSettle } from './usePlanOnSettle.svelte'
 	import { usePreviewMove } from './usePreviewMove.svelte'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
@@ -56,6 +61,7 @@
 
 	const id = $props.id()
 	const targetHeadingId = `${id}-target`
+	const moveActionLineId = `${id}-move-action`
 
 	const frames = useFrames()
 	const armClient = useArmClient()
@@ -184,9 +190,6 @@
 		{ key: 'yaw', label: 'Z' },
 	] as const
 
-	/** Numbers render as an em dash until the frame's pose has resolved. */
-	const num = (value: number | undefined, digits: number) => value?.toFixed(digits) ?? '—'
-
 	// Ghosts are entities, drawn by the scene's own renderers — see `moveGhosts`.
 	// The subtree rides the delta between these two matrices, which the hook
 	// composes itself so a live gizmo isn't allocating one per frame.
@@ -196,12 +199,23 @@
 		() => targetWorldMatrix
 	)
 
+	const ikGhost = useIkGhost({
+		frames,
+		frameName: () => frameName,
+		currentPositions: (arm) => armClient.currentPositions[arm],
+	})
+
 	/**
 	 * Stage an edited pose as the goal. Typing into a field before the first drag
 	 * stages the frame's current pose with that one value changed, so the inputs
 	 * and the gizmo are two views of the same goal.
 	 */
-	const stagePose = (pose: Pose) => (targetWorldMatrix = fromDestinationPose(pose))
+	const stagePose = (pose: Pose) => {
+		const matrix = fromDestinationPose(pose)
+		targetWorldMatrix = matrix
+		planOnSettle.edit()
+		ikGhost.drag(matrix)
+	}
 
 	const stagePosePatch = (patch: PosePatch) => {
 		if (targetPose) stagePose(targetPose.clone().merge(patch))
@@ -221,8 +235,14 @@
 		frameName: () => frameName,
 		destination: () => (targetPose ? { referenceFrame: WORLD_FRAME, pose: targetPose } : undefined),
 		moveOptions: () => parseMoveOptions(worldStateJson.current, constraintsJson.current),
-		invalidateOn: () => [
-			targetWorldMatrix,
+		// The other plan inputs are `replanOn` below, so one effect owns each input.
+		invalidateOn: () => targetWorldMatrix,
+	})
+
+	const planOnSettle = usePlanOnSettle({
+		preview,
+		canPlan: () => staged && !executing && !otherPanelMoving && canCommand,
+		replanOn: () => [
 			worldStateJson.current,
 			constraintsJson.current,
 			service,
@@ -232,30 +252,30 @@
 		],
 	})
 
-	const moveDisabled = $derived(!staged || executing || otherPanelMoving || !canCommand)
-	const executePlanDisabled = $derived(
-		preview.status !== 'ready' || executing || otherPanelMoving || !canCommand
-	)
-	const resetDisabled = $derived(!staged || executing)
+	useGhostHandoff({
+		status: () => preview.status,
+		target: () => targetWorldMatrix,
+		ikGhost,
+	})
 
-	/**
-	 * Two ways to the same staged target, one action each: `Move` plans and runs server-side, and
-	 * Preview draws a trajectory before running exactly that.
-	 */
-	const tabs = $derived<DetailsTab[]>([
-		{ id: 'move', label: 'Move', content: moveTab },
-		{
-			id: 'preview',
-			label: 'Preview',
-			content: previewTab,
-			indicatorLabel: preview.status === 'ready' ? 'preview ready' : undefined,
-		},
-	])
+	const moveButton = $derived(
+		moveButtonAction({
+			status: preview.status,
+			isStaged: staged,
+			isMoving: executing || otherPanelMoving,
+			canCommand,
+		})
+	)
+
+	const residualLine = $derived(residualReadout(ikGhost.residual))
+	const travelLine = $derived(delta ? travelReadout(delta) : undefined)
+
+	const resetDisabled = $derived(!staged || executing)
 
 	/** Drop the staged goal so the gizmo snaps back to wherever the frame is now. */
 	const resetTarget = () => {
 		targetWorldMatrix = undefined
-		preview.clear()
+		planOnSettle.cancel()
 	}
 
 	/**
@@ -267,6 +287,7 @@
 		if (!client || preview.status !== 'ready') return
 		if (!moveExecutionOwner.claim(frameName)) return
 
+		let didFail = false
 		try {
 			// `execute` answers `{execute: true}` or errors; there is no partial-success reply to read.
 			await client.doCommand(executeCommand(preview.trajectory))
@@ -276,13 +297,13 @@
 			toast.danger(
 				error instanceof Error ? error.message : `Failed to execute the plan for "${frameName}".`
 			)
-			// A failed `execute` is not a move that never happened: RDK batches the waypoints to the
-			// component, which can stop anywhere along them, so the plan no longer starts where the
-			// machine is.
-			preview.clear()
+			// RDK batches the waypoints to the component, which can stop anywhere along them, so the
+			// drawn plan no longer starts where the machine is.
+			didFail = true
 		} finally {
 			moveExecutionOwner.release(frameName)
 		}
+		if (didFail) planOnSettle.replan()
 	}
 
 	const executeMove = async () => {
@@ -290,9 +311,10 @@
 		if (!client || !targetPose || !service || !staged) return
 		if (!moveExecutionOwner.claim(frameName)) return
 
-		// Clearing before rather than after also cancels a plan still in flight, which would otherwise
-		// land and describe a configuration the machine has already left.
-		preview.clear()
+		// Canceling before rather than after drops a plan still in flight, which would otherwise land
+		// and describe a configuration the machine has already left.
+		planOnSettle.cancel()
+		let didFail = false
 		try {
 			const { worldState, constraints } = parseMoveOptions(
 				worldStateJson.current,
@@ -309,206 +331,23 @@
 				resetTarget()
 			} else {
 				toast.warning(`Move for "${frameName}" did not complete.`)
+				didFail = true
 			}
 		} catch (error) {
 			toast.danger(error instanceof Error ? error.message : `Failed to move "${frameName}".`)
+			didFail = true
 		} finally {
 			moveExecutionOwner.release(frameName)
 		}
+		// Replanned after the lock is released, so the panel never sits at `idle` with a target staged.
+		if (didFail) planOnSettle.replan()
+	}
+
+	const runMoveButton = () => {
+		if (moveButton.action === 'run-drawn-plan') void executePreviewedMove()
+		else if (moveButton.action === 'plan-and-move') void executeMove()
 	}
 </script>
-
-{#snippet travel()}
-	<div>
-		<strong class="font-semibold">travel</strong>
-		<div class="mt-0.5">
-			{num(delta?.distance, 1)} mm · {num(delta?.angle, 1)}°
-		</div>
-	</div>
-{/snippet}
-
-{#snippet moveTab()}
-	<div class="flex flex-col gap-4 pt-3">{@render moveTabContent()}</div>
-{/snippet}
-
-{#snippet moveTabContent()}
-	{#if preempted}
-		<div class="border-light flex items-center justify-between gap-2 border px-2 py-1.5">
-			<p class="text-subtle-1">Another move panel has the gizmo.</p>
-			<button
-				type="button"
-				class="button button-compact button-ghost"
-				onclick={() => moveGizmoOwner.arm(frameName)}
-			>
-				Use it here
-			</button>
-		</div>
-	{/if}
-
-	<section
-		class="flex flex-col gap-2"
-		aria-labelledby={targetHeadingId}
-	>
-		<div class="flex items-center justify-between">
-			<h4
-				id={targetHeadingId}
-				class="text-subtle-2"
-			>
-				Target
-			</h4>
-			<button
-				type="button"
-				class="button button-compact button-ghost"
-				aria-disabled={resetDisabled || undefined}
-				title="Put the target back where the frame is"
-				onclick={() => {
-					if (!resetDisabled) resetTarget()
-				}}
-			>
-				Reset
-			</button>
-		</div>
-
-		{#if targetPose}
-			<div>
-				<strong class="font-semibold">world position</strong>
-				<span class="text-subtle-2">(mm)</span>
-
-				<SharedNumberFields
-					aria-label="move target position (mm)"
-					fields={POSITION_FIELDS}
-					values={{ x: targetPose.x, y: targetPose.y, z: targetPose.z }}
-					disabled={executing}
-					onchange={stagePosePatch}
-				/>
-			</div>
-
-			<div>
-				<strong class="font-semibold">world orientation</strong>
-
-				<Tabs
-					bind:value={
-						() => orientationFormat.current,
-						(next) => (orientationFormat.current = next as OrientationFormat)
-					}
-				>
-					<Tabs.List aria-label="move target orientation format">
-						<Tabs.Trigger value="ov">OV (deg)</Tabs.Trigger>
-						<Tabs.Trigger value="euler">Euler (deg)</Tabs.Trigger>
-					</Tabs.List>
-					<Tabs.Content value="ov">
-						<SharedNumberFields
-							aria-label="move target orientation (OV, deg)"
-							fields={ORIENTATION_FIELDS}
-							values={{
-								oX: targetPose.oX,
-								oY: targetPose.oY,
-								oZ: targetPose.oZ,
-								theta: targetPose.theta,
-							}}
-							disabled={executing}
-							onchange={stagePosePatch}
-						/>
-					</Tabs.Content>
-					<Tabs.Content value="euler">
-						<SharedNumberFields
-							aria-label="move target orientation (Euler, deg)"
-							fields={EULER_FIELDS}
-							values={eulerValue}
-							disabled={executing}
-							onchange={stageEulerPatch}
-						/>
-					</Tabs.Content>
-				</Tabs>
-			</div>
-		{:else}
-			<p class="text-subtle-2">Resolving the frame's pose…</p>
-		{/if}
-
-		{@render travel()}
-	</section>
-
-	<Collisions />
-
-	<!--
-		Last and apart, because Move drives hardware. Save current pose sits at the far end, so it
-		does not read as saving the staged target Move is about to go to. Both stay mounted when
-		disabled, so nothing shifts under the cursor or drops keyboard focus.
-	-->
-	<div class="border-light flex items-center justify-between gap-2 border-t pt-3">
-		<!--
-			`Move` rather than a label naming a plan: this calls the motion service's `Move`, which plans
-			server-side and never sees a plan on screen.
-		-->
-		<button
-			type="button"
-			class="button button-compact button-success"
-			aria-disabled={moveDisabled || undefined}
-			aria-busy={executing || undefined}
-			title="Ask the motion service to plan and move"
-			onclick={() => {
-				if (!moveDisabled) void executeMove()
-			}}
-		>
-			{#if executing}
-				<span
-					class="progress-dots"
-					aria-hidden="true"
-				></span>
-			{/if}
-			Move
-		</button>
-		<StopMoveButton
-			arm={frameName}
-			isMoving={executing}
-		/>
-		{#if armClient.names.includes(frameName)}
-			<SavePoseButton
-				arm={frameName}
-				hasStagedMove={staged}
-			/>
-		{/if}
-	</div>
-{/snippet}
-
-{#snippet previewTab()}
-	<div class="flex flex-col gap-4 pt-3">
-		{@render travel()}
-
-		<MovePreview
-			{preview}
-			{frameName}
-			disabled={moveDisabled}
-		/>
-
-		<Collisions />
-
-		<div class="border-light flex items-center gap-2 border-t pt-3">
-			<button
-				type="button"
-				class="button button-compact button-success"
-				aria-disabled={executePlanDisabled || undefined}
-				aria-busy={executing || undefined}
-				title="Run the trajectory shown above, without planning again"
-				onclick={() => {
-					if (!executePlanDisabled) void executePreviewedMove()
-				}}
-			>
-				{#if executing}
-					<span
-						class="progress-dots"
-						aria-hidden="true"
-					></span>
-				{/if}
-				Execute plan
-			</button>
-			<StopMoveButton
-				arm={frameName}
-				isMoving={executing}
-			/>
-		</div>
-	</div>
-{/snippet}
 
 <DetailsPanel
 	entities={[entity]}
@@ -529,7 +368,7 @@
 				<p class="text-subtle-2">No motion service available.</p>
 			{/if}
 
-			<!-- Options for the motion service, so both tabs send them. -->
+			<!-- Options for the motion service, sent by both the plan and the Move fallback. -->
 			<div class="flex flex-col gap-1">
 				<MoveJsonField
 					label="World state"
@@ -545,10 +384,167 @@
 		</div>
 	</div>
 
-	<DetailsTabs
-		items={tabs}
-		storageKey={`move-tab:${partID.current}:${frameName}`}
-	/>
+	<div class="bg-extralight flex flex-col gap-4 px-2 pt-3 pb-2">
+		{#if preempted}
+			<!-- `role={null}`: this notice had no live region before, and a panel taking the gizmo is not urgent. -->
+			<CompactBanner role={null}>
+				<div class="flex items-center justify-between gap-2">
+					<span>Another move panel has the gizmo.</span>
+					<button
+						type="button"
+						class="button button-compact button-ghost"
+						onclick={() => moveGizmoOwner.arm(frameName)}
+					>
+						Use it here
+					</button>
+				</div>
+			</CompactBanner>
+		{/if}
+
+		<section
+			class="flex flex-col gap-2"
+			aria-labelledby={targetHeadingId}
+		>
+			<div class="flex items-center justify-between">
+				<h4
+					id={targetHeadingId}
+					class="text-subtle-2"
+				>
+					Target
+				</h4>
+				<button
+					type="button"
+					class="button button-compact button-ghost"
+					aria-disabled={resetDisabled || undefined}
+					title="Put the target back where the frame is"
+					onclick={() => {
+						if (!resetDisabled) resetTarget()
+					}}
+				>
+					Reset
+				</button>
+			</div>
+
+			{#if targetPose}
+				<div>
+					<strong class="font-semibold">world position</strong>
+					<span class="text-subtle-2">(mm)</span>
+
+					<SharedNumberFields
+						aria-label="move target position (mm)"
+						fields={POSITION_FIELDS}
+						values={{ x: targetPose.x, y: targetPose.y, z: targetPose.z }}
+						disabled={executing}
+						onchange={stagePosePatch}
+					/>
+				</div>
+
+				<div>
+					<strong class="font-semibold">world orientation</strong>
+
+					<Tabs
+						bind:value={
+							() => orientationFormat.current,
+							(next) => (orientationFormat.current = next as OrientationFormat)
+						}
+					>
+						<Tabs.List aria-label="move target orientation format">
+							<Tabs.Trigger value="ov">OV (deg)</Tabs.Trigger>
+							<Tabs.Trigger value="euler">Euler (deg)</Tabs.Trigger>
+						</Tabs.List>
+						<Tabs.Content value="ov">
+							<SharedNumberFields
+								aria-label="move target orientation (OV, deg)"
+								fields={ORIENTATION_FIELDS}
+								values={{
+									oX: targetPose.oX,
+									oY: targetPose.oY,
+									oZ: targetPose.oZ,
+									theta: targetPose.theta,
+								}}
+								disabled={executing}
+								onchange={stagePosePatch}
+							/>
+						</Tabs.Content>
+						<Tabs.Content value="euler">
+							<SharedNumberFields
+								aria-label="move target orientation (Euler, deg)"
+								fields={EULER_FIELDS}
+								values={eulerValue}
+								disabled={executing}
+								onchange={stageEulerPatch}
+							/>
+						</Tabs.Content>
+					</Tabs>
+				</div>
+			{:else}
+				<p class="text-subtle-2">Resolving the frame's pose…</p>
+			{/if}
+
+			<!-- Drawn in the scene beside the travel line. This copy is the one assistive technology reads. -->
+			{#if travelLine}
+				<p class="sr-only">Travel: {travelLine}</p>
+			{/if}
+		</section>
+
+		<MovePreview
+			{preview}
+			{frameName}
+		>
+			{#if residualLine}
+				<!--
+					Drawn in the scene beside the target, so this copy is for assistive technology only. The IK
+					ghost is an estimate, so this warns and never holds Move back. Not a live region: it changes
+					on every drag frame, and a screen reader would queue one announcement per frame.
+				-->
+				<p class="sr-only">{residualLine}</p>
+			{/if}
+		</MovePreview>
+
+		<Collisions />
+
+		<!--
+			Last and apart, because Move drives hardware. Save current pose sits at the far end, so it
+			does not read as saving the staged target Move is about to go to. All stay mounted when
+			disabled, so nothing shifts under the cursor or drops keyboard focus.
+		-->
+		<div class="border-light flex flex-col gap-1 border-t pt-3">
+			<div class="flex items-center justify-between gap-2">
+				<button
+					type="button"
+					class="button button-compact button-success"
+					aria-disabled={moveButton.action === 'disabled' || undefined}
+					aria-busy={executing || undefined}
+					aria-describedby={moveActionLineId}
+					onclick={runMoveButton}
+				>
+					{#if executing}
+						<span
+							class="progress-dots"
+							aria-hidden="true"
+						></span>
+					{/if}
+					Move
+				</button>
+				<StopMoveButton
+					arm={frameName}
+					isMoving={executing}
+				/>
+				{#if armClient.names.includes(frameName)}
+					<SavePoseButton
+						arm={frameName}
+						hasStagedMove={staged}
+					/>
+				{/if}
+			</div>
+			<p
+				id={moveActionLineId}
+				class="text-subtle-2"
+			>
+				{moveButton.line}
+			</p>
+		</div>
+	</div>
 </DetailsPanel>
 
 {#if showGizmo && currentWorldMatrix.current}
@@ -557,7 +553,12 @@
 		{targetWorldMatrix}
 		mode={moveGizmoOptions.mode}
 		space={moveGizmoOptions.space}
-		onDrag={(matrix: Matrix4) => (targetWorldMatrix = matrix)}
+		onDrag={(matrix: Matrix4) => {
+			targetWorldMatrix = matrix
+			planOnSettle.drag()
+			ikGhost.drag(matrix)
+		}}
+		onRelease={planOnSettle.release}
 	/>
 {/if}
 
@@ -565,5 +566,7 @@
 	<MoveTargetGhost
 		currentWorldMatrix={currentWorldMatrix.current}
 		{targetWorldMatrix}
+		travelLabel={travelLine}
+		residualLabel={residualLine}
 	/>
 {/if}
