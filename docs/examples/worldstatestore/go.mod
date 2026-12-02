@@ -5,8 +5,8 @@ go 1.26.10
 require (
 	github.com/golang/geo v0.0.0-20230421003525-6adc56603217
 	github.com/viamrobotics/visualization v1.9.0
-	go.viam.com/api v0.1.606
-	go.viam.com/rdk v1.17.0
+	go.viam.com/api v0.1.610
+	go.viam.com/rdk v1.18.0
 )
 
 require (

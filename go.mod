@@ -10,8 +10,8 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/rs/cors v1.11.1
 	github.com/viam-labs/motion-tools v1.45.2-0.20260825171254-94549756064c
-	go.viam.com/api v0.1.606
-	go.viam.com/rdk v1.17.0
+	go.viam.com/api v0.1.610
+	go.viam.com/rdk v1.18.0
 	go.viam.com/test v1.2.4
 	golang.org/x/image v0.41.0
 	golang.org/x/net v0.60.0
