@@ -6,13 +6,13 @@ This guide explains how to run and manage the Playwright end-to-end tests for th
 
 The suite is split into Playwright projects so that a run only pays for what it needs.
 
-| Project          | Specs                                                      | Needs a Viam machine |
-| ---------------- | ---------------------------------------------------------- | -------------------- |
-| `drawing`        | `deep-link`, `draw-client`, `file-drop`, `snapshot`        | no                   |
-| `matrix`         | everything under `e2e/matrix/`                             | no                   |
-| `robot`          | `arm`, `edit-frame`, `obstacle-store`, `world-state-store` | yes                  |
-| `robot-setup`    | `robot.setup.ts`                                           | provisions it        |
-| `robot-teardown` | `robot.teardown.ts`                                        | deletes it           |
+| Project          | Specs                                               | Needs a Viam machine |
+| ---------------- | --------------------------------------------------- | -------------------- |
+| `drawing`        | `deep-link`, `draw-client`, `file-drop`, `snapshot` | no                   |
+| `matrix`         | everything under `e2e/matrix/`                      | no                   |
+| `robot`          | `arm`, `edit-frame`, `world-state-store`            | yes                  |
+| `robot-setup`    | `robot.setup.ts`                                    | provisions it        |
+| `robot-teardown` | `robot.teardown.ts`                                 | deletes it           |
 
 `robot` declares `robot-setup` as a dependency, so selecting it provisions an ephemeral
 machine first and deletes it afterwards. The `drawing` project has no such dependency, which
@@ -22,7 +22,7 @@ is why it starts in seconds.
 with its own chunk buffer directory, and the page it drives carries a `?drawPort=` query so
 the app subscribes to that worker's server rather than a shared one. Scene invocations get the
 same port through `-port`. Nothing is shared, so the specs cannot see each other's entities.
-`robot` stays serial: its four specs push conflicting configs at one machine.
+`robot` stays serial: its three specs push conflicting configs at one machine.
 
 ## Putting entities on screen
 
@@ -86,7 +86,7 @@ recorded in that file.
 The `drawing` project needs only Go and a working dev server. Everything below is for the
 `robot` project:
 
-- **Go** (to build the `world-state-store` test module).
+- **Go** (to run the `world-state-store` Go tests that drive RDK's builtin world state store).
 - **The Viam CLI** installed and authenticated:
 
   ```bash

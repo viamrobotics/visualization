@@ -1,207 +1,179 @@
-package main
+package worldstatestore
 
 import (
-	"context"
-	"os"
+	"fmt"
 	"testing"
 
-	"go.viam.com/rdk/logging"
-	robotclient "go.viam.com/rdk/robot/client"
-	"go.viam.com/rdk/services/worldstatestore"
+	"github.com/golang/geo/r3"
+	"github.com/viamrobotics/visualization/draw"
+	commonpb "go.viam.com/api/common/v1"
+	"go.viam.com/rdk/pointcloud"
+	"go.viam.com/rdk/spatialmath"
 	"go.viam.com/test"
-	"go.viam.com/utils/rpc"
 )
 
-func connectRobot(t *testing.T) *robotclient.RobotClient {
-	t.Helper()
+const updatingPointCloudName = "updating-pointcloud"
 
-	host := os.Getenv("VIAM_E2E_HOST")
-	apiKeyID := os.Getenv("VIAM_E2E_API_KEY_ID")
-	apiKey := os.Getenv("VIAM_E2E_API_KEY")
+var (
+	turquoise = draw.Color{R: 72, G: 209, B: 204, A: 255}
+	magenta   = draw.Color{R: 255, G: 0, B: 255, A: 255}
+)
 
-	if host == "" || apiKeyID == "" || apiKey == "" {
-		t.Fatal("Missing VIAM_E2E_HOST, VIAM_E2E_API_KEY_ID, or VIAM_E2E_API_KEY")
-	}
-
-	logger := logging.NewDebugLogger("wss-e2e-test")
-	robot, err := robotclient.New(
-		context.Background(),
-		host,
-		logger,
-		robotclient.WithDialOptions(rpc.WithEntityCredentials(
-			apiKeyID,
-			rpc.Credentials{
-				Type:    rpc.CredentialsTypeAPIKey,
-				Payload: apiKey,
-			},
-		)),
-	)
+func TestSeedTransforms(t *testing.T) {
+	ws := getWSClient(t)
+	transforms, err := seedTransforms()
 	test.That(t, err, test.ShouldBeNil)
-	t.Cleanup(func() { robot.Close(context.Background()) })
-	return robot
+	putTransforms(t, ws, transforms...)
 }
 
-func getWSClient(t *testing.T) worldstatestore.Service {
+// coralBox draws a 200mm coral box 300mm above the world origin.
+func coralBox(t *testing.T, name string) *commonpb.Transform {
 	t.Helper()
-	robot := connectRobot(t)
-	ws, err := worldstatestore.FromProvider(robot, "world-state-store")
+	box, err := spatialmath.NewBox(spatialmath.NewZeroPose(), r3.Vector{X: 200, Y: 200, Z: 200}, name)
 	test.That(t, err, test.ShouldBeNil)
-	return ws
+
+	drawn, err := draw.NewDrawnGeometry(box, draw.WithGeometryColor(draw.ColorFromName("coral")))
+	test.That(t, err, test.ShouldBeNil)
+
+	transform, err := drawn.Draw(name, draw.WithPose(spatialmath.NewPoseFromPoint(r3.Vector{Z: 300})))
+	test.That(t, err, test.ShouldBeNil)
+	return transform
 }
 
 func TestTransformUpdate(t *testing.T) {
 	ws := getWSClient(t)
-	ctx := context.Background()
+	const name = "dynamic-sphere"
 
 	t.Run("AddTransform", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "add_sphere",
-			"name":    "dynamic-sphere",
-		})
-		test.That(t, err, test.ShouldBeNil)
+		putTransforms(t, ws, coralBox(t, name))
 	})
 
 	t.Run("MoveTransform", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "update",
-			"name":    "dynamic-sphere",
-			"pose":    map[string]any{"x": -300.0, "y": 0.0, "z": 300.0},
+		updatePose(t, ws, name, func(pose *commonpb.Pose) {
+			pose.X, pose.Y, pose.Z = -300, 0, 300
 		})
-		test.That(t, err, test.ShouldBeNil)
 	})
 
 	t.Run("RotateTransform", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "update",
-			"name":    "dynamic-sphere",
-			"pose":    map[string]any{"ox": 1.0, "oy": 0.0, "oz": 0.0, "theta": 45.0},
+		updatePose(t, ws, name, func(pose *commonpb.Pose) {
+			pose.OX, pose.OY, pose.OZ, pose.Theta = 1, 0, 0, 45
 		})
-		test.That(t, err, test.ShouldBeNil)
 	})
 
 	t.Run("UpdateColor", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "update",
-			"name":    "dynamic-sphere",
-			"metadata": map[string]any{
-				"colors": []any{
-					map[string]any{"r": 30.0, "g": 144.0, "b": 255.0},
-				},
-			},
+		updateMetadata(t, ws, name, func(metadata *draw.Metadata) {
+			alpha := draw.DefaultOpacity
+			if len(metadata.Colors) > 0 {
+				alpha = metadata.Colors[0].A
+			}
+			metadata.SetColors([]draw.Color{{R: 30, G: 144, B: 255, A: alpha}})
 		})
-		test.That(t, err, test.ShouldBeNil)
 	})
 
 	t.Run("UpdateOpacity", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "update",
-			"name":    "dynamic-sphere",
-			"metadata": map[string]any{
-				"opacity": 96.0,
-			},
+		updateMetadata(t, ws, name, func(metadata *draw.Metadata) {
+			for i := range metadata.Colors {
+				metadata.Colors[i].A = 96
+			}
 		})
-		test.That(t, err, test.ShouldBeNil)
 	})
 
 	t.Run("ToggleAxesHelper", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "update",
-			"name":    "dynamic-sphere",
-			"metadata": map[string]any{
-				"showAxesHelper": false,
-			},
+		updateMetadata(t, ws, name, func(metadata *draw.Metadata) {
+			metadata.SetShowAxesHelper(false)
 		})
-		test.That(t, err, test.ShouldBeNil)
 	})
 
 	t.Run("ToggleInvisibility", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "update",
-			"name":    "dynamic-sphere",
-			"metadata": map[string]any{
-				"invisible": true,
-			},
+		updateMetadata(t, ws, name, func(metadata *draw.Metadata) {
+			metadata.SetInvisible(true)
 		})
-		test.That(t, err, test.ShouldBeNil)
 	})
 
 	t.Run("Cleanup", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "remove",
-			"name":    "dynamic-sphere",
-		})
-		test.That(t, err, test.ShouldBeNil)
+		removeTransform(t, ws, name)
 	})
 }
 
 func TestTransformRemoval(t *testing.T) {
 	ws := getWSClient(t)
-	ctx := context.Background()
+	const name = "removable-sphere"
 
 	t.Run("AddTransform", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "add_sphere",
-			"name":    "removable-sphere",
-		})
-		test.That(t, err, test.ShouldBeNil)
+		putTransforms(t, ws, coralBox(t, name))
 	})
 
 	t.Run("RemoveTransform", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "remove",
-			"name":    "removable-sphere",
-		})
-		test.That(t, err, test.ShouldBeNil)
+		removeTransform(t, ws, name)
 	})
 }
 
 func TestPointCloudUpdate(t *testing.T) {
 	ws := getWSClient(t)
-	ctx := context.Background()
 
 	t.Run("AddPointCloud", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "add_pointcloud",
-			"name":    "updating-pointcloud",
-		})
+		cloud, err := makeGrid(10, 10, 20.0, 0)
 		test.That(t, err, test.ShouldBeNil)
+
+		drawn, err := draw.NewDrawnPointCloud(cloud, draw.WithSinglePointCloudColor(turquoise))
+		test.That(t, err, test.ShouldBeNil)
+
+		transform, err := drawn.Draw(updatingPointCloudName,
+			draw.WithPose(spatialmath.NewPoseFromPoint(r3.Vector{X: 1000, Y: 1000})),
+			draw.WithAxesHelper(false),
+		)
+		test.That(t, err, test.ShouldBeNil)
+		putTransforms(t, ws, transform)
 	})
 
+	// Stacks a second grid on the first and recolors the whole cloud.
 	t.Run("UpdatePointCloud", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "update_pointcloud",
-			"name":    "updating-pointcloud",
-		})
+		merged := pointcloud.NewBasicPointCloud(200)
+		test.That(t, appendGrid(merged, 10, 10, 20.0, 0), test.ShouldBeNil)
+		test.That(t, appendGrid(merged, 10, 10, 20.0, 100), test.ShouldBeNil)
+
+		drawn, err := draw.NewDrawnPointCloud(merged, draw.WithSinglePointCloudColor(magenta))
 		test.That(t, err, test.ShouldBeNil)
+
+		drafted, err := drawn.Draw(updatingPointCloudName, draw.WithAxesHelper(false))
+		test.That(t, err, test.ShouldBeNil)
+
+		updateTransform(t, ws, &commonpb.Transform{
+			Uuid:           uuidFor(updatingPointCloudName),
+			PhysicalObject: drafted.GetPhysicalObject(),
+			Metadata:       drafted.GetMetadata(),
+		}, "physical_object", "metadata")
 	})
 
 	t.Run("Cleanup", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "remove",
-			"name":    "updating-pointcloud",
-		})
-		test.That(t, err, test.ShouldBeNil)
+		removeTransform(t, ws, updatingPointCloudName)
 	})
 }
 
-func TestPointCloudChunking(t *testing.T) {
-	ws := getWSClient(t)
-	ctx := context.Background()
+// makeGrid returns a flat rows x cols grid of points at the given Z offset.
+func makeGrid(rows, cols int, spacing, z float64) (pointcloud.PointCloud, error) {
+	cloud := pointcloud.NewBasicPointCloud(rows * cols)
+	if err := appendGrid(cloud, rows, cols, spacing, z); err != nil {
+		return nil, err
+	}
+	return cloud, nil
+}
 
-	t.Run("AddChunkedPointCloud", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command":    "add_chunked",
-			"name":       "chunked-cloud",
-			"chunk_size": 500.0,
-		})
-		test.That(t, err, test.ShouldBeNil)
-	})
-
-	t.Run("Cleanup", func(t *testing.T) {
-		_, err := ws.DoCommand(ctx, map[string]any{
-			"command": "remove",
-			"name":    "chunked-cloud",
-		})
-		test.That(t, err, test.ShouldBeNil)
-	})
+// appendGrid adds a rows x cols grid of points, centered on the origin in X and Y.
+func appendGrid(cloud pointcloud.PointCloud, rows, cols int, spacing, z float64) error {
+	xOffset := float64(cols-1) * spacing / 2
+	yOffset := float64(rows-1) * spacing / 2
+	for row := range rows {
+		for col := range cols {
+			point := r3.Vector{
+				X: float64(col)*spacing - xOffset,
+				Y: float64(row)*spacing - yOffset,
+				Z: z,
+			}
+			if err := cloud.Set(point, pointcloud.NewBasicData()); err != nil {
+				return fmt.Errorf("setting grid point: %w", err)
+			}
+		}
+	}
+	return nil
 }

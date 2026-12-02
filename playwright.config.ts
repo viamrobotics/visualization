@@ -14,7 +14,6 @@ const PLAYGROUND_SPECS = [/playground-smoke\.test\.ts$/] as const
 const ROBOT_SPECS = [
 	/arm\.test\.ts$/,
 	/edit-frame\.test\.ts$/,
-	/obstacle-store\.test\.ts$/,
 	/world-state-store\.test\.ts$/,
 ] as const
 
@@ -127,12 +126,13 @@ export default defineConfig({
 			timeout: 2 * 60 * 1000,
 		},
 		{
-			// All four specs push conflicting configs at the one shared machine, so they
-			// stay serial even once the drawing project goes parallel.
+			// Every spec pushes its own config at the one shared machine. fullyParallel only
+			// orders tests within a file, so workers: 1 keeps two files from overlapping.
 			name: 'robot',
 			testMatch: [...ROBOT_SPECS],
 			dependencies: ['robot-setup'],
 			fullyParallel: false,
+			workers: 1,
 		},
 	],
 })

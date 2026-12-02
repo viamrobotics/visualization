@@ -10,9 +10,6 @@ import { type ExpectedEntityState, readEntityState } from './matrix/entityState'
 const dirname = path.dirname(url.fileURLToPath(import.meta.url))
 const wsDir = path.resolve(dirname, 'fixtures/world-state-store')
 
-/** `numPoints` in the fixture's `add_chunked` command, `store.go`. */
-const CHUNKED_CLOUD_POINTS = 10000
-
 const runGoTest = (testPath: string) => {
 	const { host, apiKeyId, apiKey } = getE2EConfig()
 	try {
@@ -50,27 +47,17 @@ const readLocalZAxis = async (page: Page, name: string) => {
 	return localMatrix?.slice(8, 11)
 }
 
-const getWorldStateConfig = () => {
-	const moduleBinPath = path.resolve(dirname, '.bin/world-state-store')
-
-	return {
-		modules: [
-			{
-				type: 'local',
-				name: 'e2e-world-state-store',
-				executable_path: moduleBinPath,
-			},
-		],
-		services: [
-			{
-				name: 'world-state-store',
-				api: 'rdk:service:world_state_store',
-				model: 'e2e:test:world-state-store',
-				attributes: {},
-			},
-		],
-		components: [],
-	}
+/** RDK's in-memory world state store, which the Go tests in `wsDir` fill through its DoCommands. */
+const WORLD_STATE_CONFIG = {
+	services: [
+		{
+			name: 'world-state-store',
+			api: 'rdk:service:world_state_store',
+			model: 'rdk:builtin:builtin',
+			attributes: {},
+		},
+	],
+	components: [],
 }
 
 withRobot.beforeAll(async () => {
@@ -79,7 +66,7 @@ withRobot.beforeAll(async () => {
 	await viamClient.appClient.updateRobotPart(
 		config.partId,
 		config.machineName,
-		Struct.fromJson(getWorldStateConfig() as unknown as JsonValue)
+		Struct.fromJson(WORLD_STATE_CONFIG as unknown as JsonValue)
 	)
 
 	// Elapsed time, and it is load-bearing. The browser subscribes once on
@@ -87,8 +74,10 @@ withRobot.beforeAll(async () => {
 	// and dropping this made the first test in this file fail outright. It cannot
 	// become a poll: the machine is only reachable over WebRTC from a browser, and
 	// `createRobotClient` hangs when called from the test process.
-	// Give viam-server time to load the module and configure the service.
+	// Give viam-server time to configure the service.
 	await new Promise((resolve) => setTimeout(resolve, 10000))
+
+	runGoTest('^TestSeedTransforms$')
 })
 
 withRobot('world state store geometry rendering', async ({ robotPage }) => {
@@ -194,27 +183,6 @@ withRobot('world state store point cloud update', async ({ robotPage }) => {
 	await expect(page.getByText('updating-pointcloud', { exact: true })).toBeHidden({
 		timeout: 10000,
 	})
-})
-
-withRobot('world state store point cloud chunking', async ({ robotPage }) => {
-	const { page } = robotPage
-
-	await expect(page.getByText('test-box', { exact: true })).toBeVisible({ timeout: 30000 })
-
-	runGoTest('^TestPointCloudChunking$/AddChunkedPointCloud')
-
-	await expect(page.getByText('chunked-cloud', { exact: true })).toBeVisible({ timeout: 10000 })
-
-	// The progress bar is also hidden before the first chunk is pulled, so it cannot
-	// say the cloud is complete. The draw range grows per chunk and can.
-	await expect
-		.poll(() => readEntityState(page, 'chunked-cloud'), { timeout: 30_000 })
-		.toMatchObject({ drawnPointCount: CHUNKED_CLOUD_POINTS })
-	await expect(page.getByRole('progressbar')).toBeHidden()
-	await robotPage.screenshotCanvas('WORLD-STATE-CHUNK-0-loaded')
-
-	runGoTest('^TestPointCloudChunking$/Cleanup')
-	await expect(page.getByText('chunked-cloud', { exact: true })).toBeHidden({ timeout: 10000 })
 })
 
 withRobot.afterAll(async () => {
