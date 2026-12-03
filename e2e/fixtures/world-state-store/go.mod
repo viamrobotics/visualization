@@ -6,8 +6,8 @@ require (
 	github.com/golang/geo v0.0.0-20230421003525-6adc56603217
 	github.com/google/uuid v1.6.0
 	github.com/viamrobotics/visualization v1.9.0
-	go.viam.com/api v0.1.606
-	go.viam.com/rdk v1.17.0
+	go.viam.com/api v0.1.610
+	go.viam.com/rdk v1.18.0
 	go.viam.com/test v1.2.4
 	go.viam.com/utils v0.17.0
 	google.golang.org/protobuf v1.36.12
