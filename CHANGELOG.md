@@ -1,5 +1,22 @@
 # visualization
 
+## 4.2.0
+
+### Minor Changes
+
+- a59b723: Plan moves automatically when the target settles, with Move and Preview merged into one panel.
+- a59b723: Show a live IK ghost of the arm while dragging the move gizmo, including on frames the arm carries.
+- a59b723: Show move travel and IK reachability as labels in the scene.
+
+### Patch Changes
+
+- a59b723: Use compact banners for notices inside visualizer panels.
+- a59b723: Reset the move panel when a different item is selected.
+- a59b723: Show snapping controls in the move mode dashboard.
+- a59b723: Remember the waypoints or interpolated preview choice.
+- a59b723: Open move previews on their final frame.
+- a59b723: Cap the details panel height so long content scrolls.
+
 ## 4.1.0
 
 ### Minor Changes
