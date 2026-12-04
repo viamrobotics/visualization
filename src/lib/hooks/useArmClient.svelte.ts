@@ -1,15 +1,14 @@
 import { ArmClient } from '@viamrobotics/sdk'
-import {
-	createResourceClient,
-	createResourceQuery,
-	useResourceStatuses,
-} from '@viamrobotics/svelte-sdk'
+import { createResourceClient, useResourceStatuses } from '@viamrobotics/svelte-sdk'
 import { getContext, setContext } from 'svelte'
+
+import { useComponentInputs } from './useComponentInputs.svelte'
 
 const key = Symbol('arm-client-context')
 
 interface Context {
 	names: string[]
+	/** Each arm's joint positions as it reports them, read at the **Poses** refresh rate. */
 	currentPositions: Record<string, number[] | undefined>
 	/** Halts the named arm, which also fails any motion request currently driving it. */
 	stop: (name: string) => Promise<void>
@@ -17,7 +16,7 @@ interface Context {
 
 export const provideArmClient = (partID: () => string) => {
 	const arms = useResourceStatuses(partID, 'arm')
-	const options = { refetchInterval: 500 }
+	const componentInputs = useComponentInputs()
 
 	const names = $derived(
 		arms.current.map((arm) => arm.name?.name).filter((name): name is string => name !== undefined)
@@ -25,14 +24,9 @@ export const provideArmClient = (partID: () => string) => {
 
 	const clients = $derived(names.map((name) => createResourceClient(ArmClient, partID, () => name)))
 
-	const jointPositionsQueries = $derived(
-		clients.map(
-			(client) => [client.name, createResourceQuery(client, 'getJointPositions', options)] as const
-		)
-	)
-
+	// The scene poses arms from these same reads, so the readout and the drawn arm always agree.
 	const currentPositions = $derived(
-		Object.fromEntries(jointPositionsQueries.map(([name, query]) => [name, query.data?.values]))
+		Object.fromEntries(names.map((name) => [name, componentInputs.readings.get(name)?.values]))
 	)
 
 	setContext<Context>(key, {

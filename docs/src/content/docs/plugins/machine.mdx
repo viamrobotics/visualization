@@ -46,6 +46,14 @@ Plugins that need no machine, such as `<WorldTree />` or `<Settings />`, sit out
 | `componentNameToFragmentInfo` | `Record<string, FragmentInfo>` | Which fragment defines each component, when the host already knows. Omit it to compute it from the fragments. |
 | `children`                    | `Snippet`                      | Plugins that need the machine.                                                                                |
 
+## How frames are posed
+
+Frames are posed on the client wherever the frame system explains them, and from `getPose` everywhere else. Everything polls at the **Poses** refresh rate.
+
+- A frame with no joint between it and its parent is posed from the frame system config. It never polls, and a reconfigure updates it.
+- A frame moved only by arms and gantries is posed from each component's `getJointPositions` or `getPosition`. Each component is read once per tick, however many frames hang from it, so an arm and everything mounted on it move together. The arm controls read the same joint positions.
+- Every other frame polls `getPose`: one moved by a component whose inputs can't be read, one whose readings don't fit its kinematics, or one on a part whose kinematics can't be modeled, such as a DH arm. A reading that doesn't fit also adds a warning to the Frames folder.
+
 ## Runtime requirements
 
 - `<ViamProvider>` from `@viamrobotics/svelte-sdk` around it, with a dial config for `partID`. Machine reads the part's resources, frames, and poses through it.
