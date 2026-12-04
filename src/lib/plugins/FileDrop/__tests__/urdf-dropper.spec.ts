@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { ImageLoader } from 'three'
+import { describe, expect, it, vi } from 'vitest'
 
 import type { UrdfFileDropSuccess } from '#lib/fileDropper.js'
 
@@ -135,5 +136,23 @@ describe('urdfDropper', () => {
 
 		expect(result.success).toBe(false)
 		if (!result.success) expect(result.error.message).toBe('broken.urdf has no <robot> element.')
+	})
+
+	it('never requests a texture the URDF names', async () => {
+		const requested: string[] = []
+		vi.spyOn(ImageLoader.prototype, 'load').mockImplementation(function (this: ImageLoader, url) {
+			requested.push(this.manager.resolveURL(url))
+			return new Image()
+		})
+		const urdf = entry(
+			'textured.urdf',
+			TWO_LINK_URDF.replace(
+				'<color rgba="1 0 0 0.5"/>',
+				'<color rgba="1 0 0 0.5"/><texture filename="https://example.com/skin.png"/>'
+			)
+		)
+
+		expectSuccess(await urdfDropper(urdf, [urdf]))
+		expect(requested).toEqual(['data:,'])
 	})
 })

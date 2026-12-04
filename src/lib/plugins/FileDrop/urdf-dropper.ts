@@ -41,8 +41,9 @@ const errorMessage = (error: unknown): string =>
 	error instanceof Error ? error.message : String(error)
 
 /**
- * A Collada file names its textures by relative URL, which would be fetched from the app's own
- * origin. Only geometry is kept, so every texture request is pointed at an empty data URL.
+ * A URDF `<texture>` or a Collada image names its file by URL, which the loaders would fetch from
+ * any host the dropped file names. Only geometry is kept, so every request is pointed at an
+ * empty data URL.
  */
 const textureFreeManager = (): LoadingManager => {
 	const manager = new LoadingManager()
@@ -80,7 +81,7 @@ const loadRobot = async (
 	warnings: string[]
 ): Promise<URDFRobot> => {
 	const pending: Promise<void>[] = []
-	const loader = new URDFLoader()
+	const loader = new URDFLoader(textureFreeManager())
 	// `package://name/path` resolves to `name/path`, which the lookup matches by trailing segments.
 	loader.packages = (packageName) => packageName
 	loader.loadMeshCb = (reference, _manager, _material, done) => {
