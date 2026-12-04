@@ -6,6 +6,7 @@ export const Extensions = {
 	PLY: 'ply',
 	PB: 'pb',
 	PB_GZ: 'pb.gz',
+	URDF: 'urdf',
 } as const
 
 export const Prefixes = {

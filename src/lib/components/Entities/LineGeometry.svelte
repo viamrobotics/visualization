@@ -1,7 +1,7 @@
 <script>
 	import { T } from '@threlte/core/webgpu'
 	import { untrack } from 'svelte'
-	import { LineGeometry } from 'three/examples/jsm/Addons.js'
+	import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
 
 	let { positions, colors } = $props()
 
