@@ -8,13 +8,7 @@
 	import { createBufferGeometry, updateBufferGeometry } from '#lib/attribute.js'
 	import { ColorFormat } from '#lib/buf/draw/v1/metadata_pb.js'
 	import { RefetchRates } from '#lib/components/overlay/refetchRates.js'
-	import {
-		hierarchy,
-		setOrAddTrait,
-		traits,
-		TRANSLUCENT_GEOMETRY_OPACITY,
-		useWorld,
-	} from '#lib/ecs/index.js'
+	import { hierarchy, setOrAddTrait, traits, useWorld } from '#lib/ecs/index.js'
 	import { useEventBus } from '#lib/hooks/useEventBus.js'
 	import { usePointcloudObjects } from '#lib/hooks/usePointcloudObjects.svelte.js'
 	import { RefreshRates, useSettings } from '#lib/hooks/useSettings.svelte.js'
@@ -31,6 +25,9 @@
 	let { partID, name }: Props = $props()
 
 	const matrix4 = new Matrix4()
+
+	/** A segment's box draws at half the geometry opacity, so the points inside it stay legible. */
+	const SEGMENT_OPACITY_SCALE = 0.5
 
 	const world = useWorld()
 	const bus = useEventBus()
@@ -252,7 +249,7 @@
 							traits.Matrix(center.toMatrix4()),
 							traits.Geometry(geometry),
 							traits.Color({ r: 0, g: 1, b: 0 }),
-							traits.Opacity(TRANSLUCENT_GEOMETRY_OPACITY / 2),
+							traits.TranslucentGeometry({ scale: SEGMENT_OPACITY_SCALE }),
 							traits.PointCloudObjectAPI,
 						]
 

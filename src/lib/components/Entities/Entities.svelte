@@ -4,6 +4,7 @@
 	import { traits, useQuery } from '#lib/ecs/index.js'
 	import { useEnvironment } from '#lib/hooks/useEnvironment.svelte.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
+	import { useTranslucentGeometryOpacity } from '#lib/hooks/useTranslucentGeometryOpacity.svelte.js'
 
 	import Arrows from './Arrows/ArrowGroups.svelte'
 	import AxesHelpers from './AxesHelpers.svelte'
@@ -27,6 +28,8 @@
 
 	const settings = useSettings()
 	const environment = useEnvironment()
+
+	useTranslucentGeometryOpacity()
 
 	const enableLabels = $derived(settings.current.enableLabels)
 </script>

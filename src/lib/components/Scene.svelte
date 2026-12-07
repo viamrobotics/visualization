@@ -7,6 +7,8 @@
 
 	import Camera from '#lib/components/Camera.svelte'
 	import Entities from '#lib/components/Entities/Entities.svelte'
+	import AmbientOcclusion from '#lib/components/postprocessing/AmbientOcclusion.svelte'
+	import Postprocessing from '#lib/components/postprocessing/Postprocessing.svelte'
 	import RealisticLighting from '#lib/components/RealisticLighting.svelte'
 	import Selected from '#lib/components/Selected.svelte'
 	import { traits, useQuery } from '#lib/ecs/index.js'
@@ -150,6 +152,12 @@
 
 {#if isRealistic}
 	<RealisticLighting />
+
+	{#if settings.current.ambientOcclusion}
+		<Postprocessing>
+			<AmbientOcclusion />
+		</Postprocessing>
+	{/if}
 {:else}
 	<T.DirectionalLight position={[3, 3, 3]} />
 	<T.AmbientLight />

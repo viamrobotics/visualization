@@ -9,6 +9,7 @@ import {
 
 import { createBatchedGeometryAllocator } from './addBatchedGeometry'
 import { addBatchedInstance } from './addBatchedInstance'
+import { AMBIENT_OCCLUSION_LAYER } from './renderLayers'
 
 /** Which render pass a shape draws in. Opacity below 1 is translucent. */
 export type ShapePassName = 'opaque' | 'translucent'
@@ -64,6 +65,7 @@ const createFacesBatch = (
 	)
 	faces.castShadow = true
 	faces.receiveShadow = true
+	faces.layers.enable(AMBIENT_OCCLUSION_LAYER)
 	faces.sortObjects = isTranslucent
 
 	/**

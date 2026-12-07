@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { NumberField, ToggleButtons } from '@viamrobotics/prime-controls'
+	import { NumberField, Slider, ToggleButtons } from '@viamrobotics/prime-controls'
 	import { Switch } from '@viamrobotics/prime-ui'
 
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
@@ -22,6 +22,26 @@
 		{ key: 'gridSectionSize', label: 'Section size (m)' },
 		{ key: 'gridFadeDistance', label: 'Fade distance (m)' },
 	]
+
+	const GEOMETRY_OPACITY_STEP = 0.01
+
+	/** Past 4, contact shadows saturate to black well before the radius runs out. */
+	const MAX_OCCLUSION_INTENSITY = 4
+	const OCCLUSION_INTENSITY_STEP = 0.1
+
+	const setOcclusionIntensity = (value: number): void => {
+		if (Number.isNaN(value)) return
+		settings.current.ambientOcclusionIntensity = Math.min(
+			MAX_OCCLUSION_INTENSITY,
+			Math.max(0, value)
+		)
+	}
+
+	// The slider's readout accepts typed values, which are neither clamped nor guaranteed to be numbers.
+	const setGeometryOpacity = (value: number): void => {
+		if (Number.isNaN(value)) return
+		settings.current.geometryOpacity = Math.min(1, Math.max(0, value))
+	}
 
 	const renderModeItems = RENDER_MODES.map((mode) => ({ label: mode, value: mode }))
 
@@ -63,6 +83,22 @@
 		/>
 	</div>
 
+	{#if settings.current.renderMode === 'realistic'}
+		<label class="flex items-center justify-between gap-2">
+			Ambient occlusion <Switch bind:checked={settings.current.ambientOcclusion} />
+		</label>
+
+		{#if settings.current.ambientOcclusion}
+			<Slider
+				label="Occlusion strength"
+				min={0}
+				max={MAX_OCCLUSION_INTENSITY}
+				step={OCCLUSION_INTENSITY_STEP}
+				bind:value={() => settings.current.ambientOcclusionIntensity, setOcclusionIntensity}
+			/>
+		{/if}
+	{/if}
+
 	<div class="flex items-center justify-between gap-2 py-1">
 		<span id="{uid}-arm-models">Arm Models</span>
 
@@ -84,6 +120,14 @@
 			{/each}
 		</div>
 	</div>
+
+	<Slider
+		label="Geometry opacity"
+		min={0}
+		max={1}
+		step={GEOMETRY_OPACITY_STEP}
+		bind:value={() => settings.current.geometryOpacity, setGeometryOpacity}
+	/>
 
 	<label class="flex items-center justify-between gap-2">
 		Object labels <Switch bind:checked={settings.current.enableLabels} />

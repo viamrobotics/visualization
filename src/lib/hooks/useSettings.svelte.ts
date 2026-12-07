@@ -78,6 +78,15 @@ export interface Settings {
 	renderArmModels: 'colliders' | 'colliders+model' | 'model'
 	/** How entity surfaces are shaded. `realistic` is the only mode that casts shadows. */
 	renderMode: RenderMode
+	/** Darkens creases and contacts between surfaces. Applies in `realistic` mode only. */
+	ambientOcclusion: boolean
+	/** How strongly ambient occlusion darkens. 0 darkens nothing, and 1 is SSAO's own default. */
+	ambientOcclusionIntensity: number
+	/**
+	 * Opacity of geometry drawn see-through around what it wraps, such as colliders. A
+	 * per-object opacity edit in the details panel outranks it.
+	 */
+	geometryOpacity: number
 
 	enableXR: boolean
 	xrMode: 'frame-configure' | 'arm-teleop'
@@ -169,6 +178,9 @@ const defaults = (): Settings => ({
 	renderStats: false,
 	renderArmModels: 'colliders+model',
 	renderMode: 'realistic',
+	ambientOcclusion: true,
+	ambientOcclusionIntensity: 2,
+	geometryOpacity: 0.5,
 
 	enableXR: false,
 	xrMode: 'frame-configure',
