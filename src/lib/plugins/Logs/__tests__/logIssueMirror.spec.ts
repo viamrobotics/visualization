@@ -40,6 +40,7 @@ const spawnFolder = (id: string): Entity =>
 			id,
 			name: id,
 			order: 0,
+			claims: 'sources',
 			sources: [],
 			placeholder: undefined,
 			pinned: false,

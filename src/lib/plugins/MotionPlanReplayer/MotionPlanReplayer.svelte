@@ -11,6 +11,7 @@
 	import { provideIKInspection } from './inspect-ik/useIKInspection.svelte'
 	import MotionPlanReplayerUI from './MotionPlanReplayerUI.svelte'
 	import { type ResolvePlanSnapshots } from './plan-dropper'
+	import { useHideLiveFolders } from './useHideLiveFolders.svelte'
 	import { type PlanEntry, provideMotionPlanReplayer } from './useMotionPlanReplayer.svelte'
 
 	interface Props {
@@ -24,17 +25,26 @@
 		 * would mean a host that forgot to wire it silently showed fixture data as real results.
 		 */
 		resolveIKSolutions: ResolveIKSolutions
+		/**
+		 * The connected part. With a `ViamAppProvider` above, it enables importing the plans this
+		 * part captured to Viam data. Unset leaves upload as the only source.
+		 */
+		partID?: string
 	}
 
-	const { plans, children, resolvePlanSnapshots, resolveIKSolutions }: Props = $props()
+	const { plans, children, resolvePlanSnapshots, resolveIKSolutions, partID }: Props = $props()
 
 	// Provided here rather than in the UI so loaded plans survive switching out of replay mode.
-	provideMotionPlanReplayer(untrack(() => plans))
+	const replayer = provideMotionPlanReplayer(untrack(() => plans))
 	provideIKInspection(untrack(() => resolveIKSolutions))
 
 	const environment = useEnvironment()
 
 	useEnvironmentMode('replay')
+
+	useHideLiveFolders(
+		() => environment.current.mode === 'replay' && replayer.activePlanIndex !== null
+	)
 </script>
 
 <ModeTogglePortal>
@@ -49,5 +59,6 @@
 	<MotionPlanReplayerUI
 		{children}
 		{resolvePlanSnapshots}
+		{partID}
 	/>
 {/if}

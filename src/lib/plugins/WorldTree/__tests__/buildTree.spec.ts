@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { relations, traits } from '#lib/ecs/index.js'
 
-import { buildTree, type FallbackFolders, type TreeNode } from '../buildTree'
+import { buildTree, type TreeNode } from '../buildTree'
 
 let world: World
 afterEach(() => world?.destroy())
@@ -12,13 +12,20 @@ const spawnFolder = (
 	name: string,
 	order: number,
 	sources: Trait[],
-	options: { placeholder?: string; pinned?: boolean; collapsed?: boolean; sceneless?: boolean } = {}
+	options: {
+		placeholder?: string
+		pinned?: boolean
+		collapsed?: boolean
+		sceneless?: boolean
+		claims?: traits.FolderClaim
+	} = {}
 ): Entity =>
 	world.spawn(
 		traits.Folder({
 			id: name.toLowerCase(),
 			name,
 			order,
+			claims: options.claims ?? 'sources',
 			sources,
 			placeholder: options.placeholder,
 			pinned: options.pinned ?? false,
@@ -28,10 +35,11 @@ const spawnFolder = (
 		})
 	)
 
-const spawnFallback = (): FallbackFolders => ({
-	missingParent: spawnFolder('Missing parent', 0, [], { collapsed: true }),
-	other: spawnFolder('Other', 0, []),
-})
+const buildWithFallback = (): ReturnType<typeof buildTree> => {
+	spawnFolder('Missing parent', 0, [], { collapsed: true, claims: 'orphans' })
+	spawnFolder('Other', 0, [], { claims: 'unclaimed' })
+	return buildTree(world)
+}
 
 const folderNamed = (nodes: TreeNode[], name: string): TreeNode | undefined =>
 	nodes.find((node) => node.folder?.name === name)
@@ -47,7 +55,7 @@ describe('buildTree', () => {
 		world.spawn(traits.Name('arm'), traits.FramesAPI)
 		world.spawn(traits.Name('cam1 pointcloud'), traits.PointCloudAPI)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(namesIn(folderNamed(nodes, 'Frames'))).toEqual(['arm'])
 		expect(namesIn(folderNamed(nodes, 'Point clouds'))).toEqual(['cam1 pointcloud'])
@@ -60,7 +68,7 @@ describe('buildTree', () => {
 		world.spawn(traits.Name('b'), traits.DrawAPI)
 		world.spawn(traits.Name('arm'), traits.FramesAPI)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(nodes.map((node) => node.folder?.name)).toEqual(['Frames', 'Drawn'])
 	})
@@ -71,7 +79,7 @@ describe('buildTree', () => {
 		spawnFolder('Saved poses', 500, [traits.SavedPose])
 		world.spawn(traits.Name('saver'), traits.FramelessComponent, traits.SavedPose)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(nodes.map((node) => node.folder?.name)).toEqual(['Saved poses'])
 	})
@@ -82,7 +90,7 @@ describe('buildTree', () => {
 		world.spawn(traits.Name('b'), traits.DrawAPI)
 		world.spawn(traits.Name('c'), traits.SnapshotAPI)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(namesIn(folderNamed(nodes, 'Drawn'))).toEqual(['b', 'c'])
 	})
@@ -92,7 +100,7 @@ describe('buildTree', () => {
 		spawnFolder('Frameless components', 600, [traits.FramelessComponent], { collapsed: true })
 		world.spawn(traits.Name('base-1'), traits.FramelessComponent)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(folderNamed(nodes, 'Frameless components')?.folder?.collapsed).toBe(true)
 	})
@@ -102,7 +110,7 @@ describe('buildTree', () => {
 		spawnFolder('Frameless components', 600, [traits.FramelessComponent], { sceneless: true })
 		world.spawn(traits.Name('base-1'), traits.FramelessComponent)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(folderNamed(nodes, 'Frameless components')?.children?.[0]?.sceneless).toBe(true)
 	})
@@ -113,7 +121,7 @@ describe('buildTree', () => {
 		spawnFolder('Drawn', 700, [traits.DrawAPI])
 		world.spawn(traits.Name('arm'), traits.FramesAPI)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(nodes.map((node) => node.folder?.name)).toEqual(['Frames'])
 	})
@@ -125,7 +133,7 @@ describe('buildTree', () => {
 		const upper = world.spawn(traits.Name('arm:upper'), traits.FramesAPI, relations.ChildOf(arm))
 		world.spawn(traits.Name('arm:lower'), traits.FramesAPI, relations.ChildOf(upper))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const frames = folderNamed(nodes, 'Frames')
 
 		expect(namesIn(frames)).toEqual(['arm'])
@@ -138,7 +146,7 @@ describe('buildTree', () => {
 		const arm = world.spawn(traits.Name('arm'), traits.FramesAPI)
 		world.spawn(traits.Name('arm:upper'), traits.FramesAPI, relations.ChildOf(arm))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const frames = folderNamed(nodes, 'Frames')
 
 		expect(namesIn(frames)).toEqual(['arm'])
@@ -155,7 +163,7 @@ describe('buildTree', () => {
 		world.spawn(traits.Name('sierra'), traits.DrawAPI, relations.ChildOf(tango))
 		world.spawn(traits.Name('foxtrot'), traits.DrawAPI, relations.ChildOf(tango))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const drawn = folderNamed(nodes, 'Drawn')
 		const zuluNode = drawn?.children?.[1]
 
@@ -175,7 +183,7 @@ describe('buildTree', () => {
 			relations.ChildOf(cam)
 		)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const clouds = folderNamed(nodes, 'Point clouds')
 
 		expect(namesIn(folderNamed(nodes, 'Frames'))).toEqual(['cam1'])
@@ -192,7 +200,7 @@ describe('buildTree', () => {
 		const root = world.spawn(traits.Name('drawing'), traits.DrawAPI)
 		world.spawn(traits.Name('drawing model 1'), relations.ChildOf(root))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const drawn = folderNamed(nodes, 'Drawn')
 
 		expect(namesIn(drawn)).toEqual(['drawing'])
@@ -206,7 +214,7 @@ describe('buildTree', () => {
 		const middle = world.spawn(traits.Name('middle'), relations.ChildOf(root))
 		world.spawn(traits.Name('leaf'), relations.ChildOf(middle))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(nodes.map((node) => node.folder?.name)).toEqual(['Frames'])
 	})
@@ -215,7 +223,7 @@ describe('buildTree', () => {
 		world = createWorld()
 		world.spawn(traits.Name('custom geometry 1'))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(namesIn(folderNamed(nodes, 'Other'))).toEqual(['custom geometry 1'])
 	})
@@ -224,7 +232,7 @@ describe('buildTree', () => {
 		world = createWorld()
 		world.spawn(traits.Name('drawing'), traits.DrawAPI)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(namesIn(folderNamed(nodes, 'Other'))).toEqual(['drawing'])
 	})
@@ -234,7 +242,7 @@ describe('buildTree', () => {
 		spawnFolder('Point clouds', 200, [traits.PointCloudAPI])
 		world.spawn(traits.Name('cam1 pointcloud'), traits.PointCloudAPI, traits.Orphan('cam1'))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(nodes.map((node) => node.folder?.name)).toEqual(['Missing parent'])
 		expect(namesIn(folderNamed(nodes, 'Missing parent'))).toEqual(['cam1 pointcloud'])
@@ -244,7 +252,7 @@ describe('buildTree', () => {
 		world = createWorld()
 		world.spawn(traits.Name('cam1 pointcloud'), traits.PointCloudAPI, traits.Orphan('cam1'))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(folderNamed(nodes, 'Missing parent')?.children?.[0]?.missingParent).toBe('cam1')
 	})
@@ -254,7 +262,7 @@ describe('buildTree', () => {
 		const pending = world.spawn(traits.Name('drawing'), traits.DrawAPI, traits.Orphan('base'))
 		world.spawn(traits.Name('drawing model 1'), relations.ChildOf(pending))
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const missing = folderNamed(nodes, 'Missing parent')
 
 		expect(namesIn(missing)).toEqual(['drawing'])
@@ -272,7 +280,7 @@ describe('buildTree', () => {
 			relations.ChildOf(cam)
 		)
 
-		const { parents } = buildTree(world, spawnFallback())
+		const { parents } = buildWithFallback()
 
 		expect(parents.get(`${cloud}`)).toBe(`${clouds}`)
 		expect(parents.get(`${clouds}`)).toBeUndefined()
@@ -284,14 +292,14 @@ describe('buildTree', () => {
 		const b = world.spawn(traits.Name('b'), relations.ChildOf(a))
 		a.add(relations.ChildOf(b))
 
-		expect(() => buildTree(world, spawnFallback())).not.toThrow()
+		expect(() => buildWithFallback()).not.toThrow()
 	})
 
 	it('keeps an empty folder that has a placeholder, and carries it', () => {
 		world = createWorld()
 		spawnFolder('Frames', 100, [traits.FramesAPI], { placeholder: 'This machine has no frames' })
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const frames = folderNamed(nodes, 'Frames')
 
 		expect(frames?.children).toEqual([])
@@ -303,7 +311,7 @@ describe('buildTree', () => {
 		world = createWorld()
 		spawnFolder('Frames', 100, [traits.FramesAPI], { pinned: true })
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(folderNamed(nodes, 'Frames')?.children).toEqual([])
 	})
@@ -313,7 +321,7 @@ describe('buildTree', () => {
 		spawnFolder('Frames', 100, [traits.FramesAPI], { placeholder: 'This machine has no frames' })
 		world.spawn(traits.Name('arm'), traits.FramesAPI)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const frames = folderNamed(nodes, 'Frames')
 
 		expect(namesIn(frames)).toEqual(['arm'])
@@ -341,7 +349,7 @@ describe('buildTree', () => {
 			traits.Issues(new Map([['health', [{ severity: 'warn', message: 'unhealthy' }]]]))
 		)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 		const frames = folderNamed(nodes, 'Frames')
 
 		expect(frames?.rollup).toEqual({ severity: 'error', count: 2 })
@@ -357,7 +365,7 @@ describe('buildTree', () => {
 			traits.Issues(new Map([['health', [{ severity: 'warn', message: 'unhealthy' }]]]))
 		)
 
-		const { nodes } = buildTree(world, spawnFallback())
+		const { nodes } = buildWithFallback()
 
 		expect(folderNamed(nodes, 'Frames')?.children?.[0]?.rollup).toBeUndefined()
 	})

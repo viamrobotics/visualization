@@ -1,26 +1,34 @@
 import { type Entity, type World } from 'koota'
 
+import { createFolderResolver, worldFolders } from '#lib/ecs/folderMembership.js'
 import { ChildOf } from '#lib/ecs/relations.js'
-import { InheritedInvisible, Invisible } from '#lib/ecs/traits.js'
+import { Folder, InheritedInvisible, Invisible, Name } from '#lib/ecs/traits.js'
 import { useWorld } from '#lib/ecs/useWorld.js'
 
+type FolderFor = (entity: Entity) => Entity | undefined
+
 /**
- * Walks up `ChildOf` and returns true if the entity itself or any
- * ancestor has `Invisible`. Memoizes via `cache` so siblings in the
- * same flush reuse a parent's result.
+ * Walks up `ChildOf` and returns true if the entity itself, any ancestor, or the folder that
+ * claims it has `Invisible`. Memoizes via `cache` so siblings in the same flush reuse a parent's
+ * result. A folder entity never inherits from a folder: hiding Other must not dim the rest.
  */
-const hasInherited = (entity: Entity, cache: Map<Entity, boolean>): boolean => {
+const hasInherited = (
+	entity: Entity,
+	cache: Map<Entity, boolean>,
+	folderFor: FolderFor
+): boolean => {
 	const cached = cache.get(entity)
 	if (cached !== undefined) return cached
 	if (!entity.isAlive()) return false
 
-	if (entity.has(Invisible)) {
+	const isHiddenByFolder = !entity.has(Folder) && !!folderFor(entity)?.has(Invisible)
+	if (entity.has(Invisible) || isHiddenByFolder) {
 		cache.set(entity, true)
 		return true
 	}
 
 	const parent = entity.targetFor(ChildOf)
-	const inherited = parent && parent.isAlive() ? hasInherited(parent, cache) : false
+	const inherited = parent && parent.isAlive() ? hasInherited(parent, cache, folderFor) : false
 	cache.set(entity, inherited)
 	return inherited
 }
@@ -29,6 +37,7 @@ const flushDirty = (world: World, dirty: Set<Entity>) => {
 	if (dirty.size === 0) return
 
 	const cache = new Map<Entity, boolean>()
+	const folderFor = createFolderResolver(worldFolders(world))
 	const allEntities = new Set<Entity>()
 
 	const collectChildren = (entity: Entity) => {
@@ -50,7 +59,7 @@ const flushDirty = (world: World, dirty: Set<Entity>) => {
 			continue
 		}
 
-		const hasInheritedTrait = hasInherited(entity, cache)
+		const hasInheritedTrait = hasInherited(entity, cache, folderFor)
 		const hasTrait = entity.has(InheritedInvisible)
 
 		if (hasInheritedTrait && !hasTrait) {
@@ -65,8 +74,7 @@ export const addInheritedInvisibleListeners = (world: World) => {
 	const dirty = new Set<Entity>()
 	let scheduled = false
 
-	const enqueue = (entity: Entity) => {
-		dirty.add(entity)
+	const schedule = () => {
 		if (scheduled) return
 		scheduled = true
 
@@ -77,6 +85,21 @@ export const addInheritedInvisibleListeners = (world: World) => {
 		})
 	}
 
+	// A folder change can move any entity in or out of a hidden folder, so it rechecks them all.
+	const enqueueAll = () => {
+		for (const entity of world.query(Name)) dirty.add(entity)
+		schedule()
+	}
+
+	const enqueue = (entity: Entity) => {
+		if (entity.has(Folder)) {
+			enqueueAll()
+			return
+		}
+		dirty.add(entity)
+		schedule()
+	}
+
 	for (const entity of world.query(Invisible)) {
 		enqueue(entity)
 	}
@@ -84,6 +107,11 @@ export const addInheritedInvisibleListeners = (world: World) => {
 	const unsubs = [
 		world.onAdd(Invisible, enqueue),
 		world.onRemove(Invisible, enqueue),
+		// A new entity may land in a folder that is already hidden.
+		world.onAdd(Name, enqueue),
+		world.onAdd(Folder, enqueueAll),
+		world.onChange(Folder, enqueueAll),
+		world.onRemove(Folder, enqueueAll),
 		world.onAdd(ChildOf, enqueue),
 		world.onChange(ChildOf, enqueue),
 		world.onRemove(ChildOf, enqueue),

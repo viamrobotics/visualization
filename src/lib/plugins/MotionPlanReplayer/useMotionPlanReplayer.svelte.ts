@@ -1,5 +1,4 @@
-import type { Entity } from 'koota'
-
+import { type Entity, trait } from 'koota'
 import { onDestroy } from 'svelte'
 
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
@@ -10,12 +9,16 @@ import { useRelationships } from '#lib/hooks/useRelationships.svelte.js'
 import { createTrajectoryPlayer } from '#lib/motion/trajectoryPlayer.svelte.js'
 import { reconcileSnapshotEntities, type SnapshotEntity } from '#lib/snapshot.js'
 
+import { namespaceSnapshot } from './inspect-ik/namespace-snapshot'
 import { parsePlan, PlanParseError } from './parse-plan'
 import { parsedPlanToSnapshots } from './plan-to-snapshots'
 import * as planRelations from './relations'
 
 const PLAN_COLOR = { r: 0, g: 0.47, b: 1 }
 const PLAN_OPACITY = 0.6
+
+/** Marks the `Invisible` that `setPlanHidden` added, so showing the plan never reveals what the user hid. */
+const HiddenOutsideReplay = trait()
 
 export interface PlanEntry {
 	name: string
@@ -31,6 +34,15 @@ interface PlanState {
 	status: 'idle' | 'ready' | 'error' | 'no-trajectory'
 	error: string | null
 	stepCount: number
+	/** Set on plans imported from Viam data, so the import list can mark them loaded. */
+	binaryDataId?: string
+}
+
+export interface AddPlanOptions {
+	/** Recorded on the plan, so the import list marks it loaded until it is removed. */
+	binaryDataId?: string
+	/** Select the plan once added. Defaults to true. A batch import passes false. */
+	select?: boolean
 }
 
 export interface MotionPlanReplayerContext {
@@ -40,11 +52,21 @@ export interface MotionPlanReplayerContext {
 	readonly totalSteps: number
 	/** Playback state, shared with `TrajectoryScrubber`. */
 	readonly player: TrajectoryPlayer
-	addPlan: (name: string, content: string, precomputedSnapshots?: Snapshot[]) => void
+	addPlan: (
+		name: string,
+		content: string,
+		precomputedSnapshots?: Snapshot[],
+		options?: AddPlanOptions
+	) => void
 	removePlan: (index: number) => void
 	selectPlan: (index: number) => void
 	setStep: (step: number) => void
 	clearActivePlan: () => void
+	/**
+	 * Hides or shows the active plan's geometry while keeping the plan and its step, so leaving replay
+	 * mode and coming back resumes where it left off. Hiding pauses playback.
+	 */
+	setPlanHidden: (isHidden: boolean) => void
 }
 
 // One replayer per app, so we publish the context to a module-level variable like the Logs
@@ -122,7 +144,11 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 			}
 		}
 
-		const result = reconcileSnapshotEntities(world, snap, entityMap)
+		// Plan frames share names with the live machine's. Unprefixed, `resolveOrphans` parents plan
+		// links onto live frames, so the plan arm follows the live poses and inherits their visibility.
+		const rootName = planEntity?.get(traits.Name)
+		const drawn = rootName ? namespaceSnapshot(snap, rootName) : snap
+		const result = reconcileSnapshotEntities(world, drawn, entityMap)
 
 		// Plans emit transforms only, and a transform spawns exactly one childless entity, so
 		// tagging the spawned set tags every entity the plan owns.
@@ -201,7 +227,12 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		loadPlan(index)
 	}
 
-	const addPlan = (name: string, content: string, precomputedSnapshots?: Snapshot[]) => {
+	const addPlan = (
+		name: string,
+		content: string,
+		precomputedSnapshots?: Snapshot[],
+		{ binaryDataId, select = true }: AddPlanOptions = {}
+	) => {
 		const id = nextPlanId++
 		const index = plans.length
 		if (precomputedSnapshots && precomputedSnapshots.length > 0) {
@@ -216,9 +247,25 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 				status: precomputedSnapshots && precomputedSnapshots.length > 0 ? 'ready' : 'idle',
 				error: null,
 				stepCount: precomputedSnapshots?.length ?? 0,
+				binaryDataId,
 			},
 		]
-		selectPlan(index)
+		if (select) selectPlan(index)
+	}
+
+	// Hides the root alone: every plan frame descends from it, and `Invisible` cascades down `ChildOf`.
+	const setPlanHidden = (isHidden: boolean) => {
+		if (!isHidden) {
+			for (const entity of world.query(HiddenOutsideReplay)) {
+				entity.remove(HiddenOutsideReplay, traits.Invisible)
+			}
+			return
+		}
+
+		player.pause()
+		if (planEntity && !planEntity.has(traits.Invisible)) {
+			planEntity.add(HiddenOutsideReplay, traits.Invisible)
+		}
 	}
 
 	const removePlan = (index: number) => {
@@ -253,6 +300,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		removePlan,
 		selectPlan,
 		setStep,
+		setPlanHidden,
 		clearActivePlan,
 	}
 

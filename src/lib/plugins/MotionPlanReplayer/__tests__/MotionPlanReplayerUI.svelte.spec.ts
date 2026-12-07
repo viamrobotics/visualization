@@ -43,11 +43,16 @@ const planSnapshot = new Snapshot({
 	],
 })
 
+const isPlanRootHidden = (world: World): boolean =>
+	world
+		.query(traits.Name, traits.Invisible)
+		.some((entity) => entity.get(traits.Name) === 'plan.json')
+
 const drawnFrameNames = (world: World): string[] =>
 	world
 		.query(traits.Name)
 		.map((entity) => entity.get(traits.Name))
-		.filter((name) => name === 'plan-frame')
+		.filter((name) => name === 'plan.json/plan-frame')
 
 describe('MotionPlanReplayerUI', () => {
 	it('opens the replayer panel on mount', () => {
@@ -72,6 +77,7 @@ describe('MotionPlanReplayerUI', () => {
 	describe('when unmounted by leaving replay mode', () => {
 		let ctx: MotionPlanReplayerContext
 		let world: World
+		let rerenderUI: (props: { showUI: boolean }) => Promise<void>
 
 		beforeEach(async () => {
 			const { rerender } = render(ReplayerUIHarness, {
@@ -86,22 +92,30 @@ describe('MotionPlanReplayerUI', () => {
 			ctx.selectPlan(0)
 			flushSync()
 			expect(drawnFrameNames(world), 'the plan should be drawn before unmounting').toEqual([
-				'plan-frame',
+				'plan.json/plan-frame',
 			])
 
-			await rerender({ showUI: false })
+			rerenderUI = rerender
+			await rerenderUI({ showUI: false })
 		})
 
 		afterEach(() => {
 			world.destroy()
 		})
 
-		it('clears the active plan', () => {
-			expect(ctx.activePlanIndex).toBeNull()
+		it('keeps the active plan, so returning resumes it', () => {
+			expect(ctx.activePlanIndex).toBe(0)
 		})
 
-		it('removes the plan geometry from the scene', () => {
-			expect(drawnFrameNames(world)).toEqual([])
+		it('hides the plan geometry instead of removing it', () => {
+			expect(drawnFrameNames(world)).toEqual(['plan.json/plan-frame'])
+			expect(isPlanRootHidden(world), 'leaving replay should hide the plan root').toBe(true)
+		})
+
+		it('shows the plan geometry again on returning to replay mode', async () => {
+			await rerenderUI({ showUI: true })
+
+			expect(isPlanRootHidden(world), 'returning should show the plan root').toBe(false)
 		})
 
 		it('keeps the loaded plans', () => {

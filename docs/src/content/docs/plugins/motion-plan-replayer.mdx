@@ -31,7 +31,35 @@ Click the upload button in the panel and select a motion plan JSON file. Each up
 - **no-trajectory** — the plan parsed but has no trajectory steps to replay.
 - **error** — the file could not be parsed as a motion plan.
 
-Selecting a plan parses it if needed, spawns its entities, and reveals the scrubber. Removing the plan — or calling `clearActivePlan` — tears those entities back down.
+Selecting a plan parses it if needed, spawns its entities, and reveals the scrubber. The entities sit under one root named for the plan, and each frame name carries the plan name as a prefix, such as `plan.json/arm:link`. The prefix keeps plan frames from attaching to a live machine's frames of the same name. Removing the plan — or calling `clearActivePlan` — tears those entities back down.
+
+Plans may share a name. Uploading the same file twice adds it twice.
+
+## Hiding the live machine
+
+While a plan is showing in replay mode, the [world tree](../world-tree/) folders that hold the live machine are hidden: frames, point clouds, and vision objects. A plan describes the machine as it was when it planned, so drawing the live machine over it would show two machines that disagree. To compare the plan against the live machine, show a folder again with its eye. It stays shown for the rest of that replay. Clearing the plan or leaving replay mode brings the live machine back, and a folder you hid yourself stays hidden.
+
+## Leaving replay mode
+
+Leaving replay mode hides the active plan instead of clearing it. Coming back resumes the same plan at the same step, paused. Plan frames you hid yourself stay hidden.
+
+## Importing plans from data
+
+Given a `partID`, with a `ViamAppProvider` from `@viamrobotics/svelte-sdk` above it, the panel adds an **Import from data** button. It lists the motion plans that machine part captured and synced to Viam data, newest first, and imports up to 5 at a time.
+
+```svelte
+<Machine {partID} />
+<MotionPlanReplayer {partID} />
+```
+
+The list fills only once the part captures its plans:
+
+1. Set `plan_file_path` in the builtin motion service's attributes. Each plan request and response is written there, under `tag=motion-plan/` on success and `tag=motion-plan-err/` on failure.
+2. Configure the data manager to sync that directory. The directory names become the `motion-plan` and `motion-plan-err` tags the dialog filters on.
+
+A plan appears only after the data manager syncs it. Imported plans are added without being selected. A plan already in the list shows as loaded and cannot be imported again until it is removed. A file that fails to download or parse is reported, and the rest still import.
+
+Without a `partID`, or without a `ViamAppProvider`, the panel offers upload only.
 
 ## Scrubbing
 
@@ -58,6 +86,7 @@ Display edits are session-only: reloading the plan or refreshing the page restor
 | ---------- | ------------- | ------- | ------------------------------------------------------------------------------------------------- |
 | `plans`    | `PlanEntry[]` | —       | Seeds the plan list on mount — useful when your app already has plan payloads (e.g. from a DB).   |
 | `children` | `Snippet`     | —       | Rendered inside the panel's action area, above the upload button — a place for your own controls. |
+| `partID`   | `string`      | —       | The connected part. Enables [importing plans from data](#importing-plans-from-data).              |
 
 ```svelte
 <MotionPlanReplayer plans={[{ name: 'grab-cup', content: planJson }]} />
@@ -95,14 +124,21 @@ reach context via `useMotionPlanReplayer()`. Pass `replayer` through the
 ```
 
 `addPlan(name, content)` parses, appends, and selects. The context also exposes
-`plans`, `activePlanIndex`, `removePlan`, `selectPlan`, `setStep`, and
-`clearActivePlan`.
+`plans`, `activePlanIndex`, `removePlan`, `selectPlan`, `setStep`,
+`clearActivePlan`, and `setPlanHidden`, which hides the active plan without clearing it.
 
 Optional third arg `precomputedSnapshots` skips client parse (status `ready`
 immediately):
 
 ```ts
 replayer.addPlan('from-db', planJson, snapshots)
+```
+
+Optional fourth arg `options` takes `select`, false to append without selecting, and
+`binaryDataId`, which marks the plan loaded in the import dialog:
+
+```ts
+replayer.addPlan('from-db', planJson, undefined, { select: false })
 ```
 
 ### Adding a plan from server-computed transforms
