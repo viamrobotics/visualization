@@ -43,10 +43,10 @@ const planSnapshot = new Snapshot({
 	],
 })
 
-const isPlanRootHidden = (world: World): boolean =>
+const isPlanFrameHidden = (world: World): boolean =>
 	world
 		.query(traits.Name, traits.Invisible)
-		.some((entity) => entity.get(traits.Name) === 'plan.json')
+		.some((entity) => entity.get(traits.Name) === 'plan.json/plan-frame')
 
 const drawnFrameNames = (world: World): string[] =>
 	world
@@ -109,13 +109,13 @@ describe('MotionPlanReplayerUI', () => {
 
 		it('hides the plan geometry instead of removing it', () => {
 			expect(drawnFrameNames(world)).toEqual(['plan.json/plan-frame'])
-			expect(isPlanRootHidden(world), 'leaving replay should hide the plan root').toBe(true)
+			expect(isPlanFrameHidden(world), 'leaving replay should hide the plan').toBe(true)
 		})
 
 		it('shows the plan geometry again on returning to replay mode', async () => {
 			await rerenderUI({ showUI: true })
 
-			expect(isPlanRootHidden(world), 'returning should show the plan root').toBe(false)
+			expect(isPlanFrameHidden(world), 'returning should show the plan').toBe(false)
 		})
 
 		it('keeps the loaded plans', () => {

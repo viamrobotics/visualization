@@ -94,7 +94,11 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 	)
 	let activePlanIndex = $state<number | null>(null)
 	let entityMap = $state.raw(new Map<string, SnapshotEntity>())
+	/** Unnamed, so it stays out of the world tree. It owns the plan's frames through `PartOfPlan`. */
 	let planEntity: Entity | undefined
+	/** The active plan's name, which prefixes its frame names. */
+	let planPrefix = ''
+	let isPlanHidden = false
 
 	const totalSteps = $derived(
 		activePlanIndex === null ? 0 : (plans[activePlanIndex]?.stepCount ?? 0)
@@ -146,8 +150,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 
 		// Plan frames share names with the live machine's. Unprefixed, `resolveOrphans` parents plan
 		// links onto live frames, so the plan arm follows the live poses and inherits their visibility.
-		const rootName = planEntity?.get(traits.Name)
-		const drawn = rootName ? namespaceSnapshot(snap, rootName) : snap
+		const drawn = namespaceSnapshot(snap, planPrefix, 'world')
 		const result = reconcileSnapshotEntities(world, drawn, entityMap)
 
 		// Plans emit transforms only, and a transform spawns exactly one childless entity, so
@@ -157,6 +160,8 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 			const uuid = spawned.entity.get(traits.UUID)
 			if (uuid) relationships.flush(uuid)
 			if (planEntity) spawned.entity.add(planRelations.PartOfPlan(planEntity))
+			spawned.entity.add(traits.MotionPlan)
+			if (isPlanHidden) spawned.entity.add(HiddenOutsideReplay, traits.Invisible)
 
 			// Defaults land on first appearance only. Re-forcing them every step is what wiped
 			// the user's Details-panel edits.
@@ -194,7 +199,10 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 			// Rewind without notifying: step 0 is rendered directly below, and letting the player call
 			// back into `onStep` here would apply it twice.
 			player.reset()
-			if (!planEntity) planEntity = world.spawn(traits.Name(planState.name))
+			if (!planEntity) {
+				planEntity = world.spawn()
+				planPrefix = planState.name
+			}
 			applyStep(stored, 0)
 			return
 		}
@@ -211,7 +219,10 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 			plans[index] = { ...planState, status: 'ready', stepCount: snapshots.length, error: null }
 			activePlanIndex = index
 			player.reset()
-			if (!planEntity) planEntity = world.spawn(traits.Name(planState.name))
+			if (!planEntity) {
+				planEntity = world.spawn()
+				planPrefix = planState.name
+			}
 			applyStep(snapshots, 0)
 		} catch (error) {
 			const msg = error instanceof PlanParseError ? error.message : 'Failed to parse plan.'
@@ -253,8 +264,8 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		if (select) selectPlan(index)
 	}
 
-	// Hides the root alone: every plan frame descends from it, and `Invisible` cascades down `ChildOf`.
 	const setPlanHidden = (isHidden: boolean) => {
+		isPlanHidden = isHidden
 		if (!isHidden) {
 			for (const entity of world.query(HiddenOutsideReplay)) {
 				entity.remove(HiddenOutsideReplay, traits.Invisible)
@@ -263,8 +274,10 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		}
 
 		player.pause()
-		if (planEntity && !planEntity.has(traits.Invisible)) {
-			planEntity.add(HiddenOutsideReplay, traits.Invisible)
+		// The world can be torn down before the panel unmounts, leaving the root dead.
+		if (!planEntity || !world.has(planEntity)) return
+		for (const entity of world.query(planRelations.PartOfPlan(planEntity))) {
+			if (!entity.has(traits.Invisible)) entity.add(HiddenOutsideReplay, traits.Invisible)
 		}
 	}
 

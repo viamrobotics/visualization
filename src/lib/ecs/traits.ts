@@ -269,6 +269,9 @@ export const DrawAPI = trait(() => true)
 export const WorldStateStoreAPI = trait(() => true)
 export const SnapshotAPI = trait(() => true)
 
+/** Drawn by the motion plan replayer: a replayed plan's root and every frame under it. */
+export const MotionPlan = trait()
+
 /** A cloud from a camera's `GetPointCloud`. */
 export const PointCloudAPI = trait(() => true)
 

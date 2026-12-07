@@ -31,7 +31,7 @@ Click the upload button in the panel and select a motion plan JSON file. Each up
 - **no-trajectory** — the plan parsed but has no trajectory steps to replay.
 - **error** — the file could not be parsed as a motion plan.
 
-Selecting a plan parses it if needed, spawns its entities, and reveals the scrubber. The entities sit under one root named for the plan, and each frame name carries the plan name as a prefix, such as `plan.json/arm:link`. The prefix keeps plan frames from attaching to a live machine's frames of the same name. Removing the plan — or calling `clearActivePlan` — tears those entities back down.
+Selecting a plan parses it if needed, spawns its entities, and reveals the scrubber. The entities appear in the **Motion plan** folder of the [world tree](../world-tree/). Each frame name carries the plan name as a prefix, such as `plan.json/arm:link`. The prefix keeps plan frames from attaching to a live machine's frames of the same name. Removing the plan — or calling `clearActivePlan` — tears those entities back down.
 
 Plans may share a name. Uploading the same file twice adds it twice.
 

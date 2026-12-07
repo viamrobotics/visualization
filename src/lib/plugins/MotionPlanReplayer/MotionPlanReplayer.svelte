@@ -5,10 +5,12 @@
 
 	import ModeTogglePortal from '#lib/components/overlay/Portals/ModeTogglePortal.svelte'
 	import ModeButton from '#lib/components/overlay/workspace/ModeButton.svelte'
+	import { useFolder } from '#lib/ecs/index.js'
 	import { useEnvironment, useEnvironmentMode } from '#lib/hooks/useEnvironment.svelte.js'
 
 	import { type ResolveIKSolutions } from './inspect-ik/inspect-ik-client'
 	import { provideIKInspection } from './inspect-ik/useIKInspection.svelte'
+	import { MOTION_PLAN_FOLDER } from './motion-plan-folder'
 	import MotionPlanReplayerUI from './MotionPlanReplayerUI.svelte'
 	import { type ResolvePlanSnapshots } from './plan-dropper'
 	import { useHideLiveFolders } from './useHideLiveFolders.svelte'
@@ -41,6 +43,8 @@
 	const environment = useEnvironment()
 
 	useEnvironmentMode('replay')
+
+	useFolder(MOTION_PLAN_FOLDER)
 
 	useHideLiveFolders(
 		() => environment.current.mode === 'replay' && replayer.activePlanIndex !== null

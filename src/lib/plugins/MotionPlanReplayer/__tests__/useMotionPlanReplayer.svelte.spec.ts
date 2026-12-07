@@ -1,16 +1,18 @@
 import { render } from '@testing-library/svelte'
-import { type Entity, type World } from 'koota'
+import { type Entity, type Trait, type World } from 'koota'
 import { flushSync } from 'svelte'
 import { UuidTool } from 'uuid-tool'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { Geometry, PoseInFrame, Sphere, Transform } from '#lib/buf/common/v1/common_pb.js'
 import { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
+import { createFolderResolver, worldFolders } from '#lib/ecs/folderMembership.js'
 import { resolveOrphans } from '#lib/ecs/hierarchy.js'
 import { relations, traits } from '#lib/ecs/index.js'
 
 import type { MotionPlanReplayerContext } from '../useMotionPlanReplayer.svelte'
 
+import { MOTION_PLAN_FOLDER } from '../motion-plan-folder'
 import gantryPlan from './__fixtures__/gantry-plan.json?raw'
 import ReplayerHarness from './__fixtures__/ReplayerHarness.svelte'
 
@@ -407,5 +409,42 @@ describe('plan frames beside a live machine with the same frame names', () => {
 			.query(traits.Name)
 			.find((entity) => entity.get(traits.Name) === 'plan.json/arm:link')
 		expect(link?.targetFor(relations.ChildOf)?.get(traits.Name)).toBe('plan.json/arm:base')
+	})
+})
+
+describe('world tree folder', () => {
+	const spawnFolder = (world: World, spec: { id: string; order: number; sources: Trait[] }) =>
+		world.spawn(
+			traits.Folder({
+				...spec,
+				name: spec.id,
+				claims: 'sources',
+				placeholder: undefined,
+				pinned: false,
+				collapsed: false,
+				sceneless: false,
+				hasSettings: false,
+			})
+		)
+
+	it('puts plan frames in Motion plan, not Drawn', () => {
+		const { ctx, world } = mount()
+		spawnFolder(world, { id: 'drawn', order: 700, sources: [traits.SnapshotAPI] })
+		const plansFolder = spawnFolder(world, MOTION_PLAN_FOLDER)
+		addPlans(ctx, [2])
+
+		const folderFor = createFolderResolver(worldFolders(world))
+
+		expect(folderFor(drawnEntity(world))).toBe(plansFolder)
+	})
+
+	it('keeps the plan itself out of the world tree, which lists only named entities', () => {
+		const { ctx, world } = mount()
+
+		addPlans(ctx, [2])
+
+		expect(world.query(traits.Name).map((entity) => entity.get(traits.Name))).toEqual([
+			'plan-0/plan-0-frame',
+		])
 	})
 })
