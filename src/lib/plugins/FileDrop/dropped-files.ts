@@ -1,10 +1,4 @@
-/** A dropped file, with its path relative to the drop. A loose file's path is its name. */
-export interface DroppedFileEntry {
-	path: string
-	file: File
-	/** True when the file came out of a dropped folder rather than being dropped itself. */
-	fromDirectory: boolean
-}
+import type { ImportFileEntry } from '#lib/files/import-file-entry.js'
 
 const readEntryFile = (entry: FileSystemFileEntry): Promise<File> =>
 	new Promise((resolve, reject) => entry.file(resolve, reject))
@@ -29,21 +23,17 @@ const isFileEntry = (entry: FileSystemEntry): entry is FileSystemFileEntry => en
 const isDirectoryEntry = (entry: FileSystemEntry): entry is FileSystemDirectoryEntry =>
 	entry.isDirectory
 
-const walkEntry = async (
-	entry: FileSystemEntry,
-	fromDirectory: boolean,
-	out: DroppedFileEntry[]
-): Promise<void> => {
+const walkEntry = async (entry: FileSystemEntry, out: ImportFileEntry[]): Promise<void> => {
 	if (isFileEntry(entry)) {
 		const file = await readEntryFile(entry)
-		out.push({ path: entry.fullPath.replace(/^\/+/, ''), file, fromDirectory })
+		out.push({ path: entry.fullPath.replace(/^\/+/, ''), file })
 		return
 	}
 
 	if (!isDirectoryEntry(entry)) return
 
 	const children = await readDirectory(entry)
-	await Promise.all(children.map((child) => walkEntry(child, true, out)))
+	await Promise.all(children.map((child) => walkEntry(child, out)))
 }
 
 /**
@@ -51,20 +41,18 @@ const walkEntry = async (
  * because a `DataTransfer` is emptied once the drop handler returns. A browser without
  * `webkitGetAsEntry` gets the loose files only.
  */
-export const collectDroppedFiles = (dataTransfer: DataTransfer): Promise<DroppedFileEntry[]> => {
+export const collectDroppedFiles = (dataTransfer: DataTransfer): Promise<ImportFileEntry[]> => {
 	const looseFiles = [...dataTransfer.files]
 	const entries = [...(dataTransfer.items ?? [])]
 		.filter((item) => item.kind === 'file')
 		.map((item) => item.webkitGetAsEntry?.() ?? null)
 
 	if (entries.length === 0 || entries.includes(null)) {
-		return Promise.resolve(
-			looseFiles.map((file) => ({ path: file.name, file, fromDirectory: false }))
-		)
+		return Promise.resolve(looseFiles.map((file) => ({ path: file.name, file })))
 	}
 
-	const out: DroppedFileEntry[] = []
-	return Promise.all(entries.map((entry) => walkEntry(entry as FileSystemEntry, false, out))).then(
+	const out: ImportFileEntry[] = []
+	return Promise.all(entries.map((entry) => walkEntry(entry as FileSystemEntry, out))).then(
 		() => out
 	)
 }

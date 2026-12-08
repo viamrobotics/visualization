@@ -1,28 +1,36 @@
 ---
 title: <FileDrop />
-description: Load snapshots, PCD, PLY, and URDF files into the scene by dropping them on the visualizer.
+description: Load snapshots, PCD, PLY, STL, glTF, and URDF files into the scene by dropping them on the visualizer.
 ---
 
-`<FileDrop />` makes the visualizer a drop target. Drag a file anywhere over the page and it is parsed and spawned into the scene:
+`<FileDrop />` makes the visualizer a drop target. Drag files or folders anywhere over the page and they are parsed and spawned into the scene. It also registers its formats with [`<FileMenu />`](../file-menu/), whose **Open file…** and **Open folder…** buttons load files the same way a drop does.
 
 | Dropped file                     | Result                                                        |
 | -------------------------------- | ------------------------------------------------------------- |
 | `.json`, `.pb`, `.pb.gz`         | A snapshot — spawns its transforms, drawings, and camera pose |
 | `.pcd`                           | A point cloud entity                                          |
 | `.ply`                           | A mesh entity                                                 |
+| `.stl`                           | A mesh entity                                                 |
+| `.glb`, `.gltf`                  | A glTF model entity, with its materials and textures          |
 | `.urdf`, or a folder holding one | A robot's visual geometry, posed with every joint at zero     |
 
-Snapshot files must be named with a `visualization_snapshot` prefix to be recognized; see [`file-names.ts`](https://github.com/viamrobotics/visualization/blob/main/src/lib/plugins/FileDrop/file-names.ts). Point clouds and meshes spawn with `traits.Removable`, so they can be deleted from the scene again; a dropped snapshot replaces the camera pose if it carries one.
+Snapshot files must be named with a `visualization_snapshot` prefix to be recognized; see [`file-names.ts`](https://github.com/viamrobotics/visualization/blob/main/src/lib/plugins/FileDrop/file-names.ts). Point clouds, meshes, and models spawn with `traits.Removable`, so they can be deleted from the scene again; a dropped snapshot replaces the camera pose if it carries one.
 
 ## URDF
 
 A dropped URDF displays its `<visual>` geometry with every joint at zero. It is not articulated: there are no joint controls and no kinematics. The robot spawns as one entity named after the file, with a child per visual named `<file>/<link>`. Removing the robot removes its parts.
 
-Box, sphere, and cylinder primitives keep their exact dimensions. `.stl` and `.dae` meshes load from the other files in the same drop, so drop the whole robot description folder, or select the `.urdf` together with its meshes. A `package://` reference matches the dropped file whose path ends with the same segments, ignoring case. Mesh textures and materials are dropped, and a visual's `<material>` color applies instead.
+Box, sphere, and cylinder primitives keep their exact dimensions. `.stl` and `.dae` meshes load from the other files in the same drop, so drop or open the whole robot description folder. A `package://` reference matches the dropped file whose path ends with the same segments, ignoring case. Mesh textures and materials are dropped, and a visual's `<material>` color applies instead.
 
-A mesh that cannot be found or parsed is skipped, and a warning toast counts what failed. The console lists each one. A folder without a `.urdf` loads nothing.
+A mesh that cannot be found or parsed is skipped, and a warning toast counts what failed. The console lists each one.
 
 The URDF parser and the Collada loader are loaded on the first URDF drop, so they cost nothing until then.
+
+## Folders
+
+A folder holding a `.urdf` loads as a robot description, and its other files are only mesh sources. Any other folder loads each supported file in it on its own.
+
+A `.gltf` resolves its external `.bin` buffers and textures from the other files in the same drop, matched by trailing path like a URDF mesh. Those files do not load or count as skipped on their own. A missing buffer fails the load, and a missing texture loads the model without it, with a warning toast naming what was not found. Opening a `.gltf` by itself only works when it embeds its buffers. Files whose names start with `.`, such as `.DS_Store`, are ignored. Other unsupported files are skipped, and one toast counts them.
 
 Successes and failures are reported through the visualizer's toast container.
 

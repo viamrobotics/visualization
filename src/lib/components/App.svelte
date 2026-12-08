@@ -14,6 +14,7 @@
 	import { useDeepLinkMode } from '#lib/deepLink/useDeepLinkMode.svelte.js'
 	import { useDeepLinkSelection } from '#lib/deepLink/useDeepLinkSelection.svelte.js'
 	import { provideWorld } from '#lib/ecs/index.js'
+	import { provideFileHandlers } from '#lib/files/useFileHandlers.svelte.js'
 	import { type CameraPose, provideCameraControls } from '#lib/hooks/useControls.svelte.js'
 	import { provideDetailsSections } from '#lib/hooks/useDetailsSections.svelte.js'
 	import { provideEnvironment } from '#lib/hooks/useEnvironment.svelte.js'
@@ -73,6 +74,7 @@
 	provideWorld()
 	provideDomPortals()
 	provideSettingsTabs()
+	provideFileHandlers()
 	provideKeybindings()
 	provideTransformGizmos()
 

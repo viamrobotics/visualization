@@ -7,6 +7,13 @@ export { useDeepLinkParam } from './deepLink/useDeepLink.svelte'
 export { default as DetailsSection } from './components/overlay/details/DetailsSection.svelte'
 export type { DetailsTabId } from './hooks/useDetailsSections.svelte'
 export {
+	type FileExporter,
+	type FileImporter,
+	type ImportResult,
+	useFileHandlers,
+} from './files/useFileHandlers.svelte'
+export type { ImportFileEntry } from './files/import-file-entry'
+export {
 	type EnvironmentMode,
 	type LeaveConfirmation,
 	type ModeOptions,
