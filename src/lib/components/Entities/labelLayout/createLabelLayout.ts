@@ -110,10 +110,12 @@ export function createLabelLayout(deps: LayoutDeps) {
 			const sx = node.ax + node.slots[i].dx
 			const sy = node.ay + node.slots[i].dy
 			const d = (sx - node.cx) ** 2 + (sy - node.cy) ** 2
-			if (d < bestDist) {
-				bestDist = d
-				best = i
+			if (!(d < bestDist)) {
+				continue
 			}
+
+			bestDist = d
+			best = i
 		}
 		return best
 	}
@@ -147,12 +149,14 @@ export function createLabelLayout(deps: LayoutDeps) {
 		for (const node of nodes) {
 			const crowded = node.neighbors.length > config.crowdedThreshold
 			const key = geomKey(node)
-			if (key !== node.geomKey || crowded !== node.crowded) {
-				node.slots = generateSlots(node, crowded, config)
-				node.geomKey = key
-				node.crowded = crowded
-				node.slotIndex = -1
+			if (key === node.geomKey && crowded === node.crowded) {
+				continue
 			}
+
+			node.slots = generateSlots(node, crowded, config)
+			node.geomKey = key
+			node.crowded = crowded
+			node.slotIndex = -1
 		}
 
 		// Local cluster centroid for the outward-fan term.

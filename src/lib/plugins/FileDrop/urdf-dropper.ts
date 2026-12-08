@@ -177,7 +177,7 @@ const materialColor = (
 	if (!colorElement) return {}
 
 	const [r = 1, g = 1, b = 1, alpha = 1] = parseTuple(colorElement.getAttribute('rgba'))
-	return { color: { r, g, b }, ...(alpha < 1 ? { opacity: alpha } : {}) }
+	return { color: { r, g, b }, ...(alpha < 1 && { opacity: alpha }) }
 }
 
 /** The link's name, suffixed with the visual's own name or index when the link has several. */

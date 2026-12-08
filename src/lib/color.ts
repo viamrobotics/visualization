@@ -20,10 +20,7 @@ export const colors = {
 
 export const isColorRepresentation = (color: unknown): color is ColorRepresentation => {
 	if (!color) return false
-	if (isColorString(color)) return true
-	if (isColorHex(color)) return true
-	if (isColor(color)) return true
-	return false
+	return isColorString(color) || isColorHex(color) || isColor(color)
 }
 
 export const parseColor = (color: unknown, defaultColor: ColorRepresentation = 'black'): Color => {

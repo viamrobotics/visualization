@@ -126,7 +126,7 @@ export const poseUpdate = (uuid: string, xMillimeters: number) =>
 		updatedFields: { paths: ['pose_in_observer_frame'] },
 	}) as unknown as TransformChangeEvent
 
-const letStreamEndLand = () => new Promise((resolve) => setTimeout(resolve))
+const letStreamEndLand = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 /**
  * Stands in for one `world_state_store`. Each stream it opens replays `events`

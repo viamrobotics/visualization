@@ -34,7 +34,7 @@ describe('OrientationVector', () => {
 		expectedQuat.set(-0.707_106_781_186_547_6, 0, 0, 0.707_106_781_186_547_6)
 		expect(quatAppxEqual(expectedQuat, ov.toQuaternion(actualQuat))).toBe(true)
 
-		ov.set(-0.5376, 0, 0.8432, -1 * Math.PI)
+		ov.set(-0.5376, 0, 0.8432, -Math.PI)
 		expectedQuat.set(0, -0.28, 0, 0.96)
 		expect(quatAppxEqual(expectedQuat, ov.toQuaternion(actualQuat))).toBe(true)
 
@@ -50,7 +50,7 @@ describe('OrientationVector', () => {
 		expectedQuat.set(0.28, 0, 0, 0.96)
 		expect(quatAppxEqual(expectedQuat, ov.toQuaternion(actualQuat))).toBe(true)
 
-		ov.set(0, 1, 0, -1 * Math.PI)
+		ov.set(0, 1, 0, -Math.PI)
 		expectedQuat.set(-0.5, -0.5, -0.5, 0.5)
 		expect(quatAppxEqual(expectedQuat, ov.toQuaternion(actualQuat))).toBe(true)
 
@@ -78,7 +78,7 @@ describe('OrientationVector', () => {
 		expect(ovAppxEqual(expectedOv, actualOv.setFromQuaternion(quaternion))).toBe(true)
 
 		quaternion.set(0, -0.28, 0, 0.96)
-		expectedOv.set(-0.5376, 0, 0.8432, -1 * Math.PI)
+		expectedOv.set(-0.5376, 0, 0.8432, -Math.PI)
 		expect(ovAppxEqual(expectedOv, actualOv.setFromQuaternion(quaternion))).toBe(true)
 
 		quaternion.set(0, 0, -0.28, 0.96)
@@ -94,7 +94,7 @@ describe('OrientationVector', () => {
 		expect(ovAppxEqual(expectedOv, actualOv.setFromQuaternion(quaternion))).toBe(true)
 
 		quaternion.set(-0.5, -0.5, -0.5, 0.5)
-		expectedOv.set(0, 1, 0, -1 * Math.PI)
+		expectedOv.set(0, 1, 0, -Math.PI)
 		expect(ovAppxEqual(expectedOv, actualOv.setFromQuaternion(quaternion))).toBe(true)
 
 		quaternion.set(

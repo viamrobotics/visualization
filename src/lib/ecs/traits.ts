@@ -445,13 +445,17 @@ export const Removable = trait(() => true)
 export const Geometry = (geometry: ViamGeometry) => {
 	if (geometry.geometryType.case === 'box') {
 		return Box(createBox(geometry.geometryType.value))
-	} else if (geometry.geometryType.case === 'capsule') {
+	}
+	if (geometry.geometryType.case === 'capsule') {
 		return Capsule(createCapsule(geometry.geometryType.value))
-	} else if (geometry.geometryType.case === 'sphere') {
+	}
+	if (geometry.geometryType.case === 'sphere') {
 		return Sphere(createSphere(geometry.geometryType.value))
-	} else if (geometry.geometryType.case === 'cylinder') {
+	}
+	if (geometry.geometryType.case === 'cylinder') {
 		return Cylinder(createCylinder(geometry.geometryType.value))
-	} else if (geometry.geometryType.case === 'mesh') {
+	}
+	if (geometry.geometryType.case === 'mesh') {
 		return BufferGeometry(parseMesh(geometry.geometryType.value))
 	}
 

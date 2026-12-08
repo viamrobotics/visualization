@@ -322,7 +322,7 @@ const soleLeafOf = (model: ModelJson | undefined): string | undefined => {
 	const claimed = new Set(nodes.flatMap((node) => nodeName(node.parent) ?? []))
 	const leaves = nodes.flatMap((node) => {
 		const id = nodeName(node.id)
-		return id !== undefined && !claimed.has(id) ? id : []
+		return id === undefined || claimed.has(id) ? [] : id
 	})
 
 	return leaves.length === 1 ? leaves[0] : undefined

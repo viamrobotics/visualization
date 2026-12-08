@@ -67,9 +67,7 @@
 
 		let ellipse = world.query(selectionTraits.Ellipse).at(-1)
 
-		if (!ellipse) return
-
-		if (frameScheduled) return
+		if (!ellipse || frameScheduled) return
 
 		frameScheduled = true
 
@@ -201,14 +199,18 @@
 						max.set(maxX, maxY, Number.POSITIVE_INFINITY)
 						triangleBox.set(min, max)
 
-						if (triangleBox.containsPoint(point)) {
-							getTriangleFromIndex(i, indices, positions, triangle)
-
-							if (triangle.containsPoint(point)) {
-								if (!enclosedPoints.has(pointsEntity)) enclosedPoints.set(pointsEntity, [])
-								enclosedPoints.get(pointsEntity)!.push(point.x, point.y, point.z)
-							}
+						if (!triangleBox.containsPoint(point)) {
+							continue
 						}
+
+						getTriangleFromIndex(i, indices, positions, triangle)
+
+						if (!triangle.containsPoint(point)) {
+							continue
+						}
+
+						if (!enclosedPoints.has(pointsEntity)) enclosedPoints.set(pointsEntity, [])
+						enclosedPoints.get(pointsEntity)!.push(point.x, point.y, point.z)
 					}
 				},
 				// `ShapecastCallbacks` has no `intersectsPoint`. `PointsBVH.shapecast` declares one,

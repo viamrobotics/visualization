@@ -63,11 +63,13 @@
 	mesh.matrixAutoUpdate = false
 
 	$effect.pre(() => {
-		if (worldMatrix.current) {
-			mesh.matrix.copy(worldMatrix.current)
-			mesh.updateMatrixWorld()
-			invalidate()
+		if (!worldMatrix.current) {
+			return
 		}
+
+		mesh.matrix.copy(worldMatrix.current)
+		mesh.updateMatrixWorld()
+		invalidate()
 	})
 </script>
 

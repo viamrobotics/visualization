@@ -39,7 +39,7 @@ interface Context {
  */
 export const matchModel = (name: string | undefined, models: Models): Group | undefined => {
 	if (!name) return undefined
-	const [componentName, id] = name.split(':')
+	const [componentName, id] = name.split(':', 2)
 	if (!componentName || !id) return undefined
 	return models[componentName]?.[id]
 }
@@ -80,10 +80,12 @@ const applyModelAppearance = (object: Object3D) => {
 
 	const { material } = object
 
-	if (isInstanceOf(material, 'MeshStandardMaterial')) {
-		material.roughness = 0.3
-		material.metalness = 0.1
+	if (!isInstanceOf(material, 'MeshStandardMaterial')) {
+		return
 	}
+
+	material.roughness = 0.3
+	material.metalness = 0.1
 }
 
 /**

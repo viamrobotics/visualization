@@ -120,8 +120,7 @@ export const provideLogs = () => {
 	 */
 	const all = $derived.by(() => {
 		void version
-		const out: Entry[] = []
-		for (const log of entries.values()) out.push({ ...log })
+		const out: Entry[] = Array.from(entries.values(), (log) => ({ ...log }))
 		return out.toSorted(byFirstAppearance)
 	})
 

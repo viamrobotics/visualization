@@ -3,7 +3,7 @@ import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
 export const EPSILON = 0.0001
 
 const xAxis = new Quaternion(-1, 0, 0, 0)
-const zAxis = new Quaternion(0, 0, +1, 0)
+const zAxis = new Quaternion(0, 0, 1, 0)
 
 const quatA = new Quaternion()
 const quatB = new Quaternion()
@@ -150,7 +150,7 @@ export class OrientationVector {
 		this.th = value
 	}
 
-	_onChange(callback: () => void) {
+	#onChange(callback: () => void) {
 		this.#onChangeCallback = callback
 		return this
 	}
@@ -270,7 +270,7 @@ export class OrientationVector {
 
 			if (theta > EPSILON) {
 				const newZImagUnit = vecF.copy(newZimag).normalize()
-				const rotQuatUnit = quatD.setFromAxisAngle(newZImagUnit, -1 * theta)
+				const rotQuatUnit = quatD.setFromAxisAngle(newZImagUnit, -theta)
 				const conj2 = quatE.copy(rotQuatUnit).conjugate()
 				const testZ = rotQuatUnit.multiplyQuaternions(rotQuatUnit.multiply(zAxis), conj2)
 				const normal3 = vecG.copy(newZimag).cross(vecH.set(testZ.x, testZ.y, testZ.z))

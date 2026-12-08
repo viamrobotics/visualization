@@ -11,10 +11,6 @@ import { Pose } from '#lib/math/index.js'
  * name index is global, so obstacles get their own namespace. */
 export const OBSTACLE_PREFIX = 'obstacle'
 
-type WorldStateJson = {
-	obstacles?: Array<{ referenceFrame?: string; geometries?: unknown[] }>
-}
-
 const newUuid = (): Uint8Array<ArrayBuffer> =>
 	Uint8Array.from(UuidTool.toBytes(crypto.randomUUID()))
 
@@ -31,6 +27,9 @@ const newUuid = (): Uint8Array<ArrayBuffer> =>
  * through the normal descriptor path; this covers only the ones it did not flatten.
  */
 export const worldStateObstacleTransforms = (worldState: unknown): Transform[] => {
+	type WorldStateJson = {
+		obstacles?: Array<{ referenceFrame?: string; geometries?: unknown[] }>
+	}
 	const obstacles = (worldState as WorldStateJson | undefined)?.obstacles
 	if (!Array.isArray(obstacles)) return []
 

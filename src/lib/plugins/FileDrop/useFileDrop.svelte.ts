@@ -6,8 +6,6 @@ import { pcdDropper } from './pcd-dropper'
 import { plyDropper } from './ply-dropper'
 import { snapshotDropper } from './snapshot-dropper'
 
-type DropStates = 'inactive' | 'hovering' | 'loading'
-
 const hasDraggedFiles = (dataTransfer: DataTransfer | null): boolean => {
 	return dataTransfer?.types?.includes('Files') ?? false
 }
@@ -46,6 +44,7 @@ export const useFileDrop = (
 	onSuccess: (result: FileDropperSuccess) => void,
 	onError: (message: string) => void
 ) => {
+	type DropStates = 'inactive' | 'hovering' | 'loading'
 	let dropState = $state<DropStates>('inactive')
 
 	const ondragenter = (event: DragEvent) => {

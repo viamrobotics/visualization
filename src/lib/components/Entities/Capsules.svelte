@@ -69,7 +69,7 @@ instance writes and one `invalidate()`.
 		 * visible with the entity.
 		 */
 		const capsule = entity.get(traits.Capsule)
-		const bodyVisible = visible && capsule !== undefined && capsule.l - 2 * capsule.r > 0
+		const bodyVisible = visible && capsule !== undefined && capsule.l > 2 * capsule.r
 
 		shapes.setAppearance(instances.body, color, opacity, bodyVisible)
 		shapes.setAppearance(instances.headTop, color, opacity, visible)

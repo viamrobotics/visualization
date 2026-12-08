@@ -76,10 +76,12 @@ describe('unrecognized orientation encodings', () => {
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining('unhandled orientation "made_up"'))
 		const d = descriptors[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind === 'static') {
-			expect(d.localPose.z).toBeCloseTo(267)
-			expect(d.localPose.theta).toBeCloseTo(0)
+		if (d.kind !== 'static') {
+			return
 		}
+
+		expect(d.localPose.z).toBeCloseTo(267)
+		expect(d.localPose.theta).toBeCloseTo(0)
 	})
 
 	it('stays silent when orientation is absent, a pure translation is not a defect', () => {
@@ -186,12 +188,14 @@ describe('buildFrameDescriptors', () => {
 		expect(descriptors).toHaveLength(1)
 		const d = descriptors[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind === 'static') {
-			expect(d.name).toBe('arm:link')
-			expect(d.parent).toBe('world')
-			expect(d.localPose.z).toBeCloseTo(267)
-			expect(d.geometry).toBeNull()
+		if (d.kind !== 'static') {
+			return
 		}
+
+		expect(d.name).toBe('arm:link')
+		expect(d.parent).toBe('world')
+		expect(d.localPose.z).toBeCloseTo(267)
+		expect(d.geometry).toBeNull()
 	})
 
 	it('joint frames emit joint descriptors; link frames emit static descriptors parented to their joint', () => {
@@ -301,11 +305,13 @@ describe('buildFrameDescriptors', () => {
 		const upperArm = descriptors.find((d) => d.name === 'arm:upper_arm')!
 		expect(upperArm).toBeDefined()
 		expect(upperArm.kind).toBe('static')
-		if (upperArm.kind === 'static') {
-			expect(upperArm.parent).toBe('arm:shoulder')
-			expect(upperArm.localPose.x).toBeCloseTo(53.5)
-			expect(upperArm.localPose.z).toBeCloseTo(284.5)
+		if (upperArm.kind !== 'static') {
+			return
 		}
+
+		expect(upperArm.parent).toBe('arm:shoulder')
+		expect(upperArm.localPose.x).toBeCloseTo(53.5)
+		expect(upperArm.localPose.z).toBeCloseTo(284.5)
 	})
 
 	describe('model output frame', () => {
@@ -587,7 +593,7 @@ describe('buildFrameDescriptors', () => {
 									type: 'cylinder',
 									r: 8,
 									l: 40,
-									...(capped === undefined ? {} : { capped }),
+									...(capped !== undefined && { capped }),
 									Label: 'finger',
 								},
 							},
@@ -604,10 +610,12 @@ describe('buildFrameDescriptors', () => {
 			descriptor?.kind === 'static' ? descriptor.geometry?.geometryType : undefined
 
 		expect(geometryType?.case).toBe('cylinder')
-		if (geometryType?.case === 'cylinder') {
-			expect(geometryType.value.radiusMm).toBe(8)
-			expect(geometryType.value.lengthMm).toBe(40)
+		if (geometryType?.case !== 'cylinder') {
+			return
 		}
+
+		expect(geometryType.value.radiusMm).toBe(8)
+		expect(geometryType.value.lengthMm).toBe(40)
 	})
 
 	it('skips an open cylinder rather than draw it solid', () => {
@@ -648,15 +656,17 @@ describe('buildFrameDescriptors', () => {
 		const descriptors = buildFrameDescriptors(p)
 		const d = descriptors[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind === 'static') {
-			expect(d.geometry).not.toBeNull()
-			expect(d.geometry!.geometryType.case).toBe('capsule')
-			if (d.geometry!.geometryType.case === 'capsule') {
-				expect(d.geometry!.geometryType.value.radiusMm).toBe(50)
-				expect(d.geometry!.geometryType.value.lengthMm).toBe(320)
-			}
-			expect(d.geometry!.center!.z).toBeCloseTo(160)
+		if (d.kind !== 'static') {
+			return
 		}
+
+		expect(d.geometry).not.toBeNull()
+		expect(d.geometry!.geometryType.case).toBe('capsule')
+		if (d.geometry!.geometryType.case === 'capsule') {
+			expect(d.geometry!.geometryType.value.radiusMm).toBe(50)
+			expect(d.geometry!.geometryType.value.lengthMm).toBe(320)
+		}
+		expect(d.geometry!.center!.z).toBeCloseTo(160)
 	})
 
 	it('subtracts frame translation from parent-frame geometry center (xArm6 base_top)', () => {
@@ -687,11 +697,13 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind === 'static') {
-			expect(d.localPose.z).toBeCloseTo(267)
-			// geo z=160 and frame z=267 both in parent (waist) → local center 107mm below frame
-			expect(d.geometry!.center!.z).toBeCloseTo(-107)
+		if (d.kind !== 'static') {
+			return
 		}
+
+		expect(d.localPose.z).toBeCloseTo(267)
+		// geo z=160 and frame z=267 both in parent (waist) → local center 107mm below frame
+		expect(d.geometry!.center!.z).toBeCloseTo(-107)
 	})
 
 	it('rotates parent-frame geometry offset into link-local coords (xArm850 link_2)', () => {
@@ -731,13 +743,15 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind === 'static') {
-			expect(d.localPose.x).toBeCloseTo(390)
-			// R_frame⁻¹ * (geo − frame): not a naive component-wise subtract
-			expect(d.geometry!.center!.x).toBeCloseTo(0, 1)
-			expect(d.geometry!.center!.y).toBeCloseTo(200.143, 1)
-			expect(d.geometry!.center!.z).toBeCloseTo(-31.0907, 1)
+		if (d.kind !== 'static') {
+			return
 		}
+
+		expect(d.localPose.x).toBeCloseTo(390)
+		// R_frame⁻¹ * (geo − frame): not a naive component-wise subtract
+		expect(d.geometry!.center!.x).toBeCloseTo(0, 1)
+		expect(d.geometry!.center!.y).toBeCloseTo(200.143, 1)
+		expect(d.geometry!.center!.z).toBeCloseTo(-31.0907, 1)
 	})
 
 	/**
@@ -764,7 +778,7 @@ describe('buildFrameDescriptors', () => {
 										r: 60,
 										l: 262,
 										translation: { X: 189.857, Y: 0, Z: 31.0907 },
-										...(orientation === undefined ? {} : { orientation }),
+										...(orientation !== undefined && { orientation }),
 										Label: 'link_2',
 									},
 								},
@@ -817,12 +831,14 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind === 'static') {
-			// Identity would be oX:0 oY:0 oZ:1 theta:0 — assert it's not identity and
-			// specifically a 90 degree rotation about Z.
-			expect(d.localPose.theta).toBeCloseTo(90)
-			expect(d.localPose.oZ).toBeCloseTo(1)
+		if (d.kind !== 'static') {
+			return
 		}
+
+		// Identity would be oX:0 oY:0 oZ:1 theta:0 — assert it's not identity and
+		// specifically a 90 degree rotation about Z.
+		expect(d.localPose.theta).toBeCloseTo(90)
+		expect(d.localPose.oZ).toBeCloseTo(1)
 	})
 
 	// Equivalence against an encoding already covered, rather than hand-computed components: the
@@ -868,10 +884,12 @@ describe('buildFrameDescriptors', () => {
 		const viaLongAxis = buildFrameDescriptors(
 			staticFrame({ type: 'axis_angles', value: { th: Math.PI / 2, x: 0, y: 0, z: 7 } })
 		)[0]!
-		if (viaLongAxis.kind === 'static' && viaAxis.kind === 'static') {
-			expect(viaLongAxis.localPose.theta).toBeCloseTo(viaAxis.localPose.theta)
-			expect(viaLongAxis.localPose.oZ).toBeCloseTo(viaAxis.localPose.oZ)
+		if (!(viaLongAxis.kind === 'static' && viaAxis.kind === 'static')) {
+			return
 		}
+
+		expect(viaLongAxis.localPose.theta).toBeCloseTo(viaAxis.localPose.theta)
+		expect(viaLongAxis.localPose.oZ).toBeCloseTo(viaAxis.localPose.oZ)
 	})
 
 	it('parses euler_angles on link frame and rotates geometry orient into local coords', () => {
@@ -907,13 +925,15 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind === 'static') {
-			expect(d.localPose.theta).not.toBeCloseTo(0)
-			// geometry center offset is rotated into link-local, not left in parent Y/Z
-			expect(d.geometry!.center!.x).toBeCloseTo(-59.25, 1)
-			expect(d.geometry!.center!.y).toBeCloseTo(0, 1)
-			expect(d.geometry!.center!.z).toBeCloseTo(-32.5667, 1)
+		if (d.kind !== 'static') {
+			return
 		}
+
+		expect(d.localPose.theta).not.toBeCloseTo(0)
+		// geometry center offset is rotated into link-local, not left in parent Y/Z
+		expect(d.geometry!.center!.x).toBeCloseTo(-59.25, 1)
+		expect(d.geometry!.center!.y).toBeCloseTo(0, 1)
+		expect(d.geometry!.center!.z).toBeCloseTo(-32.5667, 1)
 	})
 
 	it('parses ov_degrees orientation on a static frame', () => {
@@ -936,10 +956,12 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind === 'static') {
-			expect(d.localPose.theta).toBeCloseTo(90)
-			expect(d.localPose.oZ).toBeCloseTo(1)
+		if (d.kind !== 'static') {
+			return
 		}
+
+		expect(d.localPose.theta).toBeCloseTo(90)
+		expect(d.localPose.oZ).toBeCloseTo(1)
 	})
 
 	const linkWithGeometry = (geometry: Record<string, unknown>) =>
@@ -1090,11 +1112,13 @@ describe('buildFrameDescriptors', () => {
 		expect(geometry).not.toBeNull()
 		expect(geometry!.geometryType.case).toBe('mesh')
 		expect(geometry!.label).toBe('scoop')
-		if (geometry!.geometryType.case === 'mesh') {
-			// A bad base64 swap shows up here and nowhere else.
-			expect(geometry!.geometryType.value.contentType).toBe('ply')
-			expect(geometry!.geometryType.value.mesh).toEqual(expected)
+		if (geometry!.geometryType.case !== 'mesh') {
+			return
 		}
+
+		// A bad base64 swap shows up here and nowhere else.
+		expect(geometry!.geometryType.value.contentType).toBe('ply')
+		expect(geometry!.geometryType.value.mesh).toEqual(expected)
 	})
 
 	/**
@@ -1146,7 +1170,7 @@ describe('buildFrameDescriptors', () => {
 
 	// `protoBase64.dec` ignores whitespace and tolerates missing padding, so these return zero bytes
 	// rather than throwing.
-	it.each([['='], ['===='], ['   '], ['\n']])(
+	it.each([['='], ['===='], [' '.repeat(3)], ['\n']])(
 		'skips a mesh whose base64 %s decodes to nothing',
 		(mesh_data) => {
 			expect(obstacleGeometry({ type: 'mesh', mesh_content_type: 'ply', mesh_data })).toBeNull()

@@ -97,6 +97,7 @@ const parseCredentials = (value: unknown): Credentials => {
 
 const parseExpiresAt = (value: unknown): string | undefined => {
 	if (value === undefined) return undefined
-	if (typeof value !== 'string') throw new Error('Launch file field "expiresAt" must be a string')
+	if (typeof value !== 'string')
+		throw new TypeError('Launch file field "expiresAt" must be a string')
 	return value
 }

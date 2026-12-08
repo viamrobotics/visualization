@@ -56,7 +56,7 @@ const FRAME_UUID = '00000000-0000-4000-8000-00000000000a'
 const CLOUD_UUID = '00000000-0000-4000-8000-00000000000b'
 
 /** One macrotask: long enough for a frame flush, or a snapshot whose requests already resolved. */
-const settle = () => new Promise((resolve) => setTimeout(resolve))
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 const mounted: Array<{ world: World; unmount: () => void; dispose: () => void }> = []
 
@@ -102,7 +102,7 @@ const startSync = async (store: FakeStore, expectedNames: string[], initialGener
 				pausedFrames.add(callback)
 				return () => pausedFrames.delete(callback)
 			}
-			const id = setTimeout(callback)
+			const id = setTimeout(callback, 0)
 			return () => clearTimeout(id)
 		},
 		timing: TIMING,

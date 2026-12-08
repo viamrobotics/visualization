@@ -12,13 +12,12 @@ interface RaycastEvent<T extends EventNames> {
 	intersections: Intersection[]
 }
 
-type Callback<T extends EventNames> = (event: RaycastEvent<T>) => void
-
 interface MouseRaycasterOptions {
 	enabled?: boolean
 }
 
 export const useMouseRaycaster = (getOptions?: () => MouseRaycasterOptions) => {
+	type Callback<T extends EventNames> = (event: RaycastEvent<T>) => void
 	let intersections: Intersection[] = []
 
 	const options = $derived<Required<MouseRaycasterOptions>>({
@@ -81,13 +80,13 @@ export const useMouseRaycaster = (getOptions?: () => MouseRaycasterOptions) => {
 		const leaveIntersections = []
 
 		for (const a of currentIntersections) {
-			if (!intersections.some((b) => b.object.uuid === a.object.uuid)) {
+			if (intersections.every((b) => b.object.uuid !== a.object.uuid)) {
 				enterIntersections.push(a)
 			}
 		}
 
 		for (const a of intersections) {
-			if (!currentIntersections.some((b) => b.object.uuid === a.object.uuid)) {
+			if (currentIntersections.every((b) => b.object.uuid !== a.object.uuid)) {
 				leaveIntersections.push(a)
 			}
 		}

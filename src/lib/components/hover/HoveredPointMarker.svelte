@@ -33,9 +33,8 @@
 
 	// Mirrors `Entities/Points.svelte`, so the marker tracks whatever size the cloud is drawn at.
 	const pointSize = $derived(
-		(entityPointSize.current
-			? entityPointSize.current * 0.001
-			: Number(settings.current.pointSize)) * MARKER_SCALE
+		(entityPointSize.current ? entityPointSize.current * 0.001 : settings.current.pointSize) *
+			MARKER_SCALE
 	)
 	const orthographic = $derived(settings.current.cameraMode === 'orthographic')
 
@@ -59,10 +58,12 @@
 	// Orthographic size is driven per frame by the task below, which reads a zoom that isn't
 	// reactive. Writing it here too would clobber that between frames.
 	$effect(() => {
-		if (!orthographic) {
-			marker.size.value = pointSize
-			invalidate()
+		if (orthographic) {
+			return
 		}
+
+		marker.size.value = pointSize
+		invalidate()
 	})
 
 	$effect(() => {
@@ -73,7 +74,7 @@
 	$effect(() => {
 		// Scaled by the same factor as the size, so the marker stays larger than the cloud even
 		// where the cloud is already pinned to the clamp.
-		marker.maxSize.value = Number(settings.current.maxPointSize) * MARKER_SCALE
+		marker.maxSize.value = settings.current.maxPointSize * MARKER_SCALE
 		invalidate()
 	})
 

@@ -98,7 +98,7 @@ export const resolveFragmentComponents = (
 				id: fragmentImport.id,
 				variables,
 				variablePaths: resolved.variablePathsByComponent[name] ?? {},
-				...(frame ? { frame } : {}),
+				...(frame && { frame }),
 			}
 		}
 	}

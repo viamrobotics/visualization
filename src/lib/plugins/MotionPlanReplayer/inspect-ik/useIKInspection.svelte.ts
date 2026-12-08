@@ -203,8 +203,13 @@ export const provideIKInspection = (
 		clearPath()
 
 		const end = candidate?.solution.configuration
-		if (!candidate || !end || !parsedRequest) return
-		if (!supportsInterpolation(candidate, startConfiguration)) return
+		if (
+			!candidate ||
+			!end ||
+			!parsedRequest ||
+			!supportsInterpolation(candidate, startConfiguration)
+		)
+			return
 
 		const path = buildInterpolatedPath(
 			startConfiguration,

@@ -32,8 +32,6 @@ const FRESHNESS_TICK_MS = 500
 
 const tempPose = new Pose()
 
-type ExplainedPosing = Extract<FramePairPosing, { kind: 'explained' }>
-
 const key = Symbol('use-poses-context')
 
 export interface Context {
@@ -70,6 +68,7 @@ export interface Context {
  * removing one frame never tears down the other frames' queries.
  */
 export const providePoses = (partID: () => string) => {
+	type ExplainedPosing = Extract<FramePairPosing, { kind: 'explained' }>
 	const bus = useEventBus()
 	const robotClient = useRobotClient(partID)
 	const frames = useFrames()

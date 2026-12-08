@@ -45,8 +45,7 @@ export const bvh = (raycaster: Raycaster, options?: () => Options) => {
 		$effect(() => {
 			const { ref } = args
 
-			if (computed) return
-			if (opts.enabled === false) return
+			if (computed || opts.enabled === false) return
 
 			// Some PCDs parse without a position attribute, and the BVH build reads it.
 			if (ref instanceof PointCloud && ref.cloud.attributes.position) {

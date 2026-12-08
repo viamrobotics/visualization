@@ -55,10 +55,12 @@
 			matrix.scale(vec3.setScalar(scale))
 			mesh.setMatrixAt(instance, matrix)
 
-			if (isPerDot) {
-				asColor(colors, threeColor, dotIndex * STRIDE.COLORS_RGB)
-				setBatchedColorAt(mesh, instance, threeColor)
+			if (!isPerDot) {
+				continue
 			}
+
+			asColor(colors, threeColor, dotIndex * STRIDE.COLORS_RGB)
+			setBatchedColorAt(mesh, instance, threeColor)
 		}
 
 		return () => {

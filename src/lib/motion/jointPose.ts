@@ -70,7 +70,7 @@ export const jointValueAt = (
  * borrowed one would move the frame for all of them.
  */
 export const descriptorLocalPose = (
-	descriptor: { kind: 'static'; localPose: Pose } | JointFrameDescriptor,
+	descriptor: JointFrameDescriptor | { kind: 'static'; localPose: Pose },
 	stepInputs: TrajectoryStep
 ): Pose =>
 	descriptor.kind === 'static'

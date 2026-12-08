@@ -138,16 +138,16 @@ const findDynamicLibraries = (goos, output) => {
 	if (goos === 'darwin') {
 		const libraryLines = run('otool', ['-L', output]).split('\n').slice(1)
 		const offenders = libraryLines.filter(
-			(line) => !SYSTEM_LIBRARY_PREFIXES.some((prefix) => line.trim().startsWith(prefix))
+			(line) => SYSTEM_LIBRARY_PREFIXES.every((prefix) => !line.trim().startsWith(prefix))
 		)
 		return { report: libraryLines.join('\n'), offenders }
 	}
 	const lines = run('ldd', [output]).split('\n')
 	// ldd names most libraries bare (`libm.so.6 => ...`) but the loader by path
 	// (`/lib64/ld-linux-x86-64.so.2`), so match on the first token's file name.
-	const libraryName = (line) => path.basename(line.trim().split(/\s+/)[0] ?? '')
+	const libraryName = (line) => path.basename(line.trim().split(/\s+/, 1)[0] ?? '')
 	const offenders = lines.filter(
-		(line) => !LINUX_ALLOWED_LIBRARIES.some((name) => libraryName(line).startsWith(name))
+		(line) => LINUX_ALLOWED_LIBRARIES.every((name) => !libraryName(line).startsWith(name))
 	)
 	return { report: lines.join('\n'), offenders }
 }

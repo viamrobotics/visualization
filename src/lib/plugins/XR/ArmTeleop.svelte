@@ -302,8 +302,7 @@
 		ghostPosArray = ghostPos.toArray()
 		ghostRotArray = ghostRot.toArray()
 
-		if (now - lastCommandTime < COMMAND_INTERVAL) return
-		if (isSending) return
+		if (now - lastCommandTime < COMMAND_INTERVAL || isSending) return
 
 		if (now < errorTimeout) {
 			if (now - lastErrorHapticTime > ERROR_HAPTIC_INTERVAL) {

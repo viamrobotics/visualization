@@ -164,8 +164,12 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 	// A frame spawns with `Orphan(parent)`, and the hierarchy resolver swaps it for `ChildOf` on a
 	// later flush. Until every one has resolved, world matrices, and so the arm's bounds, are wrong.
 	$effect(() => {
-		if (spawned.length === 0 || spawned === announced) return
-		if (orphans.current.some((entity) => spawned.includes(entity))) return
+		if (
+			spawned.length === 0 ||
+			spawned === announced ||
+			orphans.current.some((entity) => spawned.includes(entity))
+		)
+			return
 
 		announced = spawned
 		untrack(() => onready?.())

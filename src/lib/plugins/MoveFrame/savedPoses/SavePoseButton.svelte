@@ -128,8 +128,13 @@ adds the vmodutils module when the machine has nothing to load that model from.
 		)
 
 	const save = async () => {
-		if (saving || nameError !== undefined || disabledReason !== undefined) return
-		if (positions === undefined) return
+		if (
+			saving ||
+			nameError !== undefined ||
+			disabledReason !== undefined ||
+			positions === undefined
+		)
+			return
 
 		const descriptors = buildFrameDescriptors(frameSystemToPlanFrames(frames.parts))
 		const joints = armInputsFromJointPositions(descriptors, arm, positions)

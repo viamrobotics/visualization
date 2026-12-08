@@ -32,11 +32,13 @@ export const setModelGhostAppearance = (
 			if (!isTintableMaterial(material)) continue
 
 			material.color.setRGB(color.r, color.g, color.b)
-			if (material.map || material.vertexColors) {
-				material.map = null
-				material.vertexColors = false
-				material.needsUpdate = true
+			if (!(material.map || material.vertexColors)) {
+				continue
 			}
+
+			material.map = null
+			material.vertexColors = false
+			material.needsUpdate = true
 		}
 	})
 }

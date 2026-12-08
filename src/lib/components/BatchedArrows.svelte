@@ -65,10 +65,12 @@
 		const instanceID = entity.get(traits.Instance)?.instanceID
 		const colorRGB = entity.get(traits.Color)
 
-		if (instanceID && instanceID !== -1 && colorRGB) {
-			color.set(colorRGB.r, colorRGB.g, colorRGB.b)
-			batched.mesh.setColorAt(instanceID, color)
+		if (!(instanceID && instanceID !== -1 && colorRGB)) {
+			return
 		}
+
+		color.set(colorRGB.r, colorRGB.g, colorRGB.b)
+		batched.mesh.setColorAt(instanceID, color)
 	}
 
 	const onInstanceRemove = (entity: Entity) => {

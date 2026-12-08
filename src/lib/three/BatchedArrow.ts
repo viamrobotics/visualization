@@ -17,10 +17,10 @@ let index = 0
 export class BatchedArrow {
 	mesh: BatchedMesh
 
-	_geometryId: number
-	_pool: number[] = []
-	_ids = new Set<number>()
-	_max = 20_000
+	#geometryId: number
+	#pool: number[] = []
+	#ids = new Set<number>()
+	#max = 20_000
 
 	constructor() {
 		const material = new MeshBasicMaterial({ color: 0xffffff })
@@ -28,34 +28,34 @@ export class BatchedArrow {
 		const vertexCount = geometry.getAttribute('position').count
 		const indexCount = geometry.index?.count ?? vertexCount
 
-		this.mesh = new BatchedMesh(this._max, vertexCount, indexCount, material)
+		this.mesh = new BatchedMesh(this.#max, vertexCount, indexCount, material)
 		this.mesh.name = `Batched arrows ${++index}`
 		this.mesh.frustumCulled = false
-		this._geometryId = this.mesh.addGeometry(geometry)
+		this.#geometryId = this.mesh.addGeometry(geometry)
 	}
 
 	addArrow(direction: Vector3, origin: Vector3, color = black) {
-		if (this.mesh.instanceCount >= this._max) {
-			this._max += 20_000
-			setBatchedInstanceCount(this.mesh, this._max)
+		if (this.mesh.instanceCount >= this.#max) {
+			this.#max += 20_000
+			setBatchedInstanceCount(this.mesh, this.#max)
 		}
 
-		const instanceId = this._pool.pop() ?? this.mesh.addInstance(this._geometryId)
+		const instanceId = this.#pool.pop() ?? this.mesh.addInstance(this.#geometryId)
 
-		this._ids.add(instanceId)
+		this.#ids.add(instanceId)
 		this.updateArrow(instanceId, origin, direction, color)
 
 		return instanceId
 	}
 
 	removeArrow(instanceId: number) {
-		this._ids.delete(instanceId)
+		this.#ids.delete(instanceId)
 		this.mesh.setVisibleAt(instanceId, false)
-		this._pool.push(instanceId)
+		this.#pool.push(instanceId)
 	}
 
 	clear() {
-		for (const id of this._ids) {
+		for (const id of this.#ids) {
 			this.removeArrow(id)
 		}
 	}

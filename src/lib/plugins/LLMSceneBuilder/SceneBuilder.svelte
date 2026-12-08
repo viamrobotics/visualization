@@ -51,11 +51,13 @@
 					bind:value={prompt}
 					onkeydown={(e) => {
 						e.stopImmediatePropagation()
-						if (e.key === 'Enter' && !e.shiftKey && canSubmit) {
-							e.preventDefault()
-							sceneBuilder.submit(prompt)
-							prompt = ''
+						if (!(e.key === 'Enter' && !e.shiftKey && canSubmit)) {
+							return
 						}
+
+						e.preventDefault()
+						sceneBuilder.submit(prompt)
+						prompt = ''
 					}}
 				/>
 				<button

@@ -110,9 +110,12 @@ const hitCylinderWall = (ray: Ray, radius: number, halfLength: number, hit: Loca
 const hitCylinderCap = (ray: Ray, radius: number, capZ: number, hit: LocalHit) => {
 	capPlane.normal.set(0, 0, Math.sign(capZ))
 	capPlane.constant = -Math.abs(capZ)
-	if (!ray.intersectPlane(capPlane, candidate)) return
-	if (candidate.x * candidate.x + candidate.y * candidate.y > radius * radius) return
-	if (!recordIfNearer(ray, hit)) return
+	if (
+		!ray.intersectPlane(capPlane, candidate) ||
+		candidate.x * candidate.x + candidate.y * candidate.y > radius * radius ||
+		!recordIfNearer(ray, hit)
+	)
+		return
 
 	hit.normal.copy(capPlane.normal)
 }

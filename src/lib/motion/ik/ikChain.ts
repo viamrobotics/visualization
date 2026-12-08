@@ -411,7 +411,7 @@ export const createClosedChainIk = (
 	endFrame?: string
 ): ClosedChainIk | undefined => {
 	const owned = descriptors.filter((descriptor) => isOwnedBy(descriptor, componentName))
-	if (!owned.some((descriptor) => isSolverJoint(descriptor))) return undefined
+	if (owned.every((descriptor) => !isSolverJoint(descriptor))) return undefined
 
 	const terminal =
 		endFrame === undefined
@@ -498,7 +498,7 @@ const solveUntilStalled = (state: SolvableChainState): void => {
 
 	for (let round = 0; round < MAX_SOLVE_ROUNDS; round++) {
 		const statuses = state.solver.solve()
-		if (!statuses.some((status) => Number(status) === SOLVE_STATUS.TIMEOUT)) return
+		if (statuses.every((status) => Number(status) !== SOLVE_STATUS.TIMEOUT)) return
 
 		const closure = closureScore(state)
 		stalledRounds = isImprovement(closure, bestClosure) ? 0 : stalledRounds + 1

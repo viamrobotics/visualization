@@ -230,7 +230,7 @@
 			{#each rootChildren as node, index (node.entity)}
 				<TreeNode
 					{node}
-					indexPath={[Number(index)]}
+					indexPath={[index]}
 					{api}
 				/>
 			{/each}

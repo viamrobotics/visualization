@@ -284,8 +284,7 @@
 	 */
 	const executePreviewedMove = async () => {
 		const client = motion.current
-		if (!client || preview.status !== 'ready') return
-		if (!moveExecutionOwner.claim(frameName)) return
+		if (!client || preview.status !== 'ready' || !moveExecutionOwner.claim(frameName)) return
 
 		let didFail = false
 		try {
@@ -308,8 +307,8 @@
 
 	const executeMove = async () => {
 		const client = motion.current
-		if (!client || !targetPose || !service || !staged) return
-		if (!moveExecutionOwner.claim(frameName)) return
+		if (!client || !targetPose || !service || !staged || !moveExecutionOwner.claim(frameName))
+			return
 
 		// Canceling before rather than after drops a plan still in flight, which would otherwise land
 		// and describe a configuration the machine has already left.

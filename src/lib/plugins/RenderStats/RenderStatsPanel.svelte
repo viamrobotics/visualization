@@ -34,7 +34,7 @@
 	}
 
 	const describeScript = (script: ScriptTiming): string => {
-		const file = script.sourceURL.split('?')[0]?.split('/').at(-1) ?? ''
+		const file = script.sourceURL.split('?', 1)[0]?.split('/').at(-1) ?? ''
 		const name = script.sourceFunctionName || script.invoker
 
 		return file === '' ? name : `${name} @ ${file}`

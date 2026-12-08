@@ -225,11 +225,13 @@ export const provideFrames = (partID: () => string) => {
 	const componentSubtypeByName = $derived.by(() => {
 		const result: Record<string, string> = {}
 		for (const { name, api } of partConfig.current.components ?? []) {
-			if (api) {
-				const subtype = api.split(':').at(-1)
-				if (subtype) {
-					result[name] = subtype
-				}
+			if (!api) {
+				continue
+			}
+
+			const subtype = api.split(':').at(-1)
+			if (subtype) {
+				result[name] = subtype
 			}
 		}
 		return result
@@ -433,10 +435,12 @@ export const provideFrames = (partID: () => string) => {
 			}
 
 			for (const [entityKey, entity] of entities) {
-				if (!active[entityKey]) {
-					entity?.destroy()
-					entities.delete(entityKey)
+				if (active[entityKey]) {
+					continue
 				}
+
+				entity?.destroy()
+				entities.delete(entityKey)
 			}
 		})
 	})

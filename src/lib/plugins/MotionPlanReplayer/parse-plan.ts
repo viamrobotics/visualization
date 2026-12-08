@@ -86,10 +86,12 @@ const readJSONObject = (text: string, start: number): { raw: string; end: number
 			depth++
 			continue
 		}
-		if (ch === '}') {
-			depth--
-			if (depth === 0) return { raw: text.slice(start, i + 1), end: i + 1 }
+		if (ch !== '}') {
+			continue
 		}
+
+		depth--
+		if (depth === 0) return { raw: text.slice(start, i + 1), end: i + 1 }
 	}
 	return null
 }

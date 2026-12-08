@@ -50,8 +50,12 @@ const modelFixtureOf = (modelFile: RdkIkModelFile, componentName: string): Model
 
 	const jointMotions: JointFrameDescriptor['motion'][] = []
 	for (const descriptor of descriptors) {
-		if (descriptor.kind !== 'joint' || descriptor.componentName !== componentName) continue
-		if (descriptor.mimic) continue
+		if (
+			descriptor.kind !== 'joint' ||
+			descriptor.componentName !== componentName ||
+			descriptor.mimic
+		)
+			continue
 		jointMotions[descriptor.jointIndex] = descriptor.motion
 	}
 	return { chain: chain as ClosedChainIk, jointMotions }
