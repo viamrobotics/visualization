@@ -902,6 +902,7 @@
 		"svd-js": "^1.1.1",
 		"svelte-tweakpane-ui": "1.5.20",
 		"three-mesh-bvh": "^0.9.14",
+		"urdf-loader": "0.13.1",
 		"uuid-tool": "^2.0.3",
 		"zod": "^4.4.3"
 	},
