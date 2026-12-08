@@ -4,9 +4,7 @@
 	import { formatSharedNumber } from './sharedValue'
 
 	interface Props {
-		/**
-		Undefined reads as the origin.
-		*/
+		/** Undefined reads as the origin. */
 		pose: SharedPose | undefined
 	}
 

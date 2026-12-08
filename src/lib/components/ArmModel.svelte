@@ -7,9 +7,7 @@
 
 	interface Props {
 		partID: string
-		/**
-		The arm whose 3D models this fetches.
-		*/
+		/** The arm whose 3D models this fetches. */
 		name: string
 	}
 

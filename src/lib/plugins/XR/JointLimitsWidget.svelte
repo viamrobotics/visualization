@@ -68,31 +68,27 @@
 	let geometry: PlaneGeometry | undefined = $state()
 
 	$effect(() => {
-		if (!(!canvas && jointData && jointData.length > 0)) {
-			return;
+		if (!canvas && jointData && jointData.length > 0) {
+			canvas = document.createElement('canvas')
+			canvas.width = CANVAS_WIDTH
+			canvas.height = canvasHeight
+			texture = new CanvasTexture(canvas)
+
+			const aspect = CANVAS_WIDTH / canvasHeight
+			geometry = new PlaneGeometry(1.2, 1.2 / aspect)
 		}
-
-		canvas = document.createElement('canvas')
-		canvas.width = CANVAS_WIDTH
-		canvas.height = canvasHeight
-		texture = new CanvasTexture(canvas)
-
-		const aspect = CANVAS_WIDTH / canvasHeight
-		geometry = new PlaneGeometry(1.2, 1.2 / aspect)
 	})
 
 	$effect(() => {
-		if (!(canvas && jointData)) {
-			return;
-		}
+		if (canvas && jointData) {
+			const newHeight = HEADER_HEIGHT + jointData.length * ROW_HEIGHT
+			if (canvas.height !== newHeight) {
+				canvas.height = newHeight
 
-		const newHeight = HEADER_HEIGHT + jointData.length * ROW_HEIGHT
-		if (canvas.height !== newHeight) {
-			canvas.height = newHeight
-
-			const aspect = CANVAS_WIDTH / newHeight
-			geometry?.dispose()
-			geometry = new PlaneGeometry(1.2, 1.2 / aspect)
+				const aspect = CANVAS_WIDTH / newHeight
+				geometry?.dispose()
+				geometry = new PlaneGeometry(1.2, 1.2 / aspect)
+			}
 		}
 	})
 
@@ -179,29 +175,27 @@
 	let drawnKey = ''
 
 	$effect(() => {
-		if (!(canvas && jointData && jointData.length > 0)) {
-			return;
-		}
+		if (canvas && jointData && jointData.length > 0) {
+			const ctx = canvas.getContext('2d')
+			if (!ctx) return
 
-		const ctx = canvas.getContext('2d')
-		if (!ctx) return
+			const rows = jointData.map(
+				(joint) =>
+					`${joint.jointId}:${joint.currentPosition.toFixed(1)}:${joint.percentage.toFixed(1)}`
+			)
+			const key = `${armName}|${canvas.height}|${rows.join(',')}`
+			if (key === drawnKey) return
+			drawnKey = key
 
-		const rows = jointData.map(
-			(joint) =>
-				`${joint.jointId}:${joint.currentPosition.toFixed(1)}:${joint.percentage.toFixed(1)}`
-		)
-		const key = `${armName}|${canvas.height}|${rows.join(',')}`
-		if (key === drawnKey) return
-		drawnKey = key
+			ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-		ctx.clearRect(0, 0, canvas.width, canvas.height)
+			renderHeader(ctx, canvas.width)
 
-		renderHeader(ctx, canvas.width)
+			renderJointLimits(ctx, jointData, canvas.width, canvas.height)
 
-		renderJointLimits(ctx, jointData, canvas.width, canvas.height)
-
-		if (texture) {
-			texture.needsUpdate = true
+			if (texture) {
+				texture.needsUpdate = true
+			}
 		}
 	})
 </script>

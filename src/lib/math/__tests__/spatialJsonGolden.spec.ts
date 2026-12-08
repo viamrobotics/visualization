@@ -23,14 +23,12 @@ const goldenCases = goldenFile.cases as {
 }[]
 
 /**
-Loose next to the 1e-8 the other goldens use, because these values are millimetres rather than
-unit components.
-*/
+ * Loose next to the 1e-8 the other goldens use, because these values are millimetres rather than
+ * unit components.
+ */
 const MILLIMETRE_PLACES = 6
 
-/**
-Component tolerance for the orientation vector, which is a unit vector rather than a length.
-*/
+/** Component tolerance for the orientation vector, which is a unit vector rather than a length. */
 const UNIT_PLACES = 9
 
 describe('geometryCenterInFrame, against the poses RDKs PoseBetween derived', () => {

@@ -143,13 +143,11 @@ export function raycast(this: InstancedArrows, raycaster: Raycaster, intersects:
 		const worldPoint = closestPointRay.clone().applyMatrix4(this.shaftMesh.matrixWorld)
 		const worldDistance = raycaster.ray.origin.distanceTo(worldPoint)
 
-		if (!(worldDistance < bestDistance)) {
-			continue;
+		if (worldDistance < bestDistance) {
+			bestDistance = worldDistance
+			bestPointWorld = worldPoint
+			bestInstanceId = instanceId
 		}
-
-		bestDistance = worldDistance
-		bestPointWorld = worldPoint
-		bestInstanceId = instanceId
 	}
 
 	if (bestInstanceId >= 0 && bestPointWorld) {

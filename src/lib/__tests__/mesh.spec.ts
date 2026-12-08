@@ -31,9 +31,9 @@ end_header
 const bytes = (text: string) => new TextEncoder().encode(text)
 
 /**
-Binary on purpose: the subarray cases below reach a text path for an ASCII mesh, which is decoded
-from the view and so carries its own offset. Only the binary path reads the underlying buffer.
-*/
+ * Binary on purpose: the subarray cases below reach a text path for an ASCII mesh, which is decoded
+ * from the view and so carries its own offset. Only the binary path reads the underlying buffer.
+ */
 const binaryStl = (triangles = 1): Uint8Array<ArrayBuffer> => {
 	// 80-byte header, uint32 triangle count, then 50 bytes per triangle.
 	const buffer = new ArrayBuffer(80 + 4 + 50 * triangles)
@@ -142,9 +142,9 @@ describe('parseMeshInput', () => {
 	})
 
 	/**
-	An unsliced view starts a binary loader four bytes early, and both answer that with an empty
-	geometry rather than a throw, so this fails silently if the guard goes.
-	*/
+	 * An unsliced view starts a binary loader four bytes early, and both answer that with an empty
+	 * geometry rather than a throw, so this fails silently if the guard goes.
+	 */
 	it.each([
 		['stl', binaryStl],
 		['ply', binaryPly],

@@ -9,11 +9,11 @@ import {
 } from '#lib/resourceAppearance.js'
 
 /**
-How each resource is drawn in `mode`, by component name. Build mode edits the saved
-`visualizer` config, so it draws that alone. Every other mode lays the session's unsaved edits
-over it. A session edit may name a resource the part config does not own, such as a frame the
-machine reports from a fragment.
-*/
+ * How each resource is drawn in `mode`, by component name. Build mode edits the saved
+ * `visualizer` config, so it draws that alone. Every other mode lays the session's unsaved edits
+ * over it. A session edit may name a resource the part config does not own, such as a frame the
+ * machine reports from a fragment.
+ */
 export const resolvedAppearanceByComponent = (
 	components: PartComponent[] | undefined,
 	session: ReadonlyMap<string, Record<string, unknown>>,

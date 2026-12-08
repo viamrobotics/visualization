@@ -15,20 +15,20 @@ const boundsSize = new Vector3()
 const MM_TO_M = 0.001
 
 /**
-Compose a capsule entity's three render transforms into the supplied
-matrices: the cylinder `body` plus the two hemisphere caps `headTop` (+Z) and
-`headBottom` (−Z). Each is `WorldMatrix × Center pose × part`, the same
-composition the former per-entity path produced by nesting scaled/positioned
-meshes inside a `WorldMatrix`-driven group.
-
-Viam's capsule `l` is the *total* length including the rounded caps, so the
-cylinder spans `l − 2r` and each cap centre sits `±(l − 2r)/2` from the
-origin. When `l ≤ 2r` the capsule is a sphere: the body collapses to zero
-height (the caller hides it) and the two caps meet at the centre.
-
-Returns `false` (leaving the matrices untouched) when the entity is missing
-the traits needed to place a capsule.
-*/
+ * Compose a capsule entity's three render transforms into the supplied
+ * matrices: the cylinder `body` plus the two hemisphere caps `headTop` (+Z) and
+ * `headBottom` (−Z). Each is `WorldMatrix × Center pose × part`, the same
+ * composition the former per-entity path produced by nesting scaled/positioned
+ * meshes inside a `WorldMatrix`-driven group.
+ *
+ * Viam's capsule `l` is the *total* length including the rounded caps, so the
+ * cylinder spans `l − 2r` and each cap centre sits `±(l − 2r)/2` from the
+ * origin. When `l ≤ 2r` the capsule is a sphere: the body collapses to zero
+ * height (the caller hides it) and the two caps meet at the centre.
+ *
+ * Returns `false` (leaving the matrices untouched) when the entity is missing
+ * the traits needed to place a capsule.
+ */
 export const composeCapsuleMatrices = (
 	entity: Entity,
 	body: Matrix4,
@@ -74,20 +74,20 @@ export const composeCapsuleMatrices = (
 }
 
 /**
-Compose a capsule's selection-bounds transform into `out`:
-`WorldMatrix × Center pose × (2r, 2r, l)` in meters. The capsule's local AABB
-is ±r radially and ±l/2 axially, so scaling the `OBBHelper`'s unit box (±0.5)
-by these extents wraps the whole capsule. This mirrors how `composeBoxMatrix`
-doubles as both a box's render and its selection-bounds transform — capsules
-render as several instanced parts, so the single bounds matrix lives here
-instead.
-
-The axial extent is clamped to `max(l, 2r)`: when `l ≤ 2r` the capsule
-renders as a sphere of radius `r`, so its bounds are `2r` on every axis.
-
-Returns `false` (leaving `out` untouched) when the entity is missing the
-traits needed to place a capsule.
-*/
+ * Compose a capsule's selection-bounds transform into `out`:
+ * `WorldMatrix × Center pose × (2r, 2r, l)` in meters. The capsule's local AABB
+ * is ±r radially and ±l/2 axially, so scaling the `OBBHelper`'s unit box (±0.5)
+ * by these extents wraps the whole capsule. This mirrors how `composeBoxMatrix`
+ * doubles as both a box's render and its selection-bounds transform — capsules
+ * render as several instanced parts, so the single bounds matrix lives here
+ * instead.
+ *
+ * The axial extent is clamped to `max(l, 2r)`: when `l ≤ 2r` the capsule
+ * renders as a sphere of radius `r`, so its bounds are `2r` on every axis.
+ *
+ * Returns `false` (leaving `out` untouched) when the entity is missing the
+ * traits needed to place a capsule.
+ */
 export const composeCapsuleBoundsMatrix = (entity: Entity, out: Matrix4): boolean => {
 	const capsule = entity.get(traits.Capsule)
 	const worldMatrix = entity.get(traits.WorldMatrix)

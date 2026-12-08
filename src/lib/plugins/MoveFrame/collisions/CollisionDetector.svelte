@@ -32,9 +32,7 @@ tick, and one detection pass per tick is the useful cadence.
 	const partID = usePartID()
 	const arms = useResourceStatuses(() => partID.current, 'arm')
 
-	/**
-	Undefined without an ancestor `<World>`, in which case there is nothing to do.
-	*/
+	/** Undefined without an ancestor `<World>`, in which case there is nothing to do. */
 	const physics = useRapier()
 
 	const armBits = $derived(
@@ -67,12 +65,12 @@ tick, and one detection pass per tick is the useful cadence.
 			collisionReports.set(toReports(pairs))
 		}
 
-		let isScheduled = false
+		let scheduled = false
 		const schedule = () => {
-			if (isScheduled) return
-			isScheduled = true
+			if (scheduled) return
+			scheduled = true
 			queueMicrotask(() => {
-				isScheduled = false
+				scheduled = false
 				run()
 			})
 		}

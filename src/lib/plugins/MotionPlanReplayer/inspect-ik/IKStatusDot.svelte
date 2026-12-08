@@ -3,9 +3,7 @@
 
 	interface Props {
 		status: IKStatus
-		/**
-		Set when no adjacent text already names the status, so the dot isn't the only cue.
-		*/
+		/** Set when no adjacent text already names the status, so the dot isn't the only cue. */
 		labelled?: boolean
 	}
 

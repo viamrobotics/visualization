@@ -14,9 +14,9 @@ const ROBOT_NAME = 'viam_scene'
 const ROOT_LINK = 'world'
 
 /**
-URDF requires an effort and a velocity limit on every moving joint, and Viam models carry no effort
-and only sometimes a velocity. These are generous enough not to hold a sim's controller back.
-*/
+ * URDF requires an effort and a velocity limit on every moving joint, and Viam models carry no effort
+ * and only sometimes a velocity. These are generous enough not to hold a sim's controller back.
+ */
 const PLACEHOLDER_EFFORT = 1000
 const PLACEHOLDER_VELOCITY: Record<SimJoint['type'], number> = { revolute: Math.PI, prismatic: 1 }
 const PLACEHOLDER_PRISMATIC_TRAVEL_M = 10
@@ -26,9 +26,7 @@ const rotation = new Quaternion()
 const scale = new Vector3()
 const rollPitchYaw = new Euler()
 
-/**
-URDF's `rpy` is fixed-axis X, then Y, then Z, which is three's intrinsic `ZYX`.
-*/
+/** URDF's `rpy` is fixed-axis X, then Y, then Z, which is three's intrinsic `ZYX`. */
 const originElement = (origin: Matrix4): string => {
 	origin.decompose(position, rotation, scale)
 	rollPitchYaw.setFromQuaternion(rotation, 'ZYX')
@@ -54,9 +52,7 @@ interface UrdfWriter {
 	moving: Set<string>
 	notes: SimExportNote[]
 	meshes: Map<string, BufferGeometry>
-	/**
-	By the shape a file was written for, so a visual and a collision of one shape share it.
-	*/
+	/** By the shape a file was written for, so a visual and a collision of one shape share it. */
 	meshFiles: Map<object, string>
 	nameMeshFile: (bodyName: string) => string
 }
@@ -76,9 +72,9 @@ const meshFile = (
 }
 
 /**
-The `<geometry>` for one geom. URDF has no capsule, so a capsule becomes a mesh, or a sphere when
-it has no straight section.
-*/
+ * The `<geometry>` for one geom. URDF has no capsule, so a capsule becomes a mesh, or a sphere when
+ * it has no straight section.
+ */
 const geometryElement = (writer: UrdfWriter, bodyName: string, geom: SimGeom): string => {
 	const { shape } = geom
 	switch (shape.kind) {
@@ -122,10 +118,10 @@ const visualElement = (
 	].join('\n')
 
 /**
-A `<collision>`. On a moving body a mesh collides as its convex hull, since physics engines handle
-a concave mesh on a dynamic body badly or not at all. A flat mesh has no hull and is no less
-convex than one would be, so it collides as itself.
-*/
+ * A `<collision>`. On a moving body a mesh collides as its convex hull, since physics engines handle
+ * a concave mesh on a dynamic body badly or not at all. A flat mesh has no hull and is no less
+ * convex than one would be, so it collides as itself.
+ */
 const collisionElement = (writer: UrdfWriter, body: SimBody, geom: SimGeom): string => {
 	let collisionGeom = geom
 	const hull =
@@ -159,19 +155,17 @@ const linkElement = (writer: UrdfWriter, body: SimBody): string => {
 
 const jointName = (body: SimBody): string => `${body.name}_joint`
 
-/**
-A revolute joint with no limits is URDF's `continuous`.
-*/
+/** A revolute joint with no limits is URDF's `continuous`. */
 const urdfJointType = (joint: SimJoint | undefined): string => {
 	if (!joint) return 'fixed'
 	return joint.type === 'revolute' && !joint.limits ? 'continuous' : joint.type
 }
 
 /**
-The `<limit>`. A continuous joint takes only effort and velocity. A prismatic joint must have
-bounds, since URDF reads missing ones as zero and locks the joint, so an unlimited one gets
-placeholders.
-*/
+ * The `<limit>`. A continuous joint takes only effort and velocity. A prismatic joint must have
+ * bounds, since URDF reads missing ones as zero and locks the joint, so an unlimited one gets
+ * placeholders.
+ */
 const limitElement = (joint: SimJoint): string => {
 	const velocity = joint.maxVelocity ?? PLACEHOLDER_VELOCITY[joint.type]
 	const rates = `effort="${PLACEHOLDER_EFFORT}" velocity="${xmlNumbers(velocity)}"`
@@ -205,16 +199,14 @@ const jointElement = (body: SimBody): string => {
 
 const INITIAL_POSITIONS_FILE = 'initial_positions.yaml'
 
-/**
-A YAML double-quoted scalar. Joint names carry `:`, which YAML reads as a key separator.
-*/
+/** A YAML double-quoted scalar. Joint names carry `:`, which YAML reads as a key separator. */
 const yamlString = (text: string): string =>
 	`"${text.replaceAll('\\', '\\\\').replaceAll('"', String.raw`\"`)}"`
 
 /**
-The snapshot's joint positions, in the `initial_positions` shape MoveIt's setup assistant writes
-and ros2_control launch files read. URDF itself has nowhere to put them.
-*/
+ * The snapshot's joint positions, in the `initial_positions` shape MoveIt's setup assistant writes
+ * and ros2_control launch files read. URDF itself has nowhere to put them.
+ */
 const initialPositionsYaml = (bodies: readonly SimBody[]): string | undefined => {
 	const lines = bodies.flatMap((body) =>
 		body.joint ? [`  ${yamlString(jointName(body))}: ${xmlNumbers(body.joint.value)}`] : []
@@ -229,10 +221,10 @@ const initialPositionsYaml = (bodies: readonly SimBody[]): string | undefined =>
 }
 
 /**
-The scene as one URDF robot rooted at a `world` link. Every body is a link on a fixed joint, or a
-revolute or prismatic one where the scene has a joint. URDF has no initial joint state, so the
-robot is written at the zero pose, and the snapshot's joint positions go in `initial_positions.yaml`.
-*/
+ * The scene as one URDF robot rooted at a `world` link. Every body is a link on a fixed joint, or a
+ * revolute or prismatic one where the scene has a joint. URDF has no initial joint state, so the
+ * robot is written at the zero pose, and the snapshot's joint positions go in `initial_positions.yaml`.
+ */
 export const serializeUrdf = (scene: SimScene): SimDocument => {
 	const writer: UrdfWriter = {
 		moving: movingBodies(scene.bodies),

@@ -10,15 +10,11 @@ const TICK_MS = 500
 const key = Symbol('machine-connection-context')
 
 interface Context {
-	/**
-	The picked machine part, or `''` when none is picked.
-	*/
+	/** The picked machine part, or `''` when none is picked. */
 	partID: string
 	connectionStatus: MachineConnectionEvent
 	error: Error | undefined
-	/**
-	Whether a machine is picked to connect to. Without one, the status is `DISCONNECTED` but nothing is offline.
-	*/
+	/** Whether a machine is picked to connect to. Without one, the status is `DISCONNECTED` but nothing is offline. */
 	hasMachine: boolean
 	isAwaitingRetry: boolean
 	secondsUntilRetry: number
@@ -149,7 +145,10 @@ export const provideMachineConnection = (
 			return nextRetryAt !== null
 		},
 		get secondsUntilRetry() {
-			return nextRetryAt === null ? 0 : Math.max(0, Math.ceil((nextRetryAt - now) / 1000));
+			if (nextRetryAt === null) {
+				return 0
+			}
+			return Math.max(0, Math.ceil((nextRetryAt - now) / 1000))
 		},
 		retryNow,
 	}

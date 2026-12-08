@@ -1,17 +1,15 @@
 import type { PanelLayout } from './layoutPanel'
 
-/**
-Texture coordinates of a pointer hit, with v running bottom to top.
-*/
+/** Texture coordinates of a pointer hit, with v running bottom to top. */
 export interface PanelUv {
 	x: number
 	y: number
 }
 
 /**
-Returns the index in `layout.boxes` of the enabled button under `uv`,
-or -1 when the point is over no enabled button.
-*/
+ * Returns the index in `layout.boxes` of the enabled button under `uv`,
+ * or -1 when the point is over no enabled button.
+ */
 export const findPanelButton = (layout: PanelLayout, uv: PanelUv) => {
 	const x = uv.x * layout.width
 	// Texture v grows upward. Layout y grows downward from the panel's top edge.

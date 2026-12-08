@@ -235,9 +235,9 @@ describe('parsedPlanToSnapshots with mesh geometry present', () => {
 })
 
 /**
-Transforms carry a pose in their parent's frame, so a claim about where a frame ends up is a claim
-about the whole chain.
-*/
+ * Transforms carry a pose in their parent's frame, so a claim about where a frame ends up is a claim
+ * about the whole chain.
+ */
 const worldPointOf = (transforms: Transform[], frame: string): Vector3 => {
 	const byName = new Map(transforms.map((t) => [t.referenceFrame, t]))
 
@@ -269,9 +269,9 @@ const worldPointOf = (transforms: Transform[], frame: string): Vector3 => {
 }
 
 /**
-The tip points are the ones `TestMimicGripperModel` and `TestMimicSerialModel` assert. The finger
-assertions are ours: RDK checks those by geometry center, 15 mm below these origins, on the same y.
-*/
+ * The tip points are the ones `TestMimicGripperModel` and `TestMimicSerialModel` assert. The finger
+ * assertions are ours: RDK checks those by geometry center, 15 mm below these origins, on the same y.
+ */
 describe('parsedPlanToSnapshots with a model whose joints mimic', () => {
 	describe("the gripper's two fingers off one column", () => {
 		const [snapshot] = parsedPlanToSnapshots(
@@ -311,10 +311,10 @@ describe('parsedPlanToSnapshots with a model whose joints mimic', () => {
 	})
 
 	/**
-	Derived, not upstream: `test_mimic_serial` with one field changed. Both RDK fixtures set
-	`"offset": 0`, so every other test here passes whether the offset is dropped, negated, or folded
-	in.
-	*/
+	 * Derived, not upstream: `test_mimic_serial` with one field changed. Both RDK fixtures set
+	 * `"offset": 0`, so every other test here passes whether the offset is dropped, negated, or folded
+	 * in.
+	 */
 	describe('a mimic that applies an offset as well as a multiplier', () => {
 		const offsetSerial = {
 			...serialModel,

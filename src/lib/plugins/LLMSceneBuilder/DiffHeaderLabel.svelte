@@ -13,7 +13,7 @@
 
 	let { text, tooltipText, class: textClass = '', containerClass = '' }: Props = $props()
 
-	let isShowTooltip = $state(false)
+	let showTooltip = $state(false)
 	let element = $state<HTMLElement | null>(null)
 
 	useResizeObserver(
@@ -22,7 +22,7 @@
 			if (!element) {
 				return
 			}
-			isShowTooltip = text.length > 0 && element.offsetWidth < element.scrollWidth
+			showTooltip = text.length > 0 && element.offsetWidth < element.scrollWidth
 		}
 	)
 </script>
@@ -30,7 +30,7 @@
 <div class={['min-w-0', containerClass]}>
 	<Tooltip
 		openDelay={250}
-		disabled={!isShowTooltip}
+		disabled={!showTooltip}
 	>
 		<Tooltip.Trigger class="flex w-full min-w-0">
 			<span

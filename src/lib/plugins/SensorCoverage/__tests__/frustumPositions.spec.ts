@@ -38,9 +38,7 @@ const endpoints = (positions: Float32Array): Endpoint[] => {
 	return result
 }
 
-/**
-Absorbs the drift of storing a double in a `Float32Array`.
-*/
+/** Absorbs the drift of storing a double in a `Float32Array`. */
 const round = (value: number): number => Math.round(value * 1e6) / 1e6
 
 describe('frustumPositions', () => {
@@ -111,7 +109,7 @@ describe('frustumPositions', () => {
 		{ label: 'an inverted depth range', near: 2, far: 1 },
 		{ label: 'a near plane behind the camera', near: -1, far: 1 },
 		{ label: 'an infinite far plane', near: 0, far: Infinity },
-		{ label: 'a NaN far plane', near: 0, far: NaN },
+		{ label: 'a NaN far plane', near: 0, far: Number.NaN },
 	])('returns undefined for $label', ({ near, far }) => {
 		expect(frustumPositions(squareFov90, near, far)).toBeUndefined()
 	})

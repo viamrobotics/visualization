@@ -17,9 +17,7 @@
 	import { usePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 
 	interface Props {
-		/**
-		The selected frames. Never empty.
-		*/
+		/** The selected frames. Never empty. */
 		entities: readonly Entity[]
 	}
 

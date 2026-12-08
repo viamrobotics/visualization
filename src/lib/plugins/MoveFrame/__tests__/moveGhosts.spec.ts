@@ -12,9 +12,7 @@ import {
 	syncMoveGhosts,
 } from '../moveGhosts'
 
-/**
-A metre along +x — enough to tell a ghost's transform from its source's.
-*/
+/** A metre along +x — enough to tell a ghost's transform from its source's. */
 const delta = new Matrix4().makeTranslation(1, 0, 0)
 
 const position = (entity: Entity) =>
@@ -44,9 +42,7 @@ describe('syncMoveGhosts', () => {
 	let root: Entity
 	let ghosts: ReturnType<typeof createMoveGhosts>
 
-	/**
-	A child frame with a box, one metre along +y from wherever its parent is.
-	*/
+	/** A child frame with a box, one metre along +y from wherever its parent is. */
 	const spawnFrame = (parent: Entity, y: number, ...extra: Parameters<World['spawn']>) =>
 		world.spawn(
 			relations.ChildOf(parent),
@@ -56,9 +52,7 @@ describe('syncMoveGhosts', () => {
 			...extra
 		)
 
-	/**
-	Every ghost in the world, found the way the renderers find them.
-	*/
+	/** Every ghost in the world, found the way the renderers find them. */
 	const ghostEntities = () => [...world.query(traits.NonSelectable)]
 
 	beforeEach(() => {
@@ -233,10 +227,10 @@ describe('syncMoveGhosts', () => {
 	})
 
 	/**
-	The instanced renderers allocate on `onAdd` and rewrite matrices on
-	`onChange` — a ghost that spawns without firing either would never be
-	drawn.
-	*/
+	 * The instanced renderers allocate on `onAdd` and rewrite matrices on
+	 * `onChange` — a ghost that spawns without firing either would never be
+	 * drawn.
+	 */
 	it('notifies the renderers when a ghost appears and when it moves', () => {
 		const added: Entity[] = []
 		const changed: Entity[] = []

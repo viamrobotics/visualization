@@ -30,9 +30,7 @@ const plans = {
 	gantry: gantryPlan.plan as TrajectoryStep[],
 }
 
-/**
-The gantry rig's one prismatic axis; everything else in these fixtures is revolute.
-*/
+/** The gantry rig's one prismatic axis; everything else in these fixtures is revolute. */
 const GANTRY_MOTIONS: JointMotions = new Map([['gantry-1', ['translational'] as const]])
 
 const segmentDegrees = (trajectory: TrajectoryStep[]) =>
@@ -81,10 +79,10 @@ describe('largestJointDelta', () => {
 })
 
 /**
-Neither guard can fire on a real reply, since `ToFrameSystemInputs` serializes every node of a
-plan from one schema. They are pinned so a malformed one degrades instead of throwing or costing
-`NaN`.
-*/
+ * Neither guard can fire on a real reply, since `ToFrameSystemInputs` serializes every node of a
+ * plan from one schema. They are pinned so a malformed one degrades instead of throwing or costing
+ * `NaN`.
+ */
 describe('a step that does not carry the same columns as its neighbour', () => {
 	it.each([
 		['segmentFrameCost', segmentFrameCost],
@@ -285,15 +283,15 @@ describe('interpolatedFrames', () => {
 })
 
 /**
-`plan-gantry.json` is a 40 mm slide with the arm held still. Costed in radians it comes to 1,529
-frames, and a longer stroke alongside real arm motion collapses every arm segment to one frame.
-*/
+ * `plan-gantry.json` is a 40 mm slide with the arm held still. Costed in radians it comes to 1,529
+ * frames, and a longer stroke alongside real arm motion collapses every arm segment to one frame.
+ */
 describe('a plan with a prismatic joint in it', () => {
 	/**
-	Exact, not a band: a band wide enough to read as sane accepts a millimetre budget anywhere from
-	2 to 20. Ten and not nine because the stroke is `90.00000000000001 - 50`, which `Math.ceil`
-	rounds up.
-	*/
+	 * Exact, not a band: a band wide enough to read as sane accepts a millimetre budget anywhere from
+	 * 2 to 20. Ten and not nine because the stroke is `90.00000000000001 - 50`, which `Math.ceil`
+	 * rounds up.
+	 */
 	it('spends exactly the budgeted frames on a 40 mm slide', () => {
 		const { steps } = interpolatedFrames(plans.gantry, { motions: GANTRY_MOTIONS })
 
@@ -365,8 +363,8 @@ describe('segmentFrameCost', () => {
 	it.each([
 		['zero', 0],
 		['negative', -1.5],
-		['NaN', NaN],
-		['Infinity', Infinity],
+		['NaN', Number.NaN],
+		['Infinity', Number.POSITIVE_INFINITY],
 	])('falls back to the default for a %s degree budget', (_label, degrees) => {
 		const from = { arm: [0] }
 		const to = { arm: [Math.PI / 2] }
@@ -376,7 +374,7 @@ describe('segmentFrameCost', () => {
 
 	it.each([
 		['zero', 0],
-		['NaN', NaN],
+		['NaN', Number.NaN],
 	])('falls back to the default for a %s millimetre budget', (_label, millimetres) => {
 		const motions: JointMotions = new Map([['gantry', ['translational'] as const]])
 		const from = { gantry: [0] }

@@ -6,9 +6,7 @@ const key = Symbol('pointcloud-object-context')
 interface Context {
 	refetch: () => void
 	readonly services: string[]
-	/**
-	Each mounted vision service registers its own refetch here, keyed by partID:name.
-	*/
+	/** Each mounted vision service registers its own refetch here, keyed by partID:name. */
 	readonly refetchers: Map<string, () => void>
 }
 

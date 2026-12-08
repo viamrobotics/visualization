@@ -150,6 +150,8 @@ export default defineConfig(
 			'unicorn/prefer-switch': 'off',
 			'unicorn/prefer-top-level-await': 'off',
 			'unicorn/name-replacements': 'off',
+			'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+			'unicorn/single-line-block-comment-style': 'off',
 			'unicorn/prevent-abbreviations': 'off',
 			'unicorn/require-module-specifiers': 'off',
 			'unicorn/prefer-global-this': 'off',

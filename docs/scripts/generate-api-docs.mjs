@@ -1,9 +1,9 @@
 /**
-Regenerates the API reference pages under docs/src/content/docs/api.
-
-Usage: pnpm gen:api, run from docs/.
-Requires gomarkdoc on $PATH or under $GOPATH/bin.
-*/
+ * Regenerates the API reference pages under docs/src/content/docs/api.
+ *
+ * Usage: pnpm gen:api, run from docs/.
+ * Requires gomarkdoc on $PATH or under $GOPATH/bin.
+ */
 
 import child_process from 'node:child_process'
 import fs from 'node:fs'

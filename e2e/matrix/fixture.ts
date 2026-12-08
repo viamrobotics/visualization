@@ -12,24 +12,20 @@ import { createDrawClient, resetScene } from '../helpers/drawClient'
 import { waitForCanvasToSettle } from '../helpers/screenshot'
 import { readEntityState } from './entityState'
 
-/**
-The `AddEntityRequest.entity` oneof, picked by which entry point the draft renders through.
-*/
+/** The `AddEntityRequest.entity` oneof, picked by which entry point the draft renders through. */
 export const entityOneof = (draft: EntityDraft) =>
 	draft.kind === 'transform'
 		? ({ case: 'transform', value: toTransform(draft) } as const)
 		: ({ case: 'drawing', value: toDrawing(draft) } as const)
 
 /**
-Long enough for the service round trip plus the browser's rAF-bounded
-coalescing flush, short enough that a dropped field fails one cell rather
-than the whole worker.
-*/
+ * Long enough for the service round trip plus the browser's rAF-bounded
+ * coalescing flush, short enough that a dropped field fails one cell rather
+ * than the whole worker.
+ */
 export const CONVERGE_TIMEOUT_MS = 15_000
 
-/**
-Polls one entity's state until it matches, within the convergence budget.
-*/
+/** Polls one entity's state until it matches, within the convergence budget. */
 export const pollState = (scene: MatrixScene, name: string, expected: ExpectedEntityState) =>
 	expect
 		.poll(() => readEntityState(scene.page, name), { timeout: CONVERGE_TIMEOUT_MS })
@@ -38,13 +34,9 @@ export const pollState = (scene: MatrixScene, name: string, expected: ExpectedEn
 export interface MatrixScene {
 	page: Page
 	client: DrawClient
-	/**
-	The settled canvas of an empty scene, for the visibility cells to compare against.
-	*/
+	/** The settled canvas of an empty scene, for the visibility cells to compare against. */
 	blankFrame: Buffer
-	/**
-	Adds `draft` and returns the uuid the service assigned it.
-	*/
+	/** Adds `draft` and returns the uuid the service assigned it. */
 	add: (draft: EntityDraft) => Promise<Uint8Array<ArrayBuffer>>
 	update: (uuid: Uint8Array<ArrayBuffer>, draft: EntityDraft, maskPaths?: string[]) => Promise<void>
 	reset: () => Promise<void>
@@ -55,12 +47,12 @@ interface MatrixWorkerFixtures {
 }
 
 /**
-One page per worker rather than one per test.
-
-A matrix cell is two RPCs and a poll, so a fresh page per cell would spend
-most of the suite loading the app. Cells stay isolated because each one
-clears the scene before it runs and asserts on an entity it named itself.
-*/
+ * One page per worker rather than one per test.
+ *
+ * A matrix cell is two RPCs and a poll, so a fresh page per cell would spend
+ * most of the suite loading the app. Cells stay isolated because each one
+ * clears the scene before it runs and asserts on an entity it named itself.
+ */
 export const test = drawingTest.extend<object, MatrixWorkerFixtures>({
 	scene: [
 		async ({ browser, drawServer }, use, workerInfo) => {

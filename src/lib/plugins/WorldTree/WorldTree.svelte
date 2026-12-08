@@ -39,9 +39,7 @@
 
 	const tree = useTree()
 
-	/**
-	Issues on the folders in view, read out as they change, since a folder badge is easy to miss.
-	*/
+	/** Issues on the folders in view, read out as they change, since a folder badge is easy to miss. */
 	const folderAnnouncement = $derived(
 		tree.current
 			.flatMap((node) => [...(node.entity.get(traits.Issues)?.values() ?? [])].flat())

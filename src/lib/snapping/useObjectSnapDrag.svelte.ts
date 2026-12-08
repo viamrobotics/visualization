@@ -14,55 +14,43 @@ import { posedTargets, type SnapScene, snapSceneFor } from './snapScene'
 
 const UNIT_SCALE = new Vector3(1, 1, 1)
 
-/**
-Object snapping for one translate gizmo, from pointer down to pointer up.
-*/
+/** Object snapping for one translate gizmo, from pointer down to pointer up. */
 export interface ObjectSnapDrag {
-	/**
-	Whether Ctrl or ⌘ is held mid-drag, flipping the snapping master switch.
-	*/
+	/** Whether Ctrl or ⌘ is held mid-drag, flipping the snapping master switch. */
 	readonly isInverted: boolean
-	/**
-	Where the current snap landed, for the scene to mark.
-	*/
+	/** Where the current snap landed, for the scene to mark. */
 	readonly indicator: SnapIndicator | undefined
 	/**
-	Whether this drag has turned the object onto a surface. From then on staging writes
-	orientation, including the turn back when the object leaves the surface.
-	*/
+	 * Whether this drag has turned the object onto a surface. From then on staging writes
+	 * orientation, including the turn back when the object leaves the surface.
+	 */
 	readonly hasTurned: boolean
-	/**
-	Whether a drag is between `begin` and `end`.
-	*/
+	/** Whether a drag is between `begin` and `end`. */
 	readonly isDragging: boolean
 	/**
-	The anchor's orientation at `begin`. The anchor has to keep it for the whole drag, because
-	`TransformControls` in local space measures each move against the anchor's current
-	orientation but applies it along the one it had at pointer down.
-	*/
+	 * The anchor's orientation at `begin`. The anchor has to keep it for the whole drag, because
+	 * `TransformControls` in local space measures each move against the anchor's current
+	 * orientation but applies it along the one it had at pointer down.
+	 */
 	readonly startOrientation: Quaternion
-	/**
-	The orientation to stage for the current move: the surface's under align, or the start's.
-	*/
+	/** The orientation to stage for the current move: the surface's under align, or the start's. */
 	readonly orientation: Quaternion
-	/**
-	Gathers what the drag of `entity` snaps with and against. Call on pointer down.
-	*/
+	/** Gathers what the drag of `entity` snaps with and against. Call on pointer down. */
 	begin: (entity: Entity, anchor: Object3D) => void
 	/**
-	Moves `anchor`, already placed by the gizmo, onto the snap under the cursor. Leaves it where
-	it is when nothing is in reach. Never turns it. A turn lands in `orientation` instead.
-	
-	@param axis The gizmo handle being dragged, `TransformControls.axis`.
-	*/
+	 * Moves `anchor`, already placed by the gizmo, onto the snap under the cursor. Leaves it where
+	 * it is when nothing is in reach. Never turns it. A turn lands in `orientation` instead.
+	 *
+	 * @param axis The gizmo handle being dragged, `TransformControls.axis`.
+	 */
 	apply: (anchor: Object3D, axis: string) => void
 	end: () => void
 }
 
 /**
-Object snapping for a translate gizmo: the key points and surfaces of other geometries, per the
-snap settings. Tracks the cursor itself, since `TransformControls` keeps its pointer private.
-*/
+ * Object snapping for a translate gizmo: the key points and surfaces of other geometries, per the
+ * snap settings. Tracks the cursor itself, since `TransformControls` keeps its pointer private.
+ */
 export const useObjectSnapDrag = (): ObjectSnapDrag => {
 	const { camera, renderer } = useThrelte()
 	const world = useWorld()

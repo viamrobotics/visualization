@@ -5,17 +5,17 @@ import { type Intrinsics, isUsableIntrinsics } from '#lib/cameraIntrinsics.js'
 import { usePartID } from '#lib/hooks/usePartID.svelte.js'
 
 /**
-Where a camera's intrinsics stand. `none` is a camera that answered without usable
-intrinsics, which is different from one still `loading` or one whose request failed.
-*/
+ * Where a camera's intrinsics stand. `none` is a camera that answered without usable
+ * intrinsics, which is different from one still `loading` or one whose request failed.
+ */
 export type IntrinsicsStatus = 'loading' | 'error' | 'none' | 'ready'
 
 /**
-Fetches `GetProperties` once for each named camera on the current part. Intrinsics are
-fixed for the life of a camera, so the reply is never polled.
-
-Must be called during setup, inside the part ID provider.
-*/
+ * Fetches `GetProperties` once for each named camera on the current part. Intrinsics are
+ * fixed for the life of a camera, so the reply is never polled.
+ *
+ * Must be called during setup, inside the part ID provider.
+ */
 export const useCameraIntrinsics = (names: () => string[]) => {
 	const partID = usePartID()
 
@@ -35,9 +35,7 @@ export const useCameraIntrinsics = (names: () => string[]) => {
 
 	const queryFor = (name: string) => queries.find(([queryName]) => queryName === name)?.[1]
 
-	/**
-	Usable intrinsics for `name`, or undefined while there are none to use.
-	*/
+	/** Usable intrinsics for `name`, or undefined while there are none to use. */
 	const intrinsics = (name: string): Intrinsics | undefined => {
 		const reported = queryFor(name)?.data?.intrinsicParameters
 		return reported && isUsableIntrinsics(reported) ? reported : undefined

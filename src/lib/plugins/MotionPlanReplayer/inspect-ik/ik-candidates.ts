@@ -7,9 +7,7 @@ import {
 } from './parse-ik-solutions'
 
 export interface IKCandidate {
-	/**
-	`seedIndex:indexInSeed` — stable across filter and sort, so rows keep their DOM.
-	*/
+	/** `seedIndex:indexInSeed` — stable across filter and sort, so rows keep their DOM. */
 	id: string
 	seed: string
 	seedIndex: number
@@ -52,9 +50,7 @@ export const filterByStatus = (
 	allowed: ReadonlySet<IKStatus>
 ): IKCandidate[] => candidates.filter((candidate) => allowed.has(candidate.status))
 
-/**
-Unscored candidates sort last; a raw -1 would otherwise lead the list.
-*/
+/** Unscored candidates sort last; a raw -1 would otherwise lead the list. */
 export const sortByCost = (candidates: IKCandidate[]): IKCandidate[] =>
 	candidates.toSorted((a, b) => {
 		const left = a.solution.cost

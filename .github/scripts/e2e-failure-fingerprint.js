@@ -2,22 +2,22 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, readFileSync } from 'node:fs'
 
 /**
-Reduces a Playwright JSON report to a stable fingerprint of what failed, so a
-workflow can tell a new failure from one it has already reported.
-
-Usage: node .github/scripts/e2e-failure-fingerprint.js <report.json>
-
-Writes `fingerprint`, `summary`, and `count` to $GITHUB_OUTPUT when it is set,
-and the summary to stdout either way. A missing or unparseable report is
-fingerprinted as `unknown`, which never matches a stored key, so a run that
-died before writing a report still reports.
-*/
+ * Reduces a Playwright JSON report to a stable fingerprint of what failed, so a
+ * workflow can tell a new failure from one it has already reported.
+ *
+ * Usage: node .github/scripts/e2e-failure-fingerprint.js <report.json>
+ *
+ * Writes `fingerprint`, `summary`, and `count` to $GITHUB_OUTPUT when it is set,
+ * and the summary to stdout either way. A missing or unparseable report is
+ * fingerprinted as `unknown`, which never matches a stored key, so a run that
+ * died before writing a report still reports.
+ */
 
 /**
-Which baselines a screenshot assertion compared. Attachments arrive as
-`<baseline>-expected.png` / `-actual.png` / `-diff.png` triples, and the
-shared stem is the baseline's own name.
-*/
+ * Which baselines a screenshot assertion compared. Attachments arrive as
+ * `<baseline>-expected.png` / `-actual.png` / `-diff.png` triples, and the
+ * shared stem is the baseline's own name.
+ */
 const SNAPSHOT_ROLE = /-(expected|actual|diff|previous)(\.[a-z0-9]+)?$/i
 
 const snapshotNames = (result) => {
@@ -30,13 +30,13 @@ const snapshotNames = (result) => {
 }
 
 /**
-Every failed spec in the report, as `project > file > title` plus any
-baselines it compared.
-
-Pixel counts are deliberately excluded. They drift by a few pixels between
-runs on the same commit, so including them would make every run a new
-fingerprint and defeat the whole point.
-*/
+ * Every failed spec in the report, as `project > file > title` plus any
+ * baselines it compared.
+ *
+ * Pixel counts are deliberately excluded. They drift by a few pixels between
+ * runs on the same commit, so including them would make every run a new
+ * fingerprint and defeat the whole point.
+ */
 const collectFailures = (report) => {
 	const failures = []
 

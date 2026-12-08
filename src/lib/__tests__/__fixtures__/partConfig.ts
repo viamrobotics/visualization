@@ -2,9 +2,7 @@ import { vi } from 'vitest'
 
 import type { PartConfigContext } from '#lib/hooks/usePartConfig.svelte.js'
 
-/**
-A readable, editable config with no components, for `usePartConfig` to return.
-*/
+/** A readable, editable config with no components, for `usePartConfig` to return. */
 export const createPartConfigFixture = (
 	overrides: Partial<PartConfigContext> = {}
 ): PartConfigContext => ({

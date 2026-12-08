@@ -10,9 +10,7 @@
 	interface Props {
 		defaultTab?: string
 		onValueChange: (value: string) => void
-		/**
-		A tab with no `component` is contributed through `SettingsPortal`, which moves its content in.
-		*/
+		/** A tab with no `component` is contributed through `SettingsPortal`, which moves its content in. */
 		items: { label: string; component?: Component }[]
 	}
 

@@ -3,7 +3,7 @@ import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
 export const EPSILON = 0.0001
 
 const xAxis = new Quaternion(-1, 0, 0, 0)
-const zAxis = new Quaternion(0, 0, 1, 0)
+const zAxis = new Quaternion(0, 0, +1, 0)
 
 const quatA = new Quaternion()
 const quatB = new Quaternion()
@@ -23,28 +23,26 @@ const vecH = new Vector3()
 type OrientationVectorLike = OrientationVector | { x: number; y: number; z: number; th: number }
 
 /**
-Whether a vector, once normalized, lies within `EPSILON` of ±Z. Inside this radius rdk measures
-theta as if the longitude were zero, so encoder and decoder must make the same call.
-*/
+ * Whether a vector, once normalized, lies within `EPSILON` of ±Z. Inside this radius rdk measures
+ * theta as if the longitude were zero, so encoder and decoder must make the same call.
+ */
 const isInPoleRadius = (x: number, y: number, z: number): boolean =>
 	1 - Math.abs(z / Math.hypot(x, y, z)) <= EPSILON
 
-/**
-`Math.remainder` from Go: the signed remainder whose magnitude is at most half the divisor.
-*/
+/** `Math.remainder` from Go: the signed remainder whose magnitude is at most half the divisor. */
 const remainder = (dividend: number, divisor: number): number =>
 	dividend - divisor * Math.round(dividend / divisor)
 
 /**
-Viam’s orientation vector is a method for describing the orientation of an object in 3D space.
-It is part of a Pose which also includes the position in 3D space.
-
-The vector extends from the center of the object to another point in the reference frame. This defines the direction something is pointing in.
-
-@see https://docs.viam.com/internals/orientation-vector/
-@see https://github.com/viamrobotics/rdk/blob/main/spatialmath/orientationVector.go
-@see https://github.com/viamrobotics/rust-utils/blob/main/src/spatialmath/utils.rs
-*/
+ * Viam’s orientation vector is a method for describing the orientation of an object in 3D space.
+ * It is part of a Pose which also includes the position in 3D space.
+ *
+ * The vector extends from the center of the object to another point in the reference frame. This defines the direction something is pointing in.
+ *
+ * @see https://docs.viam.com/internals/orientation-vector/
+ * @see https://github.com/viamrobotics/rdk/blob/main/spatialmath/orientationVector.go
+ * @see https://github.com/viamrobotics/rust-utils/blob/main/src/spatialmath/utils.rs
+ */
 export class OrientationVector {
 	readonly isOrientationVector = true
 
@@ -67,9 +65,9 @@ export class OrientationVector {
 	}
 
 	/**
-	Scales the vector to unit length, reading zero length as unset and
-	substituting +Z — what rdk's `OrientationVector.Normalize` does.
-	*/
+	 * Scales the vector to unit length, reading zero length as unset and
+	 * substituting +Z — what rdk's `OrientationVector.Normalize` does.
+	 */
 	#normalize() {
 		// A protobuf pose carrying only a position decodes to an all-zero vector,
 		// which is identity to rdk but `acos(0)` — a quarter turn — to us.
@@ -114,9 +112,9 @@ export class OrientationVector {
 	}
 
 	/**
-	The vector's z component.
-	@default 1
-	*/
+	 * The vector's z component.
+	 * @default 1
+	 */
 	get z() {
 		return this.#vec.z
 	}
@@ -131,11 +129,12 @@ export class OrientationVector {
 		this.#onChangeCallback?.()
 	}
 
-	/**
-	Rotation about the vector, in the current `units`, radians unless `setUnits('degrees')` was called.
-	*/
+	/** Rotation about the vector, in the current `units`, radians unless `setUnits('degrees')` was called. */
 	get th() {
-		return this.#units === 'degrees' ? MathUtils.radToDeg(this.#th) : this.#th;
+		if (this.#units === 'degrees') {
+			return MathUtils.radToDeg(this.#th)
+		}
+		return this.#th
 	}
 
 	set th(value: number) {
@@ -151,7 +150,7 @@ export class OrientationVector {
 		this.th = value
 	}
 
-	#onChange(callback: () => void) {
+	_onChange(callback: () => void) {
 		this.#onChangeCallback = callback
 		return this
 	}
@@ -271,7 +270,7 @@ export class OrientationVector {
 
 			if (theta > EPSILON) {
 				const newZImagUnit = vecF.copy(newZimag).normalize()
-				const rotQuatUnit = quatD.setFromAxisAngle(newZImagUnit, -theta)
+				const rotQuatUnit = quatD.setFromAxisAngle(newZImagUnit, -1 * theta)
 				const conj2 = quatE.copy(rotQuatUnit).conjugate()
 				const testZ = rotQuatUnit.multiplyQuaternions(rotQuatUnit.multiply(zAxis), conj2)
 				const normal3 = vecG.copy(newZimag).cross(vecH.set(testZ.x, testZ.y, testZ.z))

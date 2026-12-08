@@ -3,21 +3,17 @@ import { type OrthographicCamera, type PerspectiveCamera, Quaternion, Vector3 } 
 
 import { traits, useWorld } from '#lib/ecs/index.js'
 
-/**
-Long enough to ride out the gaps in a stuttering drag, short enough to feel immediate.
-*/
+/** Long enough to ride out the gaps in a stuttering drag, short enough to feel immediate. */
 const SETTLE_SECONDS = 0.001
 
-/**
-Floor per cloud, so splitting a tight budget across many clouds can't erase the small ones.
-*/
+/** Floor per cloud, so splitting a tight budget across many clouds can't erase the small ones. */
 const MIN_CLOUD_POINTS = 20_000
 
 /**
-Caps points drawn while the camera moves, restoring full detail once it settles. Motion-only
-is deliberate: `three-mesh-bvh` ignores draw range, so picking stays honest on a settled
-scene, which on-demand rendering makes free anyway.
-*/
+ * Caps points drawn while the camera moves, restoring full detail once it settles. Motion-only
+ * is deliberate: `three-mesh-bvh` ignores draw range, so picking stays honest on a settled
+ * scene, which on-demand rendering makes free anyway.
+ */
 export const providePointBudget = (budget: () => number) => {
 	const { camera, invalidate } = useThrelte()
 	const world = useWorld()
@@ -25,7 +21,7 @@ export const providePointBudget = (budget: () => number) => {
 	const lastPosition = new Vector3()
 	const lastQuaternion = new Quaternion()
 	let lastZoom = 0
-	let stillSeconds = Infinity
+	let stillSeconds = Number.POSITIVE_INFINITY
 
 	const cameraMoved = () => {
 		const current = camera.current as PerspectiveCamera | OrthographicCamera
@@ -60,7 +56,7 @@ export const providePointBudget = (budget: () => number) => {
 		}
 
 		const ratio = total > limit ? limit / total : 1
-		let isChanged = false
+		let changed = false
 
 		for (const [index, entity] of entities.entries()) {
 			const sampling = samplings[index]
@@ -78,17 +74,15 @@ export const providePointBudget = (budget: () => number) => {
 					? count
 					: Math.min(count, shuffled, Math.max(MIN_CLOUD_POINTS, Math.round(count * ratio)))
 
-			if (geometry.drawRange.count === target) {
-				continue;
+			if (geometry.drawRange.count !== target) {
+				geometry.setDrawRange(0, target)
+				changed = true
 			}
-
-			geometry.setDrawRange(0, target)
-			isChanged = true
 		}
 
 		// Nothing else marks the frame dirty when the camera comes to rest, so the restored
 		// range would sit unrendered until the next interaction.
-		if (isChanged) invalidate()
+		if (changed) invalidate()
 	}
 
 	useTask(
@@ -96,9 +90,9 @@ export const providePointBudget = (budget: () => number) => {
 			stillSeconds = cameraMoved() ? 0 : stillSeconds + delta
 
 			const limit = budget()
-			const isDecimating = limit > 0 && stillSeconds < SETTLE_SECONDS
+			const decimating = limit > 0 && stillSeconds < SETTLE_SECONDS
 
-			applyBudget(isDecimating ? limit : Infinity)
+			applyBudget(decimating ? limit : Number.POSITIVE_INFINITY)
 		},
 		{ autoInvalidate: false }
 	)

@@ -1,48 +1,38 @@
 import type { Quaternion, Vector3 } from 'three'
 
-/**
-A geometry the scale gizmo can size, in mm.
-*/
+/** A geometry the scale gizmo can size, in mm. */
 export type ScalableGeometry =
 	| { type: 'box'; x: number; y: number; z: number }
 	| { type: 'sphere'; r: number }
 	| { type: 'capsule'; r: number; l: number }
 	| { type: 'cylinder'; r: number; l: number; capped?: boolean }
 
-/**
-Which scale handles the gizmo shows for a selection.
-*/
+/** Which scale handles the gizmo shows for a selection. */
 export interface ScaleHandles {
 	showY: boolean
 	showZ: boolean
-	/**
-	The x handle alone scales every dimension of every geometry by its factor.
-	*/
+	/** The x handle alone scales every dimension of every geometry by its factor. */
 	isUniform: boolean
 }
 
-/**
-Smallest angle, in radians, between two orientations that still share scale axes.
-*/
+/** Smallest angle, in radians, between two orientations that still share scale axes. */
 const AXIS_ALIGNMENT_TOLERANCE = 1e-4
 
-/**
-One geometry the scale gizmo would size, with the world orientation its dimensions follow.
-*/
+/** One geometry the scale gizmo would size, with the world orientation its dimensions follow. */
 export interface ScaleTarget {
 	geometry: ScalableGeometry
 	orientation: Quaternion
 }
 
 /**
-The scale handles a selection supports. Three.js always scales along the gizmo's own
-axes. A handle per axis is offered only when every geometry is the same kind and lines
-up with those axes, so an axis means the same dimension on each. Otherwise only a
-uniform handle is offered.
-
-@param targets The geometries to size. Never empty.
-@param gizmoOrientation The world orientation of the gizmo, whose axes the scale follows.
-*/
+ * The scale handles a selection supports. Three.js always scales along the gizmo's own
+ * axes. A handle per axis is offered only when every geometry is the same kind and lines
+ * up with those axes, so an axis means the same dimension on each. Otherwise only a
+ * uniform handle is offered.
+ *
+ * @param targets The geometries to size. Never empty.
+ * @param gizmoOrientation The world orientation of the gizmo, whose axes the scale follows.
+ */
 export const scaleHandles = (
 	targets: readonly ScaleTarget[],
 	gizmoOrientation: Quaternion
@@ -53,7 +43,8 @@ export const scaleHandles = (
 		({ orientation }) => orientation.angleTo(gizmoOrientation) <= AXIS_ALIGNMENT_TOLERANCE
 	)
 
-	if (!first || !isOneKind || !isAligned || (first.type === 'sphere')) return { showY: false, showZ: false, isUniform: true }
+	if (!first || !isOneKind || !isAligned) return { showY: false, showZ: false, isUniform: true }
+	if (first.type === 'sphere') return { showY: false, showZ: false, isUniform: true }
 	if (first.type === 'capsule' || first.type === 'cylinder') {
 		return { showY: true, showZ: false, isUniform: false }
 	}
@@ -61,9 +52,9 @@ export const scaleHandles = (
 }
 
 /**
-The geometry `start` becomes under the gizmo's scale `factor`, clamped at 0. The gizmo
-reports a negative factor when dragged past its origin, which would give a negative size.
-*/
+ * The geometry `start` becomes under the gizmo's scale `factor`, clamped at 0. The gizmo
+ * reports a negative factor when dragged past its origin, which would give a negative size.
+ */
 export const scaledGeometry = (
 	start: ScalableGeometry,
 	factor: Vector3,

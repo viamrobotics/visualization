@@ -29,33 +29,29 @@ export const pointsBvhOptions = {
 	targetLeafSize: 20,
 } satisfies BVHOptions
 
-/**
-The whole of a built tree, in two buffers that transfer across a worker boundary.
-*/
+/** The whole of a built tree, in two buffers that transfer across a worker boundary. */
 export interface SerializedPointsBvh {
 	roots: ArrayBuffer[]
-	/**
-	Narrows to `Uint16Array` at or below 65536 points, so neither type can be assumed.
-	*/
+	/** Narrows to `Uint16Array` at or below 65536 points, so neither type can be assumed. */
 	indirectBuffer: Uint16Array | Uint32Array
 }
 
 /**
-`three-mesh-bvh` publishes `serialize` and `deserialize` on `MeshBVH` alone, so a `PointsBVH`
-can only be moved through the two fields those methods themselves read.
-*/
+ * `three-mesh-bvh` publishes `serialize` and `deserialize` on `MeshBVH` alone, so a `PointsBVH`
+ * can only be moved through the two fields those methods themselves read.
+ */
 interface PointsBvhInternals {
 	_roots: ArrayBuffer[]
 	_indirectBuffer: Uint16Array | Uint32Array
 }
 
 /**
-Builds the tree wherever the points are already being walked, so the main thread never pays
-for it. Costs roughly as much as parsing the cloud it came from.
-
-@returns `undefined` for a geometry carrying no position attribute, which some PCDs from Viam
-  APIs parse into and the constructor throws on.
-*/
+ * Builds the tree wherever the points are already being walked, so the main thread never pays
+ * for it. Costs roughly as much as parsing the cloud it came from.
+ *
+ * @returns `undefined` for a geometry carrying no position attribute, which some PCDs from Viam
+ *   APIs parse into and the constructor throws on.
+ */
 export const buildPointsBvh = (geometry: BufferGeometry): SerializedPointsBvh | undefined => {
 	if (!geometry.attributes.position) return undefined
 
@@ -65,10 +61,10 @@ export const buildPointsBvh = (geometry: BufferGeometry): SerializedPointsBvh | 
 }
 
 /**
-Reconstitutes a tree built elsewhere around `geometry`, without walking a point.
-`SKIP_GENERATION` is the same escape hatch `MeshBVH.deserialize` uses to build the shell of a
-tree it is about to fill in.
-*/
+ * Reconstitutes a tree built elsewhere around `geometry`, without walking a point.
+ * `SKIP_GENERATION` is the same escape hatch `MeshBVH.deserialize` uses to build the shell of a
+ * tree it is about to fill in.
+ */
 export const attachPointsBvh = (geometry: BufferGeometry, serialized: SerializedPointsBvh) => {
 	const bvh = new PointsBVH(geometry, { ...pointsBvhOptions, [SKIP_GENERATION]: true })
 	const internals = bvh as unknown as PointsBvhInternals
@@ -80,17 +76,17 @@ export const attachPointsBvh = (geometry: BufferGeometry, serialized: Serialized
 }
 
 /**
-Reports the point nearest the cursor rather than the one nearest the camera.
-
-`PointsBVH.raycastObject3D` under `firstHitOnly` keeps whichever candidate has the smallest
-`distance`, which is depth along the ray, so any point inside the threshold tube can win over
-the one actually under the cursor. `distanceToRay` is the perpendicular distance, which is what
-screen proximity is, and it already accounts for depth under a perspective camera: two points
-projecting to the same pixel differ in perpendicular distance in proportion to their depth, so
-the nearer one still wins. The tie-break covers an orthographic camera, where it does not.
-
-Assign to `Points.raycast` in place of `acceleratedRaycast`.
-*/
+ * Reports the point nearest the cursor rather than the one nearest the camera.
+ *
+ * `PointsBVH.raycastObject3D` under `firstHitOnly` keeps whichever candidate has the smallest
+ * `distance`, which is depth along the ray, so any point inside the threshold tube can win over
+ * the one actually under the cursor. `distanceToRay` is the perpendicular distance, which is what
+ * screen proximity is, and it already accounts for depth under a perspective camera: two points
+ * projecting to the same pixel differ in perpendicular distance in proportion to their depth, so
+ * the nearer one still wins. The tie-break covers an orthographic camera, where it does not.
+ *
+ * Assign to `Points.raycast` in place of `acceleratedRaycast`.
+ */
 export function raycastNearestPointToRay(
 	this: Points,
 	raycaster: Raycaster,
@@ -109,9 +105,7 @@ export function raycastNearestPointToRay(
 	if (nearest) intersects.push(nearest)
 }
 
-/**
-The candidate with the smallest `distanceToRay`, ties broken by `distance`.
-*/
+/** The candidate with the smallest `distanceToRay`, ties broken by `distance`. */
 export const pickNearestToRay = (candidates: Intersection[]): Intersection | undefined => {
 	let nearest: Intersection | undefined
 	for (const candidate of candidates) {

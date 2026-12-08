@@ -8,10 +8,10 @@ import { useWorld } from '#lib/ecs/useWorld.js'
 type FolderFor = (entity: Entity) => Entity | undefined
 
 /**
-Walks up `ChildOf` and returns true if the entity itself, any ancestor, or the folder that
-claims it has `Invisible`. Memoizes via `cache` so siblings in the same flush reuse a parent's
-result. A folder entity never inherits from a folder: hiding Other must not dim the rest.
-*/
+ * Walks up `ChildOf` and returns true if the entity itself, any ancestor, or the folder that
+ * claims it has `Invisible`. Memoizes via `cache` so siblings in the same flush reuse a parent's
+ * result. A folder entity never inherits from a folder: hiding Other must not dim the rest.
+ */
 const hasInherited = (
 	entity: Entity,
 	cache: Map<Entity, boolean>,
@@ -28,9 +28,9 @@ const hasInherited = (
 	}
 
 	const parent = entity.targetFor(ChildOf)
-	const isInherited = parent && parent.isAlive() ? hasInherited(parent, cache, folderFor) : false
-	cache.set(entity, isInherited)
-	return isInherited
+	const inherited = parent && parent.isAlive() ? hasInherited(parent, cache, folderFor) : false
+	cache.set(entity, inherited)
+	return inherited
 }
 
 const flushDirty = (world: World, dirty: Set<Entity>) => {
@@ -72,15 +72,15 @@ const flushDirty = (world: World, dirty: Set<Entity>) => {
 
 export const addInheritedInvisibleListeners = (world: World) => {
 	const dirty = new Set<Entity>()
-	let isScheduled = false
+	let scheduled = false
 
 	const schedule = () => {
-		if (isScheduled) return
-		isScheduled = true
+		if (scheduled) return
+		scheduled = true
 
 		// Microtask-deferred so a burst of changes is grouped into one subtree walk.
 		queueMicrotask(() => {
-			isScheduled = false
+			scheduled = false
 			flushDirty(world, dirty)
 		})
 	}

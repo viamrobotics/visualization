@@ -12,13 +12,13 @@ export function useTag(
 ): { readonly current: boolean } {
 	const contextWorld = useWorld()
 
-	let isValue = $state(false)
+	let value = $state(false)
 
 	$effect(() => {
 		const t = target()
 
 		if (!t) {
-			isValue = false
+			value = false
 			return
 		}
 
@@ -29,15 +29,15 @@ export function useTag(
 
 		// Subscribe before reading worldEntity: world.onAdd triggers the lazy registration that creates it.
 		const onAddUnsub = world.onAdd(tag, (e) => {
-			if (e === entity) isValue = true
+			if (e === entity) value = true
 		})
 
 		const onRemoveUnsub = world.onRemove(tag, (e) => {
-			if (e === entity) isValue = false
+			if (e === entity) value = false
 		})
 
 		entity = isWorld(t) ? t[internal].worldEntity : t
-		isValue = entity.has(tag)
+		value = entity.has(tag)
 
 		return () => {
 			onAddUnsub()
@@ -47,7 +47,7 @@ export function useTag(
 
 	return {
 		get current() {
-			return isValue
+			return value
 		},
 	}
 }

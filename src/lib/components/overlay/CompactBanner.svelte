@@ -21,17 +21,13 @@ notice fits, and this one inside overlay panels.
 	interface Props {
 		variant?: CompactBannerVariant
 		/**
-		Defaults by variant as prime's `Banner` does: `status` for info and success, `alert` for
-		warning and danger. Pass `note` for a standing caveat that should not announce, or `null`.
-		*/
+		 * Defaults by variant as prime's `Banner` does: `status` for info and success, `alert` for
+		 * warning and danger. Pass `note` for a standing caveat that should not announce, or `null`.
+		 */
 		role?: 'status' | 'alert' | 'note' | null
-		/**
-		A bold first line, such as "Move would collide (2)".
-		*/
+		/** A bold first line, such as "Move would collide (2)". */
 		title?: string
-		/**
-		Laid out as a block below the title, so a list or a text-and-button row both fit.
-		*/
+		/** Laid out as a block below the title, so a list or a text-and-button row both fit. */
 		children?: Snippet
 	}
 

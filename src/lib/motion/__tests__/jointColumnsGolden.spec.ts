@@ -23,9 +23,7 @@ const probeRows = cases.flatMap(({ name, model, probes }) =>
 	probes.map((probe) => ({ name, model, probe, label: `[${probe.inputs.join(', ')}]` }))
 )
 
-/**
-Reading an angle back off a pose on the Go side costs a few ulps, well inside this.
-*/
+/** Reading an angle back off a pose on the Go side costs a few ulps, well inside this. */
 const PLACES = 9
 
 const COMPONENT = 'arm'

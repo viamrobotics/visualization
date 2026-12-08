@@ -3,24 +3,16 @@ import { MeshBVH } from 'three-mesh-bvh'
 
 import type { SnapShape } from './snapShape'
 
-/**
-Where a ray meets a geometry's surface, in world space.
-*/
+/** Where a ray meets a geometry's surface, in world space. */
 export interface SnapHit {
 	point: Vector3
-	/**
-	The outward surface normal at `point`, unit length.
-	*/
+	/** The outward surface normal at `point`, unit length. */
 	normal: Vector3
-	/**
-	Distance from the ray's origin to `point`.
-	*/
+	/** Distance from the ray's origin to `point`. */
 	distance: number
 }
 
-/**
-The nearest hit found so far on one shape, in the shape's local frame.
-*/
+/** The nearest hit found so far on one shape, in the shape's local frame. */
 interface LocalHit {
 	distance: number
 	point: Vector3
@@ -49,9 +41,9 @@ const bvhFor = (geometry: BufferGeometry): MeshBVH => {
 }
 
 /**
-Records `candidate` as the hit when it lies ahead of the ray and nearer than the current one.
-Returns whether it was recorded, so the caller knows to set the normal.
-*/
+ * Records `candidate` as the hit when it lies ahead of the ray and nearer than the current one.
+ * Returns whether it was recorded, so the caller knows to set the normal.
+ */
 const recordIfNearer = (ray: Ray, hit: LocalHit): boolean => {
 	const distance = offset.copy(candidate).sub(ray.origin).dot(ray.direction)
 	if (distance < 0 || distance >= hit.distance) return false
@@ -81,15 +73,13 @@ const hitBox = (ray: Ray, halfSize: Vector3, hit: LocalHit) => {
 }
 
 /**
-Which way a box face points along one axis. A box flat on that axis has both faces at 0, and a
-slanted ray lands a rounding error either side of it, so a flat face points back at the ray.
-*/
+ * Which way a box face points along one axis. A box flat on that axis has both faces at 0, and a
+ * slanted ray lands a rounding error either side of it, so a flat face points back at the ray.
+ */
 const faceSign = (coordinate: number, halfSize: number, direction: number): number =>
 	halfSize === 0 ? -Math.sign(direction) : Math.sign(coordinate)
 
-/**
-A sphere centred on the local +Z axis at `centerZ`.
-*/
+/** A sphere centred on the local +Z axis at `centerZ`. */
 const hitSphere = (ray: Ray, centerZ: number, radius: number, hit: LocalHit) => {
 	scratchSphere.center.set(0, 0, centerZ)
 	scratchSphere.radius = radius
@@ -98,9 +88,7 @@ const hitSphere = (ray: Ray, centerZ: number, radius: number, hit: LocalHit) => 
 	hit.normal.copy(candidate).sub(scratchSphere.center).normalize()
 }
 
-/**
-The side wall of a cylinder about +Z, between `±halfLength`.
-*/
+/** The side wall of a cylinder about +Z, between `±halfLength`. */
 const hitCylinderWall = (ray: Ray, radius: number, halfLength: number, hit: LocalHit) => {
 	const { origin, direction } = ray
 	const a = direction.x * direction.x + direction.y * direction.y
@@ -118,13 +106,13 @@ const hitCylinderWall = (ray: Ray, radius: number, halfLength: number, hit: Loca
 	hit.normal.set(candidate.x, candidate.y, 0).normalize()
 }
 
-/**
-A flat disc at `capZ`, facing away from the cylinder's centre.
-*/
+/** A flat disc at `capZ`, facing away from the cylinder's centre. */
 const hitCylinderCap = (ray: Ray, radius: number, capZ: number, hit: LocalHit) => {
 	capPlane.normal.set(0, 0, Math.sign(capZ))
 	capPlane.constant = -Math.abs(capZ)
-	if (!ray.intersectPlane(capPlane, candidate) || (candidate.x * candidate.x + candidate.y * candidate.y > radius * radius) || !recordIfNearer(ray, hit)) return
+	if (!ray.intersectPlane(capPlane, candidate)) return
+	if (candidate.x * candidate.x + candidate.y * candidate.y > radius * radius) return
+	if (!recordIfNearer(ray, hit)) return
 
 	hit.normal.copy(capPlane.normal)
 }
@@ -176,10 +164,10 @@ const hitShape = (ray: Ray, shape: SnapShape, hit: LocalHit) => {
 }
 
 /**
-Where a world-space ray first meets a geometry's surface, or `null` when it misses.
-
-@param matrix The geometry's local-to-world transform, without scale.
-*/
+ * Where a world-space ray first meets a geometry's surface, or `null` when it misses.
+ *
+ * @param matrix The geometry's local-to-world transform, without scale.
+ */
 export const raycastSnapShape = (ray: Ray, shape: SnapShape, matrix: Matrix4): SnapHit | null => {
 	localRay.copy(ray).applyMatrix4(inverse.copy(matrix).invert())
 	localRay.direction.normalize()

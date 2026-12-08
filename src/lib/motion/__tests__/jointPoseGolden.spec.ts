@@ -20,9 +20,9 @@ const rotationalCases = goldenFile.rotational as GoldenJointCase[]
 const translationalCases = goldenFile.translational as GoldenJointCase[]
 
 /**
-Matches the math goldens' 1e-8. Tighter than RDK's own `PoseAlmostEqual`, whose orientation
-epsilon is 1e-4, because both sides here compute the same closed form.
-*/
+ * Matches the math goldens' 1e-8. Tighter than RDK's own `PoseAlmostEqual`, whose orientation
+ * epsilon is 1e-4, because both sides here compute the same closed form.
+ */
 const PLACES = 8
 
 const jointOf = (
@@ -41,10 +41,10 @@ const jointOf = (
 })
 
 /**
-`q` and `-q` are the same rotation, so `q` is flipped onto `reference`'s hemisphere before the
-components are compared. Components rather than `angleTo`, whose `acos` cannot resolve an angle
-under about 3e-8 rad.
-*/
+ * `q` and `-q` are the same rotation, so `q` is flipped onto `reference`'s hemisphere before the
+ * components are compared. Components rather than `angleTo`, whose `acos` cannot resolve an angle
+ * under about 3e-8 rad.
+ */
 const alignedTo = (q: Quaternion, reference: Quaternion): Quaternion =>
 	q.dot(reference) < 0 ? new Quaternion(-q.x, -q.y, -q.z, -q.w) : q
 

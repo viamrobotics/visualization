@@ -13,7 +13,7 @@
 	const settings = useSettings()
 	const transformControls = useTransformControls()
 
-	const isInputBindingsEnabled = $derived(environment.current.inputBindingsEnabled)
+	const inputBindingsEnabled = $derived(environment.current.inputBindingsEnabled)
 </script>
 
 <CameraControls
@@ -28,7 +28,7 @@
 	}}
 >
 	{#snippet children({ ref }: { ref: CameraControlsRef })}
-		{#if isInputBindingsEnabled}
+		{#if inputBindingsEnabled}
 			<InputBindings cameraControls={ref} />
 		{/if}
 		<Gizmo placement="bottom-right" />

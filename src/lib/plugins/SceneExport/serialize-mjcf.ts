@@ -13,34 +13,28 @@ const MODEL_NAME = 'viam_scene'
 const SNAPSHOT_KEY = 'snapshot'
 
 /**
-Geom groups the MuJoCo viewer toggles. 0 to 2 are drawn by default, so visual-only geoms sit in 1
-and collision-only geoms in 3, hidden until asked for.
-*/
+ * Geom groups the MuJoCo viewer toggles. 0 to 2 are drawn by default, so visual-only geoms sit in 1
+ * and collision-only geoms in 3, hidden until asked for.
+ */
 const VISUAL_GROUP = 1
 const COLLISION_GROUP = 3
 
 const JOINT_TYPES = { revolute: 'hinge', prismatic: 'slide' } as const
 
-/**
-MuJoCo refuses to load a mesh with fewer distinct vertices than this, in any role.
-*/
+/** MuJoCo refuses to load a mesh with fewer distinct vertices than this, in any role. */
 const MUJOCO_MIN_MESH_VERTICES = 4
 
 const position = new Vector3()
 const rotation = new Quaternion()
 const scale = new Vector3()
 
-/**
-MuJoCo's `quat` is `w x y z`, scalar first, unlike three's.
-*/
+/** MuJoCo's `quat` is `w x y z`, scalar first, unlike three's. */
 const poseAttributes = (origin: Matrix4): string => {
 	origin.decompose(position, rotation, scale)
 	return `pos="${xmlNumbers(position.x, position.y, position.z)}" quat="${xmlNumbers(rotation.w, rotation.x, rotation.y, rotation.z)}"`
 }
 
-/**
-MuJoCo sizes primitives by half extents, and a capsule by its straight section alone.
-*/
+/** MuJoCo sizes primitives by half extents, and a capsule by its straight section alone. */
 const shapeAttributes = (geom: SimGeom, meshName: string | undefined): string => {
 	const { shape } = geom
 	switch (shape.kind) {
@@ -56,7 +50,8 @@ const shapeAttributes = (geom: SimGeom, meshName: string | undefined): string =>
 		}
 		case 'capsule': {
 			const halfStraight = (shape.length - 2 * shape.radius) / 2
-			return halfStraight <= 0 ? `type="sphere" size="${xmlNumbers(shape.radius)}"` : `type="capsule" size="${xmlNumbers(shape.radius, halfStraight)}"`;
+			if (halfStraight <= 0) return `type="sphere" size="${xmlNumbers(shape.radius)}"`
+			return `type="capsule" size="${xmlNumbers(shape.radius, halfStraight)}"`
 		}
 		case 'mesh': {
 			return `type="mesh" mesh="${xmlText(meshName ?? '')}"`
@@ -68,9 +63,7 @@ const shapeAttributes = (geom: SimGeom, meshName: string | undefined): string =>
 	}
 }
 
-/**
-Visual-only geoms neither collide nor weigh anything, so only collision geoms set a body's mass.
-*/
+/** Visual-only geoms neither collide nor weigh anything, so only collision geoms set a body's mass. */
 const ROLE_ATTRIBUTES: Record<SimGeom['role'], string> = {
 	visual: `contype="0" conaffinity="0" density="0" group="${VISUAL_GROUP}"`,
 	collision: `group="${COLLISION_GROUP}"`,
@@ -86,9 +79,7 @@ interface MjcfWriter {
 	notes: SimExportNote[]
 }
 
-/**
-STL stores float32, and MuJoCo merges vertices that match there.
-*/
+/** STL stores float32, and MuJoCo merges vertices that match there. */
 const distinctVertexCount = (geometry: BufferGeometry): number => {
 	const position = geometry.getAttribute('position')
 	const keys = new Set<string>()
@@ -101,10 +92,10 @@ const distinctVertexCount = (geometry: BufferGeometry): number => {
 }
 
 /**
-The role `geom` can take in MuJoCo, or `undefined` when MuJoCo cannot load it at all. MuJoCo
-builds a convex hull for every colliding mesh and fails to compile on a flat one, so a flat
-collision mesh only draws.
-*/
+ * The role `geom` can take in MuJoCo, or `undefined` when MuJoCo cannot load it at all. MuJoCo
+ * builds a convex hull for every colliding mesh and fails to compile on a flat one, so a flat
+ * collision mesh only draws.
+ */
 const mujocoRole = (
 	geom: SimGeom,
 	bodyName: string,
@@ -143,9 +134,9 @@ const geomElement = (writer: MjcfWriter, body: SimBody, geom: SimGeom): string =
 }
 
 /**
-A `<body>` and everything below it. Joint values are collected in the order the joints are
-written, which is the order MuJoCo lays out `qpos`.
-*/
+ * A `<body>` and everything below it. Joint values are collected in the order the joints are
+ * written, which is the order MuJoCo lays out `qpos`.
+ */
 const bodyElement = (writer: MjcfWriter, body: SimBody): string => {
 	const children: string[] = []
 	const geoms = body.geoms.flatMap((geom) => {
@@ -183,10 +174,10 @@ const bodyElement = (writer: MjcfWriter, body: SimBody): string => {
 }
 
 /**
-The scene as one MuJoCo model. Bodies without a joint are welded, so obstacles under `worldbody`
-stay put. A `snapshot` keyframe holds the joint positions the scene showed. MuJoCo derives mass
-from geoms at its default density, and collides every mesh as its convex hull.
-*/
+ * The scene as one MuJoCo model. Bodies without a joint are welded, so obstacles under `worldbody`
+ * stay put. A `snapshot` keyframe holds the joint positions the scene showed. MuJoCo derives mass
+ * from geoms at its default density, and collides every mesh as its convex hull.
+ */
 export const serializeMjcf = (scene: SimScene): SimDocument => {
 	const writer: MjcfWriter = {
 		childrenOf: childrenByParent(scene.bodies),

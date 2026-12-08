@@ -13,19 +13,18 @@ import { OBSTACLE_MODEL } from '#lib/obstacleAttributes.js'
 
 import { useObstacleLivePreview } from '../../useObstacleLivePreview.svelte'
 
-;
+type Mode = 'build' | 'monitor'
 
 const obstacle = (name: string, geometries: ObstacleGeometryConfig[]): PartComponent =>
 	({ name, model: OBSTACLE_MODEL, attributes: { geometries } }) as PartComponent
 
 /**
-Runs `useObstacleLivePreview` for one obstacle named `name` on a connected machine, with
-the mode, the obstacle's config geometries, the dirty flag and the preview toggle (on at
-start) under test control.
-Expects the hooks it replaces to be `vi.mock`ed by the spec.
-*/
+ * Runs `useObstacleLivePreview` for one obstacle named `name` on a connected machine, with
+ * the mode, the obstacle's config geometries, the dirty flag and the preview toggle (on at
+ * start) under test control.
+ * Expects the hooks it replaces to be `vi.mock`ed by the spec.
+ */
 export const createObstacleLivePreviewHarness = (name: string, saved: ObstacleGeometryConfig[]) => {
-	type Mode = 'build' | 'monitor';
 	let mode = $state<Mode>('build')
 	let geometries = $state.raw(saved)
 	let isDirty = $state(false)
@@ -64,9 +63,7 @@ export const createObstacleLivePreviewHarness = (name: string, saved: ObstacleGe
 
 	return {
 		disposeRoot,
-		/**
-		The `geometries` of every `set` command sent so far, oldest first.
-		*/
+		/** The `geometries` of every `set` command sent so far, oldest first. */
 		sentGeometries: () =>
 			doCommand.mock.calls.map(
 				(call: unknown[]) =>

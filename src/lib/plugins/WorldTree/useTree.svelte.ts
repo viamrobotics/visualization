@@ -7,13 +7,13 @@ import type { Tree, TreeNode } from './buildTree'
 import { buildTree } from './buildTree'
 
 /**
-Reactive scene tree, grouped into the world's `Folder` entities. Rebuilds when any
-named entity is added, removed, renamed, or gains or loses a `ChildOf` or `Orphan`
-edge, when a folder changes, and when an entity's `Issues` change, since rows roll
-their descendants' issues up.
-Rebuild notifications are throttled to at most one per 100ms, so bursts of
-world-state churn stay off the frame budget.
-*/
+ * Reactive scene tree, grouped into the world's `Folder` entities. Rebuilds when any
+ * named entity is added, removed, renamed, or gains or loses a `ChildOf` or `Orphan`
+ * edge, when a folder changes, and when an entity's `Issues` change, since rows roll
+ * their descendants' issues up.
+ * Rebuild notifications are throttled to at most one per 100ms, so bursts of
+ * world-state churn stay off the frame budget.
+ */
 export const useTree = (): {
 	readonly current: TreeNode[]
 	readonly parents: Map<string, string>
@@ -21,34 +21,32 @@ export const useTree = (): {
 	const world = useWorld()
 
 	let cached: Tree | undefined
-	let isDirty = true
+	let dirty = true
 
 	const subscribe = createSubscriber((update) => {
 		// The world-state stream can churn dozens of entities per second, so
 		// notifications coalesce to one per 100ms, leading edge plus a trailing
 		// flush. `dirty` is set eagerly, so a read is never stale.
 		let timer: ReturnType<typeof setTimeout> | undefined
-		let isTrailing = false
+		let trailing = false
 
 		const flush = () => {
 			update()
 			timer = setTimeout(() => {
 				timer = undefined
-				if (!isTrailing) {
-					return;
+				if (trailing) {
+					trailing = false
+					flush()
 				}
-
-				isTrailing = false
-				flush()
 			}, 100)
 		}
 
 		const invalidate = () => {
-			isDirty = true
+			dirty = true
 			if (timer === undefined) {
 				flush()
 			} else {
-				isTrailing = true
+				trailing = true
 			}
 		}
 
@@ -78,9 +76,9 @@ export const useTree = (): {
 	const read = (): Tree => {
 		subscribe()
 
-		if (isDirty || !cached) {
+		if (dirty || !cached) {
 			cached = buildTree(world)
-			isDirty = false
+			dirty = false
 		}
 
 		return cached

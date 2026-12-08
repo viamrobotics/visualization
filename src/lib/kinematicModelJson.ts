@@ -10,10 +10,10 @@ import type {
 } from './kinematicsTransform'
 
 /**
-A hand port of rdk's `orientationFromProto` plus `spatialmath.NewOrientationConfig`, in
-`referenceframe/model_proto.go`. Euler and axis angles arrive in degrees and are written in
-radians, as rdk's `EulerAngles` and `R4AA` marshal them.
-*/
+ * A hand port of rdk's `orientationFromProto` plus `spatialmath.NewOrientationConfig`, in
+ * `referenceframe/model_proto.go`. Euler and axis angles arrive in degrees and are written in
+ * radians, as rdk's `EulerAngles` and `R4AA` marshal them.
+ */
 const orientationJson = (pose: commonApi.LinkPose): RawKinematicsOrientation | undefined => {
 	const { orientation } = pose
 
@@ -55,11 +55,11 @@ const orientationJson = (pose: commonApi.LinkPose): RawKinematicsOrientation | u
 }
 
 /**
-A hand port of rdk's `geometryConfigFromProto`, in `referenceframe/model_proto.go`. rdk leaves
-an identity offset orientation out, so a geometry written without one round-trips unchanged.
-A geometry rdk cannot carry in a model config, such as a point cloud, is dropped here, where
-rdk would refuse the whole model.
-*/
+ * A hand port of rdk's `geometryConfigFromProto`, in `referenceframe/model_proto.go`. rdk leaves
+ * an identity offset orientation out, so a geometry written without one round-trips unchanged.
+ * A geometry rdk cannot carry in a model config, such as a point cloud, is dropped here, where
+ * rdk would refuse the whole model.
+ */
 const geometryJson = (geometry: commonApi.Geometry): RawKinematicsGeometry | undefined => {
 	const json: RawKinematicsGeometry = { Label: geometry.label }
 
@@ -117,12 +117,10 @@ const geometryJson = (geometry: commonApi.Geometry): RawKinematicsGeometry | und
 	}
 }
 
-/**
-A hand port of rdk's `linkConfigFromProto` and `LinkConfig.setGeometryConfigs`.
-*/
+/** A hand port of rdk's `linkConfigFromProto` and `LinkConfig.setGeometryConfigs`. */
 const linkJson = (link: commonApi.KinematicLink): RawKinematicsLink => {
 	// `parent,omitempty` on rdk's `LinkConfig`.
-	const json: RawKinematicsLink = { id: link.id, ...(link.parent && { parent: link.parent }) }
+	const json: RawKinematicsLink = { id: link.id, ...(link.parent ? { parent: link.parent } : {}) }
 
 	if (link.pose) {
 		const translation = link.pose.translation
@@ -143,9 +141,9 @@ const linkJson = (link: commonApi.KinematicLink): RawKinematicsLink => {
 }
 
 /**
-rdk's `JointConfig.Type` strings. rdk writes a continuous joint as a revolute one with no limits,
-which is how its URDF reader has always represented one.
-*/
+ * rdk's `JointConfig.Type` strings. rdk writes a continuous joint as a revolute one with no limits,
+ * which is how its URDF reader has always represented one.
+ */
 const JOINT_TYPE_NAMES: Partial<Record<commonApi.JointType, string>> = {
 	[commonApi.JointType.REVOLUTE]: 'revolute',
 	[commonApi.JointType.CONTINUOUS]: 'revolute',
@@ -153,10 +151,10 @@ const JOINT_TYPE_NAMES: Partial<Record<commonApi.JointType, string>> = {
 }
 
 /**
-A hand port of rdk's `jointConfigFromProto`. rdk writes an absent limit as an infinite one, which
-JSON cannot carry, so it is left out here and reads as unbounded. An unspecified joint type, which
-rdk refuses, is written as an empty type, so the readers downstream refuse it too.
-*/
+ * A hand port of rdk's `jointConfigFromProto`. rdk writes an absent limit as an infinite one, which
+ * JSON cannot carry, so it is left out here and reads as unbounded. An unspecified joint type, which
+ * rdk refuses, is written as an empty type, so the readers downstream refuse it too.
+ */
 const jointJson = (joint: commonApi.KinematicJoint): RawKinematicsJoint => {
 	const json: RawKinematicsJoint = {
 		id: joint.id,
@@ -188,31 +186,33 @@ const jointJson = (joint: commonApi.KinematicJoint): RawKinematicsJoint => {
 }
 
 /**
-The typed `KinematicModel` written out as rdk's `ModelConfigJSON`: a hand port of rdk's
-`modelConfigFromProto`, in `referenceframe/model_proto.go`. rdk has already expanded DH
-parameters and converted URDF into links and joints before sending it, so the result is always
-an SVA model. Visual geometry has no place in the config and is left out, as rdk leaves it out.
-*/
+ * The typed `KinematicModel` written out as rdk's `ModelConfigJSON`: a hand port of rdk's
+ * `modelConfigFromProto`, in `referenceframe/model_proto.go`. rdk has already expanded DH
+ * parameters and converted URDF into links and joints before sending it, so the result is always
+ * an SVA model. Visual geometry has no place in the config and is left out, as rdk leaves it out.
+ */
 export const kinematicModelToJson = (model: commonApi.KinematicModel): RawKinematicsModel => ({
 	name: model.name,
 	kinematic_param_type: 'SVA',
 	links: model.links.map((link) => linkJson(link)),
 	joints: model.joints.map((joint) => jointJson(joint)),
-	...((model.outputFrames.length > 0) && { output_frames: model.outputFrames }),
+	...(model.outputFrames.length > 0 ? { output_frames: model.outputFrames } : {}),
 })
 
 /**
-A frame system part's kinematics as rdk's `ModelConfigJSON`, or undefined when the part has none.
-
-Prefers the typed `model`, which carries DH and URDF arms as links and joints. Falls back to the
-deprecated `kinematics` struct for a server that predates `model`, where a DH arm still arrives
-as `dhParams`.
-*/
+ * A frame system part's kinematics as rdk's `ModelConfigJSON`, or undefined when the part has none.
+ *
+ * Prefers the typed `model`, which carries DH and URDF arms as links and joints. Falls back to the
+ * deprecated `kinematics` struct for a server that predates `model`, where a DH arm still arrives
+ * as `dhParams`.
+ */
 export const partKinematicsJson = (
 	part: robotApi.FrameSystemConfig
 ): RawKinematicsModel | undefined => {
 	if (part.model) return kinematicModelToJson(part.model)
 
 	const { kinematics } = part
-	return kinematics === undefined || Object.keys(kinematics.fields).length === 0 ? undefined : (kinematics.toJson() as RawKinematicsModel);
+	if (kinematics === undefined || Object.keys(kinematics.fields).length === 0) return undefined
+
+	return kinematics.toJson() as RawKinematicsModel
 }

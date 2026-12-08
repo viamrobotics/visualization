@@ -28,30 +28,20 @@ type TransformEvent = TransformChangeEvent & {
 	transform: TransformWithUUID
 }
 
-/**
-The calls the sync makes on a `world_state_store`.
-*/
+/** The calls the sync makes on a `world_state_store`. */
 export type WorldStateClient = Pick<
 	WorldStateStoreClient,
 	'listUUIDs' | 'getTransform' | 'streamTransformChanges' | 'doCommand'
 >
 
 export interface WorldStateTiming {
-	/**
-	How long each read may take. Stream events wait on reads, so one hung request would freeze the scene.
-	*/
+	/** How long each read may take. Stream events wait on reads, so one hung request would freeze the scene. */
 	readTimeoutMs: number
-	/**
-	How long a stream has to stay open to count as healthy, which resets its reopen backoff.
-	*/
+	/** How long a stream has to stay open to count as healthy, which resets its reopen backoff. */
 	streamHealthyMs: number
-	/**
-	The first retry's delay after a stream ends or a read fails.
-	*/
+	/** The first retry's delay after a stream ends or a read fails. */
 	retryBaseDelayMs: number
-	/**
-	The longest a retry waits, for a server or proxy that keeps failing.
-	*/
+	/** The longest a retry waits, for a server or proxy that keeps failing. */
 	retryMaxDelayMs: number
 }
 
@@ -67,83 +57,69 @@ export const DEFAULT_WORLD_STATE_TIMING: WorldStateTiming = {
 }
 
 /**
-How many `getTransform` requests a read keeps in flight, so each one's timeout starts
-when it is sent. High enough that a store of thousands loads in a few round trips.
-*/
+ * How many `getTransform` requests a read keeps in flight, so each one's timeout starts
+ * when it is sent. High enough that a store of thousands loads in a few round trips.
+ */
 const READ_CONCURRENCY = 64
 
 interface WorldStateSyncOptions {
 	world: World
 	relationships: ReturnType<typeof useRelationships>
 	bus: Pick<EventBus, 'publish'>
-	/**
-	The diagnostic source this sync files its lines under, so its owner can withdraw them.
-	*/
+	/** The diagnostic source this sync files its lines under, so its owner can withdraw them. */
 	source: string
 	invalidate: () => void
-	/**
-	Runs `callback` before the next render, and returns a function that cancels it.
-	*/
+	/** Runs `callback` before the next render, and returns a function that cancels it. */
 	requestFrame: (callback: () => void) => () => void
 	timing: WorldStateTiming
 }
 
 interface WorldStateSync {
 	/**
-	Hands over what the machine reports, in one call, so a rebuild and a reconnect
-	landing together open the stream once.
-	
-	@param state.client The client to read through. A different one means the
-	  connection dropped and came back. `undefined` means the store cannot be
-	  queried right now, which closes the stream until a client arrives.
-	@param state.generation The store's generation from the machine status. A change
-	  between two reported values is a rebuild. The first value names the instance
-	  already being read, and an empty one (no status yet, or a status that dropped
-	  out) is ignored.
-	*/
+	 * Hands over what the machine reports, in one call, so a rebuild and a reconnect
+	 * landing together open the stream once.
+	 *
+	 * @param state.client The client to read through. A different one means the
+	 *   connection dropped and came back. `undefined` means the store cannot be
+	 *   queried right now, which closes the stream until a client arrives.
+	 * @param state.generation The store's generation from the machine status. A change
+	 *   between two reported values is a rebuild. The first value names the instance
+	 *   already being read, and an empty one (no status yet, or a status that dropped
+	 *   out) is ignored.
+	 */
 	update: (state: { client: WorldStateClient | undefined; generation: string }) => void
-	/**
-	Closes the stream and destroys every entity this sync drew.
-	*/
+	/** Closes the stream and destroys every entity this sync drew. */
 	dispose: () => void
 }
 
-/**
-One open stream and everything read against it. Closing aborts both.
-*/
+/** One open stream and everything read against it. Closing aborts both. */
 interface Session {
 	controller: AbortController
-	/**
-	False once the stream ended on its own. Reads can still use the session.
-	*/
+	/** False once the stream ended on its own. Reads can still use the session. */
 	isStreamOpen: boolean
-	/**
-	Whether a snapshot still has to load before only single transforms are fetched.
-	*/
+	/** Whether a snapshot still has to load before only single transforms are fetched. */
 	isSnapshotOwed: boolean
-	/**
-	Whether a read is in flight. Only one runs at a time.
-	*/
+	/** Whether a read is in flight. Only one runs at a time. */
 	isReading: boolean
 }
 
 /**
-Mirrors one `world_state_store` into the ECS world and keeps it there through
-rebuilds, reconnects and streams that end on their own. What it draws must never
-be something the store no longer holds, and it pays in downloads to keep that true.
-
-Each time a stream opens, a snapshot is the truth: entities the store dropped are
-destroyed, new ones are spawned, and stream events that arrive while it loads are
-replayed on top of it in order. A rebuild respawns what an update cannot bring in
-line, and updates everything else in place so it keeps its identity and stays
-selected. Every retry, whatever failed, goes through one scheduler that does the
-next thing owed: reopen the stream, take the snapshot, or fetch single transforms.
-
-What it cannot know, it leaves drawn: while disconnected, and while a rebuild's
-snapshot keeps failing, the last state read stays up. A chunked cloud's points come
-from its chunk loader, and a read carries only the first chunk, so outside a rebuild
-a read moves such a cloud but cannot see whether its points changed.
-*/
+ * Mirrors one `world_state_store` into the ECS world and keeps it there through
+ * rebuilds, reconnects and streams that end on their own. What it draws must never
+ * be something the store no longer holds, and it pays in downloads to keep that true.
+ *
+ * Each time a stream opens, a snapshot is the truth: entities the store dropped are
+ * destroyed, new ones are spawned, and stream events that arrive while it loads are
+ * replayed on top of it in order. A rebuild respawns what an update cannot bring in
+ * line, and updates everything else in place so it keeps its identity and stays
+ * selected. Every retry, whatever failed, goes through one scheduler that does the
+ * next thing owed: reopen the stream, take the snapshot, or fetch single transforms.
+ *
+ * What it cannot know, it leaves drawn: while disconnected, and while a rebuild's
+ * snapshot keeps failing, the last state read stays up. A chunked cloud's points come
+ * from its chunk loader, and a read carries only the first chunk, so outside a rebuild
+ * a read moves such a cloud but cannot see whether its points changed.
+ */
 export const createWorldStateSync = ({
 	world,
 	relationships,
@@ -220,7 +196,9 @@ export const createWorldStateSync = ({
 				{ signal }
 			)
 
-			return signal.aborted ? null : decodeWorldStateChunk(response, start);
+			if (signal.aborted) return null
+
+			return decodeWorldStateChunk(response, start)
 		},
 	})
 
@@ -232,9 +210,7 @@ export const createWorldStateSync = ({
 	const metadataFieldNames = (transform: TransformWithUUID) =>
 		new Set(Object.keys(transform.metadata?.fields ?? {}))
 
-	/**
-	Whether a transform's points arrive in chunks, so that it carries only the first.
-	*/
+	/** Whether a transform's points arrive in chunks, so that it carries only the first. */
 	const isChunked = (transform: TransformWithUUID) =>
 		Object.hasOwn(transform.metadata?.fields ?? {}, 'chunks')
 
@@ -246,9 +222,7 @@ export const createWorldStateSync = ({
 	const areBytesEqual = (a: Uint8Array, b: Uint8Array) =>
 		a.length === b.length && a.every((byte, index) => byte === b[index])
 
-	/**
-	Records the inline points an unchunked cloud is drawn from, for `refreshEntity` to compare.
-	*/
+	/** Records the inline points an unchunked cloud is drawn from, for `refreshEntity` to compare. */
 	const recordCloudSource = (transform: TransformWithUUID) => {
 		const bytes = cloudBytes(transform)
 		if (bytes && !isChunked(transform)) cloudSources.set(transform.uuidString, bytes)
@@ -288,10 +262,10 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Destroys the entity for `uuid` and re-orphans its children by its name, so they
-	reattach to whatever is spawned under that name next. The hierarchy does not
-	reattach the children of a destroyed parent on its own.
-	*/
+	 * Destroys the entity for `uuid` and re-orphans its children by its name, so they
+	 * reattach to whatever is spawned under that name next. The hierarchy does not
+	 * reattach the children of a destroyed parent on its own.
+	 */
 	const destroyKeepingChildren = (uuid: string) => {
 		const entity = entities.get(uuid)
 		const parentName = entity?.get(traits.Name)
@@ -310,9 +284,7 @@ export const createWorldStateSync = ({
 	const snakeToCamel = (path: string): string =>
 		path.replaceAll(/_([a-z])/g, (_, char: string) => char.toUpperCase())
 
-	/**
-	Moves an entity to a transform's pose, marking it changed only if the pose differs.
-	*/
+	/** Moves an entity to a transform's pose, marking it changed only if the pose differs. */
 	const applyPose = (entity: Entity, transform: TransformWithUUID) => {
 		scratchPose.copy(transform.poseInObserverFrame?.pose).toMatrix4(nextMatrix)
 		const matrix = entity.get(traits.Matrix)
@@ -325,9 +297,7 @@ export const createWorldStateSync = ({
 		hierarchy.setParent(entity, transform.poseInObserverFrame?.referenceFrame)
 	}
 
-	/**
-	Applies the fields a stream update names in `changes`.
-	*/
+	/** Applies the fields a stream update names in `changes`. */
 	const updateEntity = (transform: TransformWithUUID, changes: (string | number)[]) => {
 		const uuid = transform.uuidString
 		const entity = entities.get(uuid)
@@ -338,7 +308,7 @@ export const createWorldStateSync = ({
 			return
 		}
 
-		let isMetadataDirty = false
+		let metadataDirty = false
 
 		for (const rawPath of changes) {
 			if (typeof rawPath !== 'string') continue
@@ -360,11 +330,11 @@ export const createWorldStateSync = ({
 				geometryKinds.set(uuid, transform.physicalObject.geometryType?.case)
 				recordCloudSource(transform)
 			} else if (path.startsWith('metadata')) {
-				isMetadataDirty = true
+				metadataDirty = true
 			}
 		}
 
-		if (isMetadataDirty) {
+		if (metadataDirty) {
 			metadataFingerprints.delete(uuid)
 			metadataFields.set(uuid, metadataFieldNames(transform))
 			const parsedMetadata = metadataFromStruct(transform.metadata?.fields)
@@ -376,10 +346,10 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Brings a drawn entity in line with a read transform, touching only what differs,
-	so a read repeating the scene marks nothing changed. A chunked cloud only moves:
-	its points came from the chunk loader, and a read carries only the first chunk.
-	*/
+	 * Brings a drawn entity in line with a read transform, touching only what differs,
+	 * so a read repeating the scene marks nothing changed. A chunked cloud only moves:
+	 * its points came from the chunk loader, and a read carries only the first chunk.
+	 */
 	const refreshEntity = (entity: Entity, transform: TransformWithUUID) => {
 		applyPose(entity, transform)
 
@@ -413,16 +383,17 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Whether a drawn entity has to be respawned to match a read transform. An update
-	never renames, cannot remove geometry, and cannot clear a metadata field. On a
-	rebuild, a drawn cloud holds chunks from the old instance, and only a respawn
-	restarts the loader against the new one. A cloud that starts or stops arriving in
-	chunks needs its loader started or stopped the same way.
-	*/
+	 * Whether a drawn entity has to be respawned to match a read transform. An update
+	 * never renames, cannot remove geometry, and cannot clear a metadata field. On a
+	 * rebuild, a drawn cloud holds chunks from the old instance, and only a respawn
+	 * restarts the loader against the new one. A cloud that starts or stops arriving in
+	 * chunks needs its loader started or stopped the same way.
+	 */
 	const mustRespawn = (entity: Entity, transform: TransformWithUUID, isRebuild: boolean) => {
 		const uuid = transform.uuidString
 		if (isRebuild && isPointCloud(transform.physicalObject?.geometryType)) return true
-		if ((geometryKinds.get(uuid) !== transform.physicalObject?.geometryType?.case) || (entity.get(traits.Name) !== transform.referenceFrame)) return true
+		if (geometryKinds.get(uuid) !== transform.physicalObject?.geometryType?.case) return true
+		if (entity.get(traits.Name) !== transform.referenceFrame) return true
 
 		const drawnFields = metadataFields.get(uuid) ?? new Set<string>()
 		const nextFields = metadataFieldNames(transform)
@@ -434,13 +405,13 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Draws read transforms. An entity an update cannot bring in line is respawned, and
-	anything else updates in place, so it keeps its identity and stays selected.
-	
-	Respawns are destroyed before anything spawns, and updates run last. A link to
-	a respawned target then waits in the relationship registry and lands on the new
-	entity, instead of being kept on the old one and dropped with it.
-	*/
+	 * Draws read transforms. An entity an update cannot bring in line is respawned, and
+	 * anything else updates in place, so it keeps its identity and stays selected.
+	 *
+	 * Respawns are destroyed before anything spawns, and updates run last. A link to
+	 * a respawned target then waits in the relationship registry and lands on the new
+	 * entity, instead of being kept on the old one and dropped with it.
+	 */
 	const applyRead = (transforms: TransformWithUUID[], isRebuild: boolean) => {
 		const spawns: TransformWithUUID[] = []
 		const refreshes: Array<{ entity: Entity; transform: TransformWithUUID }> = []
@@ -472,12 +443,12 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Fetches `uuids` and draws what loads.
-	
-	Settled, not all: one unreadable transform drops itself rather than the whole read.
-	
-	@returns The uuids whose fetch failed.
-	*/
+	 * Fetches `uuids` and draws what loads.
+	 *
+	 * Settled, not all: one unreadable transform drops itself rather than the whole read.
+	 *
+	 * @returns The uuids whose fetch failed.
+	 */
 	const fetchAndDraw = async (
 		activeClient: WorldStateClient,
 		signal: AbortSignal,
@@ -511,9 +482,7 @@ export const createWorldStateSync = ({
 		return failedUUIDs
 	}
 
-	/**
-	Logs transforms that failed to load, each only the first time it fails.
-	*/
+	/** Logs transforms that failed to load, each only the first time it fails. */
 	const logFailedFetches = (failedUUIDs: string[], requested: number) => {
 		const newlyFailing = failedUUIDs.filter((uuid) => !loggedFailingUUIDs.has(uuid))
 		if (newlyFailing.length === 0) return
@@ -528,17 +497,17 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Lists the store and draws everything in it, as the truth. The stream reports only
-	changes made after it opens, so whatever the store gained or lost while none was
-	open (a reconnect, a rebuild) shows up only here. Stream events wait until it is
-	drawn, then replay on top of it in order, so a later change wins.
-	
-	Drawn clouds are fetched too, so a cloud moved while the connection was down moves.
-	Outside a rebuild only their pose is applied, since a read carries their first chunk.
-	
-	The stream is opened first, but the server gives no sign that it has subscribed, so a
-	change landing between the two can still be missed until the next snapshot.
-	*/
+	 * Lists the store and draws everything in it, as the truth. The stream reports only
+	 * changes made after it opens, so whatever the store gained or lost while none was
+	 * open (a reconnect, a rebuild) shows up only here. Stream events wait until it is
+	 * drawn, then replay on top of it in order, so a later change wins.
+	 *
+	 * Drawn clouds are fetched too, so a cloud moved while the connection was down moves.
+	 * Outside a rebuild only their pose is applied, since a read carries their first chunk.
+	 *
+	 * The stream is opened first, but the server gives no sign that it has subscribed, so a
+	 * change landing between the two can still be missed until the next snapshot.
+	 */
 	const readSnapshot = async (activeClient: WorldStateClient, current: Session) => {
 		const { signal } = current.controller
 		const rebuildSeqAtStart = rebuildSeq
@@ -599,9 +568,9 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Fetches transforms owed on their own: ones that failed to load, and ones a stream
-	update named before they were drawn. Only their own events wait.
-	*/
+	 * Fetches transforms owed on their own: ones that failed to load, and ones a stream
+	 * update named before they were drawn. Only their own events wait.
+	 */
 	const readDirty = async (activeClient: WorldStateClient, current: Session) => {
 		const { signal } = current.controller
 		const uuids = [...dirtyUUIDs]
@@ -630,9 +599,9 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Does the next thing owed, if nothing is in flight: reopen a stream that ended, take a
-	snapshot that has not loaded, or fetch transforms owed on their own.
-	*/
+	 * Does the next thing owed, if nothing is in flight: reopen a stream that ended, take a
+	 * snapshot that has not loaded, or fetch transforms owed on their own.
+	 */
 	const resync = () => {
 		const activeClient = client
 		if (!activeClient) return
@@ -663,9 +632,7 @@ export const createWorldStateSync = ({
 		})
 	}
 
-	/**
-	Runs `resync` after a backoff. One retry waits at a time, whichever failure asked first.
-	*/
+	/** Runs `resync` after a backoff. One retry waits at a time, whichever failure asked first. */
 	const scheduleRetry = (failuresInARow: number) => {
 		if (retryTimer !== undefined) return
 
@@ -680,19 +647,19 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Adds `uuid` to what is owed on its own, and fetches it now unless a read is in flight
-	or a retry is waiting. Either of those picks it up when it runs.
-	*/
+	 * Adds `uuid` to what is owed on its own, and fetches it now unless a read is in flight
+	 * or a retry is waiting. Either of those picks it up when it runs.
+	 */
 	const markDirty = (uuid: string) => {
 		dirtyUUIDs.add(uuid)
 		if (retryTimer === undefined) resync()
 	}
 
 	/**
-	Marks a rebuild pending, for the next snapshot to draw on the rebuild path. Cloud
-	pulls stop now: the old instance's offsets mean nothing against the new one, and a
-	pull left running would write its chunks into the old buffers until then.
-	*/
+	 * Marks a rebuild pending, for the next snapshot to draw on the rebuild path. Cloud
+	 * pulls stop now: the old instance's offsets mean nothing against the new one, and a
+	 * pull left running would write its chunks into the old buffers until then.
+	 */
 	const requestRebuild = () => {
 		rebuildSeq++
 		for (const [uuid, kind] of geometryKinds) {
@@ -746,15 +713,15 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Consumes the `streamTransformChanges` server stream directly, as `useDrawService`
-	does. Each event goes into `pendingEvents`, which a flush applies and empties,
-	except for events a read is holding, which wait for it to finish.
-	
-	A stream that ends on its own is reopened after a backoff. With no generation ever
-	reported, its end is the only sign the instance may have changed, so it also marks a
-	rebuild. A store that answers `Unimplemented` cannot stream, so its stream is left
-	closed and the session stays open for snapshots.
-	*/
+	 * Consumes the `streamTransformChanges` server stream directly, as `useDrawService`
+	 * does. Each event goes into `pendingEvents`, which a flush applies and empties,
+	 * except for events a read is holding, which wait for it to finish.
+	 *
+	 * A stream that ends on its own is reopened after a backoff. With no generation ever
+	 * reported, its end is the only sign the instance may have changed, so it also marks a
+	 * rebuild. A store that answers `Unimplemented` cannot stream, so its stream is left
+	 * closed and the session stays open for snapshots.
+	 */
 	const consumeChanges = async (activeClient: WorldStateClient, current: Session) => {
 		const { signal } = current.controller
 		const openedAt = Date.now()
@@ -804,9 +771,7 @@ export const createWorldStateSync = ({
 		scheduleRetry(++streamEndsInARow)
 	}
 
-	/**
-	Closes the stream and its reads, and drops every retry and owed fetch.
-	*/
+	/** Closes the stream and its reads, and drops every retry and owed fetch. */
 	const close = () => {
 		session?.controller.abort()
 		session = undefined
@@ -825,10 +790,10 @@ export const createWorldStateSync = ({
 	}
 
 	/**
-	Opens a stream and its snapshot against the current client, closing any open one.
-	A pending rebuild takes the rebuild path. Anything else is a reconnect to the same
-	instance, so pulls that ran out of client mid-stream resume where they stopped.
-	*/
+	 * Opens a stream and its snapshot against the current client, closing any open one.
+	 * A pending rebuild takes the rebuild path. Anything else is a reconnect to the same
+	 * instance, so pulls that ran out of client mid-stream resume where they stopped.
+	 */
 	const open = () => {
 		close()
 

@@ -8,9 +8,9 @@ import {
 import { obstacleEditorType } from '#lib/obstacleEditorType.js'
 
 /**
-The part-owned Simple obstacle named `name`. Its one shape is what a scale gizmo resizes,
-since the obstacle's own frame carries no geometry.
-*/
+ * The part-owned Simple obstacle named `name`. Its one shape is what a scale gizmo resizes,
+ * since the obstacle's own frame carries no geometry.
+ */
 export const simpleObstacleNamed = (
 	components: PartComponent[] | undefined,
 	name: string | undefined
@@ -20,9 +20,7 @@ export const simpleObstacleNamed = (
 	return obstacleEditorType(component) === 'simple' ? component : undefined
 }
 
-/**
-A Simple obstacle's one shape, without its label or offset.
-*/
+/** A Simple obstacle's one shape, without its label or offset. */
 export const simpleObstacleShape = (component: PartComponent): ObstacleShape | undefined => {
 	const [entry] = obstacleGeometriesOf(component)
 	if (!entry) return undefined
@@ -47,9 +45,7 @@ export const simpleObstacleShape = (component: PartComponent): ObstacleShape | u
 	}
 }
 
-/**
-The obstacle's attributes with its one shape replaced by `shape`, keeping the label and offset.
-*/
+/** The obstacle's attributes with its one shape replaced by `shape`, keeping the label and offset. */
 export const withSimpleObstacleShape = (
 	component: PartComponent,
 	shape: ObstacleShape
@@ -62,9 +58,9 @@ export const withSimpleObstacleShape = (
 		geometries: [
 			{
 				...shape,
-				...(label !== undefined && { label }),
-				...(translation !== undefined && { translation }),
-				...(orientation !== undefined && { orientation }),
+				...(label === undefined ? {} : { label }),
+				...(translation === undefined ? {} : { translation }),
+				...(orientation === undefined ? {} : { orientation }),
 			},
 		],
 	}

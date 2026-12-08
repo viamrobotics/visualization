@@ -16,18 +16,14 @@
 	import { MIXED, sharedValue } from './sharedValue'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
-		/**
-		The selection the panel describes. Never empty.
-		*/
+		/** The selection the panel describes. Never empty. */
 		entities: readonly Entity[]
-		/**
-		The mode's details, rendered under the shared header. They paint their own background.
-		*/
+		/** The mode's details, rendered under the shared header. They paint their own background. */
 		children: Snippet
 		/**
-		Header actions that read a scene object: copy its pose.
-		Turn off for a row that only exists in the config.
-		*/
+		 * Header actions that read a scene object: copy its pose.
+		 * Turn off for a row that only exists in the config.
+		 */
 		sceneActions?: boolean
 	}
 
@@ -52,12 +48,10 @@
 	const kind = $derived(sharedValue(headers.current.map((header) => header.kind)))
 	const isRemovable = $derived(headers.current.every((header) => header.isRemovable))
 
-	/**
-	How long the copy button shows its check mark after a copy.
-	*/
+	/** How long the copy button shows its check mark after a copy. */
 	const COPIED_FEEDBACK_MS = 1000
 
-	let isCopied = $state(false)
+	let copied = $state(false)
 	let dragElement = $state.raw<HTMLElement>()
 
 	const stopKeyboardPropagation = (event: KeyboardEvent) => {
@@ -108,11 +102,11 @@ just the inputs) raises it via `focus-within:z-5`. -->
 										toast.danger("Couldn't copy to clipboard")
 										return
 									}
-									isCopied = true
-									setTimeout(() => (isCopied = false), COPIED_FEEDBACK_MS)
+									copied = true
+									setTimeout(() => (copied = false), COPIED_FEEDBACK_MS)
 								}}
 							>
-								{#if isCopied}
+								{#if copied}
 									<Check size={14} />
 								{:else}
 									<Copy size={14} />

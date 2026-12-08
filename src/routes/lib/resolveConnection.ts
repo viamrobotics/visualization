@@ -16,18 +16,16 @@ export interface ResolvedConnection {
 	launched: boolean
 }
 
-/**
-A part picked from the logged-in Viam account, with the session's current token.
-*/
+/** A part picked from the logged-in Viam account, with the session's current token. */
 export interface AccountConnection {
 	part: AccountPart
 	accessToken: string
 }
 
 /**
-The connection to dial. A CLI launch file wins, then a part picked from the Viam account, then
-the manual config switched on in the machines popover.
-*/
+ * The connection to dial. A CLI launch file wins, then a part picked from the Viam account, then
+ * the manual config switched on in the machines popover.
+ */
 export const resolveConnection = (
 	launch: LaunchConfig | undefined,
 	account: AccountConnection | undefined,

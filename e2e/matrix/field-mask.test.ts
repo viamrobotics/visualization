@@ -35,10 +35,10 @@ const pointsDraft = (): EntityDraft => ({
 })
 
 /**
-A mask is only meaningful if the fields it leaves out are also different in
-the payload. Every case below sends a fully changed entity and asserts that
-exactly the masked part landed.
-*/
+ * A mask is only meaningful if the fields it leaves out are also different in
+ * the payload. Every case below sends a fully changed entity and asserts that
+ * exactly the masked part landed.
+ */
 test.describe('field mask', () => {
 	test.beforeEach(async ({ scene }) => {
 		await scene.reset()

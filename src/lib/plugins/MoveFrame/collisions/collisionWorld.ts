@@ -6,17 +6,13 @@ import { Quaternion, Vector3 } from 'three'
 import { type ColliderShape, colliderShapeFor, composeColliderPose } from './colliderShape'
 import { groupsForBit } from './interactionGroups'
 
-/**
-An entity to collide, and the group bit that decides what it tests against.
-*/
+/** An entity to collide, and the group bit that decides what it tests against. */
 export interface CollisionMember {
 	entity: Entity
 	bit: number
 }
 
-/**
-Two entities whose colliders overlap. Order within a pair is not meaningful.
-*/
+/** Two entities whose colliders overlap. Order within a pair is not meaningful. */
 export interface CollisionPair {
 	a: Entity
 	b: Entity
@@ -63,23 +59,23 @@ const describeShape = (rapier: typeof RAPIER, shape: ColliderShape): RAPIER.Coll
 }
 
 /**
-Sensor colliders for the collidable entities in the scene, living inside a
-Rapier world owned by `<World>` from `@threlte/rapier`.
-
-The world is borrowed, never freed here — `<World>` owns its lifecycle, and
-other features are expected to put their own bodies in it. `dispose` removes
-only the colliders this module created.
-
-Colliders are parentless: no rigid bodies, because nothing is simulated.
-Poses are written straight from the scene's `WorldMatrix` on every sync, and
-`step()` runs only to populate the narrow phase so intersections read back.
-
-Two Rapier defaults must be overridden or nothing is ever reported.
-`setSensor(true)` makes overlaps surface as intersection pairs rather than
-contacts to resolve, and `FIXED_FIXED` has to be requested by name — Rapier
-skips fixed-vs-fixed pairs by default, and `ActiveCollisionTypes.ALL` does
-not actually include it (see `create`).
-*/
+ * Sensor colliders for the collidable entities in the scene, living inside a
+ * Rapier world owned by `<World>` from `@threlte/rapier`.
+ *
+ * The world is borrowed, never freed here — `<World>` owns its lifecycle, and
+ * other features are expected to put their own bodies in it. `dispose` removes
+ * only the colliders this module created.
+ *
+ * Colliders are parentless: no rigid bodies, because nothing is simulated.
+ * Poses are written straight from the scene's `WorldMatrix` on every sync, and
+ * `step()` runs only to populate the narrow phase so intersections read back.
+ *
+ * Two Rapier defaults must be overridden or nothing is ever reported.
+ * `setSensor(true)` makes overlaps surface as intersection pairs rather than
+ * contacts to resolve, and `FIXED_FIXED` has to be requested by name — Rapier
+ * skips fixed-vs-fixed pairs by default, and `ActiveCollisionTypes.ALL` does
+ * not actually include it (see `create`).
+ */
 export const createCollisionWorld = (rapier: typeof RAPIER, world: RAPIER.World) => {
 	const tracked = new Map<Entity, Tracked>()
 	const entityByHandle = new Map<number, Entity>()
@@ -111,13 +107,13 @@ export const createCollisionWorld = (rapier: typeof RAPIER, world: RAPIER.World)
 
 	return {
 		/**
-		Reconcile the collider set against `members`: add what is new, move what
-		moved, drop what is gone. Entities with no collidable primitive, no
-		`WorldMatrix`, or degenerate geometry are skipped.
-		
-		A collider is reused whenever its shape and group bit are unchanged, so a
-		moving arm rewrites poses rather than rebuilding Rapier shapes.
-		*/
+		 * Reconcile the collider set against `members`: add what is new, move what
+		 * moved, drop what is gone. Entities with no collidable primitive, no
+		 * `WorldMatrix`, or degenerate geometry are skipped.
+		 *
+		 * A collider is reused whenever its shape and group bit are unchanged, so a
+		 * moving arm rewrites poses rather than rebuilding Rapier shapes.
+		 */
 		sync(members: Iterable<CollisionMember>): void {
 			const seen = new Set<Entity>()
 
@@ -125,7 +121,8 @@ export const createCollisionWorld = (rapier: typeof RAPIER, world: RAPIER.World)
 				if (!entity.isAlive()) continue
 
 				const shape = colliderShapeFor(entity)
-				if (!shape || !composeColliderPose(entity, shape, position, quaternion)) continue
+				if (!shape) continue
+				if (!composeColliderPose(entity, shape, position, quaternion)) continue
 
 				seen.add(entity)
 				const existing = tracked.get(entity)
@@ -146,11 +143,11 @@ export const createCollisionWorld = (rapier: typeof RAPIER, world: RAPIER.World)
 		},
 
 		/**
-		Step the pipeline and read back every overlapping pair.
-		
-		Each pair is reported once: the walk visits every collider, and a pair is
-		recorded only from the side holding the lower handle.
-		*/
+		 * Step the pipeline and read back every overlapping pair.
+		 *
+		 * Each pair is reported once: the walk visits every collider, and a pair is
+		 * recorded only from the side holding the lower handle.
+		 */
 		detect(): CollisionPair[] {
 			world.step()
 
@@ -166,9 +163,7 @@ export const createCollisionWorld = (rapier: typeof RAPIER, world: RAPIER.World)
 			return pairs
 		},
 
-		/**
-		Remove this module's colliders. The world itself belongs to `<World>`.
-		*/
+		/** Remove this module's colliders. The world itself belongs to `<World>`. */
 		dispose(): void {
 			for (const [entity, entry] of tracked) remove(entity, entry)
 			tracked.clear()

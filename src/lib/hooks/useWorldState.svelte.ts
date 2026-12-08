@@ -4,9 +4,7 @@ import { getContext, setContext } from 'svelte'
 const key = Symbol('world-state-context')
 
 interface Context {
-	/**
-	The world-state store services on the current part.
-	*/
+	/** The world-state store services on the current part. */
 	readonly stores: string[]
 }
 

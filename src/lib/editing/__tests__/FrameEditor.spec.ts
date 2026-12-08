@@ -13,9 +13,9 @@ import { applyGeometryTrait, FrameEditor } from '../FrameEditor'
 type Mutation = (editor: FrameEditor, entity: Entity) => void
 
 /**
-Named for a kinematics-derived link, the case this guards: it reaches the
-scene without `Editable`, and there is no `components.arm-1:base` to write to.
-*/
+ * Named for a kinematics-derived link, the case this guards: it reaches the
+ * scene without `Editable`, and there is no `components.arm-1:base` to write to.
+ */
 const spawnFrame = (world: World, editable: boolean) =>
 	world.spawn(
 		traits.Name('arm-1:base'),

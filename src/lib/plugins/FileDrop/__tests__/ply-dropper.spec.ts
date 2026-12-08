@@ -54,12 +54,10 @@ describe('plyDropper', () => {
 		})
 
 		expect(result.success).toBe(false)
-		if (result.success) {
-			return;
+		if (!result.success) {
+			expect(result.error).toBeInstanceOf(FileDropperError)
+			expect(result.error.message).toContain('failed to load')
 		}
-
-		expect(result.error).toBeInstanceOf(FileDropperError)
-		expect(result.error.message).toContain('failed to load')
 	})
 
 	it('returns error when parsing fails', async () => {
@@ -79,11 +77,9 @@ describe('plyDropper', () => {
 		})
 
 		expect(result.success).toBe(false)
-		if (result.success) {
-			return;
+		if (!result.success) {
+			expect(result.error).toBeInstanceOf(FileDropperError)
+			expect(result.error.message).toContain('failed to parse')
 		}
-
-		expect(result.error).toBeInstanceOf(FileDropperError)
-		expect(result.error.message).toContain('failed to parse')
 	})
 })

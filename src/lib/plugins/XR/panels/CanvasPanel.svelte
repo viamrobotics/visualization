@@ -12,22 +12,16 @@
 	import { panelFont } from './panelTheme'
 
 	interface Props {
-		/**
-		The panel's content, usually built with `panelColumn` or `panelRow`.
-		*/
+		/** The panel's content, usually built with `panelColumn` or `panelRow`. */
 		root: PanelNode
 		/**
-		World units per layout pixel. With `WristDisplay`'s default scale of
-		0.03, the default makes one layout pixel 0.3 mm on the wrist.
-		*/
+		 * World units per layout pixel. With `WristDisplay`'s default scale of
+		 * 0.03, the default makes one layout pixel 0.3 mm on the wrist.
+		 */
 		pixelSize?: number
-		/**
-		Canvas pixels per layout pixel. Raise it if text looks soft up close.
-		*/
+		/** Canvas pixels per layout pixel. Raise it if text looks soft up close. */
 		resolution?: number
-		/**
-		Draw over everything else in the scene instead of being occluded by it.
-		*/
+		/** Draw over everything else in the scene instead of being occluded by it. */
 		overlay?: boolean
 	}
 

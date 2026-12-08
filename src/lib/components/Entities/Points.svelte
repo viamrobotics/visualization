@@ -33,9 +33,9 @@
 	const materialProps = useTrait(() => entity, traits.Material)
 
 	const pointSize = $derived(
-		entityPointSize.current ? entityPointSize.current * 0.001 : settings.current.pointSize
+		entityPointSize.current ? entityPointSize.current * 0.001 : Number(settings.current.pointSize)
 	)
-	const isOrthographic = $derived(settings.current.cameraMode === 'orthographic')
+	const orthographic = $derived(settings.current.cameraMode === 'orthographic')
 
 	const hasGeometry = $derived(geometry.current !== undefined)
 
@@ -48,12 +48,10 @@
 	})
 
 	$effect(() => {
-		if (!(pointCloud && geometry.current)) {
-			return;
+		if (pointCloud && geometry.current) {
+			pointCloud.cloud = geometry.current
+			invalidate()
 		}
-
-		pointCloud.cloud = geometry.current
-		invalidate()
 	})
 
 	// The cloud geometry used to be a `<T>`, which Threlte disposed on unmount. `PointCloud`
@@ -72,25 +70,23 @@
 	// Orthographic size is driven per frame by the task below, which reads a zoom that isn't
 	// reactive. Writing it here too would clobber that between frames.
 	$effect(() => {
-		if (!pointCloud || isOrthographic) {
-			return;
+		if (pointCloud && !orthographic) {
+			pointCloud.size.value = pointSize
+			invalidate()
 		}
+	})
 
-		pointCloud.size.value = pointSize
+	$effect(() => {
+		if (!pointCloud) return
+
+		pointCloud.isPerspective.value = orthographic ? 0 : 1
 		invalidate()
 	})
 
 	$effect(() => {
 		if (!pointCloud) return
 
-		pointCloud.isPerspective.value = isOrthographic ? 0 : 1
-		invalidate()
-	})
-
-	$effect(() => {
-		if (!pointCloud) return
-
-		pointCloud.maxSize.value = settings.current.maxPointSize
+		pointCloud.maxSize.value = Number(settings.current.maxPointSize)
 		invalidate()
 	})
 
@@ -114,15 +110,17 @@
 	})
 
 	/**
-	Whether the cloud is drawn at less than full alpha, from either source.
-	Both are considered here so the two cannot conflict.
-	*/
+	 * Whether the cloud is drawn at less than full alpha, from either source.
+	 * Both are considered here so the two cannot conflict.
+	 */
 	const isFaded = $derived.by(() => {
 		if (opacity.current < 1) return true
 
 		const vertexColors = geometry.current?.getAttribute('color')
 		const positions = geometry.current?.getAttribute('position')
-		if (!vertexColors || !positions || (positions.array.length / vertexColors.array.length !== 0.75)) return false
+		if (!vertexColors || !positions) return false
+
+		if (positions.array.length / vertexColors.array.length !== 0.75) return false
 
 		for (let index = 3, length = vertexColors.array.length; index < length; index += 4) {
 			if (vertexColors.array[index] < 1) return true
@@ -139,18 +137,18 @@
 		material.opacity = opacity.current
 
 		/**
-		A faded cloud fades through MSAA coverage rather than blending, so it
-		stays in the opaque pass and the depth buffer orders it.
-		
-		Blending would put it in the transparent pass, where three sorts each
-		object by its `matrixWorld` position. A cloud sits at its own origin
-		while its points are spread across the scene, and the geometry it
-		intersects is one `BatchedMesh` with the same problem, so the two cannot
-		be ordered against each other: the cloud either hides behind geometry it
-		is in front of, or paints over geometry it is behind. Coverage sidesteps
-		the sort entirely. It costs smooth alpha, roughly one step per MSAA
-		sample, which on points reads as the cloud thinning out.
-		*/
+		 * A faded cloud fades through MSAA coverage rather than blending, so it
+		 * stays in the opaque pass and the depth buffer orders it.
+		 *
+		 * Blending would put it in the transparent pass, where three sorts each
+		 * object by its `matrixWorld` position. A cloud sits at its own origin
+		 * while its points are spread across the scene, and the geometry it
+		 * intersects is one `BatchedMesh` with the same problem, so the two cannot
+		 * be ordered against each other: the cloud either hides behind geometry it
+		 * is in front of, or paints over geometry it is behind. Coverage sidesteps
+		 * the sort entirely. It costs smooth alpha, roughly one step per MSAA
+		 * sample, which on points reads as the cloud thinning out.
+		 */
 		material.alphaToCoverage = isFaded
 
 		invalidate()
@@ -168,13 +166,11 @@
 	})
 
 	$effect(() => {
-		if (!(pointCloud && worldMatrix.current)) {
-			return;
+		if (pointCloud && worldMatrix.current) {
+			pointCloud.matrix.copy(worldMatrix.current)
+			pointCloud.updateMatrixWorld()
+			invalidate()
 		}
-
-		pointCloud.matrix.copy(worldMatrix.current)
-		pointCloud.updateMatrixWorld()
-		invalidate()
 	})
 
 	const events = useEntityEvents(() => entity)
@@ -188,7 +184,7 @@
 			pointCloud.size.value = pointSize * ((camera.current as OrthographicCamera).zoom / 2)
 		},
 		{
-			running: () => isOrthographic,
+			running: () => orthographic,
 			autoInvalidate: false,
 		}
 	)

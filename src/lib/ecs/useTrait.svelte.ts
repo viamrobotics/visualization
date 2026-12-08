@@ -6,9 +6,11 @@ import { useWorld } from './useWorld'
 type AoSFactory = () => unknown
 
 type Schema =
-	AoSFactory | Record<string, never> | {
+	| {
 			[key: string]: number | bigint | string | boolean | null | undefined | (() => unknown)
 	  }
+	| AoSFactory
+	| Record<string, never>
 
 type TraitRecordFromSchema<T extends Schema> = T extends AoSFactory
 	? ReturnType<T>
@@ -48,12 +50,10 @@ export function useTrait<T extends Trait>(
 		value = entity.has(trait) ? entity.get(trait) : undefined
 
 		const onChangeUnsub = world.onChange(trait, (e) => {
-			if (e !== entity) {
-				return;
+			if (e === entity) {
+				value = e.get(trait)
+				untrack(() => version++)
 			}
-
-			value = e.get(trait)
-			untrack(() => version++)
 		})
 
 		const onAddUnsub = world.onAdd(trait, (e) => {

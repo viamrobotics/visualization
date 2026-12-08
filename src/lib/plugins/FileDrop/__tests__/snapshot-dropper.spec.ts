@@ -41,12 +41,10 @@ describe('snapshotDropper', () => {
 			})
 
 			expect(result.success).toBe(false)
-			if (result.success) {
-				return;
+			if (!result.success) {
+				expect(result.error).toBeInstanceOf(FileDropperError)
+				expect(result.error.message).toContain('failed to load')
 			}
-
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('failed to load')
 		})
 
 		it('returns error when JSON parsing fails', async () => {
@@ -62,12 +60,10 @@ describe('snapshotDropper', () => {
 			})
 
 			expect(result.success).toBe(false)
-			if (result.success) {
-				return;
+			if (!result.success) {
+				expect(result.error).toBeInstanceOf(FileDropperError)
+				expect(result.error.message).toContain('failed to parse')
 			}
-
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('failed to parse')
 		})
 	})
 
@@ -83,12 +79,10 @@ describe('snapshotDropper', () => {
 			})
 
 			expect(result.success).toBe(true)
-			if (!result.success) {
-				return;
+			if (result.success) {
+				expect(result.type).toBe('snapshot')
+				expect(result.name).toBe('visualization_snapshot_test.pb')
 			}
-
-			expect(result.type).toBe('snapshot')
-			expect(result.name).toBe('visualization_snapshot_test.pb')
 		})
 
 		it('returns error when binary content is not an ArrayBuffer', async () => {
@@ -100,12 +94,10 @@ describe('snapshotDropper', () => {
 			})
 
 			expect(result.success).toBe(false)
-			if (result.success) {
-				return;
+			if (!result.success) {
+				expect(result.error).toBeInstanceOf(FileDropperError)
+				expect(result.error.message).toContain('failed to load')
 			}
-
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('failed to load')
 		})
 
 		it('returns error when binary parsing fails', async () => {
@@ -121,12 +113,10 @@ describe('snapshotDropper', () => {
 			})
 
 			expect(result.success).toBe(false)
-			if (result.success) {
-				return;
+			if (!result.success) {
+				expect(result.error).toBeInstanceOf(FileDropperError)
+				expect(result.error.message).toContain('failed to parse')
 			}
-
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('failed to parse')
 		})
 	})
 
@@ -140,12 +130,10 @@ describe('snapshotDropper', () => {
 			})
 
 			expect(result.success).toBe(false)
-			if (result.success) {
-				return;
+			if (!result.success) {
+				expect(result.error).toBeInstanceOf(FileDropperError)
+				expect(result.error.message).toContain('failed to load')
 			}
-
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('failed to load')
 		})
 
 		// gzip decompression needs DecompressionStream, which jsdom does not provide. The e2e suite covers it.
@@ -161,12 +149,10 @@ describe('snapshotDropper', () => {
 			})
 
 			expect(result.success).toBe(false)
-			if (result.success) {
-				return;
+			if (!result.success) {
+				expect(result.error).toBeInstanceOf(FileDropperError)
+				expect(result.error.message).toContain('snapshot files are supported')
 			}
-
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('snapshot files are supported')
 		})
 	})
 })

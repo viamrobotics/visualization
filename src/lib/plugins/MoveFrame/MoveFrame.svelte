@@ -24,26 +24,32 @@
 	useGhostModels()
 
 	/**
-	The name the motion service can move an entity by, or `undefined` when it has
-	none. The world root has no pose of its own to move, and a kinematic link is
-	not a name the motion service can resolve — only the component that owns it is.
-	*/
+	 * The name the motion service can move an entity by, or `undefined` when it has
+	 * none. The world root has no pose of its own to move, and a kinematic link is
+	 * not a name the motion service can resolve — only the component that owns it is.
+	 */
 	const movableFrameName = (entity: Entity): string | undefined => {
 		const frameName = entity.get(traits.Name)
 
-		return frameName === undefined ||
+		if (
+			frameName === undefined ||
 			frameName === 'world' ||
 			!entity.has(traits.FramesAPI) ||
-			entity.has(traits.KinematicLink) ? undefined : frameName;
+			entity.has(traits.KinematicLink)
+		) {
+			return undefined
+		}
+
+		return frameName
 	}
 
 	/**
-	Move mode swaps the details panel for a move panel when one frame is selected. A
-	selection it has no move panel for — a point cloud, a drawing, an obstacle —
-	keeps its read-only details instead of losing its panel entirely. A saved pose
-	gets its own panel, since moving to it is the one thing to do with one. Several
-	selected objects share one read-only panel, since the motion service moves one at a time.
-	*/
+	 * Move mode swaps the details panel for a move panel when one frame is selected. A
+	 * selection it has no move panel for — a point cloud, a drawing, an obstacle —
+	 * keeps its read-only details instead of losing its panel entirely. A saved pose
+	 * gets its own panel, since moving to it is the one thing to do with one. Several
+	 * selected objects share one read-only panel, since the motion service moves one at a time.
+	 */
 	const only = $derived(selected.current.length === 1 ? selected.current[0] : undefined)
 	const onlyFrameName = $derived(only ? movableFrameName(only) : undefined)
 

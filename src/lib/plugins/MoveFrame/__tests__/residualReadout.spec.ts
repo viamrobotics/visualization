@@ -7,9 +7,7 @@ import {
 
 import { residualReadout } from '../residualReadout'
 
-/**
-Far enough past a tolerance that the rounded readout still shows it.
-*/
+/** Far enough past a tolerance that the rounded readout still shows it. */
 const JUST_OVER = 0.1
 
 describe('residualReadout', () => {

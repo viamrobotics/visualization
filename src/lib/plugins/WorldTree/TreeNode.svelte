@@ -36,7 +36,7 @@
 		return invisible.current ? 'Show' : 'Hide'
 	})
 	const chunkProgress = useTrait(() => node.entity, traits.ChunkProgress)
-	const isLoading = $derived(chunkProgress.current !== undefined)
+	const loading = $derived(chunkProgress.current !== undefined)
 	const progress = $derived(
 		chunkProgress.current && chunkProgress.current.total > 0
 			? chunkProgress.current.loaded / chunkProgress.current.total
@@ -53,10 +53,10 @@
 	const hasAlert = $derived(issues.current !== undefined || rollup !== undefined)
 
 	/**
-	Every row is as wide as the widest row in the tree, so the fill has to be
-	opaque: the action column is pinned to the viewport and the name scrolls
-	behind it.
-	*/
+	 * Every row is as wide as the widest row in the tree, so the fill has to be
+	 * opaque: the action column is pinned to the viewport and the name scrolls
+	 * behind it.
+	 */
 	const rowClass = $derived([
 		nodeState.selected && !node.folder ? 'bg-medium' : 'bg-white hover:bg-light',
 		node.folder && 'text-subtle-2 font-medium',
@@ -64,10 +64,10 @@
 	])
 
 	/**
-	Folders have nothing to select, so their whole row toggles instead —
-	overriding the selection `onclick` the machine installs under
-	`expandOnClick: false`.
-	*/
+	 * Folders have nothing to select, so their whole row toggles instead —
+	 * overriding the selection `onclick` the machine installs under
+	 * `expandOnClick: false`.
+	 */
 	const branchControlProps = $derived.by(() => {
 		const props = api.getBranchControlProps(nodeProps)
 		if (!node.folder) return props
@@ -158,7 +158,7 @@
 {#snippet itemActions()}
 	{@render alertIndicators()}
 
-	{#if isLoading}
+	{#if loading}
 		<span
 			role="progressbar"
 			aria-label="Loading {Math.round(progress * 100)}%"
@@ -251,7 +251,7 @@
 				{#each children as node, index (node.entity)}
 					<Self
 						{node}
-						indexPath={[...indexPath, index]}
+						indexPath={[...indexPath, Number(index)]}
 						{api}
 					/>
 				{/each}

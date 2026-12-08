@@ -41,7 +41,8 @@
 
 	const accountConnection = $derived.by<AccountConnection | undefined>(() => {
 		const part = accountPart.current
-		return part && viamSession.state.status === 'active' ? { part, accessToken: viamSession.state.session.accessToken } : undefined;
+		if (!part || viamSession.state.status !== 'active') return undefined
+		return { part, accessToken: viamSession.state.session.accessToken }
 	})
 
 	const resolved = $derived(
@@ -62,7 +63,8 @@
 	// ViamProvider redials on any config change. Tracking only the identity keeps a token refresh
 	// from dropping a live connection.
 	const dialConfigs = $derived.by<Record<string, DialConf>>(() => {
-		return liveDialIdentity ? untrack(() => (resolved ? { [resolved.partId]: resolved.dialConf } : {})) : {};
+		if (!liveDialIdentity) return {}
+		return untrack(() => (resolved ? { [resolved.partId]: resolved.dialConf } : {}))
 	})
 </script>
 

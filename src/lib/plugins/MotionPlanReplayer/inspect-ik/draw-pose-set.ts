@@ -18,19 +18,19 @@ export interface DrawnSet {
 }
 
 /**
-Spawns a set's root on its own. It has to exist before the first reconcile so `resolveOrphans` can
-parent the set's top-level frames onto it within the same flush.
-*/
+ * Spawns a set's root on its own. It has to exist before the first reconcile so `resolveOrphans` can
+ * parent the set's top-level frames onto it within the same flush.
+ */
 export const createDrawnSet = (world: World, rootName: string): DrawnSet => ({
 	root: world.spawn(traits.Name(rootName)),
 	entityMap: new Map(),
 })
 
 /**
-Draws one snapshot into an existing set, reusing the entities whose `Transform.uuid` it has seen
-before. Stepping a set along a trajectory therefore moves the arm in place rather than respawning
-it, since every snapshot of one path is built from the same frame descriptors.
-*/
+ * Draws one snapshot into an existing set, reusing the entities whose `Transform.uuid` it has seen
+ * before. Stepping a set along a trajectory therefore moves the arm in place rather than respawning
+ * it, since every snapshot of one path is built from the same frame descriptors.
+ */
 export const applySnapshot = (
 	world: World,
 	drawn: DrawnSet,
@@ -74,9 +74,9 @@ export const drawPoseSet = (world: World, poseSet: PoseSet, snapshot: Snapshot):
 	drawSnapshot(world, poseSet.prefix, namespaceSnapshot(snapshot, poseSet.prefix), poseSet.style)
 
 /**
-Obstacles keep their `obstacle/` names and stay parented to `world` — they are the fixed scene,
-not one of the candidate poses, so they are drawn once and survive candidate changes.
-*/
+ * Obstacles keep their `obstacle/` names and stay parented to `world` — they are the fixed scene,
+ * not one of the candidate poses, so they are drawn once and survive candidate changes.
+ */
 export const drawObstacles = (world: World, transforms: Transform[]): DrawnSet =>
 	drawSnapshot(world, OBSTACLE_PREFIX, transformsToSnapshot(transforms), OBSTACLE_STYLE)
 
@@ -87,9 +87,9 @@ export const destroyDrawnSet = (drawn: DrawnSet): void => {
 }
 
 /**
-Toggles the root only. Every frame in a pose set is a `ChildOf` descendant of it, and
-`useInheritedInvisible` walks that chain, so one trait hides the whole arm.
-*/
+ * Toggles the root only. Every frame in a pose set is a `ChildOf` descendant of it, and
+ * `useInheritedInvisible` walks that chain, so one trait hides the whole arm.
+ */
 export const setDrawnSetVisible = (drawn: DrawnSet, visible: boolean): void => {
 	if (!drawn.root.isAlive()) return
 	if (visible) drawn.root.remove(traits.Invisible)

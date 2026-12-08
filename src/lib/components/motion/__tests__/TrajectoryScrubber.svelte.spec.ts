@@ -10,9 +10,9 @@ import TrajectoryScrubber from '../TrajectoryScrubber.svelte'
 import ScrubberHarness from './__fixtures__/ScrubberHarness.svelte'
 
 /**
-Deliberately inert: a fixed readout and a set of spies. Anything that needs the player to actually
-respond uses `ScrubberHarness` instead.
-*/
+ * Deliberately inert: a fixed readout and a set of spies. Anything that needs the player to actually
+ * respond uses `ScrubberHarness` instead.
+ */
 const stubPlayer = (overrides: Partial<TrajectoryPlayer> = {}): TrajectoryPlayer => ({
 	currentStep: 0,
 	totalSteps: 4,
@@ -28,9 +28,7 @@ const stubPlayer = (overrides: Partial<TrajectoryPlayer> = {}): TrajectoryPlayer
 	...overrides,
 })
 
-/**
-An 11-frame trajectory whose waypoints land on the first, middle and last frame.
-*/
+/** An 11-frame trajectory whose waypoints land on the first, middle and last frame. */
 const ELEVEN_FRAMES = { totalSteps: 11, lastStep: 10 }
 const WAYPOINTS = [0, 5, 10]
 

@@ -6,17 +6,13 @@ import {
 } from '#lib/obstacleAttributes.js'
 import { nextCopyName } from '#lib/obstacleCopyName.js'
 
-/**
-The fields of a geometry an edit can set. A key passed as `undefined` is removed.
-*/
+/** The fields of a geometry an edit can set. A key passed as `undefined` is removed. */
 export type ObstacleGeometryPatch = Partial<ObstacleGeometryConfig>
 
 const SHAPE_FIELDS = ['x', 'y', 'z', 'r', 'l'] as const
 const FIRST_SHAPE_NUMBER = 1
 
-/**
-Appends a default box with a fresh `shape-N` label, and returns that label.
-*/
+/** Appends a default box with a fresh `shape-N` label, and returns that label. */
 export const addObstacleGeometry = (
 	geometries: ObstacleGeometryConfig[]
 ): { geometries: ObstacleGeometryConfig[]; label: string } => {
@@ -31,10 +27,10 @@ export const addObstacleGeometry = (
 }
 
 /**
-Appends a copy of the entry at `index`, labeled `<name>-copy` after what rdk calls the entry, and
-returns that label. Appending keeps every unlabeled `geometry_N` after the source at its number.
-An index out of range leaves the contents unchanged and returns no label.
-*/
+ * Appends a copy of the entry at `index`, labeled `<name>-copy` after what rdk calls the entry, and
+ * returns that label. Appending keeps every unlabeled `geometry_N` after the source at its number.
+ * An index out of range leaves the contents unchanged and returns no label.
+ */
 export const duplicateObstacleGeometry = (
 	geometries: ObstacleGeometryConfig[],
 	index: number
@@ -53,11 +49,11 @@ export const duplicateObstacleGeometry = (
 }
 
 /**
-Appends a copy of each entry in `indices`, in the order given. A later copy's label skips the
-earlier copies', so two copies of one entry never share a label.
-
-@returns The copies' labels in order, and each copy's label keyed to its source's.
-*/
+ * Appends a copy of each entry in `indices`, in the order given. A later copy's label skips the
+ * earlier copies', so two copies of one entry never share a label.
+ *
+ * @returns The copies' labels in order, and each copy's label keyed to its source's.
+ */
 export const duplicateObstacleGeometries = (
 	geometries: ObstacleGeometryConfig[],
 	indices: readonly number[]
@@ -81,25 +77,19 @@ export const duplicateObstacleGeometries = (
 	return { geometries: next, labels, copies }
 }
 
-/**
-Removes the entry at `index`. An index out of range leaves the contents unchanged.
-*/
+/** Removes the entry at `index`. An index out of range leaves the contents unchanged. */
 export const removeObstacleGeometry = (
 	geometries: ObstacleGeometryConfig[],
 	index: number
 ): ObstacleGeometryConfig[] => geometries.filter((_geometry, position) => position !== index)
 
-/**
-Removes every entry in `indices`. An index out of range is ignored.
-*/
+/** Removes every entry in `indices`. An index out of range is ignored. */
 export const removeObstacleGeometries = (
 	geometries: ObstacleGeometryConfig[],
 	indices: ReadonlySet<number>
 ): ObstacleGeometryConfig[] => geometries.filter((_geometry, position) => !indices.has(position))
 
-/**
-Applies each patch to the entry at its index, as `patchObstacleGeometry` does for one.
-*/
+/** Applies each patch to the entry at its index, as `patchObstacleGeometry` does for one. */
 export const patchObstacleGeometries = (
 	geometries: ObstacleGeometryConfig[],
 	patches: ReadonlyMap<number, ObstacleGeometryPatch>
@@ -110,9 +100,9 @@ export const patchObstacleGeometries = (
 }
 
 /**
-Applies `patch` to the entry at `index`. A patch carrying `type` replaces the
-shape fields, keeping only the label and offset.
-*/
+ * Applies `patch` to the entry at `index`. A patch carrying `type` replaces the
+ * shape fields, keeping only the label and offset.
+ */
 export const patchObstacleGeometry = (
 	geometries: ObstacleGeometryConfig[],
 	index: number,

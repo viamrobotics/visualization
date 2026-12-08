@@ -12,36 +12,36 @@ const decodeBase64 = (encoded: string): Uint8Array => {
 }
 
 /**
-Unpacks a `get_entity_chunk` DoCommand response into the shape the shared
-chunk loader expects. The world-state store sends binary buffers as base64
-strings inside a JSON `Struct`, which is why this adapter exists.
-
-Request:
-  { "command": "get_entity_chunk", "uuid": "<uuid-string>", "start": <element-offset> }
-
-Response:
-  {
-    "entity": {
-      "metadata": {
-        "colors":    "<base64 Uint8Array>" (optional),
-        "opacities": "<base64 Uint8Array>" (optional)
-      },
-      "physical_object": {
-        "points": { "positions": "<base64 Float32Array>" }
-      }
-    },
-    "start": <number>,
-    "done":  <boolean>
-  }
-
-@returns The chunk, or `null` when the response carries no positions.
-*/
+ * Unpacks a `get_entity_chunk` DoCommand response into the shape the shared
+ * chunk loader expects. The world-state store sends binary buffers as base64
+ * strings inside a JSON `Struct`, which is why this adapter exists.
+ *
+ * Request:
+ *   { "command": "get_entity_chunk", "uuid": "<uuid-string>", "start": <element-offset> }
+ *
+ * Response:
+ *   {
+ *     "entity": {
+ *       "metadata": {
+ *         "colors":    "<base64 Uint8Array>" (optional),
+ *         "opacities": "<base64 Uint8Array>" (optional)
+ *       },
+ *       "physical_object": {
+ *         "points": { "positions": "<base64 Float32Array>" }
+ *       }
+ *     },
+ *     "start": <number>,
+ *     "done":  <boolean>
+ *   }
+ *
+ * @returns The chunk, or `null` when the response carries no positions.
+ */
 export const decodeWorldStateChunk = (
 	response: unknown,
 	fallbackStart: number
 ): EntityChunk | null => {
 	const fields = response as Record<string, unknown>
-	const isDone = fields['done'] === true
+	const done = fields['done'] === true
 	const start = typeof fields['start'] === 'number' ? fields['start'] : fallbackStart
 
 	const chunkEntity = fields['entity'] as Record<string, unknown> | undefined
@@ -67,5 +67,5 @@ export const decodeWorldStateChunk = (
 			? decodeBase64(encodedOpacities)
 			: undefined
 
-	return { start, positions, colors, opacities, done: isDone }
+	return { start, positions, colors, opacities, done }
 }

@@ -1,8 +1,6 @@
 import { BufferAttribute, BufferGeometry, InstancedBufferGeometry } from 'three'
 
-/**
-A triangular prism aligned to +Y, base at y=0 and top at y=1. No caps, 6 vertices, 6 side triangles.
-*/
+/** A triangular prism aligned to +Y, base at y=0 and top at y=1. No caps, 6 vertices, 6 side triangles. */
 export const createShaftGeometry = () => {
 	const positions = new Float32Array([
 		// bottom (y=0)
@@ -34,9 +32,7 @@ export const createShaftGeometry = () => {
 	return geometry
 }
 
-/**
-A triangular pyramid aligned to +Y, base at y=0 and tip at y=1. 4 vertices, 3 side triangles.
-*/
+/** A triangular pyramid aligned to +Y, base at y=0 and tip at y=1. 4 vertices, 3 side triangles. */
 export const createHeadGeometry = () => {
 	const positions = new Float32Array([
 		// base (y=0)

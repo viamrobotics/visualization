@@ -1,16 +1,14 @@
 import { BoxGeometry, type BufferGeometry, ConeGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-/**
-Total length of the geometry produced by `createArrowGeometry`, in meters.
-*/
+/** Total length of the geometry produced by `createArrowGeometry`, in meters. */
 export const ARROW_LENGTH = 0.1
 
 /**
-Returns one merged geometry for an arrow (box tail + cone head)
-
-Arrow points along +Y with its base at y = 0
-*/
+ * Returns one merged geometry for an arrow (box tail + cone head)
+ *
+ * Arrow points along +Y with its base at y = 0
+ */
 export const createArrowGeometry = (): BufferGeometry => {
 	const length = ARROW_LENGTH
 	const headLength = length * 0.3

@@ -24,13 +24,14 @@
 	const groups = $derived.by(() => {
 		const bySubtype = new Map<string, ResourceName[]>()
 		for (const { name: resource } of statuses.current) {
-			if (!resource || (resourceWidgetToggles(resource).length === 0)) continue
+			if (!resource) continue
+			if (resourceWidgetToggles(resource).length === 0) continue
 			const list = bySubtype.get(resource.subtype) ?? []
 			list.push(resource)
 			bySubtype.set(resource.subtype, list)
 		}
 
-		return [...bySubtype]
+		return [...bySubtype.entries()]
 			.map(([subtype, items]) => ({
 				subtype,
 				resources: items.toSorted((a, b) => a.name.localeCompare(b.name)),

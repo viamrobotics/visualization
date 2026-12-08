@@ -7,9 +7,9 @@ import { traits } from '#lib/ecs/index.js'
 const MM_TO_M = 0.001
 
 /**
-A geometry's shape in its own frame, in metres, centred on that frame's origin. A mesh keeps
-its local bounds, which need not be centred.
-*/
+ * A geometry's shape in its own frame, in metres, centred on that frame's origin. A mesh keeps
+ * its local bounds, which need not be centred.
+ */
 export type SnapShape =
 	| { kind: 'box'; halfSize: Vector3 }
 	| { kind: 'sphere'; radius: number }
@@ -17,9 +17,7 @@ export type SnapShape =
 	| { kind: 'cylinder'; radius: number; length: number }
 	| { kind: 'mesh'; geometry: BufferGeometry; bounds: Box3 }
 
-/**
-The snap shape of an entity's geometry trait, or `undefined` when it has none.
-*/
+/** The snap shape of an entity's geometry trait, or `undefined` when it has none. */
 export const snapShapeOf = (entity: Entity): SnapShape | undefined => {
 	const box = entity.get(traits.Box)
 	if (box) {

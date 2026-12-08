@@ -1,9 +1,9 @@
 <script lang="ts">
 	/**
-	`usePreviewMove` reads the koota world off Svelte context, which only a `setContext` during
-	init can supply, so a spec cannot stand it up in an `$effect.root`. Mirrors
-	`MotionPlanReplayer`'s `ReplayerHarness`.
-	*/
+	 * `usePreviewMove` reads the koota world off Svelte context, which only a `setContext` during
+	 * init can supply, so a spec cannot stand it up in an `$effect.root`. Mirrors
+	 * `MotionPlanReplayer`'s `ReplayerHarness`.
+	 */
 
 	import type { MotionClient } from '@viamrobotics/sdk'
 	import type { World } from 'koota'
@@ -28,9 +28,7 @@
 		destination: () => { referenceFrame: string; pose: Pose } | undefined
 		moveOptions: () => MoveOptions
 		invalidateOn: () => unknown
-		/**
-		Handed the live hook and the world it draws into, once, during init.
-		*/
+		/** Handed the live hook and the world it draws into, once, during init. */
 		onReady: (preview: PreviewMove, world: World) => void
 	}
 

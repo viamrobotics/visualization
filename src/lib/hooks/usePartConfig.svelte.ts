@@ -23,9 +23,7 @@ import { removePartComponent } from './removePartComponent'
 
 const key = Symbol('part-config-context')
 
-/**
-The fields of a `components` entry this app reads or writes, not the whole entry.
-*/
+/** The fields of a `components` entry this app reads or writes, not the whole entry. */
 export interface PartComponent {
 	name: string
 	api?: string
@@ -35,9 +33,7 @@ export interface PartComponent {
 	visualizer?: Record<string, unknown>
 }
 
-/**
-The fields of a `modules` entry this app writes, not the whole entry.
-*/
+/** The fields of a `modules` entry this app writes, not the whole entry. */
 export interface PartModule {
 	type: 'registry'
 	name: string
@@ -47,9 +43,7 @@ export interface PartModule {
 
 export interface PartConfig {
 	components: PartComponent[]
-	/**
-	Only `name` is read, to keep new component names unique.
-	*/
+	/** Only `name` is read, to keep new component names unique. */
 	services?: { name: string }[]
 	modules?: PartModule[]
 	fragment_mods?: {
@@ -60,9 +54,9 @@ export interface PartConfig {
 }
 
 /**
-`next` with `current`'s geometry offset filled in wherever `next` sets none. Geometry
-editors write dimensions only, so without this a resize moves the shape to the frame origin.
-*/
+ * `next` with `current`'s geometry offset filled in wherever `next` sets none. Geometry
+ * editors write dimensions only, so without this a resize moves the shape to the frame origin.
+ */
 const mergeGeometryOffset = (
 	next: NonNullable<Frame['geometry']>,
 	current: Frame['geometry']
@@ -85,16 +79,14 @@ interface LocalPartConfig {
 	readonly isReady: boolean
 	isDirty: boolean
 	hasEditPermissions: boolean
-	/**
-	See `PartConfigContext.hasConfigSource`.
-	*/
+	/** See `PartConfigContext.hasConfigSource`. */
 	readonly hasConfigSource: boolean
 	current: Struct
 	/**
-	Why the config is unavailable, when it is. Stays undefined while the config
-	is still loading, so consumers can tell "not ready yet" from "will never
-	arrive" instead of flashing an error during startup.
-	*/
+	 * Why the config is unavailable, when it is. Stays undefined while the config
+	 * is still loading, so consumers can tell "not ready yet" from "will never
+	 * arrive" instead of flashing an error during startup.
+	 */
 	error?: string
 
 	set: (config: PartConfig, options?: { dirty?: boolean }) => void
@@ -104,26 +96,22 @@ interface LocalPartConfig {
 
 export interface PartConfigContext {
 	current: PartConfig
-	/**
-	Whether the initial config snapshot for the selected part has settled.
-	*/
+	/** Whether the initial config snapshot for the selected part has settled. */
 	readonly isReady: boolean
 	isDirty: boolean
 	hasEditPermissions: boolean
 	/**
-	Whether anything can load and save this part's config: the host's
-	`localConfigProps`, or the app client. False when the Visualizer is embedded
-	with only a machine connection, where config editing has nowhere to go.
-	*/
+	 * Whether anything can load and save this part's config: the host's
+	 * `localConfigProps`, or the app client. False when the Visualizer is embedded
+	 * with only a machine connection, where config editing has nowhere to go.
+	 */
 	readonly hasConfigSource: boolean
 	/**
-	Whether `save` writes the config itself. False when embedded, where an edit stays
-	staged in the host until the user saves it there.
-	*/
+	 * Whether `save` writes the config itself. False when embedded, where an edit stays
+	 * staged in the host until the user saves it there.
+	 */
 	readonly canSave: boolean
-	/**
-	Why the config is unavailable — see `LocalPartConfig.error`.
-	*/
+	/** Why the config is unavailable — see `LocalPartConfig.error`. */
 	error?: string
 
 	updateFrame: (
@@ -134,53 +122,51 @@ export interface PartConfigContext {
 	) => void
 	deleteFrame: (componentName: string) => void
 	/**
-	Removes each named component's frame in one write and one undo step. See `createComponents`
-	for why separate calls are not enough.
-	*/
+	 * Removes each named component's frame in one write and one undo step. See `createComponents`
+	 * for why separate calls are not enough.
+	 */
 	deleteFrames: (componentNames: readonly string[]) => void
 	/**
-	Runs `edit`, landing every config edit it makes as one write. Separate writes would each start
-	from the config an embedding host may not have passed back yet, and undo one another.
-	*/
+	 * Runs `edit`, landing every config edit it makes as one write. Separate writes would each start
+	 * from the config an embedding host may not have passed back yet, and undo one another.
+	 */
 	batchEdits: (edit: () => void) => void
 	createFrame: (componentName: string) => void
 	/**
-	Appends `component` to the part's own components. A name already in the config is left alone.
-	
-	@param module Appended to the part's modules in the same edit, unless one with its `module_id`
-	  is already there, so the model `component` names has something to load it.
-	*/
+	 * Appends `component` to the part's own components. A name already in the config is left alone.
+	 *
+	 * @param module Appended to the part's modules in the same edit, unless one with its `module_id`
+	 *   is already there, so the model `component` names has something to load it.
+	 */
 	createComponent: (component: PartComponent, module?: PartModule) => void
 	/**
-	Appends each of `components` to the part's own components in one write and one undo step.
-	Separate `createComponent` calls would each read the config the last one wrote, which an
-	embedding host may not have passed back yet. A name already in the config is left alone.
-	*/
+	 * Appends each of `components` to the part's own components in one write and one undo step.
+	 * Separate `createComponent` calls would each read the config the last one wrote, which an
+	 * embedding host may not have passed back yet. A name already in the config is left alone.
+	 */
 	createComponents: (components: readonly PartComponent[]) => void
 	/**
-	Replaces the fields in `patch` on a part-owned component, as one undo step. A fragment's
-	component is left alone.
-	*/
+	 * Replaces the fields in `patch` on a part-owned component, as one undo step. A fragment's
+	 * component is left alone.
+	 */
 	updateComponent: (componentName: string, patch: PartComponentPatch) => void
 	/**
-	Replaces the fields in each patch on its part-owned component, keyed by name, in one write and
-	one undo step. See `createComponents` for why separate calls are not enough.
-	*/
+	 * Replaces the fields in each patch on its part-owned component, keyed by name, in one write and
+	 * one undo step. See `createComponents` for why separate calls are not enough.
+	 */
 	updateComponents: (patches: ReadonlyMap<string, PartComponentPatch>) => void
-	/**
-	Removes a part-owned component, as one undo step. Its modules stay.
-	*/
+	/** Removes a part-owned component, as one undo step. Its modules stay. */
 	deleteComponent: (componentName: string) => void
 	/**
-	Removes each named part-owned component in one write and one undo step. Their modules stay.
-	See `createComponents` for why separate calls are not enough.
-	*/
+	 * Removes each named part-owned component in one write and one undo step. Their modules stay.
+	 * See `createComponents` for why separate calls are not enough.
+	 */
 	deleteComponents: (componentNames: readonly string[]) => void
 	/**
-	Writes the staged edits. A failure goes to the `onError` given to `providePartConfig`.
-	
-	@returns Whether the config was saved.
-	*/
+	 * Writes the staged edits. A failure goes to the `onError` given to `providePartConfig`.
+	 *
+	 * @returns Whether the config was saved.
+	 */
 	save: () => Promise<boolean>
 	discardChanges: () => void
 	canUndoFrameEdit: boolean
@@ -192,9 +178,9 @@ export interface PartConfigContext {
 }
 
 /**
-@param onError Shows the user a failure they need to know about, such as a save that did not
-land. Omit it and the failure is only reported by `save` resolving `false`.
-*/
+ * @param onError Shows the user a failure they need to know about, such as a save that did not
+ * land. Omit it and the failure is only reported by `save` resolving `false`.
+ */
 export const providePartConfig = (
 	partID: () => string,
 	params: () => AppEmbeddedPartConfigProps | undefined,
@@ -214,20 +200,14 @@ export const providePartConfig = (
 		return (config.current?.toJson?.() ?? { components: [] }) as unknown as PartConfig
 	}
 
-	/**
-	The working copy every edit reads and writes while `batchEdits` runs.
-	*/
+	/** The working copy every edit reads and writes while `batchEdits` runs. */
 	let batchDraft: PartConfig | undefined
 	let isBatchWritten = false
 
-	/**
-	The config an edit starts from: the batch's working copy inside `batchEdits`, else the current one.
-	*/
+	/** The config an edit starts from: the batch's working copy inside `batchEdits`, else the current one. */
 	const readForEdit = (): PartConfig => batchDraft ?? getCurrent()
 
-	/**
-	Writes an edit, or holds it in the batch's working copy for `batchEdits` to write once.
-	*/
+	/** Writes an edit, or holds it in the batch's working copy for `batchEdits` to write once. */
 	const writeEdit = (next: PartConfig) => {
 		if (batchDraft === undefined) {
 			config.set(next)
@@ -259,10 +239,10 @@ export const providePartConfig = (
 	let historySnapshot = $state(currentSnapshot)
 
 	let cleanSnapshot = $state(serializePartConfig(undefined))
-	let isHistoryActive = $state(false)
+	let historyActive = $state(false)
 	let historyTransactionDepth = $state(0)
 	let transactionStartSnapshot = $state<string | undefined>()
-	let isApplyingHistory = false
+	let applyingHistory = false
 
 	$effect(() => {
 		if (historyTransactionDepth === 0 && historySnapshot !== currentSnapshot) {
@@ -277,22 +257,22 @@ export const providePartConfig = (
 	})
 
 	/**
-	Once the edits are committed — saved, discarded, or saved by the embedder —
-	the config is the new baseline, so fold it into the world: write the config
-	poses into `Matrix` / `LiveMatrix` and drop `EditedMatrix`. Without this the
-	staged edit outlives the save, and as soon as `useFrames` re-derives the
-	baseline from the saved config the blend (live × baseline⁻¹ × edited)
-	cancels the edit against a `LiveMatrix` that still holds the pre-save pose —
-	the frame snaps back to where it started. Edge-triggered on dirty → clean so
-	it never fights `usePoses` while merely monitoring.
-	*/
+	 * Once the edits are committed — saved, discarded, or saved by the embedder —
+	 * the config is the new baseline, so fold it into the world: write the config
+	 * poses into `Matrix` / `LiveMatrix` and drop `EditedMatrix`. Without this the
+	 * staged edit outlives the save, and as soon as `useFrames` re-derives the
+	 * baseline from the saved config the blend (live × baseline⁻¹ × edited)
+	 * cancels the edit against a `LiveMatrix` that still holds the pre-save pose —
+	 * the frame snaps back to where it started. Edge-triggered on dirty → clean so
+	 * it never fights `usePoses` while merely monitoring.
+	 */
 	let wasDirty = false
 	let cleanSettlement: 'save' | 'discard' = 'save'
 	$effect(() => {
-		const isSettled = wasDirty && !config.isDirty
+		const settled = wasDirty && !config.isDirty
 		wasDirty = config.isDirty
 
-		if (!isSettled) return
+		if (!settled) return
 
 		untrack(() => {
 			applyFrameHistorySnapshotToWorld(world, current, fragmentInfo.current, {
@@ -306,13 +286,13 @@ export const providePartConfig = (
 	$effect(() => {
 		const id = partID()
 		if (historyPartID !== undefined && historyPartID !== id) {
-			isHistoryActive = false
+			historyActive = false
 		}
 		historyPartID = id
 	})
 
 	const applyHistorySnapshot = (snapshot: string) => {
-		isApplyingHistory = true
+		applyingHistory = true
 		try {
 			historySnapshot = snapshot
 			const nextConfig = parsePartConfigSnapshot(snapshot) as PartConfig
@@ -322,22 +302,22 @@ export const providePartConfig = (
 				mode: isClean ? 'discard' : 'edit',
 			})
 		} finally {
-			isApplyingHistory = false
+			applyingHistory = false
 		}
 	}
 
 	const history = new StateHistory(() => historySnapshot, applyHistorySnapshot)
 
 	const markHistoryActive = () => {
-		if (isApplyingHistory) {
+		if (applyingHistory) {
 			return
 		}
 
-		isHistoryActive = true
+		historyActive = true
 	}
 
 	const deactivateHistory = () => {
-		isHistoryActive = false
+		historyActive = false
 		historyTransactionDepth = 0
 		transactionStartSnapshot = undefined
 		historySnapshot = currentSnapshot
@@ -346,10 +326,10 @@ export const providePartConfig = (
 	const hasSettledHistorySnapshot = () => historySnapshot === currentSnapshot
 
 	const canUseHistory = () =>
-		historyTransactionDepth === 0 && isHistoryActive && hasSettledHistorySnapshot()
+		historyTransactionDepth === 0 && historyActive && hasSettledHistorySnapshot()
 
 	const beginFrameEditHistoryEntry = () => {
-		if (isApplyingHistory) {
+		if (applyingHistory) {
 			return
 		}
 
@@ -417,7 +397,7 @@ export const providePartConfig = (
 		newConfig.components = [...components, ...fresh]
 
 		const modules = newConfig.modules ?? []
-		if (module && modules.every(({ module_id }) => module_id !== module.module_id)) {
+		if (module && !modules.some(({ module_id }) => module_id === module.module_id)) {
 			newConfig.modules = [...modules, module]
 		}
 
@@ -542,9 +522,7 @@ export const providePartConfig = (
 		writeEdit(newConfig)
 	}
 
-	/**
-	Removes a frame from `newConfig` in place. Returns whether there was one to remove.
-	*/
+	/** Removes a frame from `newConfig` in place. Returns whether there was one to remove. */
 	const removeFrameFrom = (newConfig: PartConfig, componentName: string): boolean => {
 		const fragmentId = fragmentInfo.current[componentName]?.id
 		if (fragmentId !== undefined) {
@@ -727,9 +705,7 @@ export const usePartConfig = (): PartConfigContext => {
 	return getContext<PartConfigContext>(key)
 }
 
-/**
-A part config the embedding host owns and saves, handed to `<Machine localConfigProps>`.
-*/
+/** A part config the embedding host owns and saves, handed to `<Machine localConfigProps>`. */
 export interface AppEmbeddedPartConfigProps {
 	current: Struct
 	isDirty: boolean
@@ -758,10 +734,10 @@ const useEmbeddedPartConfig = (props: AppEmbeddedPartConfigProps): LocalPartConf
 }
 
 /**
-The config of a Visualizer embedded with only a machine connection. Nothing can
-load or save the part's stored config, so it reads as empty and never editable.
-The scene still draws from the machine's frame system.
-*/
+ * The config of a Visualizer embedded with only a machine connection. Nothing can
+ * load or save the part's stored config, so it reads as empty and never editable.
+ * The scene still draws from the machine's frame system.
+ */
 const useDetachedPartConfig = (): LocalPartConfig => {
 	return {
 		isReady: true,
@@ -789,11 +765,11 @@ const useStandalonePartConfig = (partID: () => string): LocalPartConfig => {
 	const hasEditPermissions = $derived(networkPartConfig !== undefined)
 
 	/**
-	Distinguishes the two ways the config can be missing from the third, benign
-	one (still in flight). Without this every frame edit silently no-ops:
-	`updatePartFrame` finds no matching component and returns, so nothing
-	dirties and Save never enables.
-	*/
+	 * Distinguishes the two ways the config can be missing from the third, benign
+	 * one (still in flight). Without this every frame edit silently no-ops:
+	 * `updatePartFrame` finds no matching component and returns, so nothing
+	 * dirties and Save never enables.
+	 */
 	const error = $derived.by(() => {
 		if (partQuery.error) {
 			return partQuery.error.message

@@ -64,10 +64,10 @@ const allVisible = (): Record<PoseKind, boolean> => ({
 })
 
 /**
-`parsePlan` drops everything but the frame system, and this mockup deliberately does not widen
-it — see viam-kb `visualization/local-viz-motion-plan-parsing-improvements.md` §3. The request is
-a single JSON object, so the two fields the panel needs are one parse away.
-*/
+ * `parsePlan` drops everything but the frame system, and this mockup deliberately does not widen
+ * it — see viam-kb `visualization/local-viz-motion-plan-parsing-improvements.md` §3. The request is
+ * a single JSON object, so the two fields the panel needs are one parse away.
+ */
 const readRequestExtras = (
 	content: string
 ): { startConfiguration: Record<string, number[]>; worldState: unknown } => {
@@ -87,9 +87,7 @@ const readRequestExtras = (
 }
 
 export interface IKInspectionContext {
-	/**
-	Whether the replayer panel is currently handed over to IK inspection.
-	*/
+	/** Whether the replayer panel is currently handed over to IK inspection. */
 	readonly isActive: boolean
 	readonly status: IKInspectionStatus
 	readonly error: string | null
@@ -105,13 +103,9 @@ export interface IKInspectionContext {
 	readonly selectedCandidate: IKCandidate | undefined
 	readonly poseSets: PoseSet[]
 	readonly poseVisibility: Record<PoseKind, boolean>
-	/**
-	Requested interpolation resolution; the built path can be one longer once last-good splices in.
-	*/
+	/** Requested interpolation resolution; the built path can be one longer once last-good splices in. */
 	readonly pathSteps: number
-	/**
-	Walks the interpolated path. `totalSteps` is 0 when the candidate has no interpolatable path.
-	*/
+	/** Walks the interpolated path. `totalSteps` is 0 when the candidate has no interpolatable path. */
 	readonly pathPlayer: TrajectoryPlayer
 	readonly lastGoodStepIndex: number | null
 	inspect: (planName: string, planContent: string) => Promise<void>
@@ -197,9 +191,9 @@ export const provideIKInspection = (
 	}
 
 	/**
-	Rebuilds the scrubbable straight-line path for a candidate. Called on selection and whenever
-	the resolution changes; the static pose ghosts are left alone either way.
-	*/
+	 * Rebuilds the scrubbable straight-line path for a candidate. Called on selection and whenever
+	 * the resolution changes; the static pose ghosts are left alone either way.
+	 */
 	const rebuildPath = (candidate: IKCandidate | undefined) => {
 		// A resolution change should leave the user roughly where they were looking, so position is
 		// held as a fraction rather than an index. A candidate change arrives via drawSelection,
@@ -209,7 +203,8 @@ export const provideIKInspection = (
 		clearPath()
 
 		const end = candidate?.solution.configuration
-		if (!candidate || !end || !parsedRequest || !supportsInterpolation(candidate, startConfiguration)) return
+		if (!candidate || !end || !parsedRequest) return
+		if (!supportsInterpolation(candidate, startConfiguration)) return
 
 		const path = buildInterpolatedPath(
 			startConfiguration,
@@ -246,13 +241,13 @@ export const provideIKInspection = (
 	}
 
 	/**
-	A candidate with a scrubbable path has the endpoint ghosts hidden: they are three more arms
-	stacked around the one the user is actually moving, and the path already passes through every
-	one of them. A red candidate has no path, so its ghosts are the whole picture.
-	*/
+	 * A candidate with a scrubbable path has the endpoint ghosts hidden: they are three more arms
+	 * stacked around the one the user is actually moving, and the path already passes through every
+	 * one of them. A red candidate has no path, so its ghosts are the whole picture.
+	 */
 	const defaultVisibility = (candidate: IKCandidate | undefined): Record<PoseKind, boolean> => {
-		const isGhosts = !(candidate && supportsInterpolation(candidate, startConfiguration))
-		return { start: isGhosts, lastGood: isGhosts, end: isGhosts, path: true }
+		const ghosts = !(candidate && supportsInterpolation(candidate, startConfiguration))
+		return { start: ghosts, lastGood: ghosts, end: ghosts, path: true }
 	}
 
 	const drawSelection = () => {

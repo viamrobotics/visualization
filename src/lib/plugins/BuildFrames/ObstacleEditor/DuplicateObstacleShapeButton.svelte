@@ -18,9 +18,7 @@ Appends a copy of each selected Complex obstacle shape to its obstacle, by butto
 	import { useObstacleShapeWrites } from './useObstacleShapeWrites'
 
 	interface Props {
-		/**
-		The selected shapes. Never empty.
-		*/
+		/** The selected shapes. Never empty. */
 		shapes: readonly SelectedObstacleShape[]
 	}
 

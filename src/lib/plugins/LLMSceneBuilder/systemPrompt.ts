@@ -1,15 +1,15 @@
 /**
-The system prompt behind `<LLMSceneBuilder />`'s inference step.
-
-Exported as a starting point for your own `onInfer` handler, not as a fixed contract — the
-plugin never sends it. It encodes the conventions the plugin's diff step expects back:
-millimeters, Euler degrees in [-180, 180], deltas rather than full frames, and one entry per
-component. Changing those without changing the response schema will produce deltas the plugin
-rejects.
-
-Append the caller's component context before use; see `SCENE_BUILDER_SYSTEM_PROMPT` usage in
-the plugin docs.
-*/
+ * The system prompt behind `<LLMSceneBuilder />`'s inference step.
+ *
+ * Exported as a starting point for your own `onInfer` handler, not as a fixed contract — the
+ * plugin never sends it. It encodes the conventions the plugin's diff step expects back:
+ * millimeters, Euler degrees in [-180, 180], deltas rather than full frames, and one entry per
+ * component. Changing those without changing the response schema will produce deltas the plugin
+ * rejects.
+ *
+ * Append the caller's component context before use; see `SCENE_BUILDER_SYSTEM_PROMPT` usage in
+ * the plugin docs.
+ */
 export const SCENE_BUILDER_SYSTEM_PROMPT = `You are a robot spatial configuration assistant. The user wants to adjust frame positions and orientations of robot components. Return only the components that need to change and only the fields being changed (delta — do not repeat unchanged fields).
 
 Rules:
@@ -39,8 +39,8 @@ Rules:
 - For complex commands — those affecting more than one component, or more than two fields on a single component (e.g. moving an arm 200mm and re-parenting its gripper) — include a short "explanation" phrase on each delta describing what that specific change does (e.g. "move 200mm forward along X", "re-parent to updated arm"). Keep each explanation to one short phrase. Omit "explanation" for simple single-field changes.`
 
 /**
-Builds the full system message: the prompt above plus the serialized component context the
-plugin hands to `onInfer`.
-*/
+ * Builds the full system message: the prompt above plus the serialized component context the
+ * plugin hands to `onInfer`.
+ */
 export const sceneBuilderSystemMessage = (components: unknown): string =>
 	`${SCENE_BUILDER_SYSTEM_PROMPT}\n\nCurrent components:\n${JSON.stringify(components, null, 2)}`

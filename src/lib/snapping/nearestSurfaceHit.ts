@@ -11,13 +11,15 @@ const groundHit = (ray: Ray): SnapHit | null => {
 	if (ray.direction.z >= 0) return null
 
 	const point = ray.intersectPlane(GROUND_PLANE, new Vector3())
-	return point ? { point, normal: new Vector3(0, 0, 1), distance: point.distanceTo(ray.origin) } : null;
+	if (!point) return null
+
+	return { point, normal: new Vector3(0, 0, 1), distance: point.distanceTo(ray.origin) }
 }
 
 /**
-The first surface a ray meets among the targets, and the ground when `groundPlane` is set.
-Returns `null` when it meets none.
-*/
+ * The first surface a ray meets among the targets, and the ground when `groundPlane` is set.
+ * Returns `null` when it meets none.
+ */
 export const nearestSurfaceHit = (
 	ray: Ray,
 	targets: SnapTarget[],

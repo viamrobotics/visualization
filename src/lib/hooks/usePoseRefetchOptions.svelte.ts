@@ -6,9 +6,9 @@ import { RefetchRates } from '#lib/components/overlay/refetchRates.js'
 import { RefreshRates, useSettings } from './useSettings.svelte'
 
 /**
-The query options every read that poses a live frame shares: `getPose` and the arm and gantry
-input reads. They poll at the **Poses** refresh rate, only while the part is connected.
-*/
+ * The query options every read that poses a live frame shares: `getPose` and the arm and gantry
+ * input reads. They poll at the **Poses** refresh rate, only while the part is connected.
+ */
 export const usePoseRefetchOptions = (partID: () => string) => {
 	const settings = useSettings()
 	const connectionStatus = useConnectionStatus(partID)

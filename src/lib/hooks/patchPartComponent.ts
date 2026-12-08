@@ -1,16 +1,14 @@
 import type { PartComponent, PartConfig } from './usePartConfig.svelte'
 
-/**
-The fields of a part component an edit can replace. Each one given is replaced wholesale.
-*/
+/** The fields of a part component an edit can replace. Each one given is replaced wholesale. */
 export type PartComponentPatch = Partial<Pick<PartComponent, 'attributes' | 'visualizer'>>
 
 /**
-Replace the fields in `patch` on the part component named `componentName`, in place. Fields
-the patch leaves out are kept. An empty `visualizer` config is removed rather than stored.
-
-@returns Whether the config has a component by that name to write to.
-*/
+ * Replace the fields in `patch` on the part component named `componentName`, in place. Fields
+ * the patch leaves out are kept. An empty `visualizer` config is removed rather than stored.
+ *
+ * @returns Whether the config has a component by that name to write to.
+ */
 export const patchPartComponent = (
 	config: PartConfig,
 	componentName: string,

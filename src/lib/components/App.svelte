@@ -37,26 +37,26 @@
 		inputBindingsEnabled?: boolean
 
 		/**
-		Allows setting the initial camera pose
-		*/
+		 * Allows setting the initial camera pose
+		 */
 		cameraPose?: CameraPose
 
 		/**
-		Snippet for Three.js objects
-		*/
+		 * Snippet for Three.js objects
+		 */
 		children?: Snippet
 
 		/**
-		Snippet to inject items into the details panel. Rendered once with every
-		selected entity, so it shows or edits the selection as a whole.
-		*/
+		 * Snippet to inject items into the details panel. Rendered once with every
+		 * selected entity, so it shows or edits the selection as a whole.
+		 */
 		details?: Snippet<[{ entities: readonly Entity[] }]>
 
 		/**
-		Persists this visualizer's remembered state, such as settings, workspace mode, and what
-		plugins keep, under this prefix across reloads. Visualizers given the same key share it.
-		Omit it to keep the state in memory for this visualizer alone. Read once, on mount.
-		*/
+		 * Persists this visualizer's remembered state, such as settings, workspace mode, and what
+		 * plugins keep, under this prefix across reloads. Visualizers given the same key share it.
+		 * Omit it to keep the state in memory for this visualizer alone. Read once, on mount.
+		 */
 		storageKey?: string
 	}
 

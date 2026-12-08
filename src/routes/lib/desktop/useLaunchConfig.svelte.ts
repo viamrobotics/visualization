@@ -12,7 +12,7 @@ export interface LaunchConfigState {
 export const useLaunchConfig = (): LaunchConfigState => {
 	const bridge = getDesktopBridge()
 
-	let isReady = $state(!bridge)
+	let ready = $state(!bridge)
 	let current = $state.raw<LaunchConfig | undefined>(undefined)
 	let error = $state<string | undefined>(undefined)
 
@@ -64,7 +64,7 @@ export const useLaunchConfig = (): LaunchConfigState => {
 					if (!isCancelled) fail(getMessage(error_))
 				})
 				.finally(() => {
-					if (!isCancelled) isReady = true
+					if (!isCancelled) ready = true
 				})
 
 			return () => {
@@ -76,7 +76,7 @@ export const useLaunchConfig = (): LaunchConfigState => {
 
 	return {
 		get ready() {
-			return isReady
+			return ready
 		},
 		get current() {
 			return current

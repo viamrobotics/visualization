@@ -9,27 +9,23 @@ interface Context {
 	readonly organizations: appApi.Organization[]
 	readonly locations: appApi.LocationSummary[]
 	organizationId: string
-	/**
-	True while a fetch is in flight, including a background refetch over cached results.
-	*/
+	/** True while a fetch is in flight, including a background refetch over cached results. */
 	readonly isLoading: boolean
 	readonly error: string | undefined
 	refetch: () => void
-	/**
-	The part's FQDN, which is the host to dial.
-	*/
+	/** The part's FQDN, which is the host to dial. */
 	resolveHost: (partId: string) => Promise<string>
 }
 
 /**
-Lists the organizations and machines the logged-in account can see. Provided once at the
-layout, so results survive the machines popover unmounting and reopen instantly while a
-refetch runs. Uses its own app client, because the app-wide `ViamAppProvider` carries
-whichever machine's credentials are active.
-
-@param getAccessToken The session's current access token. A refresh rebuilds the client and
-  refetches, keeping the previous lists on screen meanwhile. Logging out clears them.
-*/
+ * Lists the organizations and machines the logged-in account can see. Provided once at the
+ * layout, so results survive the machines popover unmounting and reopen instantly while a
+ * refetch runs. Uses its own app client, because the app-wide `ViamAppProvider` carries
+ * whichever machine's credentials are active.
+ *
+ * @param getAccessToken The session's current access token. A refresh rebuilds the client and
+ *   refetches, keeping the previous lists on screen meanwhile. Logging out clears them.
+ */
 export const provideAccountMachines = (getAccessToken: () => string | undefined): Context => {
 	let client = $state.raw<ViamClient>()
 	let organizations = $state.raw<appApi.Organization[]>([])
@@ -64,7 +60,7 @@ export const provideAccountMachines = (getAccessToken: () => string | undefined)
 				client = nextClient
 				organizations = nextOrganizations
 				error = undefined
-				if (nextOrganizations.every(({ id }) => id !== organizationId.current)) {
+				if (!nextOrganizations.some(({ id }) => id === organizationId.current)) {
 					organizationId.current = nextOrganizations[0]?.id ?? ''
 				}
 			} catch (listError) {

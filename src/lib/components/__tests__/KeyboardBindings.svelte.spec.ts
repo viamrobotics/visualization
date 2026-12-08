@@ -127,14 +127,14 @@ describe('KeyboardBindings executor', () => {
 		const user = userEvent.setup()
 		const { keybindings } = renderExecutor()
 		const run = vi.fn()
-		let isApplicable = false
+		let applicable = false
 
-		keybindings.register(TOGGLE_PROJECTION, { when: () => isApplicable, run })
+		keybindings.register(TOGGLE_PROJECTION, { when: () => applicable, run })
 
 		await user.keyboard('c')
 		expect(run).not.toHaveBeenCalled()
 
-		isApplicable = true
+		applicable = true
 		await user.keyboard('c')
 		expect(run).toHaveBeenCalledTimes(1)
 	})

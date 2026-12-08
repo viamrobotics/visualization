@@ -6,13 +6,9 @@ import { type DrawServer, startDrawServer } from './drawServer'
 import { isPortFree } from './isPortFree'
 
 const STARTUP_TIMEOUT_MS = 10_000
-/**
-The port `client/api` callers reach with no configuration. Mirrors `server.DefaultPort` in Go.
-*/
+/** The port `client/api` callers reach with no configuration. Mirrors `server.DefaultPort` in Go. */
 const DEFAULT_DRAW_SERVICE_PORT = 3030
-/**
-Tells draw-server to bind any free port.
-*/
+/** Tells draw-server to bind any free port. */
 const ANY_FREE_PORT = 0
 const BINARY_NAME = process.platform === 'win32' ? 'draw-server.exe' : 'draw-server'
 
@@ -23,17 +19,17 @@ const binaryPath = () =>
 		: path.join(import.meta.dirname, '..', 'dist-sidecar', BINARY_NAME)
 
 /**
-Whether this run starts the bundled draw server. An unpackaged run already gets one from
-`pnpm dev`, so it opts in with `VIAM_VISUALIZER_SIDECAR`.
-*/
+ * Whether this run starts the bundled draw server. An unpackaged run already gets one from
+ * `pnpm dev`, so it opts in with `VIAM_VISUALIZER_SIDECAR`.
+ */
 export const shouldStartDrawServer = () =>
 	app.isPackaged || process.env.VIAM_VISUALIZER_SIDECAR !== undefined
 
 /**
-Starts the bundled draw server on {@link DEFAULT_DRAW_SERVICE_PORT}, or on a free port when that
-one is taken. A failure is logged and resolves `undefined`, so the app runs without it, the way
-the browser build does with no server.
-*/
+ * Starts the bundled draw server on {@link DEFAULT_DRAW_SERVICE_PORT}, or on a free port when that
+ * one is taken. A failure is logged and resolves `undefined`, so the app runs without it, the way
+ * the browser build does with no server.
+ */
 export const startBundledDrawServer = async (): Promise<DrawServer | undefined> => {
 	const tmpDir = path.join(app.getPath('userData'), 'draw-tmp')
 	try {

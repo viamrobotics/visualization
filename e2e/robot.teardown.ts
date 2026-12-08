@@ -6,10 +6,10 @@ import { loadE2EConfig } from './helpers/e2e-config'
 import { clearMachineState, readMachineState, viamServerConfigPath } from './helpers/machineState'
 
 /**
-viam-server was spawned detached, so it is not a child of this worker and
-cannot be awaited. Signal its process group, then poll with signal 0 until it
-is gone before escalating.
-*/
+ * viam-server was spawned detached, so it is not a child of this worker and
+ * cannot be awaited. Signal its process group, then poll with signal 0 until it
+ * is gone before escalating.
+ */
 const stopViamServer = async (pid: number): Promise<void> => {
 	// The group, not just the pid, so anything viam-server spawned goes with it.
 	const signal = (sig: NodeJS.Signals | 0): boolean => {

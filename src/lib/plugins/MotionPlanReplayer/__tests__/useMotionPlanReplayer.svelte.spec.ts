@@ -34,17 +34,17 @@ const mount = (): Mounted => {
 }
 
 /**
-Koota hands out 16 world ids and then throws `Too many worlds created`, and unmounting the
-harness does not release one. Without this the spec dies at the seventeenth test.
-*/
+ * Koota hands out 16 world ids and then throws `Too many worlds created`, and unmounting the
+ * harness does not release one. Without this the spec dies at the seventeenth test.
+ */
 afterEach(() => {
 	for (const { world } of mounted.splice(0)) world.destroy()
 })
 
 /**
-Snapshots that name their own plan: cycling one fixture across every plan makes their geometry
-byte-identical, so a test could only notice a wrong length, never a wrong plan.
-*/
+ * Snapshots that name their own plan: cycling one fixture across every plan makes their geometry
+ * byte-identical, so a test could only notice a wrong length, never a wrong plan.
+ */
 const planSnapshots = (plan: string, steps: number): Snapshot[] =>
 	Array.from(
 		{ length: steps },
@@ -69,9 +69,9 @@ const addPlans = (ctx: MotionPlanReplayerContext, lengths: number[]) => {
 }
 
 /**
-Which plan's geometry is in the world now. The `-frame` suffix separates the drawn transforms
-from the plan's own root entity, which is named for the plan.
-*/
+ * Which plan's geometry is in the world now. The `-frame` suffix separates the drawn transforms
+ * from the plan's own root entity, which is named for the plan.
+ */
 const drawnFrames = (world: World): string[] =>
 	world
 		.query(traits.Name)

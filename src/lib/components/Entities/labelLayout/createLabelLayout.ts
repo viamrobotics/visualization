@@ -1,10 +1,10 @@
 /**
-The label layout engine. Owns node lifecycle and the per-frame pipeline:
-a cheap dirty gate, then (only when dirty) measure → build neighbourhood →
-warm-start → solve → handle teleports, and every animating frame ease toward
-the solved targets and write them to the DOM. It idles (no work, no
-invalidate) once the camera is still and every label has settled.
-*/
+ * The label layout engine. Owns node lifecycle and the per-frame pipeline:
+ * a cheap dirty gate, then (only when dirty) measure → build neighbourhood →
+ * warm-start → solve → handle teleports, and every animating frame ease toward
+ * the solved targets and write them to the DOM. It idles (no work, no
+ * invalidate) once the camera is still and every label has settled.
+ */
 
 import type { Camera } from 'three'
 
@@ -28,14 +28,10 @@ export interface LayoutDeps {
 	config?: Partial<SolverConfig>
 }
 
-/**
-Clamp the frame delta so a long idle gap can't make the ease overshoot.
-*/
+/** Clamp the frame delta so a long idle gap can't make the ease overshoot. */
 const MAX_DELTA = 0.05
 
-/**
-Frames to keep retrying a failed measure after a real change before giving up (idle).
-*/
+/** Frames to keep retrying a failed measure after a real change before giving up (idle). */
 const MAX_RETRY = 4
 
 export function createLabelLayout(deps: LayoutDeps) {
@@ -49,9 +45,9 @@ export function createLabelLayout(deps: LayoutDeps) {
 
 	let lastCamHash = -1
 	let lastSetVersion = -1
-	let isPendingRetry = false
+	let pendingRetry = false
 	let retryBudget = 0
-	let isAnimating = false
+	let animating = false
 
 	function ensureNode(labelEl: HTMLElement): LabelNode | null {
 		const existing = nodesByLabel.get(labelEl)
@@ -75,15 +71,15 @@ export function createLabelLayout(deps: LayoutDeps) {
 			h: 0,
 			scale: 1,
 			cssDotW: 0,
-			dotLocalX: NaN,
-			dotLocalY: NaN,
+			dotLocalX: Number.NaN,
+			dotLocalY: Number.NaN,
 			slots: [],
 			geomKey: '',
 			crowded: false,
 			slotIndex: -1,
 			prevSlotIndex: -1,
-			cx: NaN,
-			cy: NaN,
+			cx: Number.NaN,
+			cy: Number.NaN,
 			tx: 0,
 			ty: 0,
 			settled: false,
@@ -91,8 +87,8 @@ export function createLabelLayout(deps: LayoutDeps) {
 			locked: false,
 			centroidX: 0,
 			centroidY: 0,
-			prevAx: NaN,
-			prevAy: NaN,
+			prevAx: Number.NaN,
+			prevAy: Number.NaN,
 			neighbors: [],
 			labelEl,
 			textEl,
@@ -109,23 +105,21 @@ export function createLabelLayout(deps: LayoutDeps) {
 
 	function nearestSlot(node: LabelNode): number {
 		let best = 0
-		let bestDist = Infinity
+		let bestDist = Number.POSITIVE_INFINITY
 		for (let i = 0; i < node.slots.length; i++) {
 			const sx = node.ax + node.slots[i].dx
 			const sy = node.ay + node.slots[i].dy
 			const d = (sx - node.cx) ** 2 + (sy - node.cy) ** 2
-			if (!(d < bestDist)) {
-				continue;
+			if (d < bestDist) {
+				bestDist = d
+				best = i
 			}
-
-			bestDist = d
-			best = i
 		}
 		return best
 	}
 
 	function solveLayout(width: number, height: number) {
-		isPendingRetry = false
+		pendingRetry = false
 		activeNodes = []
 
 		for (const el of deps.labels.current) {
@@ -136,11 +130,11 @@ export function createLabelLayout(deps: LayoutDeps) {
 			if (!el.isConnected || el.getClientRects().length === 0) continue
 			const node = ensureNode(el)
 			if (!node) {
-				isPendingRetry = true
+				pendingRetry = true
 				continue
 			}
 			if (measureNode(node)) activeNodes.push(node)
-			else isPendingRetry = true
+			else pendingRetry = true
 		}
 
 		const nodes = activeNodes
@@ -151,16 +145,14 @@ export function createLabelLayout(deps: LayoutDeps) {
 
 		// Crowding (post-symmetrisation) drives adaptive slot density.
 		for (const node of nodes) {
-			const isCrowded = node.neighbors.length > config.crowdedThreshold
+			const crowded = node.neighbors.length > config.crowdedThreshold
 			const key = geomKey(node)
-			if (key === node.geomKey && isCrowded === node.crowded) {
-				continue;
+			if (key !== node.geomKey || crowded !== node.crowded) {
+				node.slots = generateSlots(node, crowded, config)
+				node.geomKey = key
+				node.crowded = crowded
+				node.slotIndex = -1
 			}
-
-			node.slots = generateSlots(node, isCrowded, config)
-			node.geomKey = key
-			node.crowded = isCrowded
-			node.slotIndex = -1
 		}
 
 		// Local cluster centroid for the outward-fan term.
@@ -203,11 +195,11 @@ export function createLabelLayout(deps: LayoutDeps) {
 		// A real change (camera/label-set) re-arms the retry window; pendingRetry can
 		// then drive a few more solves for genuinely-transient unmeasurable labels
 		// (first paint) without spinning forever on a persistently-unmeasurable one.
-		const isChanged = camHash !== lastCamHash || setVersion !== lastSetVersion
-		if (isChanged) retryBudget = MAX_RETRY
-		const retrying = isPendingRetry && retryBudget > 0 && !isChanged
+		const changed = camHash !== lastCamHash || setVersion !== lastSetVersion
+		if (changed) retryBudget = MAX_RETRY
+		const retrying = pendingRetry && retryBudget > 0 && !changed
 		if (retrying) retryBudget--
-		const dirty = isChanged || retrying
+		const dirty = changed || retrying
 
 		if (dirty) {
 			solveLayout(width, height)
@@ -215,15 +207,15 @@ export function createLabelLayout(deps: LayoutDeps) {
 			lastSetVersion = setVersion
 		}
 
-		if (!dirty && !isAnimating) return
+		if (!dirty && !animating) return
 
 		const dt = Math.min(delta, MAX_DELTA)
-		let isMoving = false
+		let moving = false
 		for (const node of activeNodes) {
-			if (lerpStep(node, dt, config.settleEps)) isMoving = true
+			if (lerpStep(node, dt, config.settleEps)) moving = true
 			writeBack(node)
 		}
-		isAnimating = isMoving
+		animating = moving
 
 		deps.invalidate()
 	}

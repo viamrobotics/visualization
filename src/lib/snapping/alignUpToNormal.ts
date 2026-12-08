@@ -4,11 +4,11 @@ const up = new Vector3()
 const tilt = new Quaternion()
 
 /**
-Tilts an orientation so its +Z points along `normal`, by the smallest rotation that does it.
-Heading about the normal is kept, so a box set on a slanted shelf keeps facing the way it faced.
-
-@param normal A unit vector in world space.
-*/
+ * Tilts an orientation so its +Z points along `normal`, by the smallest rotation that does it.
+ * Heading about the normal is kept, so a box set on a slanted shelf keeps facing the way it faced.
+ *
+ * @param normal A unit vector in world space.
+ */
 export const alignUpToNormal = (
 	start: Quaternion,
 	normal: Vector3,

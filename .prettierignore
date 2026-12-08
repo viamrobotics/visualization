@@ -48,7 +48,6 @@ src/lib/motion/__tests__/__fixtures__/plan-linear-constrained.json
 .claude/skills/
 .claude/state/
 .claude/templates/
-.claude/worktrees/
 # houserules:prettierignore end
 
 # RDK test fixtures, kept byte-identical to their copies in viamrobotics/rdk, and the golden

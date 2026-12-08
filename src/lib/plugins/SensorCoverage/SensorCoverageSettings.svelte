@@ -15,9 +15,7 @@ and which cameras draw one.
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 
 	interface Props {
-		/**
-		Every camera on the part, whether or not it reports usable intrinsics.
-		*/
+		/** Every camera on the part, whether or not it reports usable intrinsics. */
 		cameras: string[]
 		intrinsicsStatus: (camera: string) => IntrinsicsStatus
 	}

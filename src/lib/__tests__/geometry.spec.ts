@@ -9,14 +9,12 @@ import {
 } from '#lib/geometry.js'
 
 /**
-Every geometry below is one rdk accepts, so none may throw and each resolves
-the way `GeometryConfig.ParseConfig` would. The cast is what a config does.
-*/
+ * Every geometry below is one rdk accepts, so none may throw and each resolves
+ * the way `GeometryConfig.ParseConfig` would. The cast is what a config does.
+ */
 const asFrame = (geometry: unknown): Partial<Frame> => ({ geometry }) as Partial<Frame>
 
-/**
-Shape plus the numbers behind it: a box built from the wrong fields still reads as a box.
-*/
+/** Shape plus the numbers behind it: a box built from the wrong fields still reads as a box. */
 const shapeOf = (geometry: unknown) => {
 	const result = createGeometryFromFrame(asFrame(geometry))
 	if (!result) return undefined
@@ -124,9 +122,7 @@ describe('createGeometryFromFrame', () => {
 		})
 	})
 
-	/**
-	A capsule sets `r` as well as `l`, which is why rdk checks length first.
-	*/
+	/** A capsule sets `r` as well as `l`, which is why rdk checks length first. */
 	describe('an untyped geometry, the way rdk infers it', () => {
 		it.each([
 			[
@@ -172,9 +168,7 @@ describe('createGeometryFromFrame', () => {
 		})
 	})
 
-	/**
-	Dropping these is the intent; the warning is what keeps it from being silent.
-	*/
+	/** Dropping these is the intent; the warning is what keeps it from being silent. */
 	describe('shapes the SDK union cannot carry', () => {
 		it.each([
 			['point', { type: 'point' }],

@@ -5,17 +5,11 @@
 
 	interface Props {
 		label: string
-		/**
-		A `#rrggbb` color.
-		*/
+		/** A `#rrggbb` color. */
 		value: Shared<string>
-		/**
-		Where the picker opens when the value is mixed.
-		*/
+		/** Where the picker opens when the value is mixed. */
 		mixedSeed: string
-		/**
-		Called with the picked `#rrggbb` color, for every entity.
-		*/
+		/** Called with the picked `#rrggbb` color, for every entity. */
 		onchange: (next: string) => void
 	}
 

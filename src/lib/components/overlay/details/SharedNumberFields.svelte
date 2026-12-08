@@ -16,22 +16,16 @@ field it changed, so every selected entity keeps its own value for the others.
 
 	interface Field {
 		key: TKey
-		/**
-		The inset label, such as `X`.
-		*/
+		/** The inset label, such as `X`. */
 		label: string
 	}
 
 	interface Props {
-		/**
-		Names the row for assistive technology.
-		*/
+		/** Names the row for assistive technology. */
 		'aria-label': string
 		fields: readonly Field[]
 		values: Readonly<Record<TKey, Shared<number>>>
-		/**
-		Called with the one field the user changed.
-		*/
+		/** Called with the one field the user changed. */
 		onchange: (patch: Partial<Record<TKey, number>>) => void
 		min?: number
 		step?: number

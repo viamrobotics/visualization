@@ -13,9 +13,7 @@
 	} from '../../useMotionPlanReplayer.svelte'
 
 	interface Props {
-		/**
-		Handed the live context and the world it draws into, once, during init.
-		*/
+		/** Handed the live context and the world it draws into, once, during init. */
 		onReady: (ctx: MotionPlanReplayerContext, world: World) => void
 	}
 

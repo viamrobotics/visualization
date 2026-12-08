@@ -8,30 +8,29 @@ import { Geometry, PoseInFrame, Transform } from '#lib/buf/common/v1/common_pb.j
 import { Pose } from '#lib/math/index.js'
 
 /** Frame names here are shared with `frame_system.frames` (`pallet`, `pick-station`) and the ECS
-name index is global, so obstacles get their own namespace. */
+ * name index is global, so obstacles get their own namespace. */
 export const OBSTACLE_PREFIX = 'obstacle'
 
-;
+type WorldStateJson = {
+	obstacles?: Array<{ referenceFrame?: string; geometries?: unknown[] }>
+}
 
 const newUuid = (): Uint8Array<ArrayBuffer> =>
 	Uint8Array.from(UuidTool.toBytes(crypto.randomUUID()))
 
 /**
-Builds drawable transforms for obstacles that live only in `world_state`.
-
-`world_state` is protobuf-JSON (viam.common.v1.WorldState): geometry type is a oneof keyed by
-field name, dimensions sit under `box.dimsMm`, the pose is an orientation vector in `center`, and
-the label is lowercase. That is a different encoding from the Go-marshalled geometry
-`parseGeometry` in build-frame-descriptors.ts reads, which is why this decodes through
-protobuf-es rather than reusing it.
-
-Obstacles RDK already flattened into `frame_system.frames` carry inline geometry and render
-through the normal descriptor path; this covers only the ones it did not flatten.
-*/
+ * Builds drawable transforms for obstacles that live only in `world_state`.
+ *
+ * `world_state` is protobuf-JSON (viam.common.v1.WorldState): geometry type is a oneof keyed by
+ * field name, dimensions sit under `box.dimsMm`, the pose is an orientation vector in `center`, and
+ * the label is lowercase. That is a different encoding from the Go-marshalled geometry
+ * `parseGeometry` in build-frame-descriptors.ts reads, which is why this decodes through
+ * protobuf-es rather than reusing it.
+ *
+ * Obstacles RDK already flattened into `frame_system.frames` carry inline geometry and render
+ * through the normal descriptor path; this covers only the ones it did not flatten.
+ */
 export const worldStateObstacleTransforms = (worldState: unknown): Transform[] => {
-	type WorldStateJson = {
-		obstacles?: Array<{ referenceFrame?: string; geometries?: unknown[] }>
-	};
 	const obstacles = (worldState as WorldStateJson | undefined)?.obstacles
 	if (!Array.isArray(obstacles)) return []
 

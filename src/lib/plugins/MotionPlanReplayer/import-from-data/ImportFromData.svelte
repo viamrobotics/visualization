@@ -24,7 +24,7 @@
 		() => partID
 	)
 
-	let isOpen = $state(false)
+	let open = $state(false)
 	let selectedIds = $state.raw(new Set<string>())
 	let isImporting = $state(false)
 
@@ -59,7 +59,7 @@
 				addPlan: ctx.addPlan,
 			})
 			for (const failure of failures) toast.danger(failure)
-			isOpen = false
+			open = false
 		} finally {
 			isImporting = false
 		}
@@ -68,7 +68,7 @@
 	const formatTime = (date: Date | undefined): string => date?.toLocaleString() ?? 'Unknown'
 </script>
 
-<Dialog bind:isOpen>
+<Dialog bind:open>
 	<Dialog.Trigger
 		class="border-light text-subtle-1 hover:bg-light w-full rounded border px-2 py-1"
 		onclick={openDialog}

@@ -4,10 +4,10 @@ import { usePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 
 interface TakenResourceNames {
 	/**
-	Every name a new component can't use: the part's components and services, its fragments'
-	components, and every frame in the scene, including frames from remotes. Collected on each
-	read, since the scene's frames aren't tracked reactively.
-	*/
+	 * Every name a new component can't use: the part's components and services, its fragments'
+	 * components, and every frame in the scene, including frames from remotes. Collected on each
+	 * read, since the scene's frames aren't tracked reactively.
+	 */
 	readonly current: Set<string>
 }
 

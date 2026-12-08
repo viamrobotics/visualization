@@ -2,39 +2,29 @@ import { Box3, Matrix3, Vector3 } from 'three'
 
 import type { SimGeom, SimShape } from './sim-scene'
 
-/**
-Water. MuJoCo's default geom density, so URDF and MJCF exports weigh a body the same.
-*/
+/** Water. MuJoCo's default geom density, so URDF and MJCF exports weigh a body the same. */
 const DENSITY_KG_PER_M3 = 1000
 
 /**
-Stand-ins for a body with no collision geometry. sdformat drops a URDF link with no inertia, and
-MuJoCo refuses a moving body without one, so these keep the body without weighing anything.
-*/
+ * Stand-ins for a body with no collision geometry. sdformat drops a URDF link with no inertia, and
+ * MuJoCo refuses a moving body without one, so these keep the body without weighing anything.
+ */
 export const PLACEHOLDER_MASS_KG = 0.001
 export const PLACEHOLDER_INERTIA_KG_M2 = 1e-6
 
 export interface SimInertial {
 	mass: number
-	/**
-	In the body's frame.
-	*/
+	/** In the body's frame. */
 	centerOfMass: Vector3
-	/**
-	About the center of mass, in the body's axes.
-	*/
+	/** About the center of mass, in the body's axes. */
 	inertia: Matrix3
 }
 
 interface ShapeInertial {
 	mass: number
-	/**
-	In the geom's frame. A mesh's bounding box need not be centered on its origin.
-	*/
+	/** In the geom's frame. A mesh's bounding box need not be centered on its origin. */
 	center: Vector3
-	/**
-	Principal moments about `center`, in the geom's axes.
-	*/
+	/** Principal moments about `center`, in the geom's axes. */
 	moments: Vector3
 }
 
@@ -64,9 +54,7 @@ const capsuleInertial = (radius: number, length: number): ShapeInertial => {
 	}
 }
 
-/**
-Solid-body inertia. A mesh is weighed as its bounding box, which overestimates any non-box.
-*/
+/** Solid-body inertia. A mesh is weighed as its bounding box, which overestimates any non-box. */
 const shapeInertial = (shape: SimShape): ShapeInertial => {
 	switch (shape.kind) {
 		case 'box': {
@@ -102,9 +90,7 @@ const shapeInertial = (shape: SimShape): ShapeInertial => {
 	}
 }
 
-/**
-`m (|d|² I − d dᵀ)`, the parallel-axis term for a mass `m` offset by `d`.
-*/
+/** `m (|d|² I − d dᵀ)`, the parallel-axis term for a mass `m` offset by `d`. */
 const parallelAxis = (mass: number, offset: Vector3): Matrix3 => {
 	const { x, y, z } = offset
 	const squared = offset.lengthSq()
@@ -128,9 +114,9 @@ const addMatrix3 = (target: Matrix3, addend: Matrix3): void => {
 }
 
 /**
-Mass properties for a body from its collision geoms, at the density of water. Visual-only geoms
-have no say. A body with no collision geoms gets the placeholder mass and inertia.
-*/
+ * Mass properties for a body from its collision geoms, at the density of water. Visual-only geoms
+ * have no say. A body with no collision geoms gets the placeholder mass and inertia.
+ */
 export const estimateInertial = (geoms: readonly SimGeom[]): SimInertial => {
 	const parts = geoms
 		.filter((geom) => geom.role !== 'visual')

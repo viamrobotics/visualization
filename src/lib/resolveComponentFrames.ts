@@ -7,9 +7,7 @@ export interface ComponentFramesConfig {
 	components?: { name: string; frame?: Frame }[]
 	fragment_mods?: {
 		fragment_id: string
-		/**
-		Which import the entry belongs to, when the part imports one fragment more than once.
-		*/
+		/** Which import the entry belongs to, when the part imports one fragment more than once. */
 		prefix?: string
 		mods: JsonObject[]
 	}[]
@@ -17,29 +15,27 @@ export interface ComponentFramesConfig {
 
 export interface ComponentFrames {
 	/**
-	Frames the part authors: a component's own `frame`, and any frame a
-	`fragment_mods` entry touched. A frame edit lands in one of those two
-	wherever it was made, so these carry unsaved edits and outrank the
-	machine's frame system while building.
-	*/
+	 * Frames the part authors: a component's own `frame`, and any frame a
+	 * `fragment_mods` entry touched. A frame edit lands in one of those two
+	 * wherever it was made, so these carry unsaved edits and outrank the
+	 * machine's frame system while building.
+	 */
 	frames: Map<string, Frame>
 	/**
-	Frames a fragment supplies untouched by the part. The app does not expand
-	a fragment variable the way the server does, so a rebuilt pose can differ
-	from the one the machine resolved. These fill in for a frame the machine
-	has not reported rather than overriding one it has.
-	*/
+	 * Frames a fragment supplies untouched by the part. The app does not expand
+	 * a fragment variable the way the server does, so a rebuilt pose can differ
+	 * from the one the machine resolved. These fill in for a frame the machine
+	 * has not reported rather than overriding one it has.
+	 */
 	fragmentFrames: Map<string, Frame>
-	/**
-	Components the config leaves with no frame, including one a `$unset` mod removed.
-	*/
+	/** Components the config leaves with no frame, including one a `$unset` mod removed. */
 	unsetFrameNames: Set<string>
 	/**
-	Components a `fragment_mods` patch addresses beneath a frame that is not
-	there to patch, which is what a fragment that failed to resolve leaves
-	behind. The frame is real and the component is not frameless. Only its
-	pose has to come from the machine.
-	*/
+	 * Components a `fragment_mods` patch addresses beneath a frame that is not
+	 * there to patch, which is what a fragment that failed to resolve leaves
+	 * behind. The frame is real and the component is not frameless. Only its
+	 * pose has to come from the machine.
+	 */
 	unresolvedFrameNames: Set<string>
 }
 
@@ -89,24 +85,22 @@ const deleteAtPath = (target: JsonObject, path: string[]): void => {
 
 interface FragmentFrameResolution {
 	frame?: Frame
-	/**
-	Whether any mod touched the frame, making the part rather than the fragment its author.
-	*/
+	/** Whether any mod touched the frame, making the part rather than the fragment its author. */
 	isAuthored: boolean
 	isUnset: boolean
 	isUnresolved: boolean
 }
 
 /**
-Replays one fragment's mods over the frame the fragment itself declares.
-
-`fragment_mods` address a frame two ways and both have to be honoured. A
-`$set` of `components.<name>.frame` replaces it wholesale, which is what the
-frame editor writes. A `$set` or `$unset` of a path beneath it, such as
-`components.<name>.frame.translation.y`, patches one field, which is what a
-hand-written config usually holds. Reading only the first leaves a machine
-framed entirely by a fragment looking frameless.
-*/
+ * Replays one fragment's mods over the frame the fragment itself declares.
+ *
+ * `fragment_mods` address a frame two ways and both have to be honoured. A
+ * `$set` of `components.<name>.frame` replaces it wholesale, which is what the
+ * frame editor writes. A `$set` or `$unset` of a path beneath it, such as
+ * `components.<name>.frame.translation.y`, patches one field, which is what a
+ * hand-written config usually holds. Reading only the first leaves a machine
+ * framed entirely by a fragment looking frameless.
+ */
 const resolveFragmentFrame = (
 	componentName: string,
 	baseFrame: Frame | undefined,
@@ -170,12 +164,12 @@ const resolveFragmentFrame = (
 }
 
 /**
-The frame every component the part knows about resolves to, split by whether
-the part config authors it or a fragment supplies it.
-
-Fragment-provided components never appear in `config.components`, so their
-frames come from `fragmentInfo` and the part's `fragment_mods` instead.
-*/
+ * The frame every component the part knows about resolves to, split by whether
+ * the part config authors it or a fragment supplies it.
+ *
+ * Fragment-provided components never appear in `config.components`, so their
+ * frames come from `fragmentInfo` and the part's `fragment_mods` instead.
+ */
 export const resolveComponentFrames = (
 	config: ComponentFramesConfig,
 	fragmentInfo: Record<string, FragmentInfo>
@@ -225,20 +219,16 @@ export const resolveComponentFrames = (
 			continue
 		}
 
-		if (!isUnresolved) {
-			continue;
+		if (isUnresolved) {
+			unsetFrameNames.delete(componentName)
+			unresolvedFrameNames.add(componentName)
 		}
-
-		unsetFrameNames.delete(componentName)
-		unresolvedFrameNames.add(componentName)
 	}
 
 	return { frames, fragmentFrames, unsetFrameNames, unresolvedFrameNames }
 }
 
-/**
-Every resolved frame in one map, an authored frame winning a name collision.
-*/
+/** Every resolved frame in one map, an authored frame winning a name collision. */
 export const mergedComponentFrames = ({
 	frames,
 	fragmentFrames,

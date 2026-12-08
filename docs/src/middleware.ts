@@ -20,12 +20,12 @@ const playgroundRedirects = {
 }
 
 /**
-Serves the SvelteKit playground build from public/playground during dev.
-
-Starlight's catch-all route matches these URLs and 404s before Vite's static
-middleware sees them. Production is unaffected, because GitHub Pages serves the
-files directly.
-*/
+ * Serves the SvelteKit playground build from public/playground during dev.
+ *
+ * Starlight's catch-all route matches these URLs and 404s before Vite's static
+ * middleware sees them. Production is unaffected, because GitHub Pages serves the
+ * files directly.
+ */
 export const onRequest = defineMiddleware(async (context, next) => {
 	const redirectTo = playgroundRedirects[context.url.pathname]
 	if (redirectTo) {

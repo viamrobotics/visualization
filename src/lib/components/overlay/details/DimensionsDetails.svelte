@@ -8,9 +8,7 @@
 	import { formatSharedNumber, type Shared, sharedNumber, sharedValue } from './sharedValue'
 
 	interface Props {
-		/**
-		The selection. Never empty.
-		*/
+		/** The selection. Never empty. */
 		entities: readonly Entity[]
 	}
 
@@ -21,14 +19,12 @@
 	const geometryType = $derived(sharedValue(geometries.current.map((geometry) => geometry?.type)))
 	const hasAnyGeometry = $derived(geometries.current.some((geometry) => geometry !== undefined))
 
-	/**
-	The named dimension across a selection that shares one geometry type.
-	*/
+	/** The named dimension across a selection that shares one geometry type. */
 	const dimension = (key: 'x' | 'y' | 'z' | 'r' | 'l'): Shared<number> =>
 		sharedNumber(
 			geometries.current.map(
 				(geometry) =>
-					(geometry as Partial<Record<typeof key, number>> | undefined)?.[key] ?? NaN
+					(geometry as Partial<Record<typeof key, number>> | undefined)?.[key] ?? Number.NaN
 			)
 		)
 

@@ -28,7 +28,7 @@
 	const settings = useSettings()
 	const environment = useEnvironment()
 
-	const isEnableLabels = $derived(settings.current.enableLabels)
+	const enableLabels = $derived(settings.current.enableLabels)
 </script>
 
 {#each modelEntities.current as entity (entity)}
@@ -61,6 +61,6 @@
 	{/each}
 </ShapeBatches>
 
-{#if isEnableLabels && !environment.current.isImmersive}
+{#if enableLabels && !environment.current.isImmersive}
 	<Labels />
 {/if}

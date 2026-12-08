@@ -1,14 +1,14 @@
 /**
-Builds the draw-server Go binary for the desktop app, with nlopt linked statically, into
-dist-sidecar/draw-server. On Windows it builds dist-sidecar/draw-server.exe without cgo or IK
-inspection (the nomotionplan tag), since RDK's nlopt solver does not support Windows.
-
-Usage: node scripts/build-sidecar.mjs
-Env: GOOS and GOARCH pick the target, defaulting to the host. NLOPT_LIBDIR and NLOPT_INCLUDEDIR
-point at a static nlopt. Without them, a host build uses .bin/nlopt-static (built by
-etc/setup.sh) if present, then pkg-config. All optional.
-Exit 1 on an unsupported target, a missing libnlopt.a, a failed build, or a dynamic link.
-*/
+ * Builds the draw-server Go binary for the desktop app, with nlopt linked statically, into
+ * dist-sidecar/draw-server. On Windows it builds dist-sidecar/draw-server.exe without cgo or IK
+ * inspection (the nomotionplan tag), since RDK's nlopt solver does not support Windows.
+ *
+ * Usage: node scripts/build-sidecar.mjs
+ * Env: GOOS and GOARCH pick the target, defaulting to the host. NLOPT_LIBDIR and NLOPT_INCLUDEDIR
+ * point at a static nlopt. Without them, a host build uses .bin/nlopt-static (built by
+ * etc/setup.sh) if present, then pkg-config. All optional.
+ * Exit 1 on an unsupported target, a missing libnlopt.a, a failed build, or a dynamic link.
+ */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -69,9 +69,7 @@ const pkgConfigVariable = (name) => {
 const isHostTarget = (goos, goarch) =>
 	goos === NODE_TO_GO_OS[process.platform] && goarch === NODE_TO_GO_ARCH[process.arch]
 
-/**
-Where nlopt's static library and headers are: env, then the local copy for a host build, then pkg-config.
-*/
+/** Where nlopt's static library and headers are: env, then the local copy for a host build, then pkg-config. */
 const resolveNloptDirs = (goos, goarch) => {
 	if (process.env.NLOPT_LIBDIR && process.env.NLOPT_INCLUDEDIR) {
 		return { libdir: process.env.NLOPT_LIBDIR, includedir: process.env.NLOPT_INCLUDEDIR }
@@ -98,12 +96,12 @@ const resolveNlopt = (goos, goarch) => {
 }
 
 /**
-Isolates the static archive in a directory of its own with a private pkg-config file.
-go-nlopt resolves nlopt through pkg-config, and a dylib sitting beside libnlopt.a
-would win the link, so the archive must be the only thing in the search path.
-
-@returns The staged library directory and the directory holding nlopt.pc.
-*/
+ * Isolates the static archive in a directory of its own with a private pkg-config file.
+ * go-nlopt resolves nlopt through pkg-config, and a dylib sitting beside libnlopt.a
+ * would win the link, so the archive must be the only thing in the search path.
+ *
+ * @returns The staged library directory and the directory holding nlopt.pc.
+ */
 const stageStaticNlopt = (stagingDir, { archive, includedir }, goos) => {
 	const libDir = path.join(stagingDir, 'lib')
 	const pkgConfigDir = path.join(stagingDir, 'pc')
@@ -140,16 +138,16 @@ const findDynamicLibraries = (goos, output) => {
 	if (goos === 'darwin') {
 		const libraryLines = run('otool', ['-L', output]).split('\n').slice(1)
 		const offenders = libraryLines.filter(
-			(line) => SYSTEM_LIBRARY_PREFIXES.every((prefix) => !line.trim().startsWith(prefix))
+			(line) => !SYSTEM_LIBRARY_PREFIXES.some((prefix) => line.trim().startsWith(prefix))
 		)
 		return { report: libraryLines.join('\n'), offenders }
 	}
 	const lines = run('ldd', [output]).split('\n')
 	// ldd names most libraries bare (`libm.so.6 => ...`) but the loader by path
 	// (`/lib64/ld-linux-x86-64.so.2`), so match on the first token's file name.
-	const libraryName = (line) => path.basename(line.trim().split(/\s+/, 1)[0] ?? '')
+	const libraryName = (line) => path.basename(line.trim().split(/\s+/)[0] ?? '')
 	const offenders = lines.filter(
-		(line) => LINUX_ALLOWED_LIBRARIES.every((name) => !libraryName(line).startsWith(name))
+		(line) => !LINUX_ALLOWED_LIBRARIES.some((name) => libraryName(line).startsWith(name))
 	)
 	return { report: lines.join('\n'), offenders }
 }

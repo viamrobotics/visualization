@@ -95,12 +95,12 @@ const fromWorldState = (payload: unknown): Transform[] => {
 }
 
 /**
-Obstacles outside `frame_system`. RDK writes them under two keys that decode differently (see
-`parse-plan.ts`), so each arrives on its own field and gets its own decoder here. Draw contract
-matches `draw/geometries_in_frame.go`'s `ToTransforms`: namespaced label, parented to the
-observed frame. WorldState `obstacles` and `transforms` are the same thing in different shapes,
-so both draw.
-*/
+ * Obstacles outside `frame_system`. RDK writes them under two keys that decode differently (see
+ * `parse-plan.ts`), so each arrives on its own field and gets its own decoder here. Draw contract
+ * matches `draw/geometries_in_frame.go`'s `ToTransforms`: namespaced label, parented to the
+ * observed frame. WorldState `obstacles` and `transforms` are the same thing in different shapes,
+ * so both draw.
+ */
 export const worldStateObstacleTransforms = (plan: ParsedPlan): Transform[] => [
 	...fromWorldState(plan.worldState),
 	...fromObstaclesInWorldFrame(plan.obstaclesInWorldFrame),

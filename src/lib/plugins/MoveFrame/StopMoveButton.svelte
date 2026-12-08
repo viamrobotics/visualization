@@ -6,9 +6,7 @@
 
 	interface Props {
 		arm: string
-		/**
-		Whether the arm's move is running. The button stays visible but disabled otherwise.
-		*/
+		/** Whether the arm's move is running. The button stays visible but disabled otherwise. */
 		isMoving: boolean
 	}
 

@@ -17,13 +17,13 @@ Dispatches the shortcuts contributed through `useHotkey`. Features declare bindi
 		// shortcut, because macOS rewrites the character it reports.
 		if (event.repeat || event.altKey) return
 
-		const isMod = event.metaKey || event.ctrlKey
+		const mod = event.metaKey || event.ctrlKey
 
 		// An unmodified press typed into a field belongs to the field. A modified one does
 		// not, so ⌘S still saves while an input has focus.
-		if (!isMod && isEditableTarget(event.target)) return
+		if (!mod && isEditableTarget(event.target)) return
 
-		const matched = keybindings.matching({ key: event.key, shift: event.shiftKey, mod: isMod })
+		const matched = keybindings.matching({ key: event.key, shift: event.shiftKey, mod })
 
 		for (const { binding, handler } of matched) {
 			if (!(handler.when?.() ?? true)) continue

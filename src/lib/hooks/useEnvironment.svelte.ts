@@ -6,94 +6,78 @@ import { createStoredState } from './usePersistedStates.svelte'
 export const ENVIRONMENT_CONTEXT_KEY = Symbol('environment')
 
 /**
-What the app is being used for right now. Every mode is contributed by a
-plugin — `monitor` by `Monitor`, `build` by `BuildFrames`, `move` by
-`MoveFrame`, `replay` by `MotionPlanReplayer` — and each owns its own
-details panel and scene affordances.
-With no mode plugins mounted the mode is `none`: a bare renderer.
-*/
+ * What the app is being used for right now. Every mode is contributed by a
+ * plugin — `monitor` by `Monitor`, `build` by `BuildFrames`, `move` by
+ * `MoveFrame`, `replay` by `MotionPlanReplayer` — and each owns its own
+ * details panel and scene affordances.
+ * With no mode plugins mounted the mode is `none`: a bare renderer.
+ */
 export type EnvironmentMode = 'monitor' | 'build' | 'move' | 'replay'
 
 interface Environment {
-	/**
-	The active mode. `none` when nothing reachable is contributed.
-	*/
+	/** The active mode. `none` when nothing reachable is contributed. */
 	mode: EnvironmentMode | 'none'
 	isStandalone: boolean
 	inputBindingsEnabled: boolean
 	/**
-	Whether an immersive XR session owns the canvas. Published by the XR plugin
-	so readers don't need `@threlte/xr`, which is an optional peer.
-	*/
+	 * Whether an immersive XR session owns the canvas. Published by the XR plugin
+	 * so readers don't need `@threlte/xr`, which is an optional peer.
+	 */
 	isImmersive: boolean
 }
 
-/**
-What leaving a mode would throw away, and how to throw it away.
-*/
+/** What leaving a mode would throw away, and how to throw it away. */
 export interface LeaveConfirmation {
-	/**
-	Shown in the confirmation dialog, such as "Your unsaved frame edits will be discarded."
-	*/
+	/** Shown in the confirmation dialog, such as "Your unsaved frame edits will be discarded." */
 	description: string
-	/**
-	Called when the user confirms, before the mode switches.
-	*/
+	/** Called when the user confirms, before the mode switches. */
 	discard: () => void
 }
 
 export interface ModeOptions {
 	/**
-	Asked before switching away from the mode. Returns a confirmation while leaving would lose
-	something, and `undefined` while it is safe to leave.
-	*/
+	 * Asked before switching away from the mode. Returns a confirmation while leaving would lose
+	 * something, and `undefined` while it is safe to leave.
+	 */
 	confirmLeave?: () => LeaveConfirmation | undefined
 	/**
-	The mode shows its own details panel for the selection, so the visualizer leaves out the
-	one it shows otherwise.
-	*/
+	 * The mode shows its own details panel for the selection, so the visualizer leaves out the
+	 * one it shows otherwise.
+	 */
 	ownsDetails?: boolean
 }
 
 export interface EnvironmentContext {
 	current: Environment
 	/**
-	Declares `mode` reachable for as long as the caller is mounted, and returns
-	the matching release function.
-	*/
+	 * Declares `mode` reachable for as long as the caller is mounted, and returns
+	 * the matching release function.
+	 */
 	registerMode: (mode: EnvironmentMode, options?: ModeOptions) => () => void
 	/**
-	What switching away from the active mode would lose, from the first of its registrations
-	that reports anything. `undefined` when the switch loses nothing.
-	*/
+	 * What switching away from the active mode would lose, from the first of its registrations
+	 * that reports anything. `undefined` when the switch loses nothing.
+	 */
 	leaveConfirmation: () => LeaveConfirmation | undefined
-	/**
-	Whether the active mode shows its own details panel. See `ModeOptions.ownsDetails`.
-	*/
+	/** Whether the active mode shows its own details panel. See `ModeOptions.ownsDetails`. */
 	readonly modeOwnsDetails: boolean
 	/**
-	Every mode currently reachable, in registration order. Order is priority:
-	the first entry is the fallback when the stored mode is unreachable. Empty
-	when no mode plugins are mounted.
-	*/
+	 * Every mode currently reachable, in registration order. Order is priority:
+	 * the first entry is the fallback when the stored mode is unreachable. Empty
+	 * when no mode plugins are mounted.
+	 */
 	readonly availableModes: EnvironmentMode[]
 }
 
-/**
-Where the persisted mode lives, after the visualizer's `storageKey` prefix.
-*/
+/** Where the persisted mode lives, after the visualizer's `storageKey` prefix. */
 export const ENVIRONMENT_MODE_STORAGE_KEY = 'environment-mode'
 
 const modes = new Set(['monitor', 'build', 'move', 'replay'])
 
-/**
-Whether `value` names one of the closed set of modes.
-*/
+/** Whether `value` names one of the closed set of modes. */
 export const isEnvironmentMode = (value: string): value is EnvironmentMode => modes.has(value)
 
-/**
-The mode persists under `<storageKey>:environment-mode`, or in memory without a key.
-*/
+/** The mode persists under `<storageKey>:environment-mode`, or in memory without a key. */
 export const createEnvironment = (storageKey?: string): EnvironmentContext => {
 	const stored = createStoredState<EnvironmentMode | 'none'>(
 		storageKey,
@@ -108,7 +92,10 @@ export const createEnvironment = (storageKey?: string): EnvironmentContext => {
 
 	const effectiveMode = $derived.by((): EnvironmentMode | 'none' => {
 		const value = stored.current
-		return isEnvironmentMode(value) && availableModes.has(value) ? value : availableModes.keys().next().value ?? 'none';
+		if (isEnvironmentMode(value) && availableModes.has(value)) {
+			return value
+		}
+		return availableModes.keys().next().value ?? 'none'
 	})
 
 	const environment = $state<Environment>({
@@ -157,17 +144,17 @@ export const createEnvironment = (storageKey?: string): EnvironmentContext => {
 				leaveGuards.set(mode, guards)
 			}
 
-			const isOwnsDetails = options?.ownsDetails === true
-			if (isOwnsDetails) detailsOwners.set(mode, (detailsOwners.get(mode) ?? 0) + 1)
+			const ownsDetails = options?.ownsDetails === true
+			if (ownsDetails) detailsOwners.set(mode, (detailsOwners.get(mode) ?? 0) + 1)
 
-			let isReleased = false
+			let released = false
 			return () => {
-				if (isReleased) return
-				isReleased = true
+				if (released) return
+				released = true
 
 				if (confirmLeave) leaveGuards.get(mode)?.delete(confirmLeave)
 
-				if (isOwnsDetails) {
+				if (ownsDetails) {
 					const owners = (detailsOwners.get(mode) ?? 1) - 1
 					if (owners > 0) {
 						detailsOwners.set(mode, owners)
@@ -200,11 +187,11 @@ export const useEnvironment = () => {
 }
 
 /**
-Declares `mode` reachable for as long as the calling component is mounted.
-Plugins that contribute a mode call this in setup (synchronously), so the first
-render already resolves the persisted mode instead of flashing the fallback.
-`options.confirmLeave` lets the mode ask the user before a switch away throws its work out.
-*/
+ * Declares `mode` reachable for as long as the calling component is mounted.
+ * Plugins that contribute a mode call this in setup (synchronously), so the first
+ * render already resolves the persisted mode instead of flashing the fallback.
+ * `options.confirmLeave` lets the mode ask the user before a switch away throws its work out.
+ */
 export const useEnvironmentMode = (mode: EnvironmentMode, options?: ModeOptions) => {
 	const release = useEnvironment().registerMode(mode, options)
 	onDestroy(release)

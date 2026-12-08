@@ -1,12 +1,8 @@
 <script lang="ts">
 	interface Props {
-		/**
-		The section the notice stands in for, as its heading would read.
-		*/
+		/** The section the notice stands in for, as its heading would read. */
 		label: string
-		/**
-		Why the section isn't shown for this selection.
-		*/
+		/** Why the section isn't shown for this selection. */
 		message: string
 	}
 

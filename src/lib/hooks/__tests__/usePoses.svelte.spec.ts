@@ -92,9 +92,7 @@ const matrixOf = ({ point, quaternion }: GoldenPose) =>
 		new Vector3(1, 1, 1)
 	)
 
-/**
-RDK's pose of `name` in `parent` at the probe, from the world poses it reported.
-*/
+/** RDK's pose of `name` in `parent` at the probe, from the world poses it reported. */
 const goldenRelative = (name: string, parent: string) =>
 	matrixOf(probe.frames[parent]).invert().multiply(matrixOf(probe.frames[name]))
 

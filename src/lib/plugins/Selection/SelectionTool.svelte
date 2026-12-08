@@ -18,14 +18,10 @@
 	import { provideSelectionPlugin } from './useSelectionPlugin.svelte'
 
 	interface Props {
-		/**
-		Whether to auto-enable lasso mode when the component mounts
-		*/
+		/** Whether to auto-enable lasso mode when the component mounts */
 		enabled?: boolean
 
-		/**
-		Allow manually going into selection state
-		*/
+		/** Allow manually going into selection state */
 		selecting?: boolean
 
 		// TODO: remove once a Selected trait exists

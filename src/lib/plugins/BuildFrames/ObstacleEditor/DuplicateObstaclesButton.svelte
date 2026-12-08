@@ -19,9 +19,7 @@ Copies each selected part-owned obstacle in place under a `-copy` name, by butto
 	import { useTakenResourceNames } from '../useTakenResourceNames'
 
 	interface Props {
-		/**
-		The selected obstacles' entities. Each one is an editable obstacle the part owns.
-		*/
+		/** The selected obstacles' entities. Each one is an editable obstacle the part owns. */
 		entities: readonly Entity[]
 	}
 

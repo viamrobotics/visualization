@@ -6,7 +6,7 @@ import { pcdDropper } from './pcd-dropper'
 import { plyDropper } from './ply-dropper'
 import { snapshotDropper } from './snapshot-dropper'
 
-;
+type DropStates = 'inactive' | 'hovering' | 'loading'
 
 const hasDraggedFiles = (dataTransfer: DataTransfer | null): boolean => {
 	return dataTransfer?.types?.includes('Files') ?? false
@@ -46,7 +46,6 @@ export const useFileDrop = (
 	onSuccess: (result: FileDropperSuccess) => void,
 	onError: (message: string) => void
 ) => {
-	type DropStates = 'inactive' | 'hovering' | 'loading';
 	let dropState = $state<DropStates>('inactive')
 
 	const ondragenter = (event: DragEvent) => {
@@ -117,10 +116,10 @@ export const useFileDrop = (
 	}
 
 	/**
-	A drop holding a URDF is a robot description: every other file in it is a mesh the URDF
-	may reference. Otherwise each loose file loads on its own, and a folder without a URDF
-	has nothing to load.
-	*/
+	 * A drop holding a URDF is a robot description: every other file in it is a mesh the URDF
+	 * may reference. Otherwise each loose file loads on its own, and a folder without a URDF
+	 * has nothing to load.
+	 */
 	const loadDrop = (dropped: DroppedFileEntry[]): Promise<void>[] => {
 		const urdfs = dropped.filter(({ path }) => path.toLowerCase().endsWith(`.${Extensions.URDF}`))
 		if (urdfs.length > 0) return urdfs.map((urdf) => loadUrdf(urdf, dropped))

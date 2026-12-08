@@ -6,14 +6,10 @@ import { type BoundsHint, isObstacleComponent } from '#lib/obstacleAttributes.js
 import { obstacleEditorHint } from '#lib/obstacleEditorType.js'
 import { withObstacleHint } from '#lib/obstacleVisualizer.js'
 
-/**
-A Bounds hint needs a positive interior, so a resize never goes below this.
-*/
+/** A Bounds hint needs a positive interior, so a resize never goes below this. */
 export const MIN_INTERIOR_MM = 1
 
-/**
-A Bounds obstacle's interior size, in mm.
-*/
+/** A Bounds obstacle's interior size, in mm. */
 export interface BoundsInterior {
 	x: number
 	y: number
@@ -21,9 +17,9 @@ export interface BoundsInterior {
 }
 
 /**
-The part-owned Bounds obstacle named `name`, with its hint, stored or read from its walls. Its
-interior is what a scale gizmo resizes, since the obstacle's own frame carries no geometry.
-*/
+ * The part-owned Bounds obstacle named `name`, with its hint, stored or read from its walls. Its
+ * interior is what a scale gizmo resizes, since the obstacle's own frame carries no geometry.
+ */
 export const boundsObstacleNamed = (
 	components: PartComponent[] | undefined,
 	name: string | undefined
@@ -35,9 +31,7 @@ export const boundsObstacleNamed = (
 	return hint.type === 'bounds' ? { component, hint } : undefined
 }
 
-/**
-The interior size a Bounds hint records.
-*/
+/** The interior size a Bounds hint records. */
 export const boundsHintInterior = (hint: BoundsHint): BoundsInterior => ({
 	x: hint.x_mm,
 	y: hint.y_mm,
@@ -45,9 +39,9 @@ export const boundsHintInterior = (hint: BoundsHint): BoundsInterior => ({
 })
 
 /**
-The edit that resizes a Bounds obstacle to `interior` and regenerates its walls around it. The
-wall thickness and the walls left out are kept.
-*/
+ * The edit that resizes a Bounds obstacle to `interior` and regenerates its walls around it. The
+ * wall thickness and the walls left out are kept.
+ */
 export const resizeBoundsObstacle = (
 	component: PartComponent,
 	hint: BoundsHint,

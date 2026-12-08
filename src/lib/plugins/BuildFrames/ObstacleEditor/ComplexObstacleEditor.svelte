@@ -29,9 +29,7 @@
 	} from '#lib/obstacleVisualizer.js'
 
 	interface Props {
-		/**
-		A component that `obstacleEditorType` classed as complex.
-		*/
+		/** A component that `obstacleEditorType` classed as complex. */
 		component: PartComponent
 	}
 
@@ -46,17 +44,15 @@
 
 	const isLastShape = $derived(geometries.length <= 1)
 
-	/**
-	A label problem sits under its row, any other under the list.
-	*/
+	/** A label problem sits under its row, any other under the list. */
 	let error = $state<{ rowIndex: number | undefined; message: string } | undefined>()
 
 	const rows = $state<HTMLLIElement[]>([])
 
 	/**
-	A duplicate not yet in the list, and the list it was written from. Its row's label field takes
-	focus once the config round trip renders it, so the copy can be renamed straight away.
-	*/
+	 * A duplicate not yet in the list, and the list it was written from. Its row's label field takes
+	 * focus once the config round trip renders it, so the copy can be renamed straight away.
+	 */
 	// Raw, so `writtenFrom` stays the list itself for the identity check below.
 	let pendingFocus = $state.raw<{ label: string; writtenFrom: ObstacleGeometryConfig[] }>()
 
@@ -78,11 +74,11 @@
 	})
 
 	/**
-	Writes `next` when rdk would accept it, preferring a problem with the entry at `index`. Each
-	shape's saved appearance follows it as `move` says.
-	
-	@returns Whether it wrote.
-	*/
+	 * Writes `next` when rdk would accept it, preferring a problem with the entry at `index`. Each
+	 * shape's saved appearance follows it as `move` says.
+	 *
+	 * @returns Whether it wrote.
+	 */
 	const commit = (
 		next: ObstacleGeometryConfig[],
 		index: number | undefined,

@@ -17,38 +17,28 @@ const MM_TO_M = 0.001
 
 export interface ArticulationContext {
 	bodiesByName: Map<string, SimBody>
-	/**
-	Claims a body name, suffixing it if another body already holds it.
-	*/
+	/** Claims a body name, suffixing it if another body already holds it. */
 	nameFor: (wanted: string) => string
 	/**
-	A body's configured pose relative to its parent, unposed by any joint. `undefined` when the
-	body has none, or when its entity's own parent was left out and the pose is from elsewhere.
-	*/
+	 * A body's configured pose relative to its parent, unposed by any joint. `undefined` when the
+	 * body has none, or when its entity's own parent was left out and the pose is from elsewhere.
+	 */
 	configPoseOf: (bodyName: string) => Matrix4 | undefined
 	notes: SimExportNote[]
 }
 
-/**
-The joints between a link or joint and its nearest link ancestor, and that ancestor's id.
-*/
+/** The joints between a link or joint and its nearest link ancestor, and that ancestor's id. */
 interface JointsAbove {
-	/**
-	Nearest the ancestor first.
-	*/
+	/** Nearest the ancestor first. */
 	joints: RawKinematicsJoint[]
 	parentLinkId: string | undefined
 }
 
-/**
-Joints in `chain`, as `SimJoint`s, at zero until a value is recovered.
-*/
+/** Joints in `chain`, as `SimJoint`s, at zero until a value is recovered. */
 interface JointChain {
 	joints: RawKinematicsJoint[]
 	simJoints: SimJoint[]
-	/**
-	The body the first joint hangs off.
-	*/
+	/** The body the first joint hangs off. */
 	parentName: string
 }
 
@@ -61,9 +51,7 @@ const axisOf = (joint: RawKinematicsJoint): Vector3 => {
 	).normalize()
 }
 
-/**
-`undefined` for a joint the sim cannot move: an unsupported type, or one with no axis to move on.
-*/
+/** `undefined` for a joint the sim cannot move: an unsupported type, or one with no axis to move on. */
 const toSimJoint = (joint: RawKinematicsJoint): SimJoint | undefined => {
 	if (joint.type !== 'revolute' && joint.type !== 'prismatic') return undefined
 	const axis = axisOf(joint)
@@ -98,9 +86,7 @@ const jointsAbove = (
 	return { joints, parentLinkId: parentId }
 }
 
-/**
-rdk's end effector: the first output frame, or the model's one leaf when none is named.
-*/
+/** rdk's end effector: the first output frame, or the model's one leaf when none is named. */
 const endEffectorId = (model: RawKinematicsModel): string | undefined => {
 	const outputFrame = model.output_frames?.[0]
 	if (outputFrame) return outputFrame
@@ -111,9 +97,7 @@ const endEffectorId = (model: RawKinematicsModel): string | undefined => {
 	return leaves.length === 1 ? leaves[0]?.id : undefined
 }
 
-/**
-`bodyName`'s pose in `componentName`'s frame, composed from the origins as they stand now.
-*/
+/** `bodyName`'s pose in `componentName`'s frame, composed from the origins as they stand now. */
 const poseInComponent = (
 	bodyName: string,
 	componentName: string,
@@ -135,14 +119,14 @@ const poseInComponent = (
 }
 
 /**
-Turns one component's link bodies into an articulated chain. Each joint becomes a body of its own,
-hung off the parent link at the parent's origin, and the link hangs off it at the link's static
-pose from the model. Frames parented to the component move onto its end effector. Returns the
-joint bodies it added.
-
-The scene draws a link straight off its parent link and skips the joints, so this is the step that
-puts them back.
-*/
+ * Turns one component's link bodies into an articulated chain. Each joint becomes a body of its own,
+ * hung off the parent link at the parent's origin, and the link hangs off it at the link's static
+ * pose from the model. Frames parented to the component move onto its end effector. Returns the
+ * joint bodies it added.
+ *
+ * The scene draws a link straight off its parent link and skips the joints, so this is the step that
+ * puts them back.
+ */
 export const articulateComponent = (
 	componentName: string,
 	model: RawKinematicsModel,
@@ -179,12 +163,11 @@ export const articulateComponent = (
 		parentName: string
 	): JointChain | undefined => {
 		const simJoints = joints.map((joint) => simJointFor(joint))
-		return simJoints.includes(undefined) ? undefined : { joints, simJoints: simJoints as SimJoint[], parentName };
+		if (simJoints.includes(undefined)) return undefined
+		return { joints, simJoints: simJoints as SimJoint[], parentName }
 	}
 
-	/**
-	Hangs the chain's joint bodies in order, reusing any a sibling branch built. Returns the last.
-	*/
+	/** Hangs the chain's joint bodies in order, reusing any a sibling branch built. Returns the last. */
 	const buildJointBodies = ({ joints, simJoints, parentName }: JointChain): string => {
 		let parent = parentName
 		for (const [index, joint] of joints.entries()) {
@@ -206,9 +189,9 @@ export const articulateComponent = (
 	}
 
 	/**
-	Sets the chain's joint from a pose measured through it. Only a chain of one joint can be
-	solved. Joints left unsolved are noted once every branch has had its try.
-	*/
+	 * Sets the chain's joint from a pose measured through it. Only a chain of one joint can be
+	 * solved. Joints left unsolved are noted once every branch has had its try.
+	 */
 	const recoverChainValue = (
 		chain: JointChain,
 		childInParent: Matrix4 | undefined,

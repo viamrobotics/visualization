@@ -15,9 +15,9 @@ const readPackageType = () => {
 }
 
 /**
-Checks GitHub releases for a newer version in the background, downloads it, and installs it when
-the app quits. Does nothing where {@link canSelfUpdate} is false. Failures are logged only.
-*/
+ * Checks GitHub releases for a newer version in the background, downloads it, and installs it when
+ * the app quits. Does nothing where {@link canSelfUpdate} is false. Failures are logged only.
+ */
 export const startAutoUpdate = () => {
 	const context = {
 		env: process.env,

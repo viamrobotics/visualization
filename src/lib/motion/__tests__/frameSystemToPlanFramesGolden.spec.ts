@@ -13,9 +13,7 @@ import {
 	relativePosesAgainstGolden,
 } from './__fixtures__/frameSystemGolden'
 
-/**
-The scene as a robot's `FrameSystemConfig` RPC returns it, decoded the way the SDK would.
-*/
+/** The scene as a robot's `FrameSystemConfig` RPC returns it, decoded the way the SDK would. */
 const descriptorsFromParts = (parts: unknown[]) =>
 	buildFrameDescriptors(
 		frameSystemToPlanFrames(parts.map((part) => robotApi.FrameSystemConfig.fromJson(part as never)))

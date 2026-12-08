@@ -1,6 +1,4 @@
-/**
-A machine connection the picker can edit: an env config or one persisted in IndexedDB.
-*/
+/** A machine connection the picker can edit: an env config or one persisted in IndexedDB. */
 export interface ConnectionConfig {
 	host: string
 	partId: string

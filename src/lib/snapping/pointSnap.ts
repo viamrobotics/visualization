@@ -6,9 +6,7 @@ import { constrainDelta } from './dragConstraint'
 import { geometryKeyPoints } from './geometryKeyPoints'
 import { nearestSurfaceHit } from './nearestSurfaceHit'
 
-/**
-How close the cursor has to come to a key point, in canvas pixels, for it to catch.
-*/
+/** How close the cursor has to come to a key point, in canvas pixels, for it to catch. */
 export const SNAP_RADIUS_PX = 12
 
 const UNIT_SCALE = new Vector3(1, 1, 1)
@@ -24,9 +22,7 @@ const SCREEN_TIE_PX = 0.5
 // hair before the point. Only a surface further in front than this hides it.
 const OCCLUSION_TOLERANCE_M = 0.001
 
-/**
-Whether a surface stands between the camera and `point`, so the user cannot see it.
-*/
+/** Whether a surface stands between the camera and `point`, so the user cannot see it. */
 const isHidden = (query: SnapQuery, point: Vector3): boolean => {
 	query.rayThrough(point, sightLine)
 	const pointDistance = toPoint.copy(point).sub(sightLine.origin).dot(sightLine.direction)
@@ -35,10 +31,10 @@ const isHidden = (query: SnapQuery, point: Vector3): boolean => {
 }
 
 /**
-The visible target key point nearest the cursor on screen, within {@link SNAP_RADIUS_PX}. A point
-behind a surface is skipped, since the user is pointing at the surface, not through it. Of points
-that overlap on screen, the one nearer the camera wins.
-*/
+ * The visible target key point nearest the cursor on screen, within {@link SNAP_RADIUS_PX}. A point
+ * behind a surface is skipped, since the user is pointing at the surface, not through it. Of points
+ * that overlap on screen, the one nearer the camera wins.
+ */
 const nearestTargetPoint = (query: SnapQuery): Vector3 | undefined => {
 	let nearest: Vector3 | undefined
 	let nearestPixels = SNAP_RADIUS_PX
@@ -66,9 +62,7 @@ const nearestTargetPoint = (query: SnapQuery): Vector3 | undefined => {
 	return nearest
 }
 
-/**
-The dragged geometries' key points at the gizmo's position, or its origin when it has none.
-*/
+/** The dragged geometries' key points at the gizmo's position, or its origin when it has none. */
 const sourcePoints = (query: SnapQuery): Vector3[] => {
 	if (query.dragged.length === 0) return [query.position.clone()]
 
@@ -79,9 +73,9 @@ const sourcePoints = (query: SnapQuery): Vector3[] => {
 }
 
 /**
-Lands the dragged entity's nearest key point on the target key point under the cursor. Returns
-`null` when no target point is within reach.
-*/
+ * Lands the dragged entity's nearest key point on the target key point under the cursor. Returns
+ * `null` when no target point is within reach.
+ */
 export const pointSnap = (query: SnapQuery): SnapResult | null => {
 	const target = nearestTargetPoint(query)
 	if (!target) return null

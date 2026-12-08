@@ -7,35 +7,31 @@ export const KEYBINDINGS_CONTEXT_KEY = Symbol('keybindings')
 
 export interface HotkeyHandler {
 	/**
-	Whether the shortcut applies right now. Evaluated when the key is pressed, so it can
-	close over reactive state with no effect wiring. Omitted = applies whenever the
-	registrant is mounted.
-	
-	Test what the action needs, never which mode the app is in. A mode check here is how
-	two features end up fighting over one key.
-	*/
+	 * Whether the shortcut applies right now. Evaluated when the key is pressed, so it can
+	 * close over reactive state with no effect wiring. Omitted = applies whenever the
+	 * registrant is mounted.
+	 *
+	 * Test what the action needs, never which mode the app is in. A mode check here is how
+	 * two features end up fighting over one key.
+	 */
 	when?: () => boolean
 	run: () => void
 }
 
 interface Registration {
 	binding: Keybinding
-	/**
-	Absent for a shortcut that only wants to appear in the listing.
-	*/
+	/** Absent for a shortcut that only wants to appear in the listing. */
 	handler?: HotkeyHandler
 }
 
 interface Context {
 	/**
-	Every shortcut present right now, which is every shortcut whose feature is mounted.
-	Hosts compose their own plugin set, so this is the only honest answer to what the
-	settings listing should show.
-	*/
+	 * Every shortcut present right now, which is every shortcut whose feature is mounted.
+	 * Hosts compose their own plugin set, so this is the only honest answer to what the
+	 * settings listing should show.
+	 */
 	readonly bindings: readonly Keybinding[]
-	/**
-	The shortcuts a press should run, in registration order.
-	*/
+	/** The shortcuts a press should run, in registration order. */
 	matching: (press: Press) => MatchedHotkey[]
 	register: (binding: Keybinding, handler?: HotkeyHandler) => () => void
 }
@@ -119,11 +115,11 @@ export const useKeybindings = (): Context => {
 export interface HotkeyDefinition extends HotkeyHandler, Omit<HotkeyKeybinding, 'kind'> {}
 
 /**
-Declares a keyboard shortcut and its behavior for as long as the calling component is
-mounted. Dispatch belongs to the always-mounted `KeyboardBindings`.
-
-@returns The shortcut, for handing to `Kbd` so a button's chip and its key cannot drift.
-*/
+ * Declares a keyboard shortcut and its behavior for as long as the calling component is
+ * mounted. Dispatch belongs to the always-mounted `KeyboardBindings`.
+ *
+ * @returns The shortcut, for handing to `Kbd` so a button's chip and its key cannot drift.
+ */
 export const useHotkey = ({ when, run, ...rest }: HotkeyDefinition): HotkeyKeybinding => {
 	const binding: HotkeyKeybinding = { ...rest, kind: 'hotkey' }
 	const keybindings = useKeybindings()
@@ -136,11 +132,11 @@ export const useHotkey = ({ when, run, ...rest }: HotkeyDefinition): HotkeyKeybi
 }
 
 /**
-Lists a shortcut the dispatcher does not run. `InputBindings` polls these every frame
-instead, because holding the key has to keep moving the camera rather than fire once.
-
-@returns The shortcut, for handing to `Kbd`.
-*/
+ * Lists a shortcut the dispatcher does not run. `InputBindings` polls these every frame
+ * instead, because holding the key has to keep moving the camera rather than fire once.
+ *
+ * @returns The shortcut, for handing to `Kbd`.
+ */
 export const useKeybinding = (binding: CameraKeybinding): CameraKeybinding => {
 	const keybindings = useKeybindings()
 

@@ -78,7 +78,10 @@ export const useActiveConnectionConfig = () => {
 
 	return {
 		get current() {
-			return activeConfig.current === -1 ? undefined : connectionConfigs.current.at(activeConfig.current);
+			if (activeConfig.current === -1) {
+				return undefined
+			}
+			return connectionConfigs.current.at(activeConfig.current)
 		},
 		set(index: number | undefined) {
 			activeConfig.current = index ?? -1

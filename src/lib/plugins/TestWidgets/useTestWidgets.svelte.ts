@@ -44,11 +44,11 @@ export interface TestWidgetsStore {
 }
 
 /**
-Self-contained state for the TestWidgets plugin: which registry widget panels
-are open per part, and their persisted geometry. Call it while a component under
-`<Visualizer>` initializes. Every caller in that visualizer shares one store, kept
-under the visualizer's `storageKey`.
-*/
+ * Self-contained state for the TestWidgets plugin: which registry widget panels
+ * are open per part, and their persisted geometry. Call it while a component under
+ * `<Visualizer>` initializes. Every caller in that visualizer shares one store, kept
+ * under the visualizer's `storageKey`.
+ */
 export const useTestWidgets = (): TestWidgetsStore => {
 	const persistedState = usePersistedStates()
 	const open = persistedState<Record<string, OpenResourceWidget[]>>(OPEN_WIDGETS_STORAGE_KEY, {})

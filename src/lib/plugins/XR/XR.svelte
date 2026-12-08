@@ -34,21 +34,17 @@ session so their settings stay mounted, and read this component's origin context
 	import XRSettings from './XRSettings.svelte'
 	import XRToast from './XRToast.svelte'
 
-	/**
-	Spread onto the enter-session button.
-	*/
+	/** Spread onto the enter-session button. */
 	type ButtonProps = Omit<ComponentProps<typeof XRButton>, 'mode' | 'sessionInit' | 'children'>
 
 	interface Props extends ButtonProps {
 		/**
-		The `localStorage` key the calibrated origin's persistent anchor is saved under. Give
-		each physical setup its own key, such as one per machine part.
-		*/
+		 * The `localStorage` key the calibrated origin's persistent anchor is saved under. Give
+		 * each physical setup its own key, such as one per machine part.
+		 */
 		anchorKey?: string
 
-		/**
-		XR features that need more context than this component provides, such as `<XRMachine>`.
-		*/
+		/** XR features that need more context than this component provides, such as `<XRMachine>`. */
 		children?: Snippet
 	}
 
@@ -72,7 +68,7 @@ session so their settings stay mounted, and read this component's origin context
 		}
 	})
 
-	const isEnableXR = $derived(settings.current.enableXR)
+	const enableXR = $derived(settings.current.enableXR)
 
 	// Compose the XR reference space from:
 	//   1) a -π/2 rotation around X to switch from WebXR's Y-up to Viam's Z-up
@@ -120,7 +116,7 @@ session so their settings stay mounted, and read this component's origin context
 	<XRPlugins />
 {/if}
 
-{#if isEnableXR}
+{#if enableXR}
 	<XR
 		onsessionend={() => {
 			origin.set([0, 0, 0], 0)

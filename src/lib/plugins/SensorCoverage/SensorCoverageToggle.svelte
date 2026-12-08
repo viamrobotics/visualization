@@ -15,9 +15,7 @@ The coverage row in a camera frame's **Appearance** tab. Contributed by
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 
 	interface Props {
-		/**
-		The selected camera frames.
-		*/
+		/** The selected camera frames. */
 		entities: readonly Entity[]
 		intrinsicsStatus: (camera: string) => IntrinsicsStatus
 	}

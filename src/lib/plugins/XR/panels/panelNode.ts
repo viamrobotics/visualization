@@ -23,17 +23,13 @@ export interface PanelStackNode {
 	padding: number
 	minWidth: number
 	minHeight: number
-	/**
-	Fill behind the stack. Omitted for a stack that only groups its children.
-	*/
+	/** Fill behind the stack. Omitted for a stack that only groups its children. */
 	background?: string
 	radius: number
 	children: PanelNode[]
 }
 
-/**
-One element of a canvas panel. Sizes are in layout pixels.
-*/
+/** One element of a canvas panel. Sizes are in layout pixels. */
 export type PanelNode = PanelTextNode | PanelButtonNode | PanelStackNode
 
 const DEFAULT_FONT_SIZE = 14
@@ -98,14 +94,10 @@ const panelStack = (
 	children,
 })
 
-/**
-Lays children out left to right, centered vertically.
-*/
+/** Lays children out left to right, centered vertically. */
 export const panelRow = (children: PanelNode[], options: StackOptions = {}) =>
 	panelStack('row', children, options)
 
-/**
-Lays children out top to bottom. Label buttons stretch to the column's width.
-*/
+/** Lays children out top to bottom. Label buttons stretch to the column's width. */
 export const panelColumn = (children: PanelNode[], options: StackOptions = {}) =>
 	panelStack('column', children, options)

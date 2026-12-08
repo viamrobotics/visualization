@@ -23,9 +23,7 @@
 	let isObstacleDialogOpen = $state(false)
 	let obstacleType = $state<ObstacleType>('simple')
 
-	/**
-	Which screen of the menu is showing. Picking Obstacle swaps in its types, with a way back.
-	*/
+	/** Which screen of the menu is showing. Picking Obstacle swaps in its types, with a way back. */
 	let screen = $state<'objects' | 'obstacle-types'>('objects')
 
 	let obstacleItem = $state<HTMLButtonElement>()

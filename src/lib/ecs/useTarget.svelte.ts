@@ -4,11 +4,11 @@ import { isWorld } from './useTrait.svelte'
 import { useWorld } from './useWorld'
 
 /**
-Reactive view of an entity's target for an exclusive relation. Mirrors the
-forthcoming `useTarget` from the upstream `@koota/svelte` package — kept
-here until that package is published. See:
-https://github.com/michealparks/koota/tree/svelte/packages/svelte
-*/
+ * Reactive view of an entity's target for an exclusive relation. Mirrors the
+ * forthcoming `useTarget` from the upstream `@koota/svelte` package — kept
+ * here until that package is published. See:
+ * https://github.com/michealparks/koota/tree/svelte/packages/svelte
+ */
 export const useTarget = <T extends Trait>(
 	target: () => Entity | World | undefined | null,
 	relation: Relation<T>

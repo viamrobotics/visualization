@@ -4,9 +4,7 @@ import type { FragmentConfig, FragmentImport } from '#lib/resolveFragmentImport.
 
 import { resolveFragmentImport } from '#lib/resolveFragmentImport.js'
 
-/**
-One entry of a `fragment_mods` list.
-*/
+/** One entry of a `fragment_mods` list. */
 export interface FragmentMods {
 	fragment_id?: string
 	prefix?: string
@@ -17,11 +15,11 @@ const DEFAULT_TRANSLATION = { x: 0, y: 0, z: 0 } as const
 const DEFAULT_ORIENTATION = { type: 'ov_degrees', value: { x: 0, y: 0, z: 1, th: 0 } } as const
 
 /**
-Fills the frame fields a fragment may omit. The fragment schema applies no
-defaults, because a default would overwrite a variable placeholder before the
-variable is known. Ported from `toFragmentInfoFrame` in the app's 3D scene
-route, which is the same normalization an embedded host performs.
-*/
+ * Fills the frame fields a fragment may omit. The fragment schema applies no
+ * defaults, because a default would overwrite a variable placeholder before the
+ * variable is known. Ported from `toFragmentInfoFrame` in the app's 3D scene
+ * route, which is the same normalization an embedded host performs.
+ */
 const normalizeFrame = (frame: Record<string, unknown>): Frame =>
 	({
 		...frame,
@@ -64,17 +62,17 @@ const asStrings = (variables: Record<string, unknown> | undefined): Record<strin
 }
 
 /**
-Every component the part's fragments provide, with the frame each resolves to
-before the part's own `fragment_mods` apply.
-
-Mods are deliberately left to the caller. That split is the contract an
-embedded host already follows: it supplies pre-mod fragment frames and the
-visualizer applies the part's mods on top.
-
-A fragment with an unresolved variable contributes nothing, matching the
-server, which returns that fragment with an error and no config rather than a
-partially substituted one.
-*/
+ * Every component the part's fragments provide, with the frame each resolves to
+ * before the part's own `fragment_mods` apply.
+ *
+ * Mods are deliberately left to the caller. That split is the contract an
+ * embedded host already follows: it supplies pre-mod fragment frames and the
+ * visualizer applies the part's mods on top.
+ *
+ * A fragment with an unresolved variable contributes nothing, matching the
+ * server, which returns that fragment with an error and no config rather than a
+ * partially substituted one.
+ */
 export const resolveFragmentComponents = (
 	fragmentImports: FragmentImport[],
 	configsById: Map<string, FragmentConfig>
@@ -100,7 +98,7 @@ export const resolveFragmentComponents = (
 				id: fragmentImport.id,
 				variables,
 				variablePaths: resolved.variablePathsByComponent[name] ?? {},
-				...(frame && { frame }),
+				...(frame ? { frame } : {}),
 			}
 		}
 	}
@@ -109,9 +107,9 @@ export const resolveFragmentComponents = (
 }
 
 /**
-The component names a `fragment_mods` list targets, read from dot-notation mod
-paths like `components.<name>.frame` or `components.<name>.attributes.*`.
-*/
+ * The component names a `fragment_mods` list targets, read from dot-notation mod
+ * paths like `components.<name>.frame` or `components.<name>.attributes.*`.
+ */
 const moddedComponentNames = (mods: unknown[]): string[] => {
 	const names: string[] = []
 
@@ -138,13 +136,13 @@ const moddedComponentNames = (mods: unknown[]): string[] => {
 }
 
 /**
-Adds any component the part's `fragment_mods` target that `known` does not
-already list, so a frame edit on it still routes to the fragment rather than
-no-opping against the part's own `components`.
-
-Reachable when a fragment failed to resolve, since its mods outlive it in the
-config. Entries in `known` win, as only they carry a frame.
-*/
+ * Adds any component the part's `fragment_mods` target that `known` does not
+ * already list, so a frame edit on it still routes to the fragment rather than
+ * no-opping against the part's own `components`.
+ *
+ * Reachable when a fragment failed to resolve, since its mods outlive it in the
+ * config. Entries in `known` win, as only they carry a frame.
+ */
 export const withModdedFragmentComponents = (
 	known: Record<string, FragmentInfo>,
 	fragmentMods: FragmentMods[],

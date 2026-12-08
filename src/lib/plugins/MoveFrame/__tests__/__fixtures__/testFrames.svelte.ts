@@ -6,9 +6,7 @@ import type { FramesContext } from '#lib/hooks/useFrames.svelte.js'
 // Raw: replaced wholesale, the way `useFrames` swaps in each refetched reply.
 let parts = $state.raw<robotApi.FrameSystemConfig[]>([])
 
-/**
-A frames context whose `parts` a spec swaps, the way a config revision refetches them.
-*/
+/** A frames context whose `parts` a spec swaps, the way a config revision refetches them. */
 export const testFrames = {
 	context: {
 		current: [],

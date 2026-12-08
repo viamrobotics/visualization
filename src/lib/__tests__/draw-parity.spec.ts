@@ -25,9 +25,7 @@ vi.mock('#lib/loaders/pcd/index.js', () => ({
 	),
 }))
 
-/**
-Lets an already-resolved worker promise deliver before the worlds are compared.
-*/
+/** Lets an already-resolved worker promise deliver before the worlds are compared. */
 const flushMicrotasks = async () => {
 	await Promise.resolve()
 	await Promise.resolve()
@@ -57,10 +55,10 @@ const describeGeometry = (geometry: BufferGeometry | undefined) => {
 }
 
 /**
-Every trait `draw.ts` writes, flattened to comparable values. Buffer
-geometries reduce to their attribute shape because the two paths build
-different instances holding the same data.
-*/
+ * Every trait `draw.ts` writes, flattened to comparable values. Buffer
+ * geometries reduce to their attribute shape because the two paths build
+ * different instances holding the same data.
+ */
 const dumpTraits = (entity: Entity) => ({
 	matrix: entity.get(traits.Matrix)?.elements.map((value) => round(value)),
 	parent: hierarchy.getParentName(entity),
@@ -114,10 +112,10 @@ const update = (
 }
 
 /**
-`applyShape`/`drawTransform` (spawn) and `updateShape`/`updateTransform`
-(update) are parallel implementations of the same contract, so they can
-drift. Each case reaches one end state two ways and asserts they agree.
-*/
+ * `applyShape`/`drawTransform` (spawn) and `updateShape`/`updateTransform`
+ * (update) are parallel implementations of the same contract, so they can
+ * drift. Each case reaches one end state two ways and asserts they agree.
+ */
 describe('draw spawn/update parity', () => {
 	for (const type of ENTITY_TYPES) {
 		describe(type.name, () => {

@@ -1,10 +1,10 @@
 import { traits, useWorld } from '#lib/ecs/index.js'
 
 /**
-A counter that bumps whenever a frame or frameless component is renamed in place.
-Read `current` in an effect that keys resource rows by name, since a query over
-those rows only reruns when one is added or removed.
-*/
+ * A counter that bumps whenever a frame or frameless component is renamed in place.
+ * Read `current` in an effect that keys resource rows by name, since a query over
+ * those rows only reruns when one is added or removed.
+ */
 export const useResourceRowRenames = (): { readonly current: number } => {
 	const world = useWorld()
 	let renames = $state(0)

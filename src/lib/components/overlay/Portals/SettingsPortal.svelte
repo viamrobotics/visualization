@@ -6,9 +6,7 @@
 
 	interface Props {
 		label: string
-		/**
-		Where the tab sits among the others, lowest first. Without one, it goes last.
-		*/
+		/** Where the tab sits among the others, lowest first. Without one, it goes last. */
 		order?: number
 		children: Snippet
 	}

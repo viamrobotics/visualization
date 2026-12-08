@@ -103,10 +103,10 @@ describe('parsePlan', () => {
 })
 
 /**
-`plan.json` is an unmodified capture of a two-armed rig lowering to a cup —
-the same file a user drags into the tool. It is deliberately not touched up,
-so these assertions describe what real plans actually contain.
-*/
+ * `plan.json` is an unmodified capture of a two-armed rig lowering to a cup —
+ * the same file a user drags into the tool. It is deliberately not touched up,
+ * so these assertions describe what real plans actually contain.
+ */
 describe('parsePlan with a captured plan', () => {
 	const plan = parsePlan(capturedPlan)
 

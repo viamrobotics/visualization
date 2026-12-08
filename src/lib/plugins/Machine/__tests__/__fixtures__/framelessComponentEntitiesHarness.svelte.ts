@@ -10,13 +10,13 @@ export const createFramelessComponentEntitiesHarness = (
 	initialActive = true
 ) => {
 	let names = $state(initialNames)
-	let isActive = $state(initialActive)
+	let active = $state(initialActive)
 
 	let destroy!: () => void
 	const disposeRoot = $effect.root(() => {
 		destroy = createFramelessComponentEntities(
 			world,
-			() => isActive,
+			() => active,
 			() => names
 		)
 	})
@@ -30,7 +30,7 @@ export const createFramelessComponentEntitiesHarness = (
 			flushSync()
 		},
 		setActive: (next: boolean) => {
-			isActive = next
+			active = next
 			flushSync()
 		},
 	}

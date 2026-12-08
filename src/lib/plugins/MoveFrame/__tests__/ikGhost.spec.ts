@@ -43,9 +43,7 @@ const CHILD = `${ARM}:camera`
 const CAMERA = 'camera-1'
 const GRIPPER = 'gripper-1'
 const QUARTER_TURN_RAD = Math.PI / 2
-/**
-Where the camera sits with the joint at a quarter turn: its (0, 100) mm offset rotated 90° about z.
-*/
+/** Where the camera sits with the joint at a quarter turn: its (0, 100) mm offset rotated 90° about z. */
 const CAMERA_AT_QUARTER_TURN_M = [-0.1, 0] as const
 const ARM_LENGTH_MM = 200
 const CHILD_OFFSET_MM = 100
@@ -55,9 +53,7 @@ const POSITION_PRECISION = 6
 
 const zeroUuid = (): Uint8Array<ArrayBuffer> => new Uint8Array(UUID_BYTE_LENGTH)
 
-/**
-One revolute joint about +z, a terminal link 200 mm out along +x, and a camera 100 mm along +y of that.
-*/
+/** One revolute joint about +z, a terminal link 200 mm out along +x, and a camera 100 mm along +y of that. */
 const swingDescriptors = (): FrameDescriptor[] => [
 	{
 		kind: 'joint',
@@ -262,9 +258,7 @@ const swingPart = (): robotApi.FrameSystemConfig =>
 		} as never),
 	})
 
-/**
-A camera part mounted on the swing arm, 100 mm along +y of its tip.
-*/
+/** A camera part mounted on the swing arm, 100 mm along +y of its tip. */
 const cameraPart = (): robotApi.FrameSystemConfig =>
 	new robotApi.FrameSystemConfig({
 		frame: new Transform({
@@ -276,9 +270,7 @@ const cameraPart = (): robotApi.FrameSystemConfig =>
 		}),
 	})
 
-/**
-A gripper with one finger joint, mounted on the camera, so the arm sits two components up.
-*/
+/** A gripper with one finger joint, mounted on the camera, so the arm sits two components up. */
 const gripperPart = (): robotApi.FrameSystemConfig =>
 	new robotApi.FrameSystemConfig({
 		frame: new Transform({

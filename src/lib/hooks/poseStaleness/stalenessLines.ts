@@ -4,10 +4,10 @@ import type { UnhealthyResource } from '#lib/hooks/resources/unhealthyResources.
 import { poseStalenessSummary } from './poseStalenessSummary'
 
 /**
-Why the scene stopped updating, as issue lines: the summary, then each unhealthy
-resource as the likely cause. With none to blame, the second line says what the
-scene is showing instead.
-*/
+ * Why the scene stopped updating, as issue lines: the summary, then each unhealthy
+ * resource as the likely cause. With none to blame, the second line says what the
+ * scene is showing instead.
+ */
 export const stalenessLines = (unhealthy: UnhealthyResource[]): traits.IssueLine[] => {
 	const summary: traits.IssueLine = { severity: 'warn', message: poseStalenessSummary(unhealthy) }
 

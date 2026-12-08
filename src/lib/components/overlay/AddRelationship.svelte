@@ -42,7 +42,7 @@
 		...entityNames.map((entityName) => ({ value: entityName, label: entityName })),
 	])
 
-	let isShowRelationshipOptions = $state(false)
+	let showRelationshipOptions = $state(false)
 	let selectedRelationshipType = $state<string>('')
 	let selectedRelationshipEntity = $state<string>('')
 	let relationshipFormula = $state('index')
@@ -72,28 +72,28 @@
 				type: linkType,
 			})
 		)
-		isShowRelationshipOptions = false
+		showRelationshipOptions = false
 		resetForm()
 	}
 </script>
 
 <button
 	type="button"
-	class={['button button-compact mt-2 w-full', isShowRelationshipOptions && 'button-dark']}
+	class={['button button-compact mt-2 w-full', showRelationshipOptions && 'button-dark']}
 	onclick={() => {
-		if (isShowRelationshipOptions) {
+		if (showRelationshipOptions) {
 			resetForm()
 		}
-		isShowRelationshipOptions = !isShowRelationshipOptions
+		showRelationshipOptions = !showRelationshipOptions
 	}}
 >
-	{#if !isShowRelationshipOptions}
+	{#if !showRelationshipOptions}
 		<Icon icon={mdiPlus} />
 	{/if}
-	{isShowRelationshipOptions ? 'Cancel' : 'Add Relationship'}
+	{showRelationshipOptions ? 'Cancel' : 'Add Relationship'}
 </button>
 
-{#if isShowRelationshipOptions}
+{#if showRelationshipOptions}
 	<div class="mt-2 flex flex-col gap-2">
 		<div>
 			<span class="text-subtle-2 mb-1 block text-xs">Relationship type</span>

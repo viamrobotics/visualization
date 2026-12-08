@@ -13,19 +13,13 @@ import { entityGeoms } from './entity-geoms'
 
 export interface BuildSimSceneInput {
 	world: World
-	/**
-	Kinematics models by component name, from the `frameSystemConfig` reply.
-	*/
+	/** Kinematics models by component name, from the `frameSystemConfig` reply. */
 	kinematics: Record<string, RawKinematicsModel>
-	/**
-	The 3D model the scene draws in place of an entity's collider, if any.
-	*/
+	/** The 3D model the scene draws in place of an entity's collider, if any. */
 	visualModelFor: (entity: Entity) => Object3D | undefined
 }
 
-/**
-Why an entity has no body in the sim, or `undefined` when it gets one.
-*/
+/** Why an entity has no body in the sim, or `undefined` when it gets one. */
 export const skipReason = (entity: Entity): SimExportNoteReason | undefined => {
 	if (entity.has(traits.GhostModelKey)) return 'ghost-skipped'
 	if (entity.has(traits.InheritedInvisible)) return 'hidden-skipped'
@@ -36,9 +30,7 @@ export const skipReason = (entity: Entity): SimExportNoteReason | undefined => {
 	return undefined
 }
 
-/**
-The closest ancestor that also became a body, so a skipped parent does not orphan its children.
-*/
+/** The closest ancestor that also became a body, so a skipped parent does not orphan its children. */
 const nearestIncludedAncestor = (
 	entity: Entity,
 	included: Map<Entity, string>
@@ -52,9 +44,7 @@ const nearestIncludedAncestor = (
 	return parent && included.has(parent) ? parent : undefined
 }
 
-/**
-URDF's root link and MuJoCo's world body both go by this name, so no scene body may take it.
-*/
+/** URDF's root link and MuJoCo's world body both go by this name, so no scene body may take it. */
 const WORLD_BODY_NAME = 'world'
 
 const uniqueNamer = () => {
@@ -67,9 +57,7 @@ const uniqueNamer = () => {
 	}
 }
 
-/**
-`bodies` reordered so every parent precedes its children. Bodies in a parent cycle are dropped.
-*/
+/** `bodies` reordered so every parent precedes its children. Bodies in a parent cycle are dropped. */
 const parentsFirst = (bodies: SimBody[]): SimBody[] => {
 	const childrenOf = childrenByParent(bodies)
 	const ordered: SimBody[] = []
@@ -84,10 +72,10 @@ const parentsFirst = (bodies: SimBody[]): SimBody[] => {
 }
 
 /**
-Snapshots the scene into sim-neutral bodies. Every visible entity with a world transform becomes a
-welded body. Point clouds, drawings, ghosts, and hidden entities are left out and noted.
-Components with a kinematics model become articulated chains posed as the scene shows them.
-*/
+ * Snapshots the scene into sim-neutral bodies. Every visible entity with a world transform becomes a
+ * welded body. Point clouds, drawings, ghosts, and hidden entities are left out and noted.
+ * Components with a kinematics model become articulated chains posed as the scene shows them.
+ */
 export const buildSimScene = ({
 	world,
 	kinematics,

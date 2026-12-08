@@ -20,23 +20,19 @@ const healthLine = ({ error }: UnhealthyResource): traits.IssueLine => ({
 })
 
 export interface Context {
-	/**
-	Every resource the machine currently reports as unhealthy.
-	*/
+	/** Every resource the machine currently reports as unhealthy. */
 	readonly unhealthy: UnhealthyResource[]
 
-	/**
-	The machine's report for one resource, or `undefined` while it is healthy.
-	*/
+	/** The machine's report for one resource, or `undefined` while it is healthy. */
 	statusFor: (name: string | undefined) => UnhealthyResource | undefined
 }
 
 /**
-One machine-status query for every consumer that asks after a resource's
-health. Each world tree row asks after its own, so the status is read once
-here and answered from a map: `useMachineStatus` per row would mean a query
-observer and a re-sort of the whole resource list per row.
-*/
+ * One machine-status query for every consumer that asks after a resource's
+ * health. Each world tree row asks after its own, so the status is read once
+ * here and answered from a map: `useMachineStatus` per row would mean a query
+ * observer and a re-sort of the whole resource list per row.
+ */
 export const provideResourceHealth = (partID: () => string): Context => {
 	const machineStatus = useMachineStatus(partID)
 

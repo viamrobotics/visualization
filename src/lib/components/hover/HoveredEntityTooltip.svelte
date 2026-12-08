@@ -15,10 +15,10 @@
 	const settings = useSettings()
 
 	/**
-	Clears the marker sitting on the same point. The marker is drawn with size attenuation, so
-	its on-screen radius tracks camera distance but can never exceed half its clamp. Clearing
-	that worst case floats the tooltip a little high when zoomed out and never overlaps.
-	*/
+	 * Clears the marker sitting on the same point. The marker is drawn with size attenuation, so
+	 * its on-screen radius tracks camera distance but can never exceed half its clamp. Clearing
+	 * that worst case floats the tooltip a little high when zoomed out and never overlaps.
+	 */
 	const clearance = $derived((settings.current.maxPointSize * MARKER_SCALE) / 2 + 4)
 </script>
 

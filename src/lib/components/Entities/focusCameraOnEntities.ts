@@ -6,18 +6,16 @@ import { Box3 } from 'three'
 
 import { expandBoxByEntity } from './expandBoxByEntity'
 
-/**
-Fraction of the framed bounds left as empty space on each side of the viewport.
-*/
+/** Fraction of the framed bounds left as empty space on each side of the viewport. */
 const FIT_PADDING = 0.4
 
 const bounds = new Box3()
 
 /**
-Moves the camera to frame `entities`, holding the scene's current viewing angle.
-Entities whose bounds cannot be resolved contribute nothing, and the camera holds
-still when none of them can.
-*/
+ * Moves the camera to frame `entities`, holding the scene's current viewing angle.
+ * Entities whose bounds cannot be resolved contribute nothing, and the camera holds
+ * still when none of them can.
+ */
 export const focusCameraOnEntities = (
 	controls: CameraControlsRef | undefined,
 	scene: Object3D,

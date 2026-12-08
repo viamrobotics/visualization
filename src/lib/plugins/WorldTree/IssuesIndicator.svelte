@@ -5,9 +5,7 @@
 	import type { traits } from '#lib/ecs/index.js'
 
 	interface Props {
-		/**
-		Row name, for the tooltip heading and the icon's accessible name.
-		*/
+		/** Row name, for the tooltip heading and the icon's accessible name. */
 		label: string
 		issues: ReadonlyMap<string, traits.IssueLine[]>
 	}
@@ -27,9 +25,7 @@
 			.join(' and ')
 	)
 
-	/**
-	A writer's key, `missing-parent`, read as a heading, `Missing parent`.
-	*/
+	/** A writer's key, `missing-parent`, read as a heading, `Missing parent`. */
 	const sourceHeading = (key: string): string => {
 		const words = key.replaceAll('-', ' ')
 		return words.charAt(0).toUpperCase() + words.slice(1)

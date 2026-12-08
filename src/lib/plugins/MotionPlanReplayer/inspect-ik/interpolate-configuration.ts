@@ -2,16 +2,12 @@ export const MIN_PATH_STEPS = 2
 export const MAX_PATH_STEPS = 200
 export const DEFAULT_PATH_STEPS = 25
 
-/**
-A uniform step is treated as already being the last-good keyframe within this fraction.
-*/
+/** A uniform step is treated as already being the last-good keyframe within this fraction. */
 const SPLICE_EPSILON = 1e-4
 
 export interface PathStep {
 	configuration: Record<string, number[]>
-	/**
-	Position along the start → end segment, 0 to 1.
-	*/
+	/** Position along the start → end segment, 0 to 1. */
 	fraction: number
 	isLastGood: boolean
 }
@@ -19,10 +15,10 @@ export interface PathStep {
 const lerp = (from: number, to: number, fraction: number): number => from + (to - from) * fraction
 
 /**
-Component arrays are unioned rather than intersected: the request's `start_state.configuration`
-lists every component (most with empty arrays) while `last_good_inputs` carries only the arm, and
-either side may be the shorter one.
-*/
+ * Component arrays are unioned rather than intersected: the request's `start_state.configuration`
+ * lists every component (most with empty arrays) while `last_good_inputs` carries only the arm, and
+ * either side may be the shorter one.
+ */
 const lerpConfiguration = (
 	from: Record<string, number[]>,
 	to: Record<string, number[]>,
@@ -47,12 +43,12 @@ const lerpConfiguration = (
 }
 
 /**
-Recovers where along the segment the path check stopped accepting.
-
-RDK derives `last_good_inputs` by walking the straight joint-space line, so every joint yields the
-same fraction. Reading it off the joint that travels furthest keeps the division away from a
-near-zero denominator.
-*/
+ * Recovers where along the segment the path check stopped accepting.
+ *
+ * RDK derives `last_good_inputs` by walking the straight joint-space line, so every joint yields the
+ * same fraction. Reading it off the joint that travels furthest keeps the division away from a
+ * near-zero denominator.
+ */
 const lastGoodFraction = (
 	from: Record<string, number[]>,
 	to: Record<string, number[]>,
@@ -79,17 +75,19 @@ const lastGoodFraction = (
 		}
 	}
 
-	return fraction === null || !Number.isFinite(fraction) ? null : Math.min(1, Math.max(0, fraction));
+	if (fraction === null || !Number.isFinite(fraction)) return null
+
+	return Math.min(1, Math.max(0, fraction))
 }
 
 /**
-Samples the straight joint-space line from `start` to `end` — the same path RDK's check-path
-walks, which is why a failing candidate's collision shows up on it.
-
-`lastGood` is spliced in at its true fraction rather than left to land between samples. These
-paths fail in the first few percent of travel, so a uniform sampling steps clean over the
-boundary and the one configuration worth landing on becomes unreachable.
-*/
+ * Samples the straight joint-space line from `start` to `end` — the same path RDK's check-path
+ * walks, which is why a failing candidate's collision shows up on it.
+ *
+ * `lastGood` is spliced in at its true fraction rather than left to land between samples. These
+ * paths fail in the first few percent of travel, so a uniform sampling steps clean over the
+ * boundary and the one configuration worth landing on becomes unreachable.
+ */
 export const buildInterpolatedPath = (
 	start: Record<string, number[]>,
 	end: Record<string, number[]>,

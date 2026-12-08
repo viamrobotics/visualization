@@ -126,10 +126,10 @@
 		plane="xy"
 		sectionColor="#333"
 		infiniteGrid
-		cellSize={settings.current.gridCellSize}
-		sectionSize={settings.current.gridSectionSize}
+		cellSize={Number(settings.current.gridCellSize)}
+		sectionSize={Number(settings.current.gridSectionSize)}
 		fadeOrigin={[0, 0, 0]}
-		fadeDistance={settings.current.gridFadeDistance}
+		fadeDistance={Number(settings.current.gridFadeDistance)}
 	/>
 {/if}
 

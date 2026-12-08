@@ -15,15 +15,11 @@ export const RefetchRates = {
 export interface RefetchRateOption {
 	value: number
 	label: string
-	/**
-	Sub-second rate, offered only to a group whose source can keep up with it.
-	*/
+	/** Sub-second rate, offered only to a group whose source can keep up with it. */
 	isLive?: boolean
 }
 
-/**
-Display order for every control that picks a polling rate.
-*/
+/** Display order for every control that picks a polling rate. */
 const options: RefetchRateOption[] = [
 	{ value: RefetchRates.OFF, label: 'Do not fetch' },
 	{ value: RefetchRates.MANUAL, label: 'Manual' },
@@ -36,9 +32,7 @@ const options: RefetchRateOption[] = [
 	{ value: RefetchRates.MS_10000, label: 'Refresh every 10 seconds' },
 ]
 
-/**
-Groups cheap enough to poll below a second. A point cloud fetch is not.
-*/
+/** Groups cheap enough to poll below a second. A point cloud fetch is not. */
 const LIVE_POLL_GROUPS = new Set<RefreshRateId>(['poses'])
 
 export const refetchRateOptionsFor = (id: RefreshRateId): RefetchRateOption[] =>

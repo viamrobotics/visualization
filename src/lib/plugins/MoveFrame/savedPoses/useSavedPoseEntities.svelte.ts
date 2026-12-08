@@ -12,9 +12,7 @@ import { usePartID } from '#lib/hooks/usePartID.svelte.js'
 
 import { parseArmPositionSaver } from './armPositionSaver'
 
-/**
-The value `traits.SavedPose` holds.
-*/
+/** The value `traits.SavedPose` holds. */
 interface SavedPoseValue {
 	arm: string
 	motion: string
@@ -39,10 +37,10 @@ const isSameSavedPose = (a: SavedPoseValue, b: SavedPoseValue): boolean =>
 	isSamePose(a.pose, b.pose)
 
 /**
-Keeps one `SavedPose` row per arm position saver in the part config, for the world tree's
-Saved poses folder. Rows are diffed by name rather than respawned, so a selected row stays
-selected while a save rewrites its joints. Mount only while move mode is active.
-*/
+ * Keeps one `SavedPose` row per arm position saver in the part config, for the world tree's
+ * Saved poses folder. Rows are diffed by name rather than respawned, so a selected row stays
+ * selected while a save rewrites its joints. Mount only while move mode is active.
+ */
 export const useSavedPoseEntities = (): void => {
 	const world = useWorld()
 	const partConfig = usePartConfig()

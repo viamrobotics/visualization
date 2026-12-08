@@ -45,9 +45,7 @@
 	import { type LeaveConfirmation, useEnvironment } from '#lib/hooks/useEnvironment.svelte.js'
 
 	interface Props {
-		/**
-		The mode this button switches the app into.
-		*/
+		/** The mode this button switches the app into. */
 		mode: EnvironmentMode
 		description: string
 		class?: ClassValue
@@ -57,7 +55,7 @@
 
 	const environment = useEnvironment()
 
-	let isConfirmOpen = $state(false)
+	let confirmOpen = $state(false)
 	let confirmation = $state.raw<LeaveConfirmation>()
 
 	const style = $derived(appearance[mode])
@@ -69,7 +67,7 @@
 
 		confirmation = environment.leaveConfirmation()
 		if (confirmation) {
-			isConfirmOpen = true
+			confirmOpen = true
 			return
 		}
 
@@ -79,7 +77,7 @@
 	const discardAndSwitch = () => {
 		confirmation?.discard()
 		environment.current.mode = mode
-		isConfirmOpen = false
+		confirmOpen = false
 	}
 </script>
 
@@ -124,7 +122,7 @@
 	<Tooltip.Content side="bottom">{description}</Tooltip.Content>
 </Tooltip>
 
-<Dialog bind:open={isConfirmOpen}>
+<Dialog bind:open={confirmOpen}>
 	<Dialog.Content class="w-full max-w-sm gap-3">
 		<Dialog.Title>Discard unsaved changes?</Dialog.Title>
 		<Dialog.Description>{confirmation?.description}</Dialog.Description>

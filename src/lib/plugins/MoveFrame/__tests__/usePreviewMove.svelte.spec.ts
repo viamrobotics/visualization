@@ -26,9 +26,7 @@ vi.mock('#lib/hooks/use3DModels.svelte.js', () => ({
 
 const dump = parsePlan(planJson)
 
-/**
-A part's `kinematics` is the same `ModelConfigJSON` a dump nests under `frame.model`.
-*/
+/** A part's `kinematics` is the same `ModelConfigJSON` a dump nests under `frame.model`. */
 const kinematicsFromDump = (partName: string): Struct => {
 	const entry = dump.frames[partName]
 	if (!entry || entry.frame_type !== 'model') {
@@ -51,9 +49,7 @@ const part = (name: string, kinematics: Struct): robotApi.FrameSystemConfig =>
 
 const ARM = part('left-arm', kinematicsFromDump('left-arm'))
 
-/**
-Joints and a link, no shapes: plenty of descriptors and nothing a twin could be drawn from.
-*/
+/** Joints and a link, no shapes: plenty of descriptors and nothing a twin could be drawn from. */
 const SHAPELESS = part(
 	'left-arm',
 	Struct.fromJson({
@@ -66,9 +62,7 @@ const SHAPELESS = part(
 	} as never)
 )
 
-/**
-Two distinct configurations, so it never reads as "already at the goal".
-*/
+/** Two distinct configurations, so it never reads as "already at the goal". */
 const PLAN_REPLY: JsonValue = {
 	plan: [{ 'left-arm': [0, 0, 0, 0, 0, 0] }, { 'left-arm': [1, 0, 0, 0, 0, 0] }],
 }
@@ -87,9 +81,7 @@ afterEach(() => {
 
 const twins = (previewHarness: PreviewMoveHarness) => [...previewHarness.world.query(PreviewGhost)]
 
-/**
-`traits.Geometry` resolves to one of these, so drawing is what having one of them means.
-*/
+/** `traits.Geometry` resolves to one of these, so drawing is what having one of them means. */
 const SHAPES = [traits.Box, traits.Capsule, traits.Sphere, traits.BufferGeometry] as const
 
 const draws = (entity: Entity | undefined) =>
@@ -229,9 +221,7 @@ describe('a preview whose panel closed while it was in flight', () => {
 })
 
 describe('a goal the machine is already at', () => {
-	/**
-	RDK's answer for "nothing to do": the start configuration written twice.
-	*/
+	/** RDK's answer for "nothing to do": the start configuration written twice. */
 	const AT_GOAL: JsonValue = {
 		plan: [{ 'left-arm': [1, 0, 0, 0, 0, 0] }, { 'left-arm': [1, 0, 0, 0, 0, 0] }],
 	}
@@ -274,9 +264,9 @@ describe('the request the panel sends', () => {
 	})
 
 	/**
-	The only case that builds its own `moveOptions`: on the harness default of two `undefined`s,
-	forwarded and silently dropped look identical, so no other test here can tell them apart.
-	*/
+	 * The only case that builds its own `moveOptions`: on the harness default of two `undefined`s,
+	 * forwarded and silently dropped look identical, so no other test here can tell them apart.
+	 */
 	it('passes through the world state and constraints the panel parsed', () => {
 		harness = createPreviewMoveHarness([ARM], {
 			moveOptions: () =>
@@ -302,9 +292,9 @@ describe('the request the panel sends', () => {
 
 describe('the twins a preview draws', () => {
 	/**
-	`left-arm` in the dump is 14 frames: `left-arm_origin` and `left-arm:base` sit above the first
-	joint, so the machine already has them where the plan leaves them.
-	*/
+	 * `left-arm` in the dump is 14 frames: `left-arm_origin` and `left-arm:base` sit above the first
+	 * joint, so the machine already has them where the plan leaves them.
+	 */
 	it('twins the frames the plan moves and leaves the ones above the first joint alone', async () => {
 		const previewHarness = setup()
 

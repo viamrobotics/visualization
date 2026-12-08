@@ -2,9 +2,7 @@ import { Matrix4, Vector3 } from 'three'
 
 import type { SimBody, SimGeom, SimJoint, SimShape } from '../sim-scene'
 
-/**
-A welded body at the origin of its parent, with no geoms unless given.
-*/
+/** A welded body at the origin of its parent, with no geoms unless given. */
 export const simBody = (name: string, overrides: Partial<SimBody> = {}): SimBody => ({
 	name,
 	parent: undefined,
@@ -14,9 +12,7 @@ export const simBody = (name: string, overrides: Partial<SimBody> = {}): SimBody
 	...overrides,
 })
 
-/**
-An opaque white geom at its body's origin that both draws and collides.
-*/
+/** An opaque white geom at its body's origin that both draws and collides. */
 export const simGeom = (shape: SimShape, overrides: Partial<SimGeom> = {}): SimGeom => ({
 	shape,
 	origin: new Matrix4(),
@@ -25,9 +21,7 @@ export const simGeom = (shape: SimShape, overrides: Partial<SimGeom> = {}): SimG
 	...overrides,
 })
 
-/**
-A revolute joint about Z with ±90° limits, at `value` radians.
-*/
+/** A revolute joint about Z with ±90° limits, at `value` radians. */
 export const revoluteJoint = (value: number): SimJoint => ({
 	type: 'revolute',
 	axis: new Vector3(0, 0, 1),

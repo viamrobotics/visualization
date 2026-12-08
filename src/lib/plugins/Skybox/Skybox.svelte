@@ -6,24 +6,24 @@
 	interface Props {
 		url: string
 		/**
-		World-space position `[x, y, z]`. Defaults to `[0, 0, height]` so the
-		dome's ground sits flush with the world XY plane in this Z-up scene.
-		*/
+		 * World-space position `[x, y, z]`. Defaults to `[0, 0, height]` so the
+		 * dome's ground sits flush with the world XY plane in this Z-up scene.
+		 */
 		position?: [x: number, y: number, z: number]
 		/**
-		Euler rotation `[x, y, z]` in radians. Default aligns the
-		equirectangular image's vertical axis (+Y) with this scene's vertical
-		axis (+Z). The Z component then acts as yaw around world +Z.
-		*/
+		 * Euler rotation `[x, y, z]` in radians. Default aligns the
+		 * equirectangular image's vertical axis (+Y) with this scene's vertical
+		 * axis (+Z). The Z component then acts as yaw around world +Z.
+		 */
 		rotation?: [x: number, y: number, z: number]
 		/**
-		Camera height above ground when the source photo was taken. Larger
-		values magnify the lower portion of the image.
-		*/
+		 * Camera height above ground when the source photo was taken. Larger
+		 * values magnify the lower portion of the image.
+		 */
 		height?: number
 		/**
-		Skybox dome radius. Must exceed the scene camera's reach.
-		*/
+		 * Skybox dome radius. Must exceed the scene camera's reach.
+		 */
 		radius?: number
 	}
 
@@ -38,11 +38,11 @@
 	let texture = $state.raw<Texture | undefined>()
 
 	$effect.pre(() => {
-		let isCancelled = false
+		let cancelled = false
 		let loaded: Texture | undefined
 
 		new TextureLoader().load(url, (t) => {
-			if (isCancelled) {
+			if (cancelled) {
 				t.dispose()
 				return
 			}
@@ -52,7 +52,7 @@
 		})
 
 		return () => {
-			isCancelled = true
+			cancelled = true
 			loaded?.dispose()
 			texture = undefined
 		}

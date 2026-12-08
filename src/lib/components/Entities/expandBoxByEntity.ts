@@ -15,21 +15,21 @@ const matrix4 = new Matrix4()
 const unitBox = new Box3(new Vector3(-0.5, -0.5, -0.5), new Vector3(0.5, 0.5, 0.5))
 
 /**
-Geometry-less frames have no bounds, so they fall back to a small cube at the frame
-origin, roughly the extent of the frame axes helper.
-*/
+ * Geometry-less frames have no bounds, so they fall back to a small cube at the frame
+ * origin, roughly the extent of the frame axes helper.
+ */
 const referenceFrameScale = new Vector3(0.1, 0.1, 0.1)
 
 /**
-Expand `box` (world space) by an entity's bounds, resolving them the same way
-the selection overlays do — because `scene.getObjectByName` alone misses two
-common frame kinds:
- - batched geometry (box/sphere/capsule/cylinder, and parsed meshes) carries no
-   named object, so compose the bounds straight from their traits,
- - geometry-less reference frames render only an axes helper, so mark a small
-   cube at their `WorldMatrix` origin.
-A named scene object (points, lines) contributes its own geometry.
-*/
+ * Expand `box` (world space) by an entity's bounds, resolving them the same way
+ * the selection overlays do — because `scene.getObjectByName` alone misses two
+ * common frame kinds:
+ *  - batched geometry (box/sphere/capsule/cylinder, and parsed meshes) carries no
+ *    named object, so compose the bounds straight from their traits,
+ *  - geometry-less reference frames render only an axes helper, so mark a small
+ *    cube at their `WorldMatrix` origin.
+ * A named scene object (points, lines) contributes its own geometry.
+ */
 export const expandBoxByEntity = (box: Box3, entity: Entity, scene: Object3D): void => {
 	if (
 		composeBoxMatrix(entity, matrix4) ||
@@ -49,10 +49,8 @@ export const expandBoxByEntity = (box: Box3, entity: Entity, scene: Object3D): v
 	}
 
 	const world = entity.get(traits.WorldMatrix)
-	if (!world) {
-		return;
+	if (world) {
+		matrix4.copy(world).scale(referenceFrameScale)
+		expandBoxByTransformedBox(box, unitBox, matrix4)
 	}
-
-	matrix4.copy(world).scale(referenceFrameScale)
-	expandBoxByTransformedBox(box, unitBox, matrix4)
 }

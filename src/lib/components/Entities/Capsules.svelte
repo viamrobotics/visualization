@@ -29,9 +29,7 @@ instance writes and one `invalidate()`.
 	const world = useWorld()
 	const shapes = useShapeBatches()
 
-	/**
-	The three parts one capsule draws. Each carries its own slot pair.
-	*/
+	/** The three parts one capsule draws. Each carries its own slot pair. */
 	interface CapsuleInstances {
 		body: ShapeInstanceIds
 		headTop: ShapeInstanceIds
@@ -45,9 +43,7 @@ instance writes and one `invalidate()`.
 	const headBottomMatrix = new Matrix4()
 	const colorUtil = new Color()
 
-	/**
-	Same resolution order as `Boxes.svelte` / `Spheres.svelte`.
-	*/
+	/** Same resolution order as `Boxes.svelte` / `Spheres.svelte`. */
 	const resolveColor = (entity: Entity): Color => {
 		const vertexColors = entity.get(traits.Colors)
 		if (vertexColors && vertexColors.length >= 3) {
@@ -55,39 +51,41 @@ instance writes and one `invalidate()`.
 		}
 
 		const color = entity.get(traits.Color)
-		return color ? colorUtil.setRGB(color.r, color.g, color.b) : colorUtil.set(colors.default);
+		if (color) {
+			return colorUtil.setRGB(color.r, color.g, color.b)
+		}
+
+		return colorUtil.set(colors.default)
 	}
 
 	const writeAppearance = (entity: Entity, instances: CapsuleInstances) => {
 		const color = resolveColor(entity)
 		const opacity = resolveOpacity(entity)
-		const isVisible = !entity.has(traits.InheritedInvisible) && !entity.has(traits.ColliderHidden)
+		const visible = !entity.has(traits.InheritedInvisible) && !entity.has(traits.ColliderHidden)
 
 		/**
-		The cylinder collapses once `l ≤ 2r`; hide it so the two caps read as a
-		sphere (mirrors the old `{#if midsection > 0}` guard). The caps stay
-		visible with the entity.
-		*/
+		 * The cylinder collapses once `l ≤ 2r`; hide it so the two caps read as a
+		 * sphere (mirrors the old `{#if midsection > 0}` guard). The caps stay
+		 * visible with the entity.
+		 */
 		const capsule = entity.get(traits.Capsule)
-		const isBodyVisible = isVisible && capsule !== undefined && capsule.l > 2 * capsule.r
+		const bodyVisible = visible && capsule !== undefined && capsule.l - 2 * capsule.r > 0
 
-		shapes.setAppearance(instances.body, color, opacity, isBodyVisible)
-		shapes.setAppearance(instances.headTop, color, opacity, isVisible)
-		shapes.setAppearance(instances.headBottom, color, opacity, isVisible)
+		shapes.setAppearance(instances.body, color, opacity, bodyVisible)
+		shapes.setAppearance(instances.headTop, color, opacity, visible)
+		shapes.setAppearance(instances.headBottom, color, opacity, visible)
 
 		/**
-		Mirrors `useEntityEvents`' invisibility watcher: an instance that
-		vanishes under a motionless cursor gets no pointerleave until the
-		pointer moves, so drop its hover state here.
-		*/
-		if (!isVisible && entity.has(traits.Hovered)) {
+		 * Mirrors `useEntityEvents`' invisibility watcher: an instance that
+		 * vanishes under a motionless cursor gets no pointerleave until the
+		 * pointer moves, so drop its hover state here.
+		 */
+		if (!visible && entity.has(traits.Hovered)) {
 			entity.remove(traits.Hovered)
 		}
 	}
 
-	/**
-	Caller composes the three instance transforms into the matrices first.
-	*/
+	/** Caller composes the three instance transforms into the matrices first. */
 	const addInstance = (entity: Entity) => {
 		const instances: CapsuleInstances = {
 			body: shapes.add(entity, 'tube'),
@@ -111,13 +109,13 @@ instance writes and one `invalidate()`.
 	}
 
 	/**
-	Transform work (matrix/dimension changes, adds, removes) is tracked
-	separately from appearance work (color/opacity/visibility) so a robot in
-	motion only rewrites matrices, not the color texture.
-	*/
+	 * Transform work (matrix/dimension changes, adds, removes) is tracked
+	 * separately from appearance work (color/opacity/visibility) so a robot in
+	 * motion only rewrites matrices, not the color texture.
+	 */
 	const dirtyTransform = new Set<Entity>()
 	const dirtyAppearance = new Set<Entity>()
-	let isScheduled = false
+	let scheduled = false
 
 	const flush = () => {
 		if (dirtyTransform.size === 0 && dirtyAppearance.size === 0) {
@@ -156,20 +154,20 @@ instance writes and one `invalidate()`.
 	}
 
 	const schedule = () => {
-		if (isScheduled) return
-		isScheduled = true
+		if (scheduled) return
+		scheduled = true
 		queueMicrotask(() => {
-			isScheduled = false
+			scheduled = false
 			flush()
 		})
 	}
 
 	/**
-	`WorldMatrix` changes fire for every entity on every kinematics tick —
-	filter to capsule entities before touching the dirty sets.
-	`instancesByEntity` catches entities whose `Capsule` trait was just
-	removed.
-	*/
+	 * `WorldMatrix` changes fire for every entity on every kinematics tick —
+	 * filter to capsule entities before touching the dirty sets.
+	 * `instancesByEntity` catches entities whose `Capsule` trait was just
+	 * removed.
+	 */
 	const enqueue = (dirty: Set<Entity>) => (entity: Entity) => {
 		if (!entity.has(traits.Capsule) && !instancesByEntity.has(entity)) return
 		dirty.add(entity)
@@ -193,10 +191,10 @@ instance writes and one `invalidate()`.
 			world.onChange(traits.Capsule, enqueueTransform),
 			world.onRemove(traits.Capsule, enqueueTransform),
 			/**
-			Dimensions drive both the matrices (radius/length scale) and the
-			body's visibility (the cylinder vanishes once `l ≤ 2r`), so a
-			`Capsule` change also refreshes appearance.
-			*/
+			 * Dimensions drive both the matrices (radius/length scale) and the
+			 * body's visibility (the cylinder vanishes once `l ≤ 2r`), so a
+			 * `Capsule` change also refreshes appearance.
+			 */
 			world.onChange(traits.Capsule, enqueueAppearance),
 			world.onAdd(traits.WorldMatrix, enqueueTransform),
 			world.onChange(traits.WorldMatrix, enqueueTransform),

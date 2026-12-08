@@ -42,23 +42,23 @@
 
 	const interval = $derived(refreshRates[RefreshRates.pointclouds])
 
-	const isEnabled = $derived(
-		!properties.isPending &&
+	const enabled = $derived(
+		properties.isPending === false &&
 			interval !== RefetchRates.OFF &&
 			disabledCameras[name] !== true
 	)
 
 	const query = createResourceQuery(client, 'getPointCloud', () => ({
-		enabled: isEnabled,
+		enabled,
 		// The chosen refresh rate should be the only thing that fetches.
 		refetchOnWindowFocus: false,
 		refetchInterval: interval === RefetchRates.MANUAL ? (false as const) : interval,
 	}))
 
 	/**
-	A camera that cannot serve pointclouds is disabled once, and a user can
-	still turn it back on by hand.
-	*/
+	 * A camera that cannot serve pointclouds is disabled once, and a user can
+	 * still turn it back on by hand.
+	 */
 	$effect(() => {
 		if (properties.data?.supportsPcd === false && disabledCameras[name] === undefined) {
 			disabledCameras[name] = true
@@ -75,12 +75,12 @@
 	const source = MathUtils.generateUUID()
 
 	/**
-	A disabled camera has stopped reporting, so it withdraws what it already
-	logged rather than leaving its last failure on its tree rows. So does one whose
-	machine changed, even when the next machine has a camera of the same name.
-	*/
+	 * A disabled camera has stopped reporting, so it withdraws what it already
+	 * logged rather than leaving its last failure on its tree rows. So does one whose
+	 * machine changed, even when the next machine has a camera of the same name.
+	 */
 	$effect(() => {
-		if (!isEnabled) return
+		if (!enabled) return
 
 		void partID
 		void name
@@ -89,7 +89,7 @@
 
 	$effect(() => {
 		// A disabled query keeps its last error, which would log again on the way out.
-		if (!isEnabled) return
+		if (!enabled) return
 
 		if (query.isFetching) {
 			bus.publish('diagnostic', {
@@ -119,9 +119,9 @@
 
 	$effect(() => {
 		const { data } = query
-		let isDisposed = false
+		let disposed = false
 
-		if (!isEnabled) {
+		if (!enabled) {
 			destroyEntity()
 			return
 		}
@@ -139,7 +139,7 @@
 
 		parsePcdInWorker(data, settings.current.pointBudget)
 			.then(({ boundsTree, positions, colors, bounds, shuffled }) => {
-				if (isDisposed) {
+				if (disposed) {
 					return
 				}
 
@@ -177,7 +177,7 @@
 				)
 			})
 			.catch((error) => {
-				if (isDisposed) {
+				if (disposed) {
 					return
 				}
 
@@ -190,7 +190,7 @@
 			})
 
 		return () => {
-			isDisposed = true
+			disposed = true
 		}
 	})
 

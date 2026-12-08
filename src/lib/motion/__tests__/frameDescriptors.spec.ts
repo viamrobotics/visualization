@@ -20,9 +20,9 @@ const plan = (
 ): FrameSystemJson => ({ frames, parents })
 
 /**
-Equivalence check, not a regression gate: on all 29 captured model frames every branch
-resolves the same string, so this passes with any one branch deleted.
-*/
+ * Equivalence check, not a regression gate: on all 29 captured model frames every branch
+ * resolves the same string, so this passes with any one branch deleted.
+ */
 describe('captured plans', () => {
 	it("resolve every model-parented frame to that model's declared output frame", () => {
 		let checked = 0
@@ -76,12 +76,10 @@ describe('unrecognized orientation encodings', () => {
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining('unhandled orientation "made_up"'))
 		const d = descriptors[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind !== 'static') {
-			return;
+		if (d.kind === 'static') {
+			expect(d.localPose.z).toBeCloseTo(267)
+			expect(d.localPose.theta).toBeCloseTo(0)
 		}
-
-		expect(d.localPose.z).toBeCloseTo(267)
-		expect(d.localPose.theta).toBeCloseTo(0)
 	})
 
 	it('stays silent when orientation is absent, a pure translation is not a defect', () => {
@@ -188,14 +186,12 @@ describe('buildFrameDescriptors', () => {
 		expect(descriptors).toHaveLength(1)
 		const d = descriptors[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind !== 'static') {
-			return;
+		if (d.kind === 'static') {
+			expect(d.name).toBe('arm:link')
+			expect(d.parent).toBe('world')
+			expect(d.localPose.z).toBeCloseTo(267)
+			expect(d.geometry).toBeNull()
 		}
-
-		expect(d.name).toBe('arm:link')
-		expect(d.parent).toBe('world')
-		expect(d.localPose.z).toBeCloseTo(267)
-		expect(d.geometry).toBeNull()
 	})
 
 	it('joint frames emit joint descriptors; link frames emit static descriptors parented to their joint', () => {
@@ -305,13 +301,11 @@ describe('buildFrameDescriptors', () => {
 		const upperArm = descriptors.find((d) => d.name === 'arm:upper_arm')!
 		expect(upperArm).toBeDefined()
 		expect(upperArm.kind).toBe('static')
-		if (upperArm.kind !== 'static') {
-			return;
+		if (upperArm.kind === 'static') {
+			expect(upperArm.parent).toBe('arm:shoulder')
+			expect(upperArm.localPose.x).toBeCloseTo(53.5)
+			expect(upperArm.localPose.z).toBeCloseTo(284.5)
 		}
-
-		expect(upperArm.parent).toBe('arm:shoulder')
-		expect(upperArm.localPose.x).toBeCloseTo(53.5)
-		expect(upperArm.localPose.z).toBeCloseTo(284.5)
 	})
 
 	describe('model output frame', () => {
@@ -342,10 +336,10 @@ describe('buildFrameDescriptors', () => {
 		}
 
 		/**
-		`extra_link` first on purpose: an unanswered ladder falls through to the first child of the
-		last joint, which this order makes `extra_link`. Were `gripper_mount` first, that fallback
-		would answer what every branch asserts, and a deleted branch would still pass.
-		*/
+		 * `extra_link` first on purpose: an unanswered ladder falls through to the first child of the
+		 * last joint, which this order makes `extra_link`. Were `gripper_mount` first, that fallback
+		 * would answer what every branch asserts, and a deleted branch would still pass.
+		 */
 		const armed = (frame: Record<string, unknown>): FrameSystemJson =>
 			plan(
 				{
@@ -593,7 +587,7 @@ describe('buildFrameDescriptors', () => {
 									type: 'cylinder',
 									r: 8,
 									l: 40,
-									...(capped !== undefined && { capped }),
+									...(capped === undefined ? {} : { capped }),
 									Label: 'finger',
 								},
 							},
@@ -610,12 +604,10 @@ describe('buildFrameDescriptors', () => {
 			descriptor?.kind === 'static' ? descriptor.geometry?.geometryType : undefined
 
 		expect(geometryType?.case).toBe('cylinder')
-		if (geometryType?.case !== 'cylinder') {
-			return;
+		if (geometryType?.case === 'cylinder') {
+			expect(geometryType.value.radiusMm).toBe(8)
+			expect(geometryType.value.lengthMm).toBe(40)
 		}
-
-		expect(geometryType.value.radiusMm).toBe(8)
-		expect(geometryType.value.lengthMm).toBe(40)
 	})
 
 	it('skips an open cylinder rather than draw it solid', () => {
@@ -656,17 +648,15 @@ describe('buildFrameDescriptors', () => {
 		const descriptors = buildFrameDescriptors(p)
 		const d = descriptors[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind !== 'static') {
-			return;
+		if (d.kind === 'static') {
+			expect(d.geometry).not.toBeNull()
+			expect(d.geometry!.geometryType.case).toBe('capsule')
+			if (d.geometry!.geometryType.case === 'capsule') {
+				expect(d.geometry!.geometryType.value.radiusMm).toBe(50)
+				expect(d.geometry!.geometryType.value.lengthMm).toBe(320)
+			}
+			expect(d.geometry!.center!.z).toBeCloseTo(160)
 		}
-
-		expect(d.geometry).not.toBeNull()
-		expect(d.geometry!.geometryType.case).toBe('capsule')
-		if (d.geometry!.geometryType.case === 'capsule') {
-			expect(d.geometry!.geometryType.value.radiusMm).toBe(50)
-			expect(d.geometry!.geometryType.value.lengthMm).toBe(320)
-		}
-		expect(d.geometry!.center!.z).toBeCloseTo(160)
 	})
 
 	it('subtracts frame translation from parent-frame geometry center (xArm6 base_top)', () => {
@@ -697,13 +687,11 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind !== 'static') {
-			return;
+		if (d.kind === 'static') {
+			expect(d.localPose.z).toBeCloseTo(267)
+			// geo z=160 and frame z=267 both in parent (waist) → local center 107mm below frame
+			expect(d.geometry!.center!.z).toBeCloseTo(-107)
 		}
-
-		expect(d.localPose.z).toBeCloseTo(267)
-		// geo z=160 and frame z=267 both in parent (waist) → local center 107mm below frame
-		expect(d.geometry!.center!.z).toBeCloseTo(-107)
 	})
 
 	it('rotates parent-frame geometry offset into link-local coords (xArm850 link_2)', () => {
@@ -743,21 +731,19 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind !== 'static') {
-			return;
+		if (d.kind === 'static') {
+			expect(d.localPose.x).toBeCloseTo(390)
+			// R_frame⁻¹ * (geo − frame): not a naive component-wise subtract
+			expect(d.geometry!.center!.x).toBeCloseTo(0, 1)
+			expect(d.geometry!.center!.y).toBeCloseTo(200.143, 1)
+			expect(d.geometry!.center!.z).toBeCloseTo(-31.0907, 1)
 		}
-
-		expect(d.localPose.x).toBeCloseTo(390)
-		// R_frame⁻¹ * (geo − frame): not a naive component-wise subtract
-		expect(d.geometry!.center!.x).toBeCloseTo(0, 1)
-		expect(d.geometry!.center!.y).toBeCloseTo(200.143, 1)
-		expect(d.geometry!.center!.z).toBeCloseTo(-31.0907, 1)
 	})
 
 	/**
-	No captured dump reaches this branch: RDK's marshaller always writes an orientation. It guards
-	hand-authored frame JSON, where a bare geometry on a rotated link is idiomatic (`ur20.json`).
-	*/
+	 * No captured dump reaches this branch: RDK's marshaller always writes an orientation. It guards
+	 * hand-authored frame JSON, where a bare geometry on a rotated link is idiomatic (`ur20.json`).
+	 */
 	it('treats an absent geometry orientation the same as an explicit identity', () => {
 		const link = (orientation?: unknown): FrameSystemJson =>
 			plan(
@@ -778,7 +764,7 @@ describe('buildFrameDescriptors', () => {
 										r: 60,
 										l: 262,
 										translation: { X: 189.857, Y: 0, Z: 31.0907 },
-										...(orientation !== undefined && { orientation }),
+										...(orientation === undefined ? {} : { orientation }),
 										Label: 'link_2',
 									},
 								},
@@ -831,14 +817,12 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind !== 'static') {
-			return;
+		if (d.kind === 'static') {
+			// Identity would be oX:0 oY:0 oZ:1 theta:0 — assert it's not identity and
+			// specifically a 90 degree rotation about Z.
+			expect(d.localPose.theta).toBeCloseTo(90)
+			expect(d.localPose.oZ).toBeCloseTo(1)
 		}
-
-		// Identity would be oX:0 oY:0 oZ:1 theta:0 — assert it's not identity and
-		// specifically a 90 degree rotation about Z.
-		expect(d.localPose.theta).toBeCloseTo(90)
-		expect(d.localPose.oZ).toBeCloseTo(1)
 	})
 
 	// Equivalence against an encoding already covered, rather than hand-computed components: the
@@ -884,12 +868,10 @@ describe('buildFrameDescriptors', () => {
 		const viaLongAxis = buildFrameDescriptors(
 			staticFrame({ type: 'axis_angles', value: { th: Math.PI / 2, x: 0, y: 0, z: 7 } })
 		)[0]!
-		if (!(viaLongAxis.kind === 'static' && viaAxis.kind === 'static')) {
-			return;
+		if (viaLongAxis.kind === 'static' && viaAxis.kind === 'static') {
+			expect(viaLongAxis.localPose.theta).toBeCloseTo(viaAxis.localPose.theta)
+			expect(viaLongAxis.localPose.oZ).toBeCloseTo(viaAxis.localPose.oZ)
 		}
-
-		expect(viaLongAxis.localPose.theta).toBeCloseTo(viaAxis.localPose.theta)
-		expect(viaLongAxis.localPose.oZ).toBeCloseTo(viaAxis.localPose.oZ)
 	})
 
 	it('parses euler_angles on link frame and rotates geometry orient into local coords', () => {
@@ -925,15 +907,13 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind !== 'static') {
-			return;
+		if (d.kind === 'static') {
+			expect(d.localPose.theta).not.toBeCloseTo(0)
+			// geometry center offset is rotated into link-local, not left in parent Y/Z
+			expect(d.geometry!.center!.x).toBeCloseTo(-59.25, 1)
+			expect(d.geometry!.center!.y).toBeCloseTo(0, 1)
+			expect(d.geometry!.center!.z).toBeCloseTo(-32.5667, 1)
 		}
-
-		expect(d.localPose.theta).not.toBeCloseTo(0)
-		// geometry center offset is rotated into link-local, not left in parent Y/Z
-		expect(d.geometry!.center!.x).toBeCloseTo(-59.25, 1)
-		expect(d.geometry!.center!.y).toBeCloseTo(0, 1)
-		expect(d.geometry!.center!.z).toBeCloseTo(-32.5667, 1)
 	})
 
 	it('parses ov_degrees orientation on a static frame', () => {
@@ -956,12 +936,10 @@ describe('buildFrameDescriptors', () => {
 		)
 		const d = buildFrameDescriptors(p)[0]!
 		expect(d.kind).toBe('static')
-		if (d.kind !== 'static') {
-			return;
+		if (d.kind === 'static') {
+			expect(d.localPose.theta).toBeCloseTo(90)
+			expect(d.localPose.oZ).toBeCloseTo(1)
 		}
-
-		expect(d.localPose.theta).toBeCloseTo(90)
-		expect(d.localPose.oZ).toBeCloseTo(1)
 	})
 
 	const linkWithGeometry = (geometry: Record<string, unknown>) =>
@@ -985,9 +963,9 @@ describe('buildFrameDescriptors', () => {
 		)
 
 	/**
-	Dimensions, not just the discriminant: a box built from the wrong fields reports the same
-	`case`. Null only for an absent geometry, which a `Geometry` with an unset shape is not.
-	*/
+	 * Dimensions, not just the discriminant: a box built from the wrong fields reports the same
+	 * `case`. Null only for an absent geometry, which a `Geometry` with an unset shape is not.
+	 */
 	const linkShape = (geometry: Record<string, unknown>) => {
 		const d = buildFrameDescriptors(linkWithGeometry(geometry))[0]
 		expect(d).toBeDefined()
@@ -1093,9 +1071,9 @@ describe('buildFrameDescriptors', () => {
 	})
 
 	/**
-	Asserted against the literal rather than against each other: comparing the two shapes only
-	proves they agree, which they would if both were broken the same way.
-	*/
+	 * Asserted against the literal rather than against each other: comparing the two shapes only
+	 * proves they agree, which they would if both were broken the same way.
+	 */
 	it.each([
 		['base64, as a plan dump sends it', (b: Uint8Array) => protoBase64.enc(b)],
 		['a number array, as frameSystemConfig sends it', (b: Uint8Array) => [...b]],
@@ -1112,19 +1090,17 @@ describe('buildFrameDescriptors', () => {
 		expect(geometry).not.toBeNull()
 		expect(geometry!.geometryType.case).toBe('mesh')
 		expect(geometry!.label).toBe('scoop')
-		if (geometry!.geometryType.case !== 'mesh') {
-			return;
+		if (geometry!.geometryType.case === 'mesh') {
+			// A bad base64 swap shows up here and nowhere else.
+			expect(geometry!.geometryType.value.contentType).toBe('ply')
+			expect(geometry!.geometryType.value.mesh).toEqual(expected)
 		}
-
-		// A bad base64 swap shows up here and nowhere else.
-		expect(geometry!.geometryType.value.contentType).toBe('ply')
-		expect(geometry!.geometryType.value.mesh).toEqual(expected)
 	})
 
 	/**
-	Not reachable from any capture yet: `buildDescriptors` skips `model` frames, and nothing pairs
-	an absent `type` with a mesh. This pins the fallback ahead of a caller that reaches it.
-	*/
+	 * Not reachable from any capture yet: `buildDescriptors` skips `model` frames, and nothing pairs
+	 * an absent `type` with a mesh. This pins the fallback ahead of a caller that reaches it.
+	 */
 	it('reaches the mesh branch, not the silent no-geometry arm, when type is absent', () => {
 		const ply = 'ply\nformat ascii 1.0\nelement vertex 0\nend_header\n'
 		const geometry = obstacleGeometry({ mesh_content_type: 'ply', mesh_data: btoa(ply) })
@@ -1170,7 +1146,7 @@ describe('buildFrameDescriptors', () => {
 
 	// `protoBase64.dec` ignores whitespace and tolerates missing padding, so these return zero bytes
 	// rather than throwing.
-	it.each([['='], ['===='], [' '.repeat(3)], ['\n']])(
+	it.each([['='], ['===='], ['   '], ['\n']])(
 		'skips a mesh whose base64 %s decodes to nothing',
 		(mesh_data) => {
 			expect(obstacleGeometry({ type: 'mesh', mesh_content_type: 'ply', mesh_data })).toBeNull()
@@ -1224,9 +1200,9 @@ describe('buildFrameDescriptors', () => {
 })
 
 /**
-`salad-plan.json` is an unmodified capture, so these assertions cover the payload shape
-RDK actually emits rather than one we invented.
-*/
+ * `salad-plan.json` is an unmodified capture, so these assertions cover the payload shape
+ * RDK actually emits rather than one we invented.
+ */
 describe('buildFrameDescriptors with a captured mesh-geometry plan', () => {
 	const parsed = parsePlan(saladPlan)
 
@@ -1313,7 +1289,7 @@ describe('joint limits', () => {
 
 	it('treats a non-finite or non-number bound as absent', () => {
 		expect('limits' in handBuilt({ min: 'x', max: null })).toBe(false)
-		expect(handBuilt({ min: NaN, max: 5 }).limits).toEqual({ min: -Infinity, max: 5 })
+		expect(handBuilt({ min: Number.NaN, max: 5 }).limits).toEqual({ min: -Infinity, max: 5 })
 	})
 })
 

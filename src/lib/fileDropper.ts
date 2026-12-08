@@ -27,9 +27,7 @@ export interface PlyFileDropSuccess extends FileDropSuccess {
 export interface UrdfFileDropSuccess extends FileDropSuccess {
 	type: 'urdf'
 	parts: UrdfPart[]
-	/**
-	One line per mesh that failed to load. The parts that did load still display.
-	*/
+	/** One line per mesh that failed to load. The parts that did load still display. */
 	warnings: string[]
 }
 
@@ -41,10 +39,10 @@ export class FileDropperError extends Error {
 }
 
 /**
-Folds the cause into the message, because only the message reaches the toast. Loaders reject
-with whatever they please — the pcd worker sends a bare string, three.js throws an `Error` —
-so a dropped file that fails for a diagnosable reason otherwise reports nothing but "failed".
-*/
+ * Folds the cause into the message, because only the message reaches the toast. Loaders reject
+ * with whatever they please — the pcd worker sends a bare string, three.js throws an `Error` —
+ * so a dropped file that fails for a diagnosable reason otherwise reports nothing but "failed".
+ */
 export const parseFailure = (name: string, cause: unknown): FileDropperFailure => {
 	const detail = cause instanceof Error ? cause.message : String(cause)
 

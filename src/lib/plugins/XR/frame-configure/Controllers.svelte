@@ -81,24 +81,24 @@
 
 	let mode = $state<Mode>('translate')
 	let activeHandedness = $state.raw<Handedness>()
-	let isAttached = $state(false)
-	let isAddingFrame = $state(false)
+	let attached = $state(false)
+	let addingFrame = $state(false)
 
 	// Snapshot of the geometry dims at drag start. Used in scale mode to compute
 	// `newDims = base * absoluteScaleFactor` each frame, and cleared on drag end.
 	let geometryBase: EntityShape | undefined
-	let isFrameHistoryEntryOpen = false
+	let frameHistoryEntryOpen = false
 
 	const beginFrameHistoryEntry = () => {
 		if (!selectedEntity?.has(traits.FramesAPI)) return
 		partConfig.beginFrameEditHistoryEntry()
-		isFrameHistoryEntryOpen = true
+		frameHistoryEntryOpen = true
 	}
 
 	const endFrameHistoryEntry = () => {
-		if (!isFrameHistoryEntryOpen) return
+		if (!frameHistoryEntryOpen) return
 		partConfig.endFrameEditHistoryEntry()
-		isFrameHistoryEntryOpen = false
+		frameHistoryEntryOpen = false
 	}
 
 	const getRay = (handedness: Handedness | undefined): XRTargetRaySpace | undefined => {
@@ -176,16 +176,16 @@
 	$effect(() => {
 		if (!framesAPI.current || !editable.current || !partConfig.hasEditPermissions) {
 			controls.detach()
-			isAttached = false
+			attached = false
 			return
 		}
 
 		if (worldMatrix.current) {
 			controls.attach(anchor)
-			isAttached = true
+			attached = true
 		} else {
 			controls.detach()
-			isAttached = false
+			attached = false
 		}
 	})
 
@@ -311,10 +311,10 @@
 		panelRow(
 			[
 				panelIconButton('locate', resetOrigin),
-				panelIconButton('plus', () => (isAddingFrame = !isAddingFrame), {
-					variant: isAddingFrame ? 'primary' : 'tertiary',
+				panelIconButton('plus', () => (addingFrame = !addingFrame), {
+					variant: addingFrame ? 'primary' : 'tertiary',
 				}),
-				...(isAttached
+				...(attached
 					? [
 							panelIconButton('move-3d', () => (mode = 'translate'), {
 								variant: modeVariant('translate'),
@@ -339,7 +339,7 @@
 				? framelessComponents.current.map((component) =>
 						panelLabelButton(component, () => {
 							partConfig.createFrame(component)
-							isAddingFrame = false
+							addingFrame = false
 						})
 					)
 				: [panelText('No components without frames')],
@@ -373,7 +373,7 @@
 		<CanvasPanel root={toolbar} />
 	</WristDisplay>
 
-	{#if isAddingFrame}
+	{#if addingFrame}
 		<WristDisplay position={[0, 0.005, 0.14]}>
 			<CanvasPanel root={framePicker} />
 		</WristDisplay>

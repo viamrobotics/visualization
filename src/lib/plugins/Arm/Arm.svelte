@@ -50,27 +50,23 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 
 	interface Props {
 		partID: string
-		/**
-		The arm component to draw.
-		*/
+		/** The arm component to draw. */
 		name: string
 
-		/**
-		How often the arm's joint positions are read, in milliseconds. Defaults to 500.
-		*/
+		/** How often the arm's joint positions are read, in milliseconds. Defaults to 500. */
 		refreshRate?: number
 
 		/**
-		What the arm draws: its colliders, its 3D models, or both. A link without a model draws its
-		collider either way. Defaults to the visualizer's arm models setting.
-		*/
+		 * What the arm draws: its colliders, its 3D models, or both. A link without a model draws its
+		 * collider either way. Defaults to the visualizer's arm models setting.
+		 */
 		display?: Settings['renderArmModels']
 
 		/**
-		Called once the arm is drawn and placed in the scene, and again whenever it is redrawn: when
-		its kinematics change, or its pose becomes known again after being unknown. Not called on
-		joint updates. Its 3D models may still be loading.
-		*/
+		 * Called once the arm is drawn and placed in the scene, and again whenever it is redrawn: when
+		 * its kinematics change, or its pose becomes known again after being unknown. Not called on
+		 * joint updates. Its 3D models may still be loading.
+		 */
 		onready?: () => void
 	}
 
@@ -120,9 +116,7 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 
 	let joints: PosedJoint[] = []
 
-	/**
-	The arm's entities as last spawned. Replaced wholesale, so each spawn is a new reference.
-	*/
+	/** The arm's entities as last spawned. Replaced wholesale, so each spawn is a new reference. */
 	let spawned = $state.raw<Entity[]>([])
 	let announced: Entity[] | undefined
 
@@ -170,7 +164,8 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 	// A frame spawns with `Orphan(parent)`, and the hierarchy resolver swaps it for `ChildOf` on a
 	// later flush. Until every one has resolved, world matrices, and so the arm's bounds, are wrong.
 	$effect(() => {
-		if (spawned.length === 0 || spawned === announced || orphans.current.some((entity) => spawned.includes(entity))) return
+		if (spawned.length === 0 || spawned === announced) return
+		if (orphans.current.some((entity) => spawned.includes(entity))) return
 
 		announced = spawned
 		untrack(() => onready?.())

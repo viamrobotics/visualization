@@ -5,8 +5,6 @@ import type { Quaternion } from 'three'
 // orders of magnitude past this.
 const MIN_TURN_RADIANS = 1e-5
 
-/**
-Whether `to` is turned from `from` by more than rounding noise.
-*/
+/** Whether `to` is turned from `from` by more than rounding noise. */
 export const isVisibleTurn = (from: Quaternion, to: Quaternion): boolean =>
 	from.angleTo(to) > MIN_TURN_RADIANS

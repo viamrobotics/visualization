@@ -1,12 +1,12 @@
 /**
-Cost function for a candidate label placement. Lower is better.
-
-The hierarchy `lineBox >> boxDot > boxBox > lineLine >> stick > spread > len`
-is near-lexicographic: a single leader passing under another label always
-outranks fixing every overlap a node could have against its <=24 neighbors,
-so the optimizer eliminates crossings first (the user's top priority), then
-dot coverage, then box overlaps, then tidies the radial fan.
-*/
+ * Cost function for a candidate label placement. Lower is better.
+ *
+ * The hierarchy `lineBox >> boxDot > boxBox > lineLine >> stick > spread > len`
+ * is near-lexicographic: a single leader passing under another label always
+ * outranks fixing every overlap a node could have against its <=24 neighbors,
+ * so the optimizer eliminates crossings first (the user's top priority), then
+ * dot coverage, then box overlaps, then tidies the radial fan.
+ */
 
 import type { LabelNode, Rect, Segment, SolverConfig } from './types'
 
@@ -19,43 +19,25 @@ import {
 } from './geometry'
 
 export const W = {
-	/**
-	DOMINANT — a leader passing under ANOTHER label's box. Requirement #1.
-	*/
+	/** DOMINANT — a leader passing under ANOTHER label's box. Requirement #1. */
 	lineBox: 1000,
-	/**
-	Our box covering another node's dot. Worse than a box overlap. Requirement #4.
-	*/
+	/** Our box covering another node's dot. Worse than a box overlap. Requirement #4. */
 	boxDot: 200,
-	/**
-	Two label boxes overlapping. Requirement #2.
-	*/
+	/** Two label boxes overlapping. Requirement #2. */
 	boxBox: 120,
-	/**
-	Two leaders crossing — thin lines, mild. Supports the radial fan.
-	*/
+	/** Two leaders crossing — thin lines, mild. Supports the radial fan. */
 	lineLine: 60,
-	/**
-	Sticky bonus for staying on the previous slot (anti flip-flop). Requirement #6.
-	*/
+	/** Sticky bonus for staying on the previous slot (anti flip-flop). Requirement #6. */
 	stick: 35,
-	/**
-	Penalty when a slot's angle nearly coincides with a neighbor's leader angle.
-	*/
+	/** Penalty when a slot's angle nearly coincides with a neighbor's leader angle. */
 	spread: 15,
-	/**
-	Outward-fan preference: cheaper to point away from the local cluster. Requirement #3.
-	*/
+	/** Outward-fan preference: cheaper to point away from the local cluster. Requirement #3. */
 	radial: 0.8,
-	/**
-	Leader length — keep labels close to their dot. Small.
-	*/
+	/** Leader length — keep labels close to their dot. Small. */
 	len: 0.6,
 }
 
-/**
-Slot angles closer than this (radians, ~18deg) are penalised for an even fan.
-*/
+/** Slot angles closer than this (radians, ~18deg) are penalised for an even fan. */
 const SPREAD_ANGLE = 0.314
 
 // Reused scratch — the solver is single-threaded and never re-enters evalConflict.
@@ -66,13 +48,13 @@ const segA: Segment = { x1: 0, y1: 0, x2: 0, y2: 0 }
 const segB: Segment = { x1: 0, y1: 0, x2: 0, y2: 0 }
 
 /**
-The geometric "bad" terms only (leader-under-box, box-over-dot, box-box,
-leader-leader, angular spread) for placing `node` at slot `si` against its
-committed neighbors. This is the local-search objective AND its termination
-guard — exactly 0 when the node has no crossings/overlaps. The solver both
-selects and accepts moves on this value so it can never lock a node at a
-placement whose conflict another available slot would reduce.
-*/
+ * The geometric "bad" terms only (leader-under-box, box-over-dot, box-box,
+ * leader-leader, angular spread) for placing `node` at slot `si` against its
+ * committed neighbors. This is the local-search objective AND its termination
+ * guard — exactly 0 when the node has no crossings/overlaps. The solver both
+ * selects and accepts moves on this value so it can never lock a node at a
+ * placement whose conflict another available slot would reduce.
+ */
 export function evalConflict(
 	node: LabelNode,
 	si: number,
@@ -149,11 +131,11 @@ export function evalConflict(
 }
 
 /**
-Conflict-independent "tidiness" of a slot: short leaders, pointing away from
-the local cluster centroid (radial fan-out), with a bonus for staying put.
-Used only as a tie-break among slots of equal conflict, never to override a
-conflict reduction.
-*/
+ * Conflict-independent "tidiness" of a slot: short leaders, pointing away from
+ * the local cluster centroid (radial fan-out), with a bonus for staying put.
+ * Used only as a tie-break among slots of equal conflict, never to override a
+ * conflict reduction.
+ */
 export function placementBias(node: LabelNode, si: number): number {
 	const s = node.slots[si]
 	let cost = W.len * s.radius

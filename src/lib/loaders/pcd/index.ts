@@ -35,9 +35,9 @@ worker.addEventListener('message', (event: MessageEvent<Message>) => {
 })
 
 /**
-`shuffleDepth` is how many points the caller could ever draw decimated. Randomizing beyond it
-is wasted work, and on a large cloud that waste is measured in hundreds of milliseconds.
-*/
+ * `shuffleDepth` is how many points the caller could ever draw decimated. Randomizing beyond it
+ * is wasted work, and on a large cloud that waste is measured in hundreds of milliseconds.
+ */
 export const parsePcdInWorker = (
 	data: Uint8Array,
 	shuffleDepth: number = DEFAULT_SHUFFLE_DEPTH

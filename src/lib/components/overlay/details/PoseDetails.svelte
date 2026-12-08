@@ -8,9 +8,7 @@
 	import WorldPoseDetails from './WorldPoseDetails.svelte'
 
 	interface Props {
-		/**
-		The selection. Never empty.
-		*/
+		/** The selection. Never empty. */
 		entities: readonly Entity[]
 	}
 

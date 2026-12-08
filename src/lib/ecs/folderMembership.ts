@@ -4,17 +4,13 @@ import { ChildOf } from './relations'
 import { Folder, Orphan } from './traits'
 
 export interface WorldFolders {
-	/**
-	Folders that claim by source trait, in `order`.
-	*/
+	/** Folders that claim by source trait, in `order`. */
 	sourceFolders: Entity[]
 	orphans: Entity | undefined
 	unclaimed: Entity | undefined
 }
 
-/**
-The world's folders, grouped by how each claims entities.
-*/
+/** The world's folders, grouped by how each claims entities. */
 export const worldFolders = (world: World): WorldFolders => {
 	const folders = world
 		.query(Folder)
@@ -29,14 +25,14 @@ export const worldFolders = (world: World): WorldFolders => {
 }
 
 /**
-Returns a lookup from entity to the folder that claims it. An orphan goes to the orphans
-folder, ahead of the sources, so a frame whose parent is missing never passes for a root.
-Then the first source folder by `order` whose sources the entity carries. An entity with no
-source trait takes its parent's folder, so untagged sub-entities stay with what they belong
-to. Whatever is left goes to the unclaimed folder, or to none when the world has no such folder.
-
-Memoized for the lookup's lifetime, so build one per pass over the world rather than keeping it.
-*/
+ * Returns a lookup from entity to the folder that claims it. An orphan goes to the orphans
+ * folder, ahead of the sources, so a frame whose parent is missing never passes for a root.
+ * Then the first source folder by `order` whose sources the entity carries. An entity with no
+ * source trait takes its parent's folder, so untagged sub-entities stay with what they belong
+ * to. Whatever is left goes to the unclaimed folder, or to none when the world has no such folder.
+ *
+ * Memoized for the lookup's lifetime, so build one per pass over the world rather than keeping it.
+ */
 export const createFolderResolver = ({
 	sourceFolders,
 	orphans,

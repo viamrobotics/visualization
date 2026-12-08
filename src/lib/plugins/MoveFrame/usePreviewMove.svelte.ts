@@ -16,73 +16,63 @@ import { type PreviewDetail, useTrajectoryDrawing } from './useTrajectoryDrawing
 export { type PreviewDetail, previewFrameIntervalMs } from './useTrajectoryDrawing.svelte'
 
 /**
-`already-at-goal` is not `error`: RDK answered, and the trajectory it returned is the start
-configuration written twice, the correct answer to "how do I get somewhere I already am".
-*/
+ * `already-at-goal` is not `error`: RDK answered, and the trajectory it returned is the start
+ * configuration written twice, the correct answer to "how do I get somewhere I already am".
+ */
 export type PreviewStatus = 'idle' | 'planning' | 'ready' | 'already-at-goal' | 'error'
 
 export interface PreviewMoveOptions {
 	frames: FramesContext
 	client: () => MotionClient | undefined
-	/**
-	The motion service's resource name; the request names it, and only builtin answers.
-	*/
+	/** The motion service's resource name; the request names it, and only builtin answers. */
 	service: () => string | undefined
 	frameName: () => string
-	/**
-	The staged goal, or `undefined` while the gizmo still tracks the frame.
-	*/
+	/** The staged goal, or `undefined` while the gizmo still tracks the frame. */
 	destination: () => { referenceFrame: string; pose: Pose } | undefined
 	/**
-	The same world state and constraints `executeMove` sends, so the preview plans the problem
-	that would actually be executed. May throw on malformed JSON — read inside the request.
-	*/
+	 * The same world state and constraints `executeMove` sends, so the preview plans the problem
+	 * that would actually be executed. May throw on malformed JSON — read inside the request.
+	 */
 	moveOptions: () => MoveOptions
 	/**
-	The goal the plan was computed for. A change discards the plan rather than leaving a stale
-	answer on screen. The other plan inputs belong to `usePlanOnSettle`'s `replanOn`.
-	*/
+	 * The goal the plan was computed for. A change discards the plan rather than leaving a stale
+	 * answer on screen. The other plan inputs belong to `usePlanOnSettle`'s `replanOn`.
+	 */
 	invalidateOn: () => unknown
 }
 
 export interface PreviewMove {
 	readonly status: PreviewStatus
 	/**
-	Why there is nothing to play, for whichever of `error` and `already-at-goal` we are in.
-	`status` says how to present it; this says what happened.
-	*/
+	 * Why there is nothing to play, for whichever of `error` and `already-at-goal` we are in.
+	 * `status` says how to present it; this says what happened.
+	 */
 	readonly message: string | undefined
 	/**
-	The trajectory exactly as planned, for handing back to `execute` — never `playbackFrames`, the
-	separate array the scrubber actually walks. Empty unless `status` is `ready`.
-	*/
+	 * The trajectory exactly as planned, for handing back to `execute` — never `playbackFrames`, the
+	 * separate array the scrubber actually walks. Empty unless `status` is `ready`.
+	 */
 	readonly trajectory: TrajectoryStep[]
-	/**
-	How many waypoints the planner actually returned, whatever is being played.
-	*/
+	/** How many waypoints the planner actually returned, whatever is being played. */
 	readonly plannedSteps: number
-	/**
-	Which played frames are planned waypoints, for marking them on a scrubber.
-	*/
+	/** Which played frames are planned waypoints, for marking them on a scrubber. */
 	readonly waypointIndices: number[]
 	/**
-	Setting this rebuilds the played frames for the new framing and parks playback on the final
-	step, because a frame index does not carry across the two framings. Setting the current value
-	is a no-op.
-	*/
+	 * Setting this rebuilds the played frames for the new framing and parks playback on the final
+	 * step, because a frame index does not carry across the two framings. Setting the current value
+	 * is a no-op.
+	 */
 	detail: PreviewDetail
 	readonly player: TrajectoryPlayer
-	/**
-	Plans. Resolves once the answer is in hand; never rejects.
-	*/
+	/** Plans. Resolves once the answer is in hand; never rejects. */
 	requestPreview: () => Promise<void>
 	clear: () => void
 }
 
 /**
-Ask the builtin motion service to plan a move without executing it, draw the answer, and drive a
-scrubber with it. One instance per open move panel.
-*/
+ * Ask the builtin motion service to plan a move without executing it, draw the answer, and drive a
+ * scrubber with it. One instance per open move panel.
+ */
 export const usePreviewMove = ({
 	frames,
 	client,
@@ -98,17 +88,17 @@ export const usePreviewMove = ({
 	const drawing = useTrajectoryDrawing({ onStepError: (reason) => fail(reason) })
 
 	/**
-	Which request the state on screen belongs to. Bumped by every reset, so a plan that resolves
-	after the goal moved can tell that its answer is for a question nobody is asking any more.
-	*/
+	 * Which request the state on screen belongs to. Bumped by every reset, so a plan that resolves
+	 * after the goal moved can tell that its answer is for a question nobody is asking any more.
+	 */
 	let generation = 0
 	let inFlight: AbortController | undefined
 	let isDestroyed = false
 
 	/**
-	Drop everything a preview owns. The three callers (`clear`, `settle`, and the top of
-	`requestPreview`) differ only in the `status` and `message` they leave behind.
-	*/
+	 * Drop everything a preview owns. The three callers (`clear`, `settle`, and the top of
+	 * `requestPreview`) differ only in the `status` and `message` they leave behind.
+	 */
 	const resetPreview = () => {
 		// Cancelled, not merely ignored: otherwise the request runs to completion on the machine, and
 		// `generation` alone would let a resolved promise write over a preview the user has replaced.
@@ -125,9 +115,7 @@ export const usePreviewMove = ({
 		status = 'idle'
 	}
 
-	/**
-	Drop the preview and say why. `status` is what decides how the panel presents it.
-	*/
+	/** Drop the preview and say why. `status` is what decides how the panel presents it. */
 	const settle = (next: 'already-at-goal' | 'error', reason: string) => {
 		resetPreview()
 		message = reason

@@ -45,9 +45,9 @@ const stlGeometry = (stl = asciiStl): ViamGeometry =>
 	})
 
 /**
-Not covered by `mesh.spec.ts`: a regression to `parsePlyInput` here still puts an entity in the
-world, since `PLYLoader` answers STL bytes with an empty geometry rather than throwing.
-*/
+ * Not covered by `mesh.spec.ts`: a regression to `parsePlyInput` here still puts an entity in the
+ * world, since `PLYLoader` answers STL bytes with an empty geometry rather than throwing.
+ */
 describe('mesh geometry reaches the trait layer', () => {
 	let world: World
 	afterEach(() => world?.destroy())

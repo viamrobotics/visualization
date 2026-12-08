@@ -6,9 +6,7 @@ export const ARM_POSITION_SAVER_MODEL = 'erh:vmodutils:arm-position-saver'
 
 const SWITCH_API = 'rdk:component:switch'
 
-/**
-The `modules` entry that loads `ARM_POSITION_SAVER_MODEL` from the registry.
-*/
+/** The `modules` entry that loads `ARM_POSITION_SAVER_MODEL` from the registry. */
 export const VMODUTILS_MODULE: PartModule = {
 	type: 'registry',
 	name: 'erh_vmodutils',
@@ -16,15 +14,11 @@ export const VMODUTILS_MODULE: PartModule = {
 	version: 'latest',
 }
 
-/**
-A saver as the visualizer reads it. See `traits.SavedPose` for the units.
-*/
+/** A saver as the visualizer reads it. See `traits.SavedPose` for the units. */
 interface ArmPositionSaver {
 	name: string
 	arm: string
-	/**
-	The motion service that plans moves around obstacles, or `''` for a direct joint move.
-	*/
+	/** The motion service that plans moves around obstacles, or `''` for a direct joint move. */
 	motion: string
 	joints?: number[]
 	pose?: Pose
@@ -43,9 +37,9 @@ const parseJoints = (value: unknown): number[] | undefined => {
 }
 
 /**
-The module writes `point` from Go's `r3.Vector`, which has no JSON tags, so its keys arrive
-capitalized. `orientation` is `OrientationVectorDegrees`, which tags them lowercase.
-*/
+ * The module writes `point` from Go's `r3.Vector`, which has no JSON tags, so its keys arrive
+ * capitalized. `orientation` is `OrientationVectorDegrees`, which tags them lowercase.
+ */
 const parsePose = (point: unknown, orientation: unknown): Pose | undefined => {
 	if (!isRecord(point)) return undefined
 
@@ -66,10 +60,10 @@ const parsePose = (point: unknown, orientation: unknown): Pose | undefined => {
 }
 
 /**
-The saver `component` configures, or `undefined` when it is not one.
-
-Mirrors the module's own precedence: saved `joints` win, and a pose is used only without them.
-*/
+ * The saver `component` configures, or `undefined` when it is not one.
+ *
+ * Mirrors the module's own precedence: saved `joints` win, and a pose is used only without them.
+ */
 export const parseArmPositionSaver = (component: PartComponent): ArmPositionSaver | undefined => {
 	if (component.model !== ARM_POSITION_SAVER_MODEL) return undefined
 
@@ -91,9 +85,9 @@ export const parseArmPositionSaver = (component: PartComponent): ArmPositionSave
 }
 
 /**
-A saver that will drive `arm` back to `joints`, planned around obstacles by `motion`. An empty
-`motion` leaves the attribute out, and the module then moves the joints directly.
-*/
+ * A saver that will drive `arm` back to `joints`, planned around obstacles by `motion`. An empty
+ * `motion` leaves the attribute out, and the module then moves the joints directly.
+ */
 export const createArmPositionSaver = (
 	name: string,
 	arm: string,

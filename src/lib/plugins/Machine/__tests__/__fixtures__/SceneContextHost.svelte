@@ -7,9 +7,7 @@
 	import { provideRelationships, useRelationships } from '#lib/hooks/useRelationships.svelte.js'
 
 	interface Props {
-		/**
-		Handed the world and the relationship registry, once, during init.
-		*/
+		/** Handed the world and the relationship registry, once, during init. */
 		onReady: (context: { world: World; relationships: ReturnType<typeof useRelationships> }) => void
 	}
 

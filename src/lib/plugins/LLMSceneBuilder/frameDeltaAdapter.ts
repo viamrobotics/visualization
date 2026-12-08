@@ -9,10 +9,10 @@ import { Pose } from '#lib/math/index.js'
 import { setOrientationFromEuler } from '#lib/math/transform.js'
 
 /**
-Resolves current frames for fragment-defined components from live framesystem
-data and any config $set overrides. Returns a FragmentInfo map suitable for
-validateProposedFrameDeltas and LLM inference.
-*/
+ * Resolves current frames for fragment-defined components from live framesystem
+ * data and any config $set overrides. Returns a FragmentInfo map suitable for
+ * validateProposedFrameDeltas and LLM inference.
+ */
 export function resolveFragmentCurrentFrames(
 	fragmentNames: string[],
 	fragmentInfo: Record<string, FragmentInfo>,
@@ -66,9 +66,7 @@ export interface FrameDelta {
 	componentName: string
 	translation?: { x?: number; y?: number; z?: number }
 	orientation?: { roll?: number; pitch?: number; yaw?: number }
-	/**
-	Only the changed fields are sent, all in mm. Omit `type` to resize the current shape, and unspecified dims fall back to the current geometry. Include `type` only to change the shape, then send that type's dims (box x/y/z, sphere r, capsule r/l, cylinder r/l). `type: 'none'` removes the geometry.
-	*/
+	/** Only the changed fields are sent, all in mm. Omit `type` to resize the current shape, and unspecified dims fall back to the current geometry. Include `type` only to change the shape, then send that type's dims (box x/y/z, sphere r, capsule r/l, cylinder r/l). `type: 'none'` removes the geometry. */
 	geometry?: {
 		type?: FrameGeometry
 		x?: number
@@ -140,12 +138,12 @@ const isPositive = (v: number | undefined): v is number =>
 	typeof v === 'number' && Number.isFinite(v) && v > 0
 
 /**
-Resolves a geometry delta against the component's current geometry. Unspecified
-dimensions fall back to the current geometry when the type is unchanged (mirroring
-how translation axes fall back to the current pose). `type: 'none'` removes the
-geometry. Returns an error string when a required dimension is missing/non-positive
-or the type cannot be determined.
-*/
+ * Resolves a geometry delta against the component's current geometry. Unspecified
+ * dimensions fall back to the current geometry when the type is unchanged (mirroring
+ * how translation axes fall back to the current pose). `type: 'none'` removes the
+ * geometry. Returns an error string when a required dimension is missing/non-positive
+ * or the type cannot be determined.
+ */
 function resolveGeometry(
 	delta: NonNullable<FrameDelta['geometry']>,
 	current: Frame['geometry'],
@@ -166,25 +164,37 @@ function resolveGeometry(
 			const x = delta.x ?? cur?.x
 			const y = delta.y ?? cur?.y
 			const z = delta.z ?? cur?.z
-			return isPositive(x) && isPositive(y) && isPositive(z) ? { geometry: { type: 'box', x, y, z } } : { error: 'Box geometry requires positive x, y, z dimensions' };
+			if (!isPositive(x) || !isPositive(y) || !isPositive(z)) {
+				return { error: 'Box geometry requires positive x, y, z dimensions' }
+			}
+			return { geometry: { type: 'box', x, y, z } }
 		}
 		case 'sphere': {
 			const cur = current?.type === 'sphere' ? current : undefined
 			const r = delta.r ?? cur?.r
-			return isPositive(r) ? { geometry: { type: 'sphere', r } } : { error: 'Sphere geometry requires a positive radius r' };
+			if (!isPositive(r)) {
+				return { error: 'Sphere geometry requires a positive radius r' }
+			}
+			return { geometry: { type: 'sphere', r } }
 		}
 		case 'capsule': {
 			const cur = current?.type === 'capsule' ? current : undefined
 			const r = delta.r ?? cur?.r
 			const l = delta.l ?? cur?.l
-			return isPositive(r) && isPositive(l) ? { geometry: { type: 'capsule', r, l } } : { error: 'Capsule geometry requires positive radius r and length l' };
+			if (!isPositive(r) || !isPositive(l)) {
+				return { error: 'Capsule geometry requires positive radius r and length l' }
+			}
+			return { geometry: { type: 'capsule', r, l } }
 		}
 		case 'cylinder': {
 			const cur = current?.type === 'cylinder' ? current : undefined
 			if (!cur && !canCreateCylinder) return { error: CYLINDER_UNAVAILABLE_MESSAGE }
 			const r = delta.r ?? cur?.r
 			const l = delta.l ?? cur?.l
-			return isPositive(r) && isPositive(l) ? { geometry: { ...cur, type: 'cylinder', r, l } } : { error: 'Cylinder geometry requires positive radius r and length l' };
+			if (!isPositive(r) || !isPositive(l)) {
+				return { error: 'Cylinder geometry requires positive radius r and length l' }
+			}
+			return { geometry: { ...cur, type: 'cylinder', r, l } }
 		}
 		default: {
 			const _exhaustive: never = type
@@ -194,13 +204,13 @@ function resolveGeometry(
 }
 
 /**
-Validates LLM-proposed frame deltas and computes the resulting changes without
-applying them. Each PreparedUpdate carries old and new values so the caller
-can render a diff and confirm via useSceneBuilder's confirm().
-
-@param canCreateCylinder Whether the part's viam-server can run a new cylinder. Resizing one
-  already in the config is allowed either way.
-*/
+ * Validates LLM-proposed frame deltas and computes the resulting changes without
+ * applying them. Each PreparedUpdate carries old and new values so the caller
+ * can render a diff and confirm via useSceneBuilder's confirm().
+ *
+ * @param canCreateCylinder Whether the part's viam-server can run a new cylinder. Resizing one
+ *   already in the config is allowed either way.
+ */
 export function validateProposedFrameDeltas(
 	deltas: FrameDelta[],
 	config: PartConfig,

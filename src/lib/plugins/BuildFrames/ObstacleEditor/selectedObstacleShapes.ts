@@ -8,29 +8,21 @@ import { SHAPES_IN_PLACE } from '#lib/obstacleVisualizer.js'
 
 import type { ObstacleShapesEdit } from './useObstacleShapeWrites'
 
-/**
-A selected Complex obstacle shape: its own frame entity, its obstacle, and its place there.
-*/
+/** A selected Complex obstacle shape: its own frame entity, its obstacle, and its place there. */
 export interface SelectedObstacleShape {
 	entity: Entity
 	component: PartComponent
 	index: number
 }
 
-/**
-The selected shapes of one obstacle.
-*/
+/** The selected shapes of one obstacle. */
 export interface ObstacleShapeGroup {
 	component: PartComponent
-	/**
-	Places in the obstacle's `attributes.geometries`, in selection order.
-	*/
+	/** Places in the obstacle's `attributes.geometries`, in selection order. */
 	indices: number[]
 }
 
-/**
-The selected shapes grouped by obstacle, so each obstacle is edited in one write.
-*/
+/** The selected shapes grouped by obstacle, so each obstacle is edited in one write. */
 export const groupShapesByObstacle = (
 	shapes: readonly SelectedObstacleShape[]
 ): ObstacleShapeGroup[] => {
@@ -43,9 +35,7 @@ export const groupShapesByObstacle = (
 	return [...groups.values()]
 }
 
-/**
-One edit per obstacle that applies `patches[i]` to `shapes[i]`, leaving every shape in place.
-*/
+/** One edit per obstacle that applies `patches[i]` to `shapes[i]`, leaving every shape in place. */
 export const shapePatchEdits = (
 	shapes: readonly SelectedObstacleShape[],
 	patches: readonly ObstacleGeometryPatch[]

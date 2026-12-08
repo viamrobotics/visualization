@@ -26,15 +26,15 @@ import { ObstaclePreviewController } from './ObstaclePreviewController'
 const PREVIEW_DEBOUNCE_MS = 250
 
 /**
-Pushes a part-owned obstacle's draft geometries to the connected machine while in
-build mode and preview is enabled, so the machine's own frame system shows the edit
-before it is saved. An obstacle the machine does not report yet is skipped. Turning
-preview off, or leaving build mode, sends the saved geometries back.
-
-Must be called during setup, inside the frames, part config and part ID providers.
-
-@returns The preview toggle, off at start, for the obstacle editor to show.
-*/
+ * Pushes a part-owned obstacle's draft geometries to the connected machine while in
+ * build mode and preview is enabled, so the machine's own frame system shows the edit
+ * before it is saved. An obstacle the machine does not report yet is skipped. Turning
+ * preview off, or leaving build mode, sends the saved geometries back.
+ *
+ * Must be called during setup, inside the frames, part config and part ID providers.
+ *
+ * @returns The preview toggle, off at start, for the obstacle editor to show.
+ */
 export const useObstacleLivePreview = (): ObstaclePreviewToggle => {
 	const partID = usePartID()
 	const environment = useEnvironment()
@@ -59,7 +59,8 @@ export const useObstacleLivePreview = (): ObstaclePreviewToggle => {
 		const byName: Record<string, ObstacleGeometryConfig[]> = {}
 
 		for (const component of partConfig.current.components ?? []) {
-			if (!isObstacleComponent(component) || !frames.kinematicsComponents.has(component.name)) continue
+			if (!isObstacleComponent(component)) continue
+			if (!frames.kinematicsComponents.has(component.name)) continue
 			byName[component.name] = obstacleGeometriesOf(component)
 		}
 

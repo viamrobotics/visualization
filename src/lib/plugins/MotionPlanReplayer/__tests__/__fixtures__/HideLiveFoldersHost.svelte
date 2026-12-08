@@ -9,9 +9,7 @@
 
 	interface Props {
 		isShowing: boolean
-		/**
-		Handed the world the hook hides folders in, once, during init.
-		*/
+		/** Handed the world the hook hides folders in, once, during init. */
 		onReady: (world: World) => void
 	}
 

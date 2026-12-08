@@ -24,7 +24,11 @@
 	const events = useEntityEvents(() => entity)
 
 	const raycastFunction = $derived.by(() => {
-		return selected.current ? raycast : meshBoundsRaycast;
+		if (selected.current) {
+			return raycast
+		}
+
+		return meshBoundsRaycast
 	})
 
 	$effect.pre(() => {

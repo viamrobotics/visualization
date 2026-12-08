@@ -1,10 +1,10 @@
 import { LatheGeometry, Path } from 'three'
 
 /**
-An alternate definition of a THREE.CapsuleGeometry: the length
-represents the entire length of the capsule, including the rounded ends,
-rather than just the midsection, which is the default THREE.CapsuleGeometry definition.
-*/
+ * An alternate definition of a THREE.CapsuleGeometry: the length
+ * represents the entire length of the capsule, including the rounded ends,
+ * rather than just the midsection, which is the default THREE.CapsuleGeometry definition.
+ */
 export class CapsuleGeometry extends LatheGeometry {
 	override type = 'CapsuleGeometry'
 

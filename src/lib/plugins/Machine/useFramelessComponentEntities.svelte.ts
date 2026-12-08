@@ -6,20 +6,20 @@ import { type FolderSpec, selectOnly, traits, useFolder, useWorld } from '#lib/e
 import { useFramelessComponents } from '#lib/hooks/useFramelessComponents.svelte.js'
 
 /**
-Keeps one `FramelessComponent` entity per name in `names`, so the world tree
-can list components the config gives no frame and their details panel can
-offer to create one. Everything is destroyed while `active` is false.
-
-Entities are diffed against the list rather than respawned, so a row keeps
-its identity — and with it the user's selection — while the rest churns.
-
-A selected row hands its selection to the frame that replaces it, so adding a
-frame leaves the user on the same component with its real details open. The
-replacement is spawned by the frame reconciler, which may land before or
-after this, so it is resolved either way.
-
-@returns A teardown that destroys every entity it spawned.
-*/
+ * Keeps one `FramelessComponent` entity per name in `names`, so the world tree
+ * can list components the config gives no frame and their details panel can
+ * offer to create one. Everything is destroyed while `active` is false.
+ *
+ * Entities are diffed against the list rather than respawned, so a row keeps
+ * its identity — and with it the user's selection — while the rest churns.
+ *
+ * A selected row hands its selection to the frame that replaces it, so adding a
+ * frame leaves the user on the same component with its real details open. The
+ * replacement is spawned by the frame reconciler, which may land before or
+ * after this, so it is resolved either way.
+ *
+ * @returns A teardown that destroys every entity it spawned.
+ */
 export const createFramelessComponentEntities = (
 	world: World,
 	active: () => boolean,
@@ -98,9 +98,9 @@ const FRAMELESS_COMPONENTS_FOLDER = {
 } satisfies FolderSpec
 
 /**
-Mounts `createFramelessComponentEntities` for the current part, in every mode, so a
-component without a frame still has a row to carry its health and its logs.
-*/
+ * Mounts `createFramelessComponentEntities` for the current part, in every mode, so a
+ * component without a frame still has a row to carry its health and its logs.
+ */
 export const useFramelessComponentEntities = (partID: () => string): void => {
 	const world = useWorld()
 	const framelessComponents = useFramelessComponents()

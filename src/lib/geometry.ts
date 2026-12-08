@@ -14,18 +14,18 @@ import { Pose } from '#lib/math/index.js'
 import type { Frame } from './frame'
 
 /**
-The SDK's cylinder plus `capped`. False is an open tube. Absent means solid, the only kind
-`common.v1.Cylinder` can carry.
-*/
+ * The SDK's cylinder plus `capped`. False is an open tube. Absent means solid, the only kind
+ * `common.v1.Cylinder` can carry.
+ */
 export interface Cylinder extends RDKCylinder {
 	capped?: boolean
 }
 
 /**
-The geometry union the scene works in: the SDK's, widened with a cylinder that can be an open
-tube. Only `deriveKinematicsFrames` builds an open one, and its transforms never leave this
-client. Anything that writes to the wire takes `RDKGeometry`.
-*/
+ * The geometry union the scene works in: the SDK's, widened with a cylinder that can be an open
+ * tube. Only `deriveKinematicsFrames` builds an open one, and its transforms never leave this
+ * client. Anything that writes to the wire takes `RDKGeometry`.
+ */
 export type Geometry = Omit<RDKGeometry, 'geometryType'> & {
 	geometryType: RDKGeometry['geometryType'] | { case: 'cylinder'; value: Cylinder }
 }
@@ -47,9 +47,9 @@ export const createGeometry = (
 }
 
 /**
-Reads a geometry the frame editor cannot write but rdk accepts: an untyped one
-for rdk to infer, or a shape the SDK's `Geometry` union has no case for.
-*/
+ * Reads a geometry the frame editor cannot write but rdk accepts: an untyped one
+ * for rdk to infer, or a shape the SDK's `Geometry` union has no case for.
+ */
 const createGeometryFromRdkConfig = (raw: Record<string, unknown>): RDKGeometry | undefined => {
 	const x = (raw.x as number) ?? 0
 	const y = (raw.y as number) ?? 0
@@ -192,11 +192,11 @@ export const isPointCloud = (
 }
 
 /**
-Reads a Transform's geometry back into the frame geometry shape: the dimensions of
-{@link createGeometryFromFrame}'s output, not its offset. The center is dropped because
-the visualizer never writes a geometry offset. Anything a frame cannot express, which is
-every case beyond box, sphere, capsule and cylinder, resolves to undefined.
-*/
+ * Reads a Transform's geometry back into the frame geometry shape: the dimensions of
+ * {@link createGeometryFromFrame}'s output, not its offset. The center is dropped because
+ * the visualizer never writes a geometry offset. Anything a frame cannot express, which is
+ * every case beyond box, sphere, capsule and cylinder, resolves to undefined.
+ */
 export const frameGeometryFromTransform = (transform: Transform): Frame['geometry'] => {
 	const geometryType = transform.physicalObject?.geometryType
 	switch (geometryType?.case) {

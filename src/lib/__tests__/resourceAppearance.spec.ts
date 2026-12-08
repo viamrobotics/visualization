@@ -43,7 +43,7 @@ describe('resourceAppearanceOf', () => {
 		{ key: 'color', value: 'orange' },
 		{ key: 'color', value: '#f80' },
 		{ key: 'opacity', value: 1.5 },
-		{ key: 'opacity', value: NaN },
+		{ key: 'opacity', value: Number.NaN },
 		{ key: 'invisible', value: 'yes' },
 		{ key: 'show_axes_helper', value: 1 },
 	])('leaves out a malformed $key of $value', ({ key, value }) => {

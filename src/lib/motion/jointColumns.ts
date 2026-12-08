@@ -1,16 +1,12 @@
 /**
-Which slot of a trajectory step drives each joint of one model. `NewModelWithMimics`: walk
-`bfsFrameNames` breadth-first, skip any frame with a mimic mapping, give each survivor a slot.
-*/
+ * Which slot of a trajectory step drives each joint of one model. `NewModelWithMimics`: walk
+ * `bfsFrameNames` breadth-first, skip any frame with a mimic mapping, give each survivor a slot.
+ */
 
-/**
-The root of a model's *internal* frame system — its own mount, not the scene root.
-*/
+/** The root of a model's *internal* frame system — its own mount, not the scene root. */
 const MODEL_ROOT = 'world'
 
-/**
-Only the fields that decide a column. The rest of `JointConfig` is read where the frame is built.
-*/
+/** Only the fields that decide a column. The rest of `JointConfig` is read where the frame is built. */
 interface MimicJson {
 	joint?: string
 	multiplier?: number
@@ -18,9 +14,9 @@ interface MimicJson {
 }
 
 /**
-Both fields are Go `string`s on `LinkConfig` and `JointConfig`, so the only absent value that can
-reach here is a missing key or the empty string, never a number. Both mean "unnamed".
-*/
+ * Both fields are Go `string`s on `LinkConfig` and `JointConfig`, so the only absent value that can
+ * reach here is a missing key or the empty string, never a number. Both mean "unnamed".
+ */
 export interface ModelNodeJson {
 	id?: string
 	parent?: string
@@ -28,66 +24,56 @@ export interface ModelNodeJson {
 
 export interface JointJson extends ModelNodeJson {
 	mimic?: MimicJson
-	/**
-	RDK units: degrees for a revolute joint, mm for a prismatic one. Either may be absent.
-	*/
+	/** RDK units: degrees for a revolute joint, mm for a prismatic one. Either may be absent. */
 	min?: number
 	max?: number
 }
 
-/**
-The members of a model config that decide the chain.
-*/
+/** The members of a model config that decide the chain. */
 export interface ModelJson {
 	links?: ModelNodeJson[]
 	joints?: JointJson[]
 	/**
-	Not read here. `modelOutputFrame` in `frameDescriptors.ts` is the reader; declared so a model
-	with more than one leaf, which RDK refuses to build without it, can be written down.
-	*/
+	 * Not read here. `modelOutputFrame` in `frameDescriptors.ts` is the reader; declared so a model
+	 * with more than one leaf, which RDK refuses to build without it, can be written down.
+	 */
 	output_frames?: string[]
 }
 
 /**
-An unnamed node cannot be addressed, so it is dropped from the tree rather than joined into it:
-left in, every one of them collides on the same empty key and claims the others' children.
-*/
+ * An unnamed node cannot be addressed, so it is dropped from the tree rather than joined into it:
+ * left in, every one of them collides on the same empty key and claims the others' children.
+ */
 export const nodeName = (value: string | undefined): string | undefined =>
 	value === undefined || value === '' ? undefined : value
 
 export interface JointColumn {
-	/**
-	Index into this model's slice of a trajectory step.
-	*/
+	/** Index into this model's slice of a trajectory step. */
 	index: number
 	/**
-	Present iff the joint mimics another, in which case `index` addresses its *source* and the value
-	to use is `multiplier * step[index] + offset`, as RDK derives it.
-	*/
+	 * Present iff the joint mimics another, in which case `index` addresses its *source* and the value
+	 * to use is `multiplier * step[index] + offset`, as RDK derives it.
+	 */
 	mimic?: { multiplier: number; offset: number }
 }
 
 export interface ModelJointColumns {
 	/**
-	Every joint id in schema order, mimics included: a mimic owns a frame but no column, and the
-	last entry is where a model with no declared end effector hangs its tool.
-	*/
+	 * Every joint id in schema order, mimics included: a mimic owns a frame but no column, and the
+	 * last entry is where a model with no declared end effector hangs its tool.
+	 */
 	order: string[]
-	/**
-	Keyed by joint id. A joint missing from this has no value to render — see below for why.
-	*/
+	/** Keyed by joint id. A joint missing from this has no value to render — see below for why. */
 	columns: Map<string, JointColumn>
 }
 
-/**
-RDK reads a zero multiplier as "unset" and substitutes 1 (`MimicConfig.EffectiveMultiplier`).
-*/
+/** RDK reads a zero multiplier as "unset" and substitutes 1 (`MimicConfig.EffectiveMultiplier`). */
 const multiplierOf = (mimic: MimicJson): number => mimic.multiplier || 1
 
 /**
-Follows `a mimics b mimics c` down to the joint that owns a column, composing the linear maps as it
-goes: `a = m₁(m₂c + o₂) + o₁`. Returns nothing for a cycle, which has no such joint at the bottom.
-*/
+ * Follows `a mimics b mimics c` down to the joint that owns a column, composing the linear maps as it
+ * goes: `a = m₁(m₂c + o₂) + o₁`. Returns nothing for a cycle, which has no such joint at the bottom.
+ */
 const resolveMimic = (
 	jointId: string,
 	mimics: Map<string, MimicJson>
@@ -112,9 +98,9 @@ const resolveMimic = (
 }
 
 /**
-Keyed by joint id, not frame name: the `${model}:${id}` join belongs to the caller that knows the
-model's name. `modelName` is read only to name the model in the one warning below.
-*/
+ * Keyed by joint id, not frame name: the `${model}:${id}` join belongs to the caller that knows the
+ * model's name. `modelName` is read only to name the model in the one warning below.
+ */
 export const modelJointColumns = (
 	model: ModelJson | undefined,
 	modelName: string

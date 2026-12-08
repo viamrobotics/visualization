@@ -4,9 +4,7 @@ import type { PanelButtonNode } from './panelNode'
 import { drawPanelIcon } from './panelIcons'
 import { PANEL_THEME, type PanelButtonState, panelFont } from './panelTheme'
 
-/**
-Which button indices in `layout.boxes` the pointer hovers and presses, or -1 for none.
-*/
+/** Which button indices in `layout.boxes` the pointer hovers and presses, or -1 for none. */
 export interface PanelPointerState {
 	hoveredIndex: number
 	pressedIndex: number
@@ -55,9 +53,7 @@ const drawButton = (
 	context.restore()
 }
 
-/**
-Draws `layout` into `context`, whose transform already maps layout pixels to canvas pixels.
-*/
+/** Draws `layout` into `context`, whose transform already maps layout pixels to canvas pixels. */
 export const drawPanel = (
 	context: CanvasRenderingContext2D,
 	layout: PanelLayout,

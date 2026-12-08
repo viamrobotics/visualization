@@ -1,36 +1,30 @@
 import { dataApi, type DataClient } from '@viamrobotics/sdk'
 
 /**
-builtin motion writes each plan to `plan_file_path` under `tag=motion-plan/`, or
-`tag=motion-plan-err/` when planning failed, and data sync turns those directories into
-tags. An error plan still holds its request, so both are listed.
-*/
+ * builtin motion writes each plan to `plan_file_path` under `tag=motion-plan/`, or
+ * `tag=motion-plan-err/` when planning failed, and data sync turns those directories into
+ * tags. An error plan still holds its request, so both are listed.
+ */
 const CAPTURED_PLAN_TAGS = ['motion-plan', 'motion-plan-err']
 
 export const CAPTURED_PLAN_PAGE_SIZE = 50
 
 export interface CapturedPlan {
 	binaryDataId: string
-	/**
-	The synced file's base name, which is also the name the plan loads under.
-	*/
+	/** The synced file's base name, which is also the name the plan loads under. */
 	fileName: string
 	timeReceived: Date | undefined
 }
 
 export interface CapturedPlanPage {
 	plans: CapturedPlan[]
-	/**
-	Cursor for the next page. Undefined when this page was the last.
-	*/
+	/** Cursor for the next page. Undefined when this page was the last. */
 	last: string | undefined
 }
 
 const baseName = (path: string): string => path.slice(path.lastIndexOf('/') + 1)
 
-/**
-Lists one page of the plans captured on a part, newest first, without their contents.
-*/
+/** Lists one page of the plans captured on a part, newest first, without their contents. */
 export const listCapturedPlans = async (
 	dataClient: Pick<DataClient, 'binaryDataByFilter'>,
 	partId: string,

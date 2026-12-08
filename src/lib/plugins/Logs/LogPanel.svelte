@@ -14,10 +14,10 @@
 	})
 
 	/**
-	At a live pose rate every repeating line re-renders its count 30–60 times a
-	second. The store stays exact for the tree's alerts; only this list lags.
-	Mounted only while the popover is open, so a closed panel reads nothing.
-	*/
+	 * At a live pose rate every repeating line re-renders its count 30–60 times a
+	 * second. The store stays exact for the tree's alerts; only this list lags.
+	 * Mounted only while the popover is open, so a closed panel reads nothing.
+	 */
 	const shown = new Throttled(() => logs.current, 250)
 
 	const visible = $derived(shown.current.filter((log) => levels.current[log.level]))

@@ -3,11 +3,11 @@ import type { Transform } from '#lib/geometry.js'
 import { ownerOfInternalFrame } from '#lib/kinematicsFrames.js'
 
 /**
-The derived frames to draw while the part config is authoritative: every
-component in `obstacleFramesByComponent` swaps the links the machine reported
-for it for the ones its config declares. An empty list still claims the
-component, so all of its machine links are dropped. Inputs are not mutated.
-*/
+ * The derived frames to draw while the part config is authoritative: every
+ * component in `obstacleFramesByComponent` swaps the links the machine reported
+ * for it for the ones its config declares. An empty list still claims the
+ * component, so all of its machine links are dropped. Inputs are not mutated.
+ */
 export const mergeObstacleFrames = (
 	kinematicsFrames: Record<string, Transform>,
 	obstacleFramesByComponent: Record<string, Transform[]>

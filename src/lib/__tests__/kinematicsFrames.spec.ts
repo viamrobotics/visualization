@@ -7,11 +7,11 @@ import gantryPlan from '../plugins/MotionPlanReplayer/__tests__/__fixtures__/gan
 import { parsePlan } from '../plugins/MotionPlanReplayer/parse-plan'
 
 /**
-The models here are lifted from a captured frame system rather than written by
-hand, because the shape is the thing under test: `FrameSystemConfig.kinematics`
-is rdk's `ModelConfigJSON`, the same object a plan capture stores under a model
-frame. Hand-written input would let a wrong assumption about that shape pass.
-*/
+ * The models here are lifted from a captured frame system rather than written by
+ * hand, because the shape is the thing under test: `FrameSystemConfig.kinematics`
+ * is rdk's `ModelConfigJSON`, the same object a plan capture stores under a model
+ * frame. Hand-written input would let a wrong assumption about that shape pass.
+ */
 const modelFromCapture = (raw: string, componentName: string): RawKinematicsModel => {
 	const frame = parsePlan(raw).frames[componentName]?.frame as
 		{ model?: RawKinematicsModel } | undefined
@@ -39,11 +39,11 @@ describe('deriveKinematicsFrames', () => {
 		})
 
 		/**
-		rdk's own parent map threads each link through its joint
-		(`arm-1:base_top` -> `arm-1:waist`). Only links become frames here, so the
-		joints collapse — `getPose` is asked for the link against this same
-		parent, so the rotation still arrives, just without a frame to name it.
-		*/
+		 * rdk's own parent map threads each link through its joint
+		 * (`arm-1:base_top` -> `arm-1:waist`). Only links become frames here, so the
+		 * joints collapse — `getPose` is asked for the link against this same
+		 * parent, so the rotation still arrives, just without a frame to name it.
+		 */
 		it('collapses joints so a link hangs off its nearest link ancestor', () => {
 			expect(parents).toMatchObject({
 				'arm-1:base_top': 'arm-1:base',
@@ -55,9 +55,7 @@ describe('deriveKinematicsFrames', () => {
 			})
 		})
 
-		/**
-		The editing layer addresses frames by name, and only config frames have a component behind them.
-		*/
+		/** The editing layer addresses frames by name, and only config frames have a component behind them. */
 		it('emits no frame for the component itself', () => {
 			expect(parents['arm-1']).toBeUndefined()
 			expect(parents['arm-1_origin']).toBeUndefined()
@@ -68,9 +66,7 @@ describe('deriveKinematicsFrames', () => {
 			expect(warn).not.toHaveBeenCalled()
 		})
 
-		/**
-		Every geometry in this capture omits `type`, so inference is load-bearing.
-		*/
+		/** Every geometry in this capture omits `type`, so inference is load-bearing. */
 		it('infers geometry shapes the captured model leaves untyped', () => {
 			const byName = Object.fromEntries(frames.map((f) => [f.referenceFrame, f]))
 
@@ -80,12 +76,12 @@ describe('deriveKinematicsFrames', () => {
 		})
 
 		/**
-		The case the parent-relative convention exists for. `upper_arm` sits at
-		(53.5, 0, 284.5) from its joint and authors its capsule at (0, 40, 135) —
-		and that offset is measured from the *joint*, not from the link, so the
-		link's own translation comes back out. Passing the authored numbers
-		through unchanged would push every collision volume one link too far.
-		*/
+		 * The case the parent-relative convention exists for. `upper_arm` sits at
+		 * (53.5, 0, 284.5) from its joint and authors its capsule at (0, 40, 135) —
+		 * and that offset is measured from the *joint*, not from the link, so the
+		 * link's own translation comes back out. Passing the authored numbers
+		 * through unchanged would push every collision volume one link too far.
+		 */
 		it.each([
 			['arm-1:upper_arm', [-53.5, 40, -149.5]],
 			['arm-1:lower_forearm', [0, -27.5, 65.2]],
@@ -124,9 +120,7 @@ describe('deriveKinematicsFrames', () => {
 			expect(warn).toHaveBeenCalledWith(expect.stringContaining('DH-parameter model'))
 		})
 
-		/**
-		A forked model still positions its children off the component frame.
-		*/
+		/** A forked model still positions its children off the component frame. */
 		it('handles a model with more than one leaf', () => {
 			const frames = deriveKinematicsFrames('arm-3', {
 				links: [
@@ -151,9 +145,7 @@ describe('deriveKinematicsFrames', () => {
 			expect(parentByName(frames)['arm-4:only']).toBe('arm-4')
 		})
 
-		/**
-		A cycle would otherwise walk forever looking for a link ancestor.
-		*/
+		/** A cycle would otherwise walk forever looking for a link ancestor. */
 		it('survives a parent chain that loops', () => {
 			const frames = deriveKinematicsFrames('arm-5', {
 				links: [{ id: 'link', parent: 'j1' }],
@@ -171,9 +163,7 @@ describe('deriveKinematicsFrames', () => {
 		})
 	})
 
-	/**
-	Two arms of the same model share link ids, so the namespace has to scope them.
-	*/
+	/** Two arms of the same model share link ids, so the namespace has to scope them. */
 	it('scopes link ids to the owning component', () => {
 		const model: RawKinematicsModel = { links: [{ id: 'base' }] }
 		const left = deriveKinematicsFrames('left-arm', model).map((f) => f.referenceFrame)

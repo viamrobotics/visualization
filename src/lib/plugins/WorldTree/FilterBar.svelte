@@ -4,9 +4,7 @@
 	import { Icon } from '@viamrobotics/prime-ui'
 
 	interface Props {
-		/**
-		Bound so the clear button and the tree read one query.
-		*/
+		/** Bound so the clear button and the tree read one query. */
 		value: string
 	}
 

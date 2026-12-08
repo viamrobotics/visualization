@@ -5,9 +5,7 @@ import type { RawOrientation } from '../spatialJson'
 
 import { geometryCenterInFrame, poseFromJson } from '../spatialJson'
 
-/**
-Compare orientations by the rotation they produce, not by field values.
-*/
+/** Compare orientations by the rotation they produce, not by field values. */
 const rotates = (pose: ReturnType<typeof poseFromJson>, from: Vector3) =>
 	from.clone().applyQuaternion(pose.toQuaternion())
 
@@ -39,13 +37,13 @@ describe('poseFromJson', () => {
 	})
 
 	/**
-	RDK's `NoOrientationType` is the empty string and parses to
-	`NewZeroOrientation`, so an absent or empty `type` is identity — not an
-	implied `ov_degrees`. A value with no type is the same case: there is
-	nothing to say which encoding it is in, and `axis_angles` and both
-	orientation-vector types share `{ x, y, z, th }`, so guessing would decode
-	to a plausible rotation rather than fail.
-	*/
+	 * RDK's `NoOrientationType` is the empty string and parses to
+	 * `NewZeroOrientation`, so an absent or empty `type` is identity — not an
+	 * implied `ov_degrees`. A value with no type is the same case: there is
+	 * nothing to say which encoding it is in, and `axis_angles` and both
+	 * orientation-vector types share `{ x, y, z, th }`, so guessing would decode
+	 * to a plausible rotation rather than fail.
+	 */
 	it.each([
 		['absent', undefined],
 		['empty-string type', { type: '', value: {} }],
@@ -65,9 +63,7 @@ describe('poseFromJson', () => {
 		}
 	)
 
-	/**
-	`rotation_matrix` is real in spatialmath but never marshalled by `NewOrientationConfig`.
-	*/
+	/** `rotation_matrix` is real in spatialmath but never marshalled by `NewOrientationConfig`. */
 	it('warns and falls back to identity for an encoding it cannot convert', () => {
 		const pose = poseFromJson(
 			{ X: 1, Y: 0, Z: 0 },
@@ -83,9 +79,9 @@ describe('poseFromJson', () => {
 	})
 
 	/**
-	Every case is the same rotation — 90° about +X — spelled five ways, so the
-	assertion can be shared: +Y maps to +Z.
-	*/
+	 * Every case is the same rotation — 90° about +X — spelled five ways, so the
+	 * assertion can be shared: +Y maps to +Z.
+	 */
 	const quarterTurnAboutX: [string, RawOrientation][] = [
 		['ov_degrees', { type: 'ov_degrees', value: { x: 0, y: -1, z: 0, th: 90 } }],
 		[
@@ -117,9 +113,7 @@ describe('poseFromJson', () => {
 		expectVectorClose(rotates(pose, point), [expected.x, expected.y, expected.z])
 	})
 
-	/**
-	R4AA arrives un-normalized; `setFromAxisAngle` assumes a unit axis.
-	*/
+	/** R4AA arrives un-normalized; `setFromAxisAngle` assumes a unit axis. */
 	it('normalizes an axis_angles axis', () => {
 		const pose = poseFromJson(undefined, {
 			type: 'axis_angles',

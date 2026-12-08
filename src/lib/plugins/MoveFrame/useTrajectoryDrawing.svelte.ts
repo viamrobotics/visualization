@@ -26,79 +26,69 @@ import {
 const PREVIEW_DETAIL_KEY = 'move-preview-detail'
 
 /**
-What one frame of playback represents: `waypoints` gives each configuration the planner returned
-its own frame, `interpolated` fills in along the straight joint path RDK collision-checks.
-*/
+ * What one frame of playback represents: `waypoints` gives each configuration the planner returned
+ * its own frame, `interpolated` fills in along the straight joint path RDK collision-checks.
+ */
 export type PreviewDetail = 'waypoints' | 'interpolated'
 
 /**
-How long a preview aims to take, once it has frames enough to fill the time. A sparse plan
-finishes sooner instead of stretching, because pacing two waypoints to four seconds reads as
-nothing happening rather than as a slow move.
-*/
+ * How long a preview aims to take, once it has frames enough to fill the time. A sparse plan
+ * finishes sooner instead of stretching, because pacing two waypoints to four seconds reads as
+ * nothing happening rather than as a slow move.
+ */
 const PREVIEW_DURATION_MS = 4000
 
-/**
-Faster than this is wasted on a display. Very dense plans run longer than the target instead.
-*/
+/** Faster than this is wasted on a display. Very dense plans run longer than the target instead. */
 const MIN_FRAME_MS = 16
 
 /**
-The longest a single frame holds. A waypoint plan is a handful of discrete configurations, and
-without a ceiling the duration target parks a two-waypoint plan on one frame for the whole four
-seconds.
-*/
+ * The longest a single frame holds. A waypoint plan is a handful of discrete configurations, and
+ * without a ceiling the duration target parks a two-waypoint plan on one frame for the whole four
+ * seconds.
+ */
 const MAX_FRAME_MS = 250
 
 /**
-How long each frame holds, for a plan of `frameCount` frames. Clamped at both ends: below
-{@link MIN_FRAME_MS} a dense plan only flickers, and above {@link MAX_FRAME_MS} a sparse one
-stops reading as motion at all.
-
-Playback covers `frameCount - 1` transitions, so that is what the duration divides.
-*/
+ * How long each frame holds, for a plan of `frameCount` frames. Clamped at both ends: below
+ * {@link MIN_FRAME_MS} a dense plan only flickers, and above {@link MAX_FRAME_MS} a sparse one
+ * stops reading as motion at all.
+ *
+ * Playback covers `frameCount - 1` transitions, so that is what the duration divides.
+ */
 export const previewFrameIntervalMs = (frameCount: number): number =>
 	Math.min(MAX_FRAME_MS, Math.max(MIN_FRAME_MS, PREVIEW_DURATION_MS / Math.max(1, frameCount - 1)))
 
 export interface TrajectoryDrawingOptions {
-	/**
-	Called with the message when drawing a step throws.
-	*/
+	/** Called with the message when drawing a step throws. */
 	onStepError: (message: string) => void
 }
 
 export interface TrajectoryDrawing {
-	/**
-	What is drawn, `[]` when nothing is.
-	*/
+	/** What is drawn, `[]` when nothing is. */
 	readonly trajectory: TrajectoryStep[]
-	/**
-	Which played frames are planned waypoints, for marking them on a scrubber.
-	*/
+	/** Which played frames are planned waypoints, for marking them on a scrubber. */
 	readonly waypointIndices: number[]
 	/**
-	Setting this rebuilds the played frames for the new framing and restarts playback at frame 0,
-	because a frame index does not carry across the two framings. Setting the current value is a
-	no-op.
-	*/
+	 * Setting this rebuilds the played frames for the new framing and restarts playback at frame 0,
+	 * because a frame index does not carry across the two framings. Setting the current value is a
+	 * no-op.
+	 */
 	detail: PreviewDetail
 	readonly player: TrajectoryPlayer
 	/**
-	Replaces whatever is drawn.
-	
-	@returns Why nothing could be drawn, leaving nothing drawn, or `undefined` on success.
-	*/
+	 * Replaces whatever is drawn.
+	 *
+	 * @returns Why nothing could be drawn, leaving nothing drawn, or `undefined` on success.
+	 */
 	draw: (trajectory: TrajectoryStep[], parts: FramesContext['parts']) => string | undefined
-	/**
-	Removes the drawing and resets the player.
-	*/
+	/** Removes the drawing and resets the player. */
 	clear: () => void
 }
 
 /**
-Draws a trajectory as ghosts of the frame system and drives a player over it. Ghosts are cleared
-when the owning component unmounts.
-*/
+ * Draws a trajectory as ghosts of the frame system and drives a player over it. Ghosts are cleared
+ * when the owning component unmounts.
+ */
 export const useTrajectoryDrawing = ({
 	onStepError,
 }: TrajectoryDrawingOptions): TrajectoryDrawing => {
@@ -126,9 +116,7 @@ export const useTrajectoryDrawing = ({
 
 	const frameIntervalMs = $derived(previewFrameIntervalMs(playbackFrames.length))
 
-	/**
-	Reports whether the step was drawn; see `TrajectoryPlayerOptions.onStep`.
-	*/
+	/** Reports whether the step was drawn; see `TrajectoryPlayerOptions.onStep`. */
 	const renderStep = (step: number): boolean => {
 		const inputs = playbackFrames[step]
 		if (!inputs) return false
@@ -141,9 +129,7 @@ export const useTrajectoryDrawing = ({
 		return true
 	}
 
-	/**
-	Rebuild the played frames for the current detail. The plan itself is untouched.
-	*/
+	/** Rebuild the played frames for the current detail. The plan itself is untouched. */
 	const applyDetail = (planned: TrajectoryStep[]) => {
 		const built =
 			detail.current === 'waypoints'
@@ -160,9 +146,9 @@ export const useTrajectoryDrawing = ({
 	})
 
 	/**
-	Park on the last frame, where the arm ends up. The plan replaces the IK ghost at the target,
-	so starting anywhere else reads as the arm snapping back to where it began.
-	*/
+	 * Park on the last frame, where the arm ends up. The plan replaces the IK ghost at the target,
+	 * so starting anywhere else reads as the arm snapping back to where it began.
+	 */
 	const showFinalStep = () => player.seek(playbackFrames.length - 1)
 
 	const clear = () => {

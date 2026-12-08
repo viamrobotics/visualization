@@ -34,9 +34,7 @@ const EXPLANATIONS: Record<SimExportNoteReason, string> = {
 		'Joint effort limits, velocity limits the model does not set, and the travel of unlimited prismatic joints are placeholders.',
 }
 
-/**
-Each reason with the distinct subjects noted under it, in the order reasons were first noted.
-*/
+/** Each reason with the distinct subjects noted under it, in the order reasons were first noted. */
 const subjectsByReason = (
 	notes: readonly SimExportNote[]
 ): Map<SimExportNoteReason, Set<string>> => {
@@ -49,16 +47,14 @@ const subjectsByReason = (
 	return grouped
 }
 
-/**
-How many entries `export-notes.txt` lists for `notes`, with repeats counted once.
-*/
+/** How many entries `export-notes.txt` lists for `notes`, with repeats counted once. */
 export const countExportNotes = (notes: readonly SimExportNote[]): number =>
 	[...subjectsByReason(notes).values()].reduce((count, subjects) => count + subjects.size, 0)
 
 /**
-The notes as plain text for `export-notes.txt`: one paragraph per reason, then what it applies
-to. Reasons appear in the order they were first noted.
-*/
+ * The notes as plain text for `export-notes.txt`: one paragraph per reason, then what it applies
+ * to. Reasons appear in the order they were first noted.
+ */
 export const exportNotesText = (notes: readonly SimExportNote[]): string => {
 	if (notes.length === 0) return 'Nothing was left out or approximated.\n'
 

@@ -7,9 +7,7 @@
 	import { useLinkedEntities } from '#lib/hooks/useLinked.svelte.js'
 
 	interface Props {
-		/**
-		The selection. Never empty.
-		*/
+		/** The selection. Never empty. */
 		entities: readonly Entity[]
 	}
 

@@ -61,12 +61,10 @@ describe('parseFileName', () => {
 		])('allows snapshot prefix with $expectedExt extension', ({ filename, expectedExt }) => {
 			const result = parseFileName(filename)
 			expect(result.success).toBe(true)
-			if (!result.success) {
-				return;
+			if (result.success) {
+				expect(result.extension).toBe(expectedExt)
+				expect(result.prefix).toBe(Prefixes.Snapshot)
 			}
-
-			expect(result.extension).toBe(expectedExt)
-			expect(result.prefix).toBe(Prefixes.Snapshot)
 		})
 
 		it('returns error for snapshot prefix with unsupported extension', () => {

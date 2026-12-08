@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
-	`useIkGhost` reads the koota world off Svelte context, which only a `setContext` during init
-	can supply. Mirrors `PreviewMoveHost`.
-	*/
+	 * `useIkGhost` reads the koota world off Svelte context, which only a `setContext` during init
+	 * can supply. Mirrors `PreviewMoveHost`.
+	 */
 
 	import type { World } from 'koota'
 
@@ -21,9 +21,7 @@
 		frames: FramesContext
 		frameName: () => string
 		currentPositions: (arm: string) => readonly number[] | undefined
-		/**
-		Handed the live hook and the world it draws into, once, during init.
-		*/
+		/** Handed the live hook and the world it draws into, once, during init. */
 		onReady: (ikGhost: IkGhostHandle, world: World) => void
 	}
 

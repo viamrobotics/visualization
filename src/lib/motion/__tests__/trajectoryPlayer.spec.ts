@@ -58,7 +58,7 @@ describe('createTrajectoryPlayer', () => {
 		const { player, steps } = setup()
 
 		player.seek(2)
-		player.seek(NaN)
+		player.seek(Number.NaN)
 
 		expect(player.currentStep).toBe(2)
 		expect(steps).toEqual([2])

@@ -1,8 +1,8 @@
 /**
-Rebuilds the flattened frame system RDK's motion service would build, out of the per-part
-`FrameSystemConfig` a robot hands a browser. Targets RDK v1.x; Go symbols are named rather than
-cited by line.
-*/
+ * Rebuilds the flattened frame system RDK's motion service would build, out of the per-part
+ * `FrameSystemConfig` a robot hands a browser. Targets RDK v1.x; Go symbols are named rather than
+ * cited by line.
+ */
 
 import type { commonApi, robotApi } from '@viamrobotics/sdk'
 
@@ -16,20 +16,16 @@ import type { DecodedFrame, FrameSystemJson, RawFrame } from './frameDescriptors
 
 import { DECODED_FRAME_TYPE } from './frameDescriptors'
 
-/**
-RDK's `referenceframe.World`, the root every chain terminates at.
-*/
+/** RDK's `referenceframe.World`, the root every chain terminates at. */
 const WORLD = 'world'
 
-/**
-The suffix RDK gives a part's mount offset when it splits it off the part's own frame.
-*/
+/** The suffix RDK gives a part's mount offset when it splits it off the part's own frame. */
 const originName = (part: string): string => `${part}_origin`
 
 /**
-The fields of RDK's `ModelConfigJSON` this file reads. Everything else it carries — `name`,
-`original_file`, `dhParams` — is either unused or unsupported by the descriptor builder.
-*/
+ * The fields of RDK's `ModelConfigJSON` this file reads. Everything else it carries — `name`,
+ * `original_file`, `dhParams` — is either unused or unsupported by the descriptor builder.
+ */
 interface ModelConfig {
 	links?: ModelNode[]
 	joints?: Array<ModelNode & { type?: string }>
@@ -42,9 +38,9 @@ interface ModelNode {
 }
 
 /**
-A node RDK would accept, resolved so the emit loops need no per-node guards. `config` is the node
-verbatim, because `frameDescriptors` reads an axis and a mimic off it.
-*/
+ * A node RDK would accept, resolved so the emit loops need no per-node guards. `config` is the node
+ * verbatim, because `frameDescriptors` reads an axis and a mimic off it.
+ */
 interface DrawableNode {
 	id: string
 	parent?: string
@@ -55,29 +51,25 @@ interface DrawableJoint extends DrawableNode {
 	motion: 'rotational' | 'translational'
 }
 
-/**
-A model every one of whose nodes RDK would have accepted.
-*/
+/** A model every one of whose nodes RDK would have accepted. */
 interface DrawableModel {
-	/**
-	The raw config, carried on the `model` frame for `modelJointColumns` to read joint order from.
-	*/
+	/** The raw config, carried on the `model` frame for `modelJointColumns` to read joint order from. */
 	config: ModelConfig
 	links: DrawableNode[]
 	joints: DrawableJoint[]
 }
 
 /**
-Only a missing or empty name means "unnamed". Explicit rather than a truth test: a `Struct` can
-carry a numeric `0` id, which is falsy but names a frame.
-*/
+ * Only a missing or empty name means "unnamed". Explicit rather than a truth test: a `Struct` can
+ * carry a numeric `0` id, which is falsy but names a frame.
+ */
 const nodeName = (value: string | undefined): string | undefined =>
 	value === undefined || value === '' ? undefined : value
 
 /**
-A model with any node RDK would reject is rejected whole. Skipping the one node leaves its
-children naming a frame nothing emits, so they draw at the scene origin rather than dropping.
-*/
+ * A model with any node RDK would reject is rejected whole. Skipping the one node leaves its
+ * children naming a frame nothing emits, so they draw at the scene origin rather than dropping.
+ */
 const drawableModelOf = (
 	kinematics: RawKinematicsModel | undefined,
 	partName: string
@@ -120,9 +112,9 @@ const drawableModelOf = (
 }
 
 /**
-RDK registers `revolute`, `prismatic`, `continuous` and `fixed`; `JointConfig.ToFrame` builds a
-frame for the first two and errors on the others. Mapping only those keeps the rest out.
-*/
+ * RDK registers `revolute`, `prismatic`, `continuous` and `fixed`; `JointConfig.ToFrame` builds a
+ * frame for the first two and errors on the others. Mapping only those keeps the rest out.
+ */
 const jointFrameType = (type: string | undefined): 'rotational' | 'translational' | undefined => {
 	if (type === 'revolute') return 'rotational'
 	if (type === 'prismatic') return 'translational'
@@ -135,16 +127,16 @@ const decodedFrame = (pose: Pose, geometry: DecodedFrame['geometry']): RawFrame 
 })
 
 /**
-Not a cast: the SDK and this package generate `common.v1.Geometry` separately, and mesh bytes are
-typed `ArrayBufferLike` on one side and `ArrayBuffer` on the other.
-*/
+ * Not a cast: the SDK and this package generate `common.v1.Geometry` separately, and mesh bytes are
+ * typed `ArrayBufferLike` on one side and `ArrayBuffer` on the other.
+ */
 const toLocalGeometry = (geometry: commonApi.Geometry | undefined): Geometry | null =>
 	geometry ? Geometry.fromBinary(geometry.toBinary()) : null
 
 /**
-A model's own links and joints name their parents inside the model's namespace, and the root one
-names `world` — meaning the model's own mount, not the scene root.
-*/
+ * A model's own links and joints name their parents inside the model's namespace, and the root one
+ * names `world` — meaning the model's own mount, not the scene root.
+ */
 const modelInternalParent = (part: string, parent: string | undefined): string => {
 	const name = nodeName(parent)
 	return name === undefined || name === WORLD ? originName(part) : `${part}:${name}`

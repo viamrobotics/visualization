@@ -6,25 +6,21 @@ import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 import { createSurfaceMaterial } from '#lib/three/surfaceShading.js'
 
 interface Surface {
-	/**
-	Only the material slot is read and replaced, so a `BatchedMesh` qualifies too.
-	*/
+	/** Only the material slot is read and replaced, so a `BatchedMesh` qualifies too. */
 	mesh: { material: Material }
-	/**
-	The per-shape material options, reapplied to every material the mode swap builds.
-	*/
+	/** The per-shape material options, reapplied to every material the mode swap builds. */
 	parameters: MaterialParameters
 }
 
 /**
-Re-shades each faces mesh when the render mode changes and disposes the material
-it replaced. Both batching and instancing are renderer-side defines keyed off the
-object, not the material, so the swap is a plain assignment.
-
-The mount pass is skipped: callers build their first material with
-`createSurfaceMaterial` themselves, because both mesh types need one at
-construction.
-*/
+ * Re-shades each faces mesh when the render mode changes and disposes the material
+ * it replaced. Both batching and instancing are renderer-side defines keyed off the
+ * object, not the material, so the swap is a plain assignment.
+ *
+ * The mount pass is skipped: callers build their first material with
+ * `createSurfaceMaterial` themselves, because both mesh types need one at
+ * construction.
+ */
 export const useSurfaceMaterials = (surfaces: Surface[]) => {
 	const settings = useSettings()
 	const { invalidate } = useThrelte()

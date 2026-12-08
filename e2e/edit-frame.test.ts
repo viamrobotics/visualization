@@ -12,9 +12,7 @@ import {
 	withRobot,
 } from './fixtures/with-robot'
 
-/**
-A named row of number fields, such as `local position (mm)`, with one field per axis label.
-*/
+/** A named row of number fields, such as `local position (mm)`, with one field per axis label. */
 const axisFields = (page: Page, group: string) => page.getByRole('group', { name: group })
 
 const fillAxes = async (page: Page, group: string, values: Record<string, string>) => {
@@ -53,9 +51,7 @@ let viamClient: ViamClient
 let orgViamClient: ViamClient
 let config: E2ETestConfig
 
-/**
-The frame the cloud holds for a component, which is what Save is supposed to have written.
-*/
+/** The frame the cloud holds for a component, which is what Save is supposed to have written. */
 const readSavedFrame = async (componentName: string) => {
 	const { configJson } = await viamClient.appClient.getRobotPart(config.partId)
 	const saved = JSON.parse(configJson) as {

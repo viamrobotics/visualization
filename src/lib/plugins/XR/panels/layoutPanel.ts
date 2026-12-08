@@ -2,9 +2,7 @@ import type { PanelNode, PanelStackNode } from './panelNode'
 
 import { PANEL_THEME } from './panelTheme'
 
-/**
-A node placed in layout pixels, with the origin at the panel's top-left.
-*/
+/** A node placed in layout pixels, with the origin at the panel's top-left. */
 export interface PanelBox {
 	node: PanelNode
 	x: number
@@ -16,15 +14,11 @@ export interface PanelBox {
 export interface PanelLayout {
 	width: number
 	height: number
-	/**
-	Every node in draw order. A parent always precedes its children.
-	*/
+	/** Every node in draw order. A parent always precedes its children. */
 	boxes: PanelBox[]
 }
 
-/**
-Returns the advance width of `text` at `fontSize`, in layout pixels.
-*/
+/** Returns the advance width of `text` at `fontSize`, in layout pixels. */
 export type MeasureText = (text: string, fontSize: number) => number
 
 interface Size {
@@ -88,7 +82,7 @@ const place = (box: PanelBox, sizes: Map<PanelNode, Size>, boxes: PanelBox[]) =>
 
 	const innerWidth = box.width - node.padding * 2
 	const innerHeight = box.height - node.padding * 2
-	let cursor = (node.direction === 'row' ? box.x : box.y) + node.padding
+	let cursor = node.direction === 'row' ? box.x + node.padding : box.y + node.padding
 
 	for (const child of node.children) {
 		const size = sizes.get(child)
@@ -110,9 +104,7 @@ const place = (box: PanelBox, sizes: Map<PanelNode, Size>, boxes: PanelBox[]) =>
 	}
 }
 
-/**
-Measures and places every node under `root`.
-*/
+/** Measures and places every node under `root`. */
 export const layoutPanel = (root: PanelNode, measureText: MeasureText): PanelLayout => {
 	const sizes = new Map<PanelNode, Size>()
 	const size = measure(root, measureText, sizes)

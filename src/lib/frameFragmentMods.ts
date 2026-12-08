@@ -2,9 +2,7 @@ import type { Frame } from '#lib/frame.js'
 
 type JsonObject = Record<string, unknown>
 
-/**
-A `$set` or `$unset` entry of a `fragment_mods` list.
-*/
+/** A `$set` or `$unset` entry of a `fragment_mods` list. */
 export type FrameModOperation = Record<string, Record<string, unknown>>
 
 const UNSET_VALUE = ''
@@ -20,13 +18,13 @@ interface Diff {
 }
 
 /**
-Recurses to the narrowest changed leaf, treating an array as one value.
-
-Ported from `deepDiff` in the app's
-`ui/src/lib/robot-config/fragment-overwrites/diff.ts`, which is what decides
-that editing one number writes `…frame.translation.y` rather than replacing
-the whole frame.
-*/
+ * Recurses to the narrowest changed leaf, treating an array as one value.
+ *
+ * Ported from `deepDiff` in the app's
+ * `ui/src/lib/robot-config/fragment-overwrites/diff.ts`, which is what decides
+ * that editing one number writes `…frame.translation.y` rather than replacing
+ * the whole frame.
+ */
 const diffToLeaves = (
 	original: JsonObject,
 	modified: JsonObject,
@@ -61,17 +59,17 @@ const diffToLeaves = (
 }
 
 /**
-The `fragment_mods` operations that carry `frame` from the fragment's own
-version to the edited one.
-
-Writing only the changed leaves is what keeps a field the fragment binds to a
-variable bound. Replacing `components.<name>.frame` wholesale would bake the
-variable's current value into the part config and break the binding.
-
-With no base frame there is nothing to diff against, so the whole frame is
-set at once, matching what the app writes when a fragment component has no
-frame yet.
-*/
+ * The `fragment_mods` operations that carry `frame` from the fragment's own
+ * version to the edited one.
+ *
+ * Writing only the changed leaves is what keeps a field the fragment binds to a
+ * variable bound. Replacing `components.<name>.frame` wholesale would bake the
+ * variable's current value into the part config and break the binding.
+ *
+ * With no base frame there is nothing to diff against, so the whole frame is
+ * set at once, matching what the app writes when a fragment component has no
+ * frame yet.
+ */
 export const frameModOperations = (
 	componentName: string,
 	baseFrame: Frame | undefined,
@@ -107,13 +105,13 @@ export const frameModOperations = (
 }
 
 /**
-Replaces every operation addressing this component's frame with `operations`.
-
-Ported from `mergeFragmentMod` in the app's `fragment-mod.ts`: prior arguments
-under the path prefix are dropped, an operation left with none is discarded,
-and the replacements are appended. Editing in place instead would leave stale
-patches that still apply, and array order decides which of the two wins.
-*/
+ * Replaces every operation addressing this component's frame with `operations`.
+ *
+ * Ported from `mergeFragmentMod` in the app's `fragment-mod.ts`: prior arguments
+ * under the path prefix are dropped, an operation left with none is discarded,
+ * and the replacements are appended. Editing in place instead would leave stale
+ * patches that still apply, and array order decides which of the two wins.
+ */
 export const replaceFrameMods = (
 	mods: JsonObject[],
 	componentName: string,

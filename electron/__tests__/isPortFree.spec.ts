@@ -5,9 +5,7 @@ import { isPortFree } from '../isPortFree'
 
 let holder: Server | undefined
 
-/**
-Listens on a free port on all interfaces and returns it.
-*/
+/** Listens on a free port on all interfaces and returns it. */
 const holdAnyPort = () =>
 	new Promise<number>((resolve) => {
 		holder = createServer()

@@ -2,9 +2,7 @@ import { MathUtils } from 'three'
 
 import type { Settings } from './useSettings.svelte'
 
-/**
-A transform gizmo's snap steps in scene units, `null` for an axis that does not snap.
-*/
+/** A transform gizmo's snap steps in scene units, `null` for an axis that does not snap. */
 export interface TransformSnaps {
 	translation: number | null
 	rotation: number | null
@@ -12,9 +10,9 @@ export interface TransformSnaps {
 }
 
 /**
-The snap steps to hand a Three.js transform gizmo. Snapping off, increment snapping off, or a
-step of 0 leaves that axis free.
-*/
+ * The snap steps to hand a Three.js transform gizmo. Snapping off, increment snapping off, or a
+ * step of 0 leaves that axis free.
+ */
 export const transformSnaps = (
 	settings: Pick<
 		Settings,

@@ -7,7 +7,7 @@ export const formatNumeric = (value?: number, decimals = 2) => {
 		return 'NaN'
 	}
 
-	if (value === Infinity) {
+	if (value === Number.POSITIVE_INFINITY) {
 		return '+∞'
 	}
 

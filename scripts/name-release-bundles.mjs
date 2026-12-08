@@ -1,9 +1,9 @@
 /**
-Copies the bundles in dist-desktop/ to release-assets/ under the names the Viam CLI derives,
-viam-visualizer-<version>-<PLATFORM>-<ARCH><suffix>, with electron-updater's metadata to match.
-Usage: PLATFORM=<darwin|linux|windows> ARCH=<aarch64|x86_64> node scripts/name-release-bundles.mjs
-Exit 1 when PLATFORM or ARCH is unset, two bundles map to one name, or no bundle is found.
-*/
+ * Copies the bundles in dist-desktop/ to release-assets/ under the names the Viam CLI derives,
+ * viam-visualizer-<version>-<PLATFORM>-<ARCH><suffix>, with electron-updater's metadata to match.
+ * Usage: PLATFORM=<darwin|linux|windows> ARCH=<aarch64|x86_64> node scripts/name-release-bundles.mjs
+ * Exit 1 when PLATFORM or ARCH is unset, two bundles map to one name, or no bundle is found.
+ */
 import {
 	copyFileSync,
 	existsSync,

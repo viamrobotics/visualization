@@ -41,7 +41,8 @@
 	const hasVertexColors = $derived(isVertexColors(colors.current))
 
 	const lineColor = $derived.by<[number, number, number]>(() => {
-		return color.current ? [color.current.r, color.current.g, color.current.b] : [0, 0, 1];
+		if (color.current) return [color.current.r, color.current.g, color.current.b]
+		return [0, 0, 1]
 	})
 
 	const lineColors = $derived.by<Float32Array | undefined>(() => {
@@ -62,13 +63,11 @@
 	mesh.matrixAutoUpdate = false
 
 	$effect.pre(() => {
-		if (!worldMatrix.current) {
-			return;
+		if (worldMatrix.current) {
+			mesh.matrix.copy(worldMatrix.current)
+			mesh.updateMatrixWorld()
+			invalidate()
 		}
-
-		mesh.matrix.copy(worldMatrix.current)
-		mesh.updateMatrixWorld()
-		invalidate()
 	})
 </script>
 

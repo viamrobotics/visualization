@@ -2,9 +2,7 @@ import type { FrameDescriptor, JointFrameDescriptor } from '#lib/motion/frameDes
 
 import { armInputsFromJointPositions } from '#lib/motion/armInputsFromJointPositions.js'
 
-/**
-A component whose inputs the visualizer can read: an arm's joints, or a gantry's axes.
-*/
+/** A component whose inputs the visualizer can read: an arm's joints, or a gantry's axes. */
 export type InputComponentKind = 'arm' | 'gantry'
 
 const ownJoints = (descriptors: readonly FrameDescriptor[], component: string) =>
@@ -14,12 +12,12 @@ const ownJoints = (descriptors: readonly FrameDescriptor[], component: string) =
 	)
 
 /**
-The RDK inputs, radians and millimeters, for a component's reading: `getJointPositions` for an
-arm, `getPosition` for a gantry, whose axes are its joints in order.
-
-@returns `undefined` when the reading does not fit the component's kinematics: a value count
-other than its joint count, or a gantry axis that is not a prismatic joint.
-*/
+ * The RDK inputs, radians and millimeters, for a component's reading: `getJointPositions` for an
+ * arm, `getPosition` for a gantry, whose axes are its joints in order.
+ *
+ * @returns `undefined` when the reading does not fit the component's kinematics: a value count
+ * other than its joint count, or a gantry axis that is not a prismatic joint.
+ */
 export const componentInputsFromReading = (
 	descriptors: readonly FrameDescriptor[],
 	component: string,

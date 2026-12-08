@@ -5,9 +5,7 @@
 
 	interface Props {
 		label: string
-		/**
-		A mixed value shows off, beside a dash. Turning it on sets every entity on.
-		*/
+		/** A mixed value shows off, beside a dash. Turning it on sets every entity on. */
 		value: Shared<boolean>
 		disabled?: boolean
 		onchange: (next: boolean) => void

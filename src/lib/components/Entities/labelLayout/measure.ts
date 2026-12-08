@@ -1,22 +1,20 @@
 /**
-Reads a label's on-screen geometry from the DOM. This is the only place that
-forces layout (getBoundingClientRect / getComputedStyle), and the engine calls
-it for every node in one batch at the top of a solve — all reads before any
-writes — so the per-frame read/write thrash of the old engine is gone.
-*/
+ * Reads a label's on-screen geometry from the DOM. This is the only place that
+ * forces layout (getBoundingClientRect / getComputedStyle), and the engine calls
+ * it for every node in one batch at the top of a solve — all reads before any
+ * writes — so the per-frame read/write thrash of the old engine is gone.
+ */
 
 import type { LabelNode } from './types'
 
-/**
-CSS size of the dot (`.dot` is Tailwind `h-2 w-2` = 8px); used only as a scale fallback.
-*/
+/** CSS size of the dot (`.dot` is Tailwind `h-2 w-2` = 8px); used only as a scale fallback. */
 const DOT_CSS_FALLBACK = 8
 
 /**
-Refresh `node`'s anchor, size, and scale from the DOM.
-Returns false if the label isn't measurable yet (detached or not laid out),
-in which case the caller skips it this solve and retries.
-*/
+ * Refresh `node`'s anchor, size, and scale from the DOM.
+ * Returns false if the label isn't measurable yet (detached or not laid out),
+ * in which case the caller skips it this solve and retries.
+ */
 export function measureNode(node: LabelNode): boolean {
 	if (!node.labelEl.isConnected) return false
 

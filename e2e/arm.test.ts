@@ -9,9 +9,7 @@ import {
 } from './fixtures/with-robot'
 import { readEntityState } from './matrix/entityState'
 
-/**
-The last link in the UR5e chain, so every joint the move turns carries it.
-*/
+/** The last link in the UR5e chain, so every joint the move turns carries it. */
 const END_EFFECTOR = 'arm-1:ee_link'
 
 const armConfig = {

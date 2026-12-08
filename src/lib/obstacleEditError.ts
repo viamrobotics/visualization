@@ -2,9 +2,7 @@ import type { ObstacleGeometryConfig } from '#lib/obstacleAttributes.js'
 
 import { validateObstacleGeometries } from '#lib/obstacleGeometryValidation.js'
 
-/**
-Which field an obstacle edit came from, so its error can sit beside it.
-*/
+/** Which field an obstacle edit came from, so its error can sit beside it. */
 export type ObstacleEditScope = 'label' | 'shape'
 
 export interface ObstacleEditError {
@@ -13,12 +11,12 @@ export interface ObstacleEditError {
 }
 
 /**
-Why rdk would reject `next`, an edit of `previous` to the entry at `index`, or undefined when
-the edit adds no problem. An entry that was already broken never blocks, so stored problems
-can be fixed one field at a time. The edited entry's own problem comes first. A shape problem
-elsewhere in the list names that entry. A label problem does not, since rdk reports a repeated
-label at its other use.
-*/
+ * Why rdk would reject `next`, an edit of `previous` to the entry at `index`, or undefined when
+ * the edit adds no problem. An entry that was already broken never blocks, so stored problems
+ * can be fixed one field at a time. The edited entry's own problem comes first. A shape problem
+ * elsewhere in the list names that entry. A label problem does not, since rdk reports a repeated
+ * label at its other use.
+ */
 export const obstacleEditError = (
 	previous: ObstacleGeometryConfig[],
 	next: ObstacleGeometryConfig[],
@@ -43,9 +41,9 @@ export const obstacleEditError = (
 
 	if (issue.index === undefined) return { scope: 'shape', message: issue.message }
 
-	const isNamesOtherEntry = scope === 'shape' && issue.index !== index
+	const namesOtherEntry = scope === 'shape' && issue.index !== index
 	return {
 		scope,
-		message: isNamesOtherEntry ? `Geometry ${issue.index + 1}: ${issue.message}` : issue.message,
+		message: namesOtherEntry ? `Geometry ${issue.index + 1}: ${issue.message}` : issue.message,
 	}
 }

@@ -5,14 +5,14 @@ import { untrack } from 'svelte'
 import { useWorld } from './useWorld'
 
 /**
-Maps each entity's traits to a value with `read`, re-reading whenever a `watched`
-trait or relation is added to, changed on, or removed from any of them. One
-subscription per watched trait covers every entity, where `useTrait` takes one each.
-
-@param entities The entities to read, in the order the results come back.
-@param watched Every trait and relation `read` depends on. One left out goes stale.
-@param read Runs inside a `$derived`, so any reactive state it touches is tracked too.
-*/
+ * Maps each entity's traits to a value with `read`, re-reading whenever a `watched`
+ * trait or relation is added to, changed on, or removed from any of them. One
+ * subscription per watched trait covers every entity, where `useTrait` takes one each.
+ *
+ * @param entities The entities to read, in the order the results come back.
+ * @param watched Every trait and relation `read` depends on. One left out goes stale.
+ * @param read Runs inside a `$derived`, so any reactive state it touches is tracked too.
+ */
 export const useMappedEntitiesTraits = <TValue>(
 	entities: () => readonly Entity[],
 	watched: readonly (Trait | Relation<Trait>)[],

@@ -31,9 +31,7 @@
 	import { useViamSession } from './useViamSession.svelte'
 
 	interface Props {
-		/**
-		A CLI launch file overrides any pick, so the list is shown but cannot be used.
-		*/
+		/** A CLI launch file overrides any pick, so the list is shown but cannot be used. */
 		isLaunched: boolean
 	}
 

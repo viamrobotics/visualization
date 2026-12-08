@@ -8,10 +8,10 @@ import {
 } from '../interactionGroups'
 
 /**
-Rapier's own compatibility rule: two colliders interact when each one's
-membership half intersects the other's filter half. Reimplemented here so the
-tests assert the behaviour that matters rather than the bit layout.
-*/
+ * Rapier's own compatibility rule: two colliders interact when each one's
+ * membership half intersects the other's filter half. Reimplemented here so the
+ * tests assert the behaviour that matters rather than the bit layout.
+ */
 const interacts = (a: number, b: number): boolean => {
 	const membershipsA = a >>> 16
 	const filterA = a & 0xff_ff

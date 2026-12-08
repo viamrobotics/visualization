@@ -7,9 +7,7 @@
 	import SelectionDetails from '../../SelectionDetails.svelte'
 
 	interface ContributedSection {
-		/**
-		What the section renders, so a test can find it.
-		*/
+		/** What the section renders, so a test can find it. */
 		text: string
 		label: string
 		when?: (entity: Entity) => boolean

@@ -22,9 +22,7 @@ const asciiPly = (): Uint8Array =>
 			'1 2 3\n4 5 6\n'
 	)
 
-/**
-Mirrors protobuf-es, which decodes a `bytes` field as a view over the wire buffer.
-*/
+/** Mirrors protobuf-es, which decodes a `bytes` field as a view over the wire buffer. */
 const asWireView = (payload: Uint8Array): Uint8Array => {
 	const wire = new Uint8Array(8 + payload.length + 4)
 	wire.set(payload, 8)

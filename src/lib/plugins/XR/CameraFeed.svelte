@@ -31,24 +31,18 @@
 
 	let video = document.createElement('video')
 	let aspect = $state(1)
-	let isReady = $state(false)
+	let ready = $state(false)
 	let texture = $state<VideoTexture | null>(null)
 
 	interface LatencyMetrics {
 		streamConnectTime?: number
 		videoReadyTime?: number
 		firstFrameTime?: number
-		/**
-		Camera capture to browser decode, from the frame metadata.
-		*/
+		/** Camera capture to browser decode, from the frame metadata. */
 		captureToPresent?: number
-		/**
-		Browser decode to Three.js texture update.
-		*/
+		/** Browser decode to Three.js texture update. */
 		presentToRender?: number
-		/**
-		End-to-end capture to render.
-		*/
+		/** End-to-end capture to render. */
 		totalLatency?: number
 		fps?: number
 	}
@@ -70,7 +64,7 @@
 	$effect.pre(() => {
 		const mediaStream = streamClient.mediaStream
 		if (!mediaStream) {
-			isReady = false
+			ready = false
 			texture?.dispose()
 			texture = null
 			return
@@ -93,7 +87,7 @@
 			}
 
 			video.play().catch((error) => console.warn('Video play failed:', error))
-			isReady = true
+			ready = true
 
 			if (enableProfiling) {
 				metrics.videoReadyTime = videoReadyTime
@@ -119,7 +113,7 @@
 		}
 
 		return () => {
-			isReady = false
+			ready = false
 			video.pause()
 			video.srcObject = null
 			texture?.dispose()
@@ -137,7 +131,7 @@
 		stopFrameProfiling()
 
 		const updateFrame = (now: number, metadata: VideoFrameCallbackMetadata) => {
-			if (!texture || !isReady) {
+			if (!texture || !ready) {
 				stopFrameProfiling()
 				return
 			}
@@ -196,16 +190,14 @@
 	}
 
 	function stopFrameProfiling() {
-		if (videoFrameCallbackId === null) {
-			return;
+		if (videoFrameCallbackId !== null) {
+			video.cancelVideoFrameCallback(videoFrameCallbackId)
+			videoFrameCallbackId = null
 		}
-
-		video.cancelVideoFrameCallback(videoFrameCallbackId)
-		videoFrameCallbackId = null
 	}
 </script>
 
-{#if isReady && texture}
+{#if ready && texture}
 	<T.Mesh
 		position={[offset.x ?? 0, offset.y ?? 0, offset.z ?? -1.5]}
 		{scale}

@@ -55,17 +55,15 @@ const isLinked = (world: World, from: string, to: string) => {
 const FRAME_UUID = '00000000-0000-4000-8000-00000000000a'
 const CLOUD_UUID = '00000000-0000-4000-8000-00000000000b'
 
-/**
-One macrotask: long enough for a frame flush, or a snapshot whose requests already resolved.
-*/
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+/** One macrotask: long enough for a frame flush, or a snapshot whose requests already resolved. */
+const settle = () => new Promise((resolve) => setTimeout(resolve))
 
 const mounted: Array<{ world: World; unmount: () => void; dispose: () => void }> = []
 
 /**
-Koota hands out 16 world ids and then throws `Too many worlds created`, and unmounting the
-host does not release one. The sync goes first, so its teardown runs against a live world.
-*/
+ * Koota hands out 16 world ids and then throws `Too many worlds created`, and unmounting the
+ * host does not release one. The sync goes first, so its teardown runs against a live world.
+ */
 afterEach(() => {
 	for (const { world, unmount, dispose } of mounted.splice(0)) {
 		dispose()
@@ -75,10 +73,10 @@ afterEach(() => {
 })
 
 /**
-Starts a sync reading `store`, and waits for the snapshot to draw `expectedNames`.
-
-@param initialGeneration What the machine status reports at mount. Empty means none yet.
-*/
+ * Starts a sync reading `store`, and waits for the snapshot to draw `expectedNames`.
+ *
+ * @param initialGeneration What the machine status reports at mount. Empty means none yet.
+ */
 const startSync = async (store: FakeStore, expectedNames: string[], initialGeneration = '1') => {
 	let context: { world: World; relationships: ReturnType<typeof useRelationships> } | undefined
 	const { unmount } = render(SceneContextHost, { onReady: (ready) => (context = ready) })
@@ -104,7 +102,7 @@ const startSync = async (store: FakeStore, expectedNames: string[], initialGener
 				pausedFrames.add(callback)
 				return () => pausedFrames.delete(callback)
 			}
-			const id = setTimeout(callback, 0)
+			const id = setTimeout(callback)
 			return () => clearTimeout(id)
 		},
 		timing: TIMING,
@@ -118,48 +116,34 @@ const startSync = async (store: FakeStore, expectedNames: string[], initialGener
 
 	return {
 		world,
-		/**
-		Every message the sync logged, in order.
-		*/
+		/** Every message the sync logged, in order. */
 		logged,
 		dispose: sync.dispose,
-		/**
-		Replaces the store's instance, then reports the new generation the status would.
-		*/
+		/** Replaces the store's instance, then reports the new generation the status would. */
 		rebuild: () => {
 			store.replaceInstance()
 			generation = String(Number(generation) + 1)
 			sync.update({ client, generation })
 		},
-		/**
-		Drops the connection, as `canQuery` turning false does.
-		*/
+		/** Drops the connection, as `canQuery` turning false does. */
 		disconnect: () => {
 			sync.update({ client: undefined, generation })
 		},
-		/**
-		Drops and restores the connection to the same instance.
-		*/
+		/** Drops and restores the connection to the same instance. */
 		reconnect: () => {
 			client = store.reconnect()
 			sync.update({ client, generation })
 		},
-		/**
-		Reports `value` as the store's generation, as the status poll would.
-		*/
+		/** Reports `value` as the store's generation, as the status poll would. */
 		reportGeneration: (value: string) => {
 			generation = value
 			sync.update({ client, generation })
 		},
-		/**
-		Holds every frame requested from now until `resumeFrames`.
-		*/
+		/** Holds every frame requested from now until `resumeFrames`. */
 		pauseFrames: () => {
 			isFramesPaused = true
 		},
-		/**
-		Runs the frames held so far, and lets later ones run on their own again.
-		*/
+		/** Runs the frames held so far, and lets later ones run on their own again. */
 		resumeFrames: () => {
 			isFramesPaused = false
 			const frames = [...pausedFrames]

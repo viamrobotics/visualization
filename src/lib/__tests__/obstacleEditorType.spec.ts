@@ -125,7 +125,7 @@ describe('obstacleEditorHint for walls', () => {
 
 	it.each([
 		{ field: 'x_mm', value: 0 },
-		{ field: 'wall_thickness_mm', value: NaN },
+		{ field: 'wall_thickness_mm', value: Number.NaN },
 		{ field: 'exclude', value: ['roof'] },
 	])('reads the hint from the walls when the stored $field is $value', ({ field, value }) => {
 		expect(obstacleEditorHint(componentWith(walls(), { ...boundsHint, [field]: value }))).toEqual(

@@ -39,13 +39,14 @@ export const bvh = (raycaster: Raycaster, options?: () => Options) => {
 		const { props } = $derived(args)
 		const opts = $derived<Options>(props.bvh ? { ...bvhOptions, ...props.bvh } : bvhOptions)
 
-		let isComputed = false
+		let computed = false
 		let helper: BVHHelper | undefined
 
 		$effect(() => {
 			const { ref } = args
 
-			if (isComputed || (opts.enabled === false)) return
+			if (computed) return
+			if (opts.enabled === false) return
 
 			// Some PCDs parse without a position attribute, and the BVH build reads it.
 			if (ref instanceof PointCloud && ref.cloud.attributes.position) {
@@ -82,13 +83,13 @@ export const bvh = (raycaster: Raycaster, options?: () => Options) => {
 				helper = new BVHHelper(ref, ref instanceof PointCloud ? ref.cloud.boundsTree : null)
 				ref.add(helper)
 			}
-			isComputed = true
+			computed = true
 		})
 
 		$effect(() => {
 			const { ref } = args
 			return () => {
-				if (!isComputed) return
+				if (!computed) return
 				if (ref instanceof PointCloud) {
 					ref.cloud.disposeBoundsTree?.()
 				} else if (isInstanceOf(ref, 'Points')) {
@@ -105,7 +106,7 @@ export const bvh = (raycaster: Raycaster, options?: () => Options) => {
 					ref.remove(helper)
 					helper = undefined
 				}
-				isComputed = false
+				computed = false
 			}
 		})
 	})

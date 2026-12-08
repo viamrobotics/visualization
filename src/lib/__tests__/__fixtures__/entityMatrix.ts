@@ -6,9 +6,9 @@ import type { EntityDraft, EntityKind } from './entityDrafts'
 import { packFloats } from './entityDrafts'
 
 /**
-A shared behavior every applicable entity type is expected to honor
-identically whether it arrives at spawn or through an update.
-*/
+ * A shared behavior every applicable entity type is expected to honor
+ * identically whether it arrives at spawn or through an update.
+ */
 export type SharedTrait =
 	| 'pose'
 	| 'rotation'
@@ -25,13 +25,9 @@ export type SharedTrait =
 
 export interface TraitCase {
 	name: string
-	/**
-	Applied to the reference spawn and to the candidate's initial spawn.
-	*/
+	/** Applied to the reference spawn and to the candidate's initial spawn. */
 	base?: (draft: EntityDraft) => void
-	/**
-	The change under test, applied to the reference spawn and the update.
-	*/
+	/** The change under test, applied to the reference spawn and the update. */
 	apply: (draft: EntityDraft) => void
 }
 
@@ -39,37 +35,27 @@ export interface EntityTypeDescriptor {
 	name: string
 	kind: EntityKind
 	/**
-	Instanced renderers write into shared GPU buffers and expose no
-	per-entity `Object3D`, which decides the assertion backend downstream.
-	*/
+	 * Instanced renderers write into shared GPU buffers and expose no
+	 * per-entity `Object3D`, which decides the assertion backend downstream.
+	 */
 	renderer: 'instanced' | 'per-entity'
-	/**
-	Models update through `updateModel`, which moves in place only when nothing else changed.
-	*/
+	/** Models update through `updateModel`, which moves in place only when nothing else changed. */
 	updateVia?: 'model'
 	traits: SharedTrait[]
-	/**
-	Cases that only exist for this type, e.g. line width.
-	*/
+	/** Cases that only exist for this type, e.g. line width. */
 	extraCases?: TraitCase[]
 	draft: (name: string) => EntityDraft
 }
 
-/**
-Exported because the e2e matrix asserts against the values these cases apply.
-*/
+/** Exported because the e2e matrix asserts against the values these cases apply. */
 export const PARENT_FRAME = 'matrix-parent'
 
 export const UNIFORM_COLOR = new Uint8Array([255, 0, 0])
-/**
-Three RGB triples, matching the three-vertex geometries below.
-*/
+/** Three RGB triples, matching the three-vertex geometries below. */
 export const VERTEX_COLORS = new Uint8Array([255, 0, 0, 0, 255, 0, 0, 0, 255])
 export const HALF_OPACITY = new Uint8Array([128])
 
-/**
-Values the type-specific `extraCases` apply, asserted by the e2e matrix.
-*/
+/** Values the type-specific `extraCases` apply, asserted by the e2e matrix. */
 export const POINT_SIZE = 20
 export const LINE_WIDTH = 12
 export const DOT_SIZE = 7
@@ -103,9 +89,7 @@ const baseDraft = (name: string, kind: EntityKind): EntityDraft => ({
 	metadata: {},
 })
 
-/**
-Cases shared across every type that supports the behavior.
-*/
+/** Cases shared across every type that supports the behavior. */
 export const SHARED_CASES: Record<SharedTrait, Omit<TraitCase, 'name'>> = {
 	pose: {
 		apply: (draft) => {
@@ -180,19 +164,13 @@ export const SHARED_CASES: Record<SharedTrait, Omit<TraitCase, 'name'>> = {
 	},
 }
 
-/**
-A geometry-carrying transform honors every shared case.
-*/
+/** A geometry-carrying transform honors every shared case. */
 const TRANSFORM_TRAITS = Object.keys(SHARED_CASES) as SharedTrait[]
 
-/**
-A frame has no geometry, so it has no `center` to carry.
-*/
+/** A frame has no geometry, so it has no `center` to carry. */
 const FRAME_TRAITS = TRANSFORM_TRAITS.filter((trait) => trait !== 'center')
 
-/**
-`drawModel` reads only pose, parent, visibility, and the axes helper.
-*/
+/** `drawModel` reads only pose, parent, visibility, and the axes helper. */
 const MODEL_TRAITS: SharedTrait[] = [
 	'pose',
 	'rotation',
@@ -204,9 +182,9 @@ const MODEL_TRAITS: SharedTrait[] = [
 ]
 
 /**
-The geometry-carrying transforms vary only by renderer and geometry oneof.
-`geometry` is a factory so every draft gets its own proto to mutate.
-*/
+ * The geometry-carrying transforms vary only by renderer and geometry oneof.
+ * `geometry` is a factory so every draft gets its own proto to mutate.
+ */
 const transformType = (
 	name: string,
 	renderer: EntityTypeDescriptor['renderer'],
@@ -219,9 +197,7 @@ const transformType = (
 	draft: (draftName) => ({ ...baseDraft(draftName, 'transform'), geometry: geometry() }),
 })
 
-/**
-Every type-specific case swaps the whole shape oneof for a variant of itself.
-*/
+/** Every type-specific case swaps the whole shape oneof for a variant of itself. */
 const shapeCase = (name: string, shape: () => EntityDraft['shape']): TraitCase => ({
 	name,
 	apply: (draft) => {
@@ -359,9 +335,7 @@ export const ENTITY_TYPES: EntityTypeDescriptor[] = [
 	},
 ]
 
-/**
-Every case that applies to a type, shared cases first.
-*/
+/** Every case that applies to a type, shared cases first. */
 export const casesFor = (type: EntityTypeDescriptor): TraitCase[] => [
 	...type.traits.map((name) => ({ name, ...SHARED_CASES[name] })),
 	...(type.extraCases ?? []),

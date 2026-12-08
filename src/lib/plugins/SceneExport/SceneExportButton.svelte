@@ -18,9 +18,7 @@
 	const world = useWorld()
 	const bus = useEventBus()
 
-	/**
-	Each component's kinematics model, keyed by the name of the frame that carries it.
-	*/
+	/** Each component's kinematics model, keyed by the name of the frame that carries it. */
 	const kinematicsByName = (): Record<string, RawKinematicsModel> => {
 		const result: Record<string, RawKinematicsModel> = {}
 		for (const entity of world.query(traits.Kinematics, traits.Name)) {

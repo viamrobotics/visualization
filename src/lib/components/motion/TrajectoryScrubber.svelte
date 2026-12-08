@@ -13,31 +13,25 @@
 	import type { TrajectoryPlayer } from '#lib/motion/trajectoryPlayer.svelte.js'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
-		/**
-		Playback state to drive. See `createTrajectoryPlayer`.
-		*/
+		/** Playback state to drive. See `createTrajectoryPlayer`. */
 		player: TrajectoryPlayer
-		/**
-		Distinguishes this scrubber's controls when more than one is on screen.
-		*/
+		/** Distinguishes this scrubber's controls when more than one is on screen. */
 		label?: string
 		/**
-		Frames that are real data rather than drawn between it, marked on the track. Must be
-		ascending, deduplicated, and within `[0, player.lastStep]`. Omit when every frame is real.
-		*/
+		 * Frames that are real data rather than drawn between it, marked on the track. Must be
+		 * ascending, deduplicated, and within `[0, player.lastStep]`. Omit when every frame is real.
+		 */
 		markers?: number[]
-		/**
-		One step worth landing on exactly, marked on the track and named in the counter while current.
-		*/
+		/** One step worth landing on exactly, marked on the track and named in the counter while current. */
 		highlight?: { step: number; label: string }
 	}
 
 	const { player, label = 'trajectory', markers, highlight, ...rest }: Props = $props()
 
 	/**
-	The thumb's diameter, handed to the style block as `--thumb-size`. The tick offsets correct for
-	it, and two copies of the number would drift.
-	*/
+	 * The thumb's diameter, handed to the style block as `--thumb-size`. The tick offsets correct for
+	 * it, and two copies of the number would drift.
+	 */
 	const THUMB_PX = 12
 
 	// The player outlives this component, so nothing else stops the timer when the controls go away.
@@ -47,7 +41,7 @@
 		return () => running.pause()
 	})
 
-	const isAtStart = $derived(player.currentStep <= 0)
+	const atStart = $derived(player.currentStep <= 0)
 
 	const BUTTON_CLASS =
 		'border-light text-subtle-1 focus-visible:ring-info-medium flex h-6 w-6 shrink-0 items-center justify-center rounded border focus-visible:ring-2 focus-visible:outline-none'
@@ -55,12 +49,13 @@
 	const DISABLED_CLASS = 'opacity-40'
 
 	/**
-	Where each mark sits along the track, as a fraction of the way from the first frame to the
-	last. The pixel geometry is the `.tick` rule's problem, not this one's.
-	*/
+	 * Where each mark sits along the track, as a fraction of the way from the first frame to the
+	 * last. The pixel geometry is the `.tick` rule's problem, not this one's.
+	 */
 	const tickFractions = $derived.by(() => {
 		// Also guards the divide: `lastStep` is 0 only with at most one step, which admits no marker.
-		return !markers || markers.length >= player.totalSteps ? [] : markers.map((frame) => frame / player.lastStep);
+		if (!markers || markers.length >= player.totalSteps) return []
+		return markers.map((frame) => frame / player.lastStep)
 	})
 
 	const highlightFraction = $derived(
@@ -139,9 +134,9 @@
 			-->
 			<button
 				type="button"
-				class={[BUTTON_CLASS, isAtStart ? DISABLED_CLASS : ENABLED_CLASS]}
-				onclick={() => !isAtStart && player.seek(0)}
-				aria-disabled={isAtStart}
+				class={[BUTTON_CLASS, atStart ? DISABLED_CLASS : ENABLED_CLASS]}
+				onclick={() => !atStart && player.seek(0)}
+				aria-disabled={atStart}
 				aria-label="Jump to start of {label}"
 				title="Jump to start"
 			>
@@ -153,9 +148,9 @@
 
 			<button
 				type="button"
-				class={[BUTTON_CLASS, isAtStart ? DISABLED_CLASS : ENABLED_CLASS]}
-				onclick={() => !isAtStart && player.stepBy(-1)}
-				aria-disabled={isAtStart}
+				class={[BUTTON_CLASS, atStart ? DISABLED_CLASS : ENABLED_CLASS]}
+				onclick={() => !atStart && player.stepBy(-1)}
+				aria-disabled={atStart}
 				aria-label="Previous {label} step"
 				title="Previous step"
 			>

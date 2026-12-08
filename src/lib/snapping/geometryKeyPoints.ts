@@ -6,9 +6,9 @@ const boxCenter = new Vector3()
 const boxHalfSize = new Vector3()
 
 /**
-Every corner, edge midpoint, and face centre of a box: the 26 sign combinations of its
-half-size, leaving out the all-zero centre.
-*/
+ * Every corner, edge midpoint, and face centre of a box: the 26 sign combinations of its
+ * half-size, leaving out the all-zero centre.
+ */
 const pushBoxPoints = (center: Vector3, halfSize: Vector3, out: Vector3[]) => {
 	for (const x of [-1, 0, 1]) {
 		for (const y of [-1, 0, 1]) {
@@ -20,20 +20,18 @@ const pushBoxPoints = (center: Vector3, halfSize: Vector3, out: Vector3[]) => {
 	}
 }
 
-/**
-The centre, and the two ends of the shape's +Z axis.
-*/
+/** The centre, and the two ends of the shape's +Z axis. */
 const pushAxisPoints = (halfLength: number, out: Vector3[]) => {
 	out.push(new Vector3(), new Vector3(0, 0, halfLength), new Vector3(0, 0, -halfLength))
 }
 
 /**
-A geometry's snap points in world space. A box, or a mesh through its local bounds, gives its
-corners, edge midpoints, and face centres. A sphere gives its centre. A capsule or cylinder gives
-its centre and the two ends of its axis.
-
-@param matrix The geometry's local-to-world transform.
-*/
+ * A geometry's snap points in world space. A box, or a mesh through its local bounds, gives its
+ * corners, edge midpoints, and face centres. A sphere gives its centre. A capsule or cylinder gives
+ * its centre and the two ends of its axis.
+ *
+ * @param matrix The geometry's local-to-world transform.
+ */
 export const geometryKeyPoints = (shape: SnapShape, matrix: Matrix4): Vector3[] => {
 	const points: Vector3[] = []
 

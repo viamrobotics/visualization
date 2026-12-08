@@ -8,7 +8,7 @@ export interface DrawServicePortState {
 export const useDrawServicePort = (): DrawServicePortState => {
 	const bridge = getDesktopBridge()
 
-	let isReady = $state(!bridge)
+	let ready = $state(!bridge)
 	let port = $state<string | undefined>(undefined)
 
 	if (bridge) {
@@ -21,13 +21,13 @@ export const useDrawServicePort = (): DrawServicePortState => {
 				console.warn('Failed to read the draw server port from the desktop shell', error)
 			})
 			.finally(() => {
-				isReady = true
+				ready = true
 			})
 	}
 
 	return {
 		get ready() {
-			return isReady
+			return ready
 		},
 		get port() {
 			return port

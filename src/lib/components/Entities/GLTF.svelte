@@ -38,12 +38,10 @@
 	group.matrixAutoUpdate = false
 
 	$effect.pre(() => {
-		if (!worldMatrix.current) {
-			return;
+		if (worldMatrix.current) {
+			group.matrix.copy(worldMatrix.current)
+			group.updateMatrixWorld()
 		}
-
-		group.matrix.copy(worldMatrix.current)
-		group.updateMatrixWorld()
 	})
 
 	$effect.pre(() => {

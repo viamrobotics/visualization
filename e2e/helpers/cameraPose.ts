@@ -1,23 +1,19 @@
 import type { Page } from '@playwright/test'
 
 export interface CameraPose {
-	/**
-	Camera position in metres, rounded to millimetre precision.
-	*/
+	/** Camera position in metres, rounded to millimetre precision. */
 	position: number[]
-	/**
-	The point the camera orbits, in metres.
-	*/
+	/** The point the camera orbits, in metres. */
 	target: number[]
 }
 
 /**
-Reads the live camera pose out of the page.
-
-`camera-controls` writes its target into a `Vector3` the caller supplies, and
-Three is not on the page as a global, so the out vector is cloned from the
-camera's own position rather than constructed.
-*/
+ * Reads the live camera pose out of the page.
+ *
+ * `camera-controls` writes its target into a `Vector3` the caller supplies, and
+ * Three is not on the page as a global, so the out vector is cloned from the
+ * camera's own position rather than constructed.
+ */
 export const readCameraPose = (page: Page): Promise<CameraPose | undefined> =>
 	page.evaluate(() => {
 		interface Vec3 {

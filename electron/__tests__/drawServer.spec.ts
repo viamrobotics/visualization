@@ -2,9 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { startDrawServer } from '../drawServer'
 
-/**
-Starts a Node process standing in for draw-server, running `script`.
-*/
+/** Starts a Node process standing in for draw-server, running `script`. */
 const startFake = (script: string, timeoutMs: number) =>
 	startDrawServer({ command: process.execPath, args: ['-e', script], timeoutMs })
 

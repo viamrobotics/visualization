@@ -20,13 +20,9 @@ import {
 	type RdkIkKnownDifference,
 } from './rdkIkKnownDifferences'
 
-/**
-Radians. Under 1 mrad (0.06 deg) every agreeing joint is the same solution to RDK's own convergence, and above 0.02 two solutions blur.
-*/
+/** Radians. Under 1 mrad (0.06 deg) every agreeing joint is the same solution to RDK's own convergence, and above 0.02 two solutions blur. */
 const REVOLUTE_JOINT_TOLERANCE_RAD = 1e-3
-/**
-Millimeters. A tenth of the 1 mm translation tolerance, so a prismatic joint agrees well inside what counts as reaching.
-*/
+/** Millimeters. A tenth of the 1 mm translation tolerance, so a prismatic joint agrees well inside what counts as reaching. */
 const PRISMATIC_JOINT_TOLERANCE_MM = 0.1
 const RECORDED_DISTANCE_RELATIVE_TOLERANCE = 0.01
 const DISTANCE_SIGNIFICANT_DIGITS = 4
@@ -54,7 +50,8 @@ const modelFixtureOf = (modelFile: RdkIkModelFile, componentName: string): Model
 
 	const jointMotions: JointFrameDescriptor['motion'][] = []
 	for (const descriptor of descriptors) {
-		if (descriptor.kind !== 'joint' || descriptor.componentName !== componentName || descriptor.mimic) continue
+		if (descriptor.kind !== 'joint' || descriptor.componentName !== componentName) continue
+		if (descriptor.mimic) continue
 		jointMotions[descriptor.jointIndex] = descriptor.motion
 	}
 	return { chain: chain as ClosedChainIk, jointMotions }
@@ -189,7 +186,8 @@ const entryOf = ({ testCase, distance, ours, category }: Measurement): MeasuredE
 })
 
 const isDistanceRecorded = (recorded: number | null, measured: number | null): boolean => {
-	return recorded === null || measured === null ? recorded === measured : Math.abs(measured - recorded) <= RECORDED_DISTANCE_RELATIVE_TOLERANCE * recorded;
+	if (recorded === null || measured === null) return recorded === measured
+	return Math.abs(measured - recorded) <= RECORDED_DISTANCE_RELATIVE_TOLERANCE * recorded
 }
 
 describe('solveIk agrees with one deterministic RDK SolveOnce per case, not with plan', () => {

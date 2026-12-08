@@ -16,13 +16,9 @@ import {
 export interface IkGhostSource {
 	descriptors: FrameDescriptor[]
 	arm: string
-	/**
-	The frame the goal is for, such as a camera on the arm. Omitted means the arm's own terminal.
-	*/
+	/** The frame the goal is for, such as a camera on the arm. Omitted means the arm's own terminal. */
 	endFrame?: string
-	/**
-	Radians for revolute joints, mm for prismatic: the units `applyInputs` takes.
-	*/
+	/** Radians for revolute joints, mm for prismatic: the units `applyInputs` takes. */
 	currentJoints: readonly number[]
 }
 
@@ -74,13 +70,13 @@ const chainFor = (
 }
 
 /**
-Solve for `goal` (world Matrix4, meters) and pose the ghost. The seed is always the current
-joints, so the ghost does not drift with the drag path. The previous solution is the fallback.
-Descendants of the arm follow the achieved end effector, not the goal.
-
-@returns `undefined`, spawning nothing, when the arm has no chain, its model cannot be built,
-or `currentJoints.length` differs from the chain's joint count.
-*/
+ * Solve for `goal` (world Matrix4, meters) and pose the ghost. The seed is always the current
+ * joints, so the ghost does not drift with the drag path. The previous solution is the fallback.
+ * Descendants of the arm follow the achieved end effector, not the goal.
+ *
+ * @returns `undefined`, spawning nothing, when the arm has no chain, its model cannot be built,
+ * or `currentJoints.length` differs from the chain's joint count.
+ */
 export const updateIkGhost = (
 	world: World,
 	ghost: IkGhost,
@@ -103,9 +99,7 @@ export const updateIkGhost = (
 	return result
 }
 
-/**
-Destroy the twins and forget the previous solution.
-*/
+/** Destroy the twins and forget the previous solution. */
 export const clearIkGhost = (ghost: IkGhost): void => {
 	const state = ghost as IkGhostState
 	clearPreviewGhosts(state.ghosts)

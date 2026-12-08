@@ -18,13 +18,13 @@ export interface ResolvedResourceWidget {
 const widgetKey = (resourceName: string, widgetId: string) => `${resourceName}__${widgetId}`
 
 /**
-Resolves the plugin's open-widget list for the current part into renderable
-registry components. Entries whose resource is momentarily absent (reconnect) or
-whose widget id no longer exists are skipped from rendering but kept in the store,
-so panels reappear when the resource returns.
-
-Must be called inside `<SceneProviders>`, where `provideResourceByName` runs.
-*/
+ * Resolves the plugin's open-widget list for the current part into renderable
+ * registry components. Entries whose resource is momentarily absent (reconnect) or
+ * whose widget id no longer exists are skipped from rendering but kept in the store,
+ * so panels reappear when the resource returns.
+ *
+ * Must be called inside `<SceneProviders>`, where `provideResourceByName` runs.
+ */
 export const useResourceWidgets = () => {
 	const store = useTestWidgets()
 	const partID = usePartID()

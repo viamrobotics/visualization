@@ -9,21 +9,21 @@ import { EditedMatrix, LiveMatrix, Matrix, Name, WorldMatrix } from './traits'
 const previousWorldMatrix = new Matrix4()
 
 /**
-Compute the entity's local-to-parent transform into `out`.
-
-`EditedMatrix` is optional — it's present only while the user has a staged
-edit for the frame (the editing layer owns its lifecycle). The blend picks
-the most specific source available:
-
-- Staged edit over live data: `live × baseline⁻¹ × edited` (previews the
-  edit on top of the latest kinematics).
-- Live data, no edit: `live`.
-- Staged edit, no live data (e.g. an offline part): `edited`.
-- Neither: the saved-config `baseline`.
-
-Returns `true` after writing to `out`; returns `false` and leaves `out`
-untouched when the entity has no matrix-shaped trait.
-*/
+ * Compute the entity's local-to-parent transform into `out`.
+ *
+ * `EditedMatrix` is optional — it's present only while the user has a staged
+ * edit for the frame (the editing layer owns its lifecycle). The blend picks
+ * the most specific source available:
+ *
+ * - Staged edit over live data: `live × baseline⁻¹ × edited` (previews the
+ *   edit on top of the latest kinematics).
+ * - Live data, no edit: `live`.
+ * - Staged edit, no live data (e.g. an offline part): `edited`.
+ * - Neither: the saved-config `baseline`.
+ *
+ * Returns `true` after writing to `out`; returns `false` and leaves `out`
+ * untouched when the entity has no matrix-shaped trait.
+ */
 const toLocalMatrix = (entity: Entity, out: Matrix4): boolean => {
 	const matrix = entity.get(Matrix)
 	const editedMatrix = entity.get(EditedMatrix)
@@ -53,20 +53,20 @@ const toLocalMatrix = (entity: Entity, out: Matrix4): boolean => {
 }
 
 /**
-Synchronously compute and write `WorldMatrix` for every entity in `dirty`
-and every descendant via `ChildOf`. Memoizes per-entity world matrices in
-`cache` so siblings reuse a parent's result. Caller passes a fresh `cache`
-map and `inProgress` set per flush.
-
-`inProgress` is the cycle guard: if the parent walk revisits an entity
-whose computation hasn't finished, we treat that branch as if it had no
-parent rather than recursing forever. `resolveOrphans` already prevents
-the only known way to introduce a `ChildOf` cycle; this is here so a
-future bug downgrades to a soft visual glitch instead of a hard crash.
-
-Adds the entity to `moved` when its world matrix is new or differs from
-the value it held before this flush.
-*/
+ * Synchronously compute and write `WorldMatrix` for every entity in `dirty`
+ * and every descendant via `ChildOf`. Memoizes per-entity world matrices in
+ * `cache` so siblings reuse a parent's result. Caller passes a fresh `cache`
+ * map and `inProgress` set per flush.
+ *
+ * `inProgress` is the cycle guard: if the parent walk revisits an entity
+ * whose computation hasn't finished, we treat that branch as if it had no
+ * parent rather than recursing forever. `resolveOrphans` already prevents
+ * the only known way to introduce a `ChildOf` cycle; this is here so a
+ * future bug downgrades to a soft visual glitch instead of a hard crash.
+ *
+ * Adds the entity to `moved` when its world matrix is new or differs from
+ * the value it held before this flush.
+ */
 const recomputeWorldMatrix = (
 	world: World,
 	entity: Entity,
@@ -141,44 +141,42 @@ const flushDirty = (world: World, dirty: Set<Entity>) => {
 	}
 }
 
-/**
-The flush each world has queued and not yet run, if any.
-*/
+/** The flush each world has queued and not yet run, if any. */
 const pendingFlushes = new WeakMap<World, Promise<void>>()
 
 /**
-Resolves once every `WorldMatrix` change already queued on `world` has been written, or right
-away when none is. Await it before measuring the scene: a frame spawned or reparented in this
-flush still holds its previous `WorldMatrix` until then.
-*/
+ * Resolves once every `WorldMatrix` change already queued on `world` has been written, or right
+ * away when none is. Await it before measuring the scene: a frame spawned or reparented in this
+ * flush still holds its previous `WorldMatrix` until then.
+ */
 export const worldMatricesSettled = (world: World): Promise<void> =>
 	pendingFlushes.get(world) ?? Promise.resolve()
 
 /**
-Wire up listeners that maintain `WorldMatrix` reactively. Subscribes to
-add/change/remove on `Matrix`, `EditedMatrix`, `LiveMatrix`, and `ChildOf`;
-enqueues affected entities and flushes on the next microtask.
-
-`WorldMatrix` change events fire only for entities whose world matrix
-actually moved, so a poll that resends an identical pose renders nothing.
-
-Returns an unsubscribe function. Plain function (not a rune hook) so tests
-can drive the lifecycle without mounting Svelte.
-*/
+ * Wire up listeners that maintain `WorldMatrix` reactively. Subscribes to
+ * add/change/remove on `Matrix`, `EditedMatrix`, `LiveMatrix`, and `ChildOf`;
+ * enqueues affected entities and flushes on the next microtask.
+ *
+ * `WorldMatrix` change events fire only for entities whose world matrix
+ * actually moved, so a poll that resends an identical pose renders nothing.
+ *
+ * Returns an unsubscribe function. Plain function (not a rune hook) so tests
+ * can drive the lifecycle without mounting Svelte.
+ */
 export const installWorldMatrixListeners = (world: World): (() => void) => {
 	const dirty = new Set<Entity>()
-	let isScheduled = false
+	let scheduled = false
 
 	const enqueue = (entity: Entity) => {
 		dirty.add(entity)
-		if (isScheduled) return
-		isScheduled = true
+		if (scheduled) return
+		scheduled = true
 
 		const { promise, resolve } = Promise.withResolvers<void>()
 		pendingFlushes.set(world, promise)
 
 		queueMicrotask(() => {
-			isScheduled = false
+			scheduled = false
 			try {
 				flushDirty(world, dirty)
 			} finally {

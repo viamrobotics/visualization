@@ -8,13 +8,11 @@ const withOverlaysHidden = async <T>(page: Page, fn: () => Promise<T>): Promise<
 		let el: Element | null = node
 		while (el && el.parentElement) {
 			for (const sibling of el.parentElement.children) {
-				if (sibling === el || !(sibling instanceof HTMLElement)) {
-					continue;
+				if (sibling !== el && sibling instanceof HTMLElement) {
+					hidden.push(sibling)
+					sibling.dataset.screenshotPrevDisplay = sibling.style.display
+					sibling.style.display = 'none'
 				}
-
-				hidden.push(sibling)
-				sibling.dataset.screenshotPrevDisplay = sibling.style.display
-				sibling.style.display = 'none'
 			}
 			el = el.parentElement
 		}
@@ -36,10 +34,10 @@ const withOverlaysHidden = async <T>(page: Page, fn: () => Promise<T>): Promise<
 }
 
 /**
-Soft so a multi-step test keeps going and reports every mismatch at once.
-Playwright still fails the test, and unlike collecting names by hand it
-keeps the diff, actual, and expected attachments.
-*/
+ * Soft so a multi-step test keeps going and reports every mismatch at once.
+ * Playwright still fails the test, and unlike collecting names by hand it
+ * keeps the diff, actual, and expected attachments.
+ */
 export const screenshotCanvas = (page: Page, name: string): Promise<void> =>
 	withOverlaysHidden(page, async () => {
 		await expect.soft(page.locator('canvas').first()).toHaveScreenshot(`${name}.png`)
@@ -65,13 +63,13 @@ export const waitForCanvasToChange = async (
 }
 
 /**
-Wait until the canvas stops changing, then return the settled frame.
-
-`waitForCanvasToChange` returns on the first differing pixel, which can be a partially applied
-update: an entity's mesh and its axes helper are flushed by separate batched renderers, so a
-move can be visible on one before the other. Screenshotting at that point captures a torn
-frame and makes a passing snapshot look like a bug. Wait for the scene to settle instead.
-*/
+ * Wait until the canvas stops changing, then return the settled frame.
+ *
+ * `waitForCanvasToChange` returns on the first differing pixel, which can be a partially applied
+ * update: an entity's mesh and its axes helper are flushed by separate batched renderers, so a
+ * move can be visible on one before the other. Screenshotting at that point captures a torn
+ * frame and makes a passing snapshot look like a bug. Wait for the scene to settle instead.
+ */
 export const waitForCanvasToSettle = async (
 	page: Page,
 	{ stableMs = 400, timeoutMs = 10000 }: { stableMs?: number; timeoutMs?: number } = {}

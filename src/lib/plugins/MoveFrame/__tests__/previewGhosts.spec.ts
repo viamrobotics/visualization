@@ -13,9 +13,7 @@ import { createPreviewGhosts, spawnIkGhosts, spawnSavedPoseGhosts } from '../pre
 
 const uuid = () => new Uint8Array(16) as Uint8Array<ArrayBuffer>
 
-/**
-One revolute joint about +z, with a link 100 mm out along +x hanging off it.
-*/
+/** One revolute joint about +z, with a link 100 mm out along +x hanging off it. */
 const arm: FrameDescriptor[] = [
 	{
 		kind: 'joint',
@@ -38,9 +36,7 @@ const arm: FrameDescriptor[] = [
 	},
 ]
 
-/**
-One prismatic joint along +x that carries its own box collider.
-*/
+/** One prismatic joint along +x that carries its own box collider. */
 const rail: FrameDescriptor[] = [
 	{
 		kind: 'joint',

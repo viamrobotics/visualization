@@ -18,9 +18,7 @@ const dirname = path.dirname(url.fileURLToPath(import.meta.url))
 const drawScenesBinary = path.resolve(dirname, '../../.bin/draw-scenes')
 const sceneDataDir = path.resolve(dirname, '../../client/data')
 
-/**
-Avoids 3000, 3030, 5173, 9090, and the 191xx range Go's own test servers use.
-*/
+/** Avoids 3000, 3030, 5173, 9090, and the 191xx range Go's own test servers use. */
 const BASE_PORT = 4100
 
 const CONNECT_PROBE_TIMEOUT_MS = 500
@@ -49,9 +47,9 @@ const waitForListening = async (port: number, timeoutMs = 15_000): Promise<void>
 }
 
 /**
-A relative URL, so a baseURL carrying a path resolves against it instead of
-jumping to the host root. `drawPort` points the app at this worker's server.
-*/
+ * A relative URL, so a baseURL carrying a path resolves against it instead of
+ * jumping to the host root. `drawPort` points the app at this worker's server.
+ */
 const sceneUrl = (port: number): string => `?drawPort=${port}`
 
 const sceneArgs = (name: string, port: number): string[] => [
@@ -62,14 +60,10 @@ const sceneArgs = (name: string, port: number): string[] => [
 	name,
 ]
 
-/**
-Runs a scene and waits for it to finish.
-*/
+/** Runs a scene and waits for it to finish. */
 export type DrawScene = (name: string) => void
 
-/**
-Starts a scene and resolves when it exits, for scenes the spec asserts against mid-flight.
-*/
+/** Starts a scene and resolves when it exits, for scenes the spec asserts against mid-flight. */
 export type DrawSceneAsync = (name: string) => Promise<unknown>
 
 interface DrawServer {
@@ -95,9 +89,9 @@ const requireDrawScenesBinary = () => {
 }
 
 /**
-Drives the scene against a draw server this worker owns, so the drawing specs
-can run in parallel without seeing each other's entities.
-*/
+ * Drives the scene against a draw server this worker owns, so the drawing specs
+ * can run in parallel without seeing each other's entities.
+ */
 export const test = base.extend<DrawingFixtures, DrawingWorkerFixtures>({
 	drawServer: [
 		// Playwright requires the destructuring pattern here, empty or not.
