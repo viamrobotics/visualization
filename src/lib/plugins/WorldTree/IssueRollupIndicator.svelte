@@ -4,7 +4,9 @@
 	import type { IssueRollup } from './buildTree'
 
 	interface Props {
-		/** Row name, for the icon's accessible name. */
+		/**
+		Row name, for the icon's accessible name.
+		*/
 		label: string
 		rollup: IssueRollup
 	}

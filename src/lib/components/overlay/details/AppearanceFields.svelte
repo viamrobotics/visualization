@@ -6,13 +6,21 @@
 
 	import type { ResourceAppearance } from '#lib/resourceAppearance.js'
 
-	/** One selected frame being styled. */
+	/**
+	One selected frame being styled.
+	*/
 	export interface AppearanceFieldsTarget {
-		/** The frame. Its current color and opacity show for a key nothing sets. */
+		/**
+		The frame. Its current color and opacity show for a key nothing sets.
+		*/
 		entity: Entity
-		/** What is set at this level of the appearance being edited. */
+		/**
+		What is set at this level of the appearance being edited.
+		*/
 		values: ResourceAppearance
-		/** What shows for a key `values` leaves unset, such as the resource a frame inside follows. */
+		/**
+		What shows for a key `values` leaves unset, such as the resource a frame inside follows.
+		*/
 		fallback: ResourceAppearance
 	}
 </script>
@@ -36,11 +44,17 @@
 	import { MIXED, sharedNumber, sharedValue } from './sharedValue'
 
 	interface Props {
-		/** One per selected frame. Never empty. */
+		/**
+		One per selected frame. Never empty.
+		*/
 		targets: AppearanceFieldsTarget[]
-		/** Whether to offer the visible switch, which saves a frame as hidden until shown. */
+		/**
+		Whether to offer the visible switch, which saves a frame as hidden until shown.
+		*/
 		showsVisibility: boolean
-		/** Called with one patch per target, in the order of `targets`. */
+		/**
+		Called with one patch per target, in the order of `targets`.
+		*/
 		onchange: (patches: ResourceAppearancePatch[]) => void
 	}
 
@@ -48,8 +62,8 @@
 
 	const OPACITY_STEP = 0.01
 	const OPACITY_DECIMALS = 2
-	const AXES_HELPER_DEFAULT = true
-	const INVISIBLE_DEFAULT = false
+	const IS_AXES_HELPER_DEFAULT = true
+	const IS_INVISIBLE_DEFAULT = false
 
 	const entityLooks = useMappedEntitiesTraits(
 		() => targets.map((target) => target.entity),
@@ -58,9 +72,9 @@
 	)
 
 	const fallbackAxesHelperOf = (target: AppearanceFieldsTarget) =>
-		target.fallback.show_axes_helper ?? AXES_HELPER_DEFAULT
+		target.fallback.show_axes_helper ?? IS_AXES_HELPER_DEFAULT
 	const fallbackInvisibleOf = (target: AppearanceFieldsTarget) =>
-		target.fallback.invisible ?? INVISIBLE_DEFAULT
+		target.fallback.invisible ?? IS_INVISIBLE_DEFAULT
 
 	// The picker works in sRGB hex. A three.js `Color` holds linear values, and `getHexString` converts.
 	const pickerColors = $derived(
@@ -143,7 +157,7 @@
 		min={0}
 		max={1}
 		step={OPACITY_STEP}
-		bind:value={() => (opacity === MIXED ? Number.NaN : opacity), writeOpacity}
+		bind:value={() => (opacity === MIXED ? NaN : opacity), writeOpacity}
 	/>
 </div>
 

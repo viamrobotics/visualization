@@ -195,11 +195,11 @@ test('draw world state', async ({ page, drawScene, snapshotAndReset }) => {
 })
 
 /**
- * Color and opacity for a point cloud do not travel as `Color`/`Colors` traits
- * the way they do for every other type. They are folded into the parsed buffer
- * geometry by `parsePointCloud`, so the matrix cannot reach them and the canvas
- * is the only assertion available.
- */
+Color and opacity for a point cloud do not travel as `Color`/`Colors` traits
+the way they do for every other type. They are folded into the parsed buffer
+geometry by `parsePointCloud`, so the matrix cannot reach them and the canvas
+is the only assertion available.
+*/
 test('draw point cloud colors', async ({ page, drawScene, snapshotAndReset }) => {
 	const variants = [
 		['DRAW_POINT_CLOUDS_WITH_SINGLE_COLOR', 'point-cloud/single-color', 'octagon_single_color'],
@@ -228,10 +228,10 @@ test('draw point clouds with downscaling', async ({ page, drawScene, snapshotAnd
 })
 
 /**
- * The only test that drives `SetScene` and its `StreamSceneChanges` broadcast.
- * Asserted numerically rather than as a canvas baseline: a camera that lands a
- * few degrees off still produces a plausible-looking image.
- */
+The only test that drives `SetScene` and its `StreamSceneChanges` broadcast.
+Asserted numerically rather than as a canvas baseline: a camera that lands a
+few degrees off still produces a plausible-looking image.
+*/
 test('set camera pose', async ({ page, drawScene, resetScene }) => {
 	drawScene('camera/top-down')
 
@@ -278,10 +278,10 @@ const clearPoints = () =>
 	})
 
 /**
- * The three scoped clears in one scene, because what distinguishes them is
- * which half of a mixed scene survives. Each is checked by what is left in the
- * tree and by the count the RPC reports.
- */
+The three scoped clears in one scene, because what distinguishes them is
+which half of a mixed scene survives. Each is checked by what is left in the
+tree and by the count the RPC reports.
+*/
 test('scoped clears', async ({ page, drawClient, resetScene }) => {
 	const box = page.getByText(CLEAR_BOX, { exact: true })
 	const points = page.getByText(CLEAR_POINTS, { exact: true })
@@ -385,13 +385,13 @@ const runRedrawLoop = async ({ page, drawScene, resetScene }: RedrawRun, sceneNa
 }
 
 /**
- * The reported failure: a producer clearing the scene and redrawing it every tick.
- *
- * Both tests below draw the identical grid and must produce the identical scene. The first clears
- * before each redraw, the second does not, and the point is that the visualizer converges to the
- * same scene either way. Before this fix the clearing variant lost entities: a removal and the
- * re-add that followed it could land in the same animation frame, where the re-add was discarded.
- */
+The reported failure: a producer clearing the scene and redrawing it every tick.
+
+Both tests below draw the identical grid and must produce the identical scene. The first clears
+before each redraw, the second does not, and the point is that the visualizer converges to the
+same scene either way. Before this fix the clearing variant lost entities: a removal and the
+re-add that followed it could land in the same animation frame, where the re-add was discarded.
+*/
 test('redraw loop clearing and redrawing', async ({ page, drawScene, resetScene }) => {
 	await runRedrawLoop({ page, drawScene, resetScene }, 'redraw-loop/with-clear')
 })
@@ -403,10 +403,10 @@ test('redraw loop without clearing', async ({ page, drawScene, resetScene }) => 
 })
 
 /**
- * A known service gap, not a flake: StreamEntityChanges replays entities to a reconnecting
- * client but not relationships, so a HoverLink is lost on reload. Written out as a fixme so
- * the gap is visible in the report and turns green on its own once the service replays them.
- */
+A known service gap, not a flake: StreamEntityChanges replays entities to a reconnecting
+client but not relationships, so a HoverLink is lost on reload. Written out as a fixme so
+the gap is visible in the report and turns green on its own once the service replays them.
+*/
 test.fixme('relationships survive a reload', async ({ page, drawScene, resetScene }) => {
 	drawScene('relationships/setup')
 	await expect(page.getByText('rel-source', { exact: true })).toBeVisible({ timeout: 10000 })

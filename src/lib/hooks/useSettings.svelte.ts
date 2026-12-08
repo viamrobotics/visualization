@@ -29,17 +29,29 @@ export interface Settings {
 	disabledCameras: Record<string, boolean>
 	disabledVisionServices: Record<string, boolean>
 
-	/** The master switch. The four flags below choose what snaps while it is on. */
+	/**
+	The master switch. The four flags below choose what snaps while it is on.
+	*/
 	snapping: boolean
-	/** Step moves, turns, and resizes by `snapTranslate`, `snapRotate`, and `snapScale`. */
+	/**
+	Step moves, turns, and resizes by `snapTranslate`, `snapRotate`, and `snapScale`.
+	*/
 	snapIncrement: boolean
-	/** Snap moves to the key points and surfaces of other geometries. */
+	/**
+	Snap moves to the key points and surfaces of other geometries.
+	*/
 	snapObjects: boolean
-	/** Treat the ground, z = 0, as a surface to snap to. Applies with `snapObjects`. */
+	/**
+	Treat the ground, z = 0, as a surface to snap to. Applies with `snapObjects`.
+	*/
 	snapGroundPlane: boolean
-	/** Tilt a surface-snapped object so its +Z follows the surface. Applies with `snapObjects`. */
+	/**
+	Tilt a surface-snapped object so its +Z follows the surface. Applies with `snapObjects`.
+	*/
 	snapAlignRotation: boolean
-	/** Move snap step, in metres. Unlike pose fields, it never reaches a Viam API, so it skips mm. */
+	/**
+	Move snap step, in metres. Unlike pose fields, it never reaches a Viam API, so it skips mm.
+	*/
 	snapTranslate: number
 	snapRotate: number
 	snapScale: number
@@ -53,9 +65,13 @@ export interface Settings {
 
 	pointSize: number
 	pointColor: ColorRepresentation
-	/** Max points drawn across all clouds while the camera moves. 0 draws every point. */
+	/**
+	Max points drawn across all clouds while the camera moves. 0 draws every point.
+	*/
 	pointBudget: number
-	/** Ceiling on a point's on-screen diameter, in CSS pixels. */
+	/**
+	Ceiling on a point's on-screen diameter, in CSS pixels.
+	*/
 	maxPointSize: number
 
 	lineWidth: number
@@ -67,16 +83,24 @@ export interface Settings {
 
 	enableLabels: boolean
 
-	/** Whether the sensor-coverage plugin draws camera view frusta into the scene. */
+	/**
+	Whether the sensor-coverage plugin draws camera view frusta into the scene.
+	*/
 	enableSensorCoverage: boolean
-	/** Far-plane depth of a coverage frustum, in metres. */
+	/**
+	Far-plane depth of a coverage frustum, in metres.
+	*/
 	sensorCoverageRange: number
-	/** Cameras switched out of the coverage drawing, by resource name. */
+	/**
+	Cameras switched out of the coverage drawing, by resource name.
+	*/
 	disabledCoverageCameras: Record<string, boolean>
 
 	renderStats: boolean
 	renderArmModels: 'colliders' | 'colliders+model' | 'model'
-	/** How entity surfaces are shaded. `realistic` is the only mode that casts shadows. */
+	/**
+	How entity surfaces are shaded. `realistic` is the only mode that casts shadows.
+	*/
 	renderMode: RenderMode
 
 	enableXR: boolean
@@ -185,14 +209,16 @@ const defaults = (): Settings => ({
 	},
 })
 
-/** The IndexedDB key the settings are saved under, after the visualizer's `storageKey` prefix. */
+/**
+The IndexedDB key the settings are saved under, after the visualizer's `storageKey` prefix.
+*/
 export const SETTINGS_STORAGE_KEY = 'settings'
 
 /**
- * Loads and saves the settings in IndexedDB, in the host's origin, under `<storageKey>:settings`.
- * Without a `storageKey` the settings start from the defaults and IndexedDB is never read or
- * written.
- */
+Loads and saves the settings in IndexedDB, in the host's origin, under `<storageKey>:settings`.
+Without a `storageKey` the settings start from the defaults and IndexedDB is never read or
+written.
+*/
 export const provideSettings = (storageKey: string | undefined) => {
 	const databaseKey = storageKey === undefined ? undefined : `${storageKey}:${SETTINGS_STORAGE_KEY}`
 	let isLoaded = $state(databaseKey === undefined)

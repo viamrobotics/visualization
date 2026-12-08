@@ -10,7 +10,9 @@
 	import { usePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
-		/** The selected components without a frame. Never empty. */
+		/**
+		The selected components without a frame. Never empty.
+		*/
 		entities: readonly Entity[]
 	}
 

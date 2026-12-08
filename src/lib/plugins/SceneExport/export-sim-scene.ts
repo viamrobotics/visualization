@@ -26,9 +26,9 @@ export interface SimExportResult {
 }
 
 /**
- * Loads every draw-API GLTF the export keeps. One that fails is noted and left out rather than
- * failing the export.
- */
+Loads every draw-API GLTF the export keeps. One that fails is noted and left out rather than
+failing the export.
+*/
 const loadDrawnModels = async (
 	world: World,
 	notes: SimExportNote[]
@@ -53,7 +53,9 @@ const loadDrawnModels = async (
 	return models
 }
 
-/** Snapshots the scene and packages it as URDF and MJCF in one zip. */
+/**
+Snapshots the scene and packages it as URDF and MJCF in one zip.
+*/
 export const exportSimScene = async ({
 	world,
 	kinematics,

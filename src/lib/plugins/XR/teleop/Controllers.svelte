@@ -12,36 +12,36 @@
 	const leftArmName = $derived(config.left.armName)
 	const leftGripperName = $derived(config.left.gripperName)
 	const leftScaleFactor = $derived(config.left.scaleFactor)
-	const leftRotationEnabled = $derived(config.left.rotationEnabled)
+	const isLeftRotationEnabled = $derived(config.left.rotationEnabled)
 
 	const rightArmName = $derived(config.right.armName)
 	const rightGripperName = $derived(config.right.gripperName)
 	const rightScaleFactor = $derived(config.right.scaleFactor)
-	const rightRotationEnabled = $derived(config.right.rotationEnabled)
+	const isRightRotationEnabled = $derived(config.right.rotationEnabled)
 </script>
 
 <Controller left />
 <Controller right />
 
 {#if leftArmName}
-	{#key `${leftArmName}-${leftGripperName}-${leftScaleFactor}-${leftRotationEnabled}`}
+	{#key `${leftArmName}-${leftGripperName}-${leftScaleFactor}-${isLeftRotationEnabled}`}
 		<ArmTeleop
 			armName={leftArmName}
 			gripperName={leftGripperName}
 			scaleFactor={leftScaleFactor}
-			rotationEnabled={leftRotationEnabled}
+			rotationEnabled={isLeftRotationEnabled}
 			hand="left"
 		/>
 	{/key}
 {/if}
 
 {#if rightArmName}
-	{#key `${rightArmName}-${rightGripperName}-${rightScaleFactor}-${rightRotationEnabled}`}
+	{#key `${rightArmName}-${rightGripperName}-${rightScaleFactor}-${isRightRotationEnabled}`}
 		<ArmTeleop
 			armName={rightArmName}
 			gripperName={rightGripperName}
 			scaleFactor={rightScaleFactor}
-			rotationEnabled={rightRotationEnabled}
+			rotationEnabled={isRightRotationEnabled}
 			hand="right"
 		/>
 	{/key}

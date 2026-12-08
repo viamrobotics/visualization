@@ -1,9 +1,13 @@
 type JsonObject = Record<string, unknown>
 
-/** A fragment's stored config, as the app API returns it. */
+/**
+A fragment's stored config, as the app API returns it.
+*/
 export type FragmentConfig = JsonObject
 
-/** One entry of a config's `fragments` array. */
+/**
+One entry of a config's `fragments` array.
+*/
 export interface FragmentImport {
 	id: string
 	variables?: Record<string, unknown>
@@ -13,20 +17,22 @@ export interface FragmentImport {
 
 export interface ResolvedFragmentImport {
 	config: FragmentConfig
-	/** Variables a placeholder asked for that nothing supplied, sorted and deduplicated. */
+	/**
+	Variables a placeholder asked for that nothing supplied, sorted and deduplicated.
+	*/
 	missingVariables: string[]
 	/**
-	 * Per component name, the paths a variable supplied, relative to the
-	 * component, mapped to the variable's name. Mirrors the `paths` map of the
-	 * app's `ResourceVariablePaths`.
-	 */
+	Per component name, the paths a variable supplied, relative to the
+	component, mapped to the variable's name. Mirrors the `paths` map of the
+	app's `ResourceVariablePaths`.
+	*/
 	variablePathsByComponent: Record<string, Record<string, string>>
 }
 
 /**
- * Resource sections whose entries carry a `name` a prefix rewrites. Mirrors
- * `ConfigNamedResourceKeys()` in the app's `data/models.go`.
- */
+Resource sections whose entries carry a `name` a prefix rewrites. Mirrors
+`ConfigNamedResourceKeys()` in the app's `data/models.go`.
+*/
 const NAMED_RESOURCE_KEYS = ['components', 'services', 'jobs', 'remotes', 'triggers'] as const
 
 const isJsonObject = (value: unknown): value is JsonObject =>
@@ -55,12 +61,12 @@ interface Substitution {
 }
 
 /**
- * Replaces `{"$variable": {...}}` and `{"$this": "name"}` throughout a config.
- *
- * A supplied variable wins, then the placeholder's own `default_value`. With
- * neither, the placeholder is left in place and its name recorded, matching the
- * server so a caller can decide what an unresolved fragment means.
- */
+Replaces `{"$variable": {...}}` and `{"$this": "name"}` throughout a config.
+
+A supplied variable wins, then the placeholder's own `default_value`. With
+neither, the placeholder is left in place and its name recorded, matching the
+server so a caller can decide what an unresolved fragment means.
+*/
 const substitute = (
 	config: unknown,
 	variables: Record<string, unknown>,
@@ -127,11 +133,11 @@ const substitute = (
 }
 
 /**
- * Regroups flat `components.<index>.<rest>` paths under the component each index
- * names, dropping the rest. Ported from `groupVariablePathsByResource`, and run
- * per fragment before merging, since merging concatenates the arrays the indices
- * point into.
- */
+Regroups flat `components.<index>.<rest>` paths under the component each index
+names, dropping the rest. Ported from `groupVariablePathsByResource`, and run
+per fragment before merging, since merging concatenates the arrays the indices
+point into.
+*/
 const groupVariablePaths = (
 	variablePaths: VariablePath[],
 	config: FragmentConfig
@@ -161,7 +167,9 @@ const groupVariablePaths = (
 	return grouped
 }
 
-/** Rewrites every named resource's `name` to `<prefix>-<name>`. */
+/**
+Rewrites every named resource's `name` to `<prefix>-<name>`.
+*/
 const applyPrefix = (config: FragmentConfig, prefix: string | undefined): FragmentConfig => {
 	if (prefix === undefined) {
 		return config
@@ -184,13 +192,13 @@ const applyPrefix = (config: FragmentConfig, prefix: string | undefined): Fragme
 }
 
 /**
- * Merges `b` over `a`. Nested objects merge recursively, **arrays concatenate**,
- * and anything else takes `b`.
- *
- * Concatenation is why a nested fragment's components sit alongside the parent's
- * rather than being overridden by same-named ones. Ported from `mergeFragmentMaps`
- * in the app's `data/fragments.go`.
- */
+Merges `b` over `a`. Nested objects merge recursively, **arrays concatenate**,
+and anything else takes `b`.
+
+Concatenation is why a nested fragment's components sit alongside the parent's
+rather than being overridden by same-named ones. Ported from `mergeFragmentMaps`
+in the app's `data/fragments.go`.
+*/
 const mergeFragmentConfigs = (a: FragmentConfig, b: FragmentConfig): FragmentConfig => {
 	const out: FragmentConfig = { ...a }
 
@@ -213,7 +221,9 @@ const mergeFragmentConfigs = (a: FragmentConfig, b: FragmentConfig): FragmentCon
 	return out
 }
 
-/** The `fragments` array of a part or fragment config, entries normalized. */
+/**
+The `fragments` array of a part or fragment config, entries normalized.
+*/
 export const importsOf = (config: FragmentConfig): FragmentImport[] => {
 	const fragments = config['fragments']
 	if (!Array.isArray(fragments)) {
@@ -241,19 +251,19 @@ export const importsOf = (config: FragmentConfig): FragmentImport[] => {
 }
 
 /**
- * Resolves one fragment import into the config the machine sees: variables
- * substituted, `$this` references and resource names prefixed, and every nested
- * fragment inlined beneath it.
- *
- * A port of `MergeNestedFragments` in the app's
- * `data/fragment_variable_substitution.go`. The order it runs in is load
- * bearing. Substitution happens before prefixing so a `$this` reference lands on
- * the prefixed name, and a child is merged before its parent so the parent's own
- * entries come last.
- *
- * The server performs this during `ResolveFragments`, but no API the TypeScript
- * SDK exposes returns the result, so it is done here instead.
- */
+Resolves one fragment import into the config the machine sees: variables
+substituted, `$this` references and resource names prefixed, and every nested
+fragment inlined beneath it.
+
+A port of `MergeNestedFragments` in the app's
+`data/fragment_variable_substitution.go`. The order it runs in is load
+bearing. Substitution happens before prefixing so a `$this` reference lands on
+the prefixed name, and a child is merged before its parent so the parent's own
+entries come last.
+
+The server performs this during `ResolveFragments`, but no API the TypeScript
+SDK exposes returns the result, so it is done here instead.
+*/
 export const resolveFragmentImport = (
 	fragmentImport: FragmentImport,
 	configsById: Map<string, FragmentConfig>,

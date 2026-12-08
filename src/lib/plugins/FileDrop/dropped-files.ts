@@ -1,8 +1,12 @@
-/** A dropped file, with its path relative to the drop. A loose file's path is its name. */
+/**
+A dropped file, with its path relative to the drop. A loose file's path is its name.
+*/
 export interface DroppedFileEntry {
 	path: string
 	file: File
-	/** True when the file came out of a dropped folder rather than being dropped itself. */
+	/**
+	True when the file came out of a dropped folder rather than being dropped itself.
+	*/
 	fromDirectory: boolean
 }
 
@@ -12,7 +16,9 @@ const readEntryFile = (entry: FileSystemFileEntry): Promise<File> =>
 const readDirectoryBatch = (reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> =>
 	new Promise((resolve, reject) => reader.readEntries(resolve, reject))
 
-/** `readEntries` hands back at most 100 entries per call, so it is called until it returns none. */
+/**
+`readEntries` hands back at most 100 entries per call, so it is called until it returns none.
+*/
 const readDirectory = async (entry: FileSystemDirectoryEntry): Promise<FileSystemEntry[]> => {
 	const reader = entry.createReader()
 	const entries: FileSystemEntry[] = []
@@ -47,10 +53,10 @@ const walkEntry = async (
 }
 
 /**
- * Every file in a drop, descending into dropped folders. The entries are taken synchronously,
- * because a `DataTransfer` is emptied once the drop handler returns. A browser without
- * `webkitGetAsEntry` gets the loose files only.
- */
+Every file in a drop, descending into dropped folders. The entries are taken synchronously,
+because a `DataTransfer` is emptied once the drop handler returns. A browser without
+`webkitGetAsEntry` gets the loose files only.
+*/
 export const collectDroppedFiles = (dataTransfer: DataTransfer): Promise<DroppedFileEntry[]> => {
 	const looseFiles = [...dataTransfer.files]
 	const entries = [...(dataTransfer.items ?? [])]

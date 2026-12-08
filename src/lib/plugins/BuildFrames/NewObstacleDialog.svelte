@@ -13,7 +13,9 @@
 
 	interface Props {
 		open: boolean
-		/** Picked in the Add menu before the dialog opens. */
+		/**
+		Picked in the Add menu before the dialog opens.
+		*/
 		type: ObstacleType
 	}
 

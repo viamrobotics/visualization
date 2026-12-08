@@ -17,7 +17,9 @@ const armBits = new Map([
 	['otherArm', 2],
 ])
 
-/** A named frame, optionally parented to another. */
+/**
+A named frame, optionally parented to another.
+*/
 const spawnFrame = (name: string, parent?: Entity) =>
 	world.spawn(
 		traits.Name(name),
@@ -25,7 +27,9 @@ const spawnFrame = (name: string, parent?: Entity) =>
 		...(parent ? [relations.ChildOf(parent)] : [])
 	)
 
-/** A collider hanging off `parent`, the shape `GetGeometries` produces. */
+/**
+A collider hanging off `parent`, the shape `GetGeometries` produces.
+*/
 const spawnCollider = (parent: Entity, name: string) =>
 	world.spawn(
 		relations.ChildOf(parent),
@@ -88,9 +92,9 @@ describe('a preview twin', () => {
 	})
 
 	/**
-	 * A twin sits under the live frame its plan hangs off, so the ordinary parent walk reaches the
-	 * arm without the twin needing a `GhostOf` back-reference.
-	 */
+	A twin sits under the live frame its plan hangs off, so the ordinary parent walk reaches the
+	arm without the twin needing a `GhostOf` back-reference.
+	*/
 	it('takes its arm bit from the live frame the chain hangs off', () => {
 		const arm = spawnFrame('arm')
 		const anchor = spawnFrame('arm:base', arm)

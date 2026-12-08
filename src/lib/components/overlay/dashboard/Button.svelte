@@ -77,7 +77,9 @@
 	interface Props extends HTMLButtonAttributes {
 		icon: DashboardIconName
 		iconCx?: string
-		/** Pressed state of a toggle. Leave unset for a plain action, so it isn't announced as a toggle. */
+		/**
+		Pressed state of a toggle. Leave unset for a plain action, so it isn't announced as a toggle.
+		*/
 		active?: boolean
 		description: string
 		keybinding?: Keybinding

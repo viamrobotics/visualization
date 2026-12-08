@@ -4,9 +4,13 @@
 	import { traits, useMappedEntitiesTraits } from '#lib/ecs/index.js'
 
 	interface Props {
-		/** Must carry `Opacity`, so the write below fires `onChange`. */
+		/**
+		Must carry `Opacity`, so the write below fires `onChange`.
+		*/
 		entity: Entity
-		/** Called each time the writing effect runs. */
+		/**
+		Called each time the writing effect runs.
+		*/
 		onwrite: () => void
 	}
 

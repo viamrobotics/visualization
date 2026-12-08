@@ -42,9 +42,13 @@
 	import { useObstaclePreviewToggle } from './obstaclePreviewToggle.svelte'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
-		/** The selected frames. Never empty. */
+		/**
+		The selected frames. Never empty.
+		*/
 		entities: readonly Entity[]
-		/** How many selected components have no frame, and so are left out of `entities`. */
+		/**
+		How many selected components have no frame, and so are left out of `entities`.
+		*/
 		framelessCount?: number
 	}
 
@@ -75,7 +79,7 @@
 			const isFragmentComponentWithVariables =
 				name !== undefined &&
 				isFrameVariableLocked(fragmentInfo.current?.[name], configFrames.effectiveFrames.get(name))
-			const showEditFrameOptions =
+			const isShowEditFrameOptions =
 				isFrame &&
 				entity.has(traits.Editable) &&
 				partConfig.hasEditPermissions &&
@@ -93,14 +97,14 @@
 				hasCustomDetails: entity.has(traits.CustomDetails),
 				complexShape,
 				isFragmentComponentWithVariables,
-				showEditFrameOptions,
+				showEditFrameOptions: isShowEditFrameOptions,
 				isObstacle,
 				showConfigUnavailableWarning:
 					isFrame && !partConfig.hasEditPermissions && partConfig.error !== undefined,
 				showRelationshipOptions: entity.has(traits.Points) || entity.has(traits.Arrows),
-				showObstacleEditor: showEditFrameOptions && isObstacle && !!name,
+				showObstacleEditor: isShowEditFrameOptions && isObstacle && !!name,
 				// An obstacle is a component whose frame carries its geometries, so it always keeps its frame.
-				showDeleteFrame: showEditFrameOptions && !isObstacle,
+				showDeleteFrame: isShowEditFrameOptions && !isObstacle,
 				// A Complex obstacle's shape is edited through its entry in the obstacle's attributes.
 				shapeOwner:
 					complexShape && partConfig.hasEditPermissions
@@ -146,7 +150,7 @@
 	)
 	const canDuplicateSome = $derived(!canDuplicate && hasObstacleEditor)
 	const selectedNames = $derived(
-		reads.current.flatMap(({ name }) => (name === undefined ? [] : [name]))
+		reads.current.flatMap(({ name }) => (name === undefined ? [] : name))
 	)
 	const selectedShapes = $derived(
 		reads.current.flatMap(({ entity, shapeOwner, complexShape }): SelectedObstacleShape[] =>

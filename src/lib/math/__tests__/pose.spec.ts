@@ -6,14 +6,14 @@ import type { Frame } from '#lib/frame.js'
 import { Pose, type PosePatch } from '../pose'
 
 /**
- * `OrientationVector.spec.ts` owns the quaternion↔orientation-vector trig. What
- * `Pose` adds is three thin adapters — millimetres↔metres, degrees↔radians and
- * field defaulting — so that is what these tests exercise.
- *
- * Round-trips cancel unit errors out: `setFromVector3(toVector3(p))` passes
- * whether the constants are 1000/0.001 or 1/1. Every unit boundary therefore
- * gets at least one *absolute* assertion alongside its round-trip.
- */
+`OrientationVector.spec.ts` owns the quaternion↔orientation-vector trig. What
+`Pose` adds is three thin adapters — millimetres↔metres, degrees↔radians and
+field defaulting — so that is what these tests exercise.
+
+Round-trips cancel unit errors out: `setFromVector3(toVector3(p))` passes
+whether the constants are 1000/0.001 or 1/1. Every unit boundary therefore
+gets at least one *absolute* assertion alongside its round-trip.
+*/
 
 const fields = (pose: Pose) => ({
 	x: pose.x,
@@ -27,21 +27,25 @@ const fields = (pose: Pose) => ({
 
 const FIELDS = ['x', 'y', 'z', 'oX', 'oY', 'oZ', 'theta'] as const
 
-/** A 90° rotation about +X. Verified against the RDK fixtures in `OrientationVector.spec.ts`. */
+/**
+A 90° rotation about +X. Verified against the RDK fixtures in `OrientationVector.spec.ts`.
+*/
 const quarterTurnAboutX = new Quaternion(Math.SQRT1_2, 0, 0, Math.SQRT1_2)
 
 /**
- * Rz(yaw) · Ry(pitch) · Rx(roll), composed from axis-angles rather than three.js'
- * `Euler` order string so the assertions state ZYX independently of the code
- * under test.
- */
+Rz(yaw) · Ry(pitch) · Rx(roll), composed from axis-angles rather than three.js'
+`Euler` order string so the assertions state ZYX independently of the code
+under test.
+*/
 const composeZYX = (roll: number, pitch: number, yaw: number) =>
 	new Quaternion()
 		.setFromAxisAngle(new Vector3(0, 0, 1), yaw)
 		.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), pitch))
 		.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), roll))
 
-/** All three angles are non-zero: a single-axis rotation cannot tell ZYX from XYZ. */
+/**
+All three angles are non-zero: a single-axis rotation cannot tell ZYX from XYZ.
+*/
 const tiltedRoll = 0.3
 const tiltedPitch = 0.5
 const tiltedYaw = 0.7
@@ -384,9 +388,9 @@ describe('setFromFrame', () => {
 	})
 
 	/**
-	 * Both spell the same valid config: RDK marshals `{ W, X, Y, Z }`, the editor
-	 * writes `{ w, x, y, z }`, and Go's unmarshal accepts either.
-	 */
+	Both spell the same valid config: RDK marshals `{ W, X, Y, Z }`, the editor
+	writes `{ w, x, y, z }`, and Go's unmarshal accepts either.
+	*/
 	it('reads a capitalised quaternion', () => {
 		const orientation = {
 			type: 'quaternion',
@@ -399,10 +403,10 @@ describe('setFromFrame', () => {
 	})
 
 	/**
-	 * `R4AA` tags its fields `th/x/y/z`, the names both orientation-vector
-	 * encodings use, so a misread yields a plausible wrong rotation. Hence
-	 * asserting the rotation, not the fields.
-	 */
+	`R4AA` tags its fields `th/x/y/z`, the names both orientation-vector
+	encodings use, so a misread yields a plausible wrong rotation. Hence
+	asserting the rotation, not the fields.
+	*/
 	it('reads axis_angles as an axis-angle in radians', () => {
 		const pose = new Pose().setFromFrame({
 			orientation: { type: 'axis_angles', value: { x: 1, y: 0, z: 0, th: Math.PI / 2 } },
@@ -411,7 +415,9 @@ describe('setFromFrame', () => {
 		expect(pose.toQuaternion().angleTo(quarterTurnAboutX)).toBeCloseTo(0, 6)
 	})
 
-	/** RDK normalizes the axis inside `R4AA.ToQuat`, so an unscaled one is the same rotation. */
+	/**
+	RDK normalizes the axis inside `R4AA.ToQuat`, so an unscaled one is the same rotation.
+	*/
 	it('normalizes an axis_angles axis', () => {
 		const pose = new Pose().setFromFrame({
 			orientation: { type: 'axis_angles', value: { x: 5, y: 0, z: 0, th: Math.PI / 2 } },
@@ -420,7 +426,9 @@ describe('setFromFrame', () => {
 		expect(pose.toQuaternion().angleTo(quarterTurnAboutX)).toBeCloseTo(0, 6)
 	})
 
-	/** A quaternion round trip is exact for the rotation but not for the tuple. */
+	/**
+	A quaternion round trip is exact for the rotation but not for the tuple.
+	*/
 	it('keeps ov_degrees theta at 180 rather than -180', () => {
 		const pose = new Pose().setFromFrame({
 			orientation: { type: 'ov_degrees', value: { x: 0, y: 0, z: 1, th: 180 } },
@@ -514,7 +522,7 @@ describe('equals and isFinite', () => {
 	})
 
 	it('short-circuits identity even when a field is NaN', () => {
-		const subject = new Pose(Number.NaN)
+		const subject = new Pose(NaN)
 
 		expect(subject.equals(subject)).toBe(true)
 		expect(subject.equals(fields(subject))).toBe(false)
@@ -527,12 +535,12 @@ describe('equals and isFinite', () => {
 	it.each(FIELDS)('is not finite when %s is NaN or Infinity', (field) => {
 		expect(
 			pose()
-				.merge({ [field]: Number.NaN })
+				.merge({ [field]: NaN })
 				.isFinite()
 		).toBe(false)
 		expect(
 			pose()
-				.merge({ [field]: Number.POSITIVE_INFINITY })
+				.merge({ [field]: Infinity })
 				.isFinite()
 		).toBe(false)
 	})

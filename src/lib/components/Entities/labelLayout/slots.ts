@@ -1,10 +1,10 @@
 /**
- * Candidate slot generation: concentric rings of radial directions around a dot.
- *
- * The inner radius per angle uses the AABB support function (tighter than a
- * uniform half-diagonal, so cardinal placements sit closer), guaranteeing a
- * node's own dot never enters its own box at any angle.
- */
+Candidate slot generation: concentric rings of radial directions around a dot.
+
+The inner radius per angle uses the AABB support function (tighter than a
+uniform half-diagonal, so cardinal placements sit closer), guaranteeing a
+node's own dot never enters its own box at any angle.
+*/
 
 import type { LabelNode, Slot, SolverConfig } from './types'
 
@@ -45,7 +45,9 @@ export const generateSlots = (node: LabelNode, crowded: boolean, config: SolverC
 	return slots
 }
 
-/** FNV-1a hash of a string → unsigned 32-bit. */
+/**
+FNV-1a hash of a string → unsigned 32-bit.
+*/
 export const hashString = (s: string): number => {
 	let h = 2166136261
 	for (let i = 0; i < s.length; i++) {

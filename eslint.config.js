@@ -120,7 +120,7 @@ export default defineConfig(
 			'perfectionist/sort-imports': [
 				'error',
 				{
-					internalPattern: [String.raw`^[$#]`],
+					internalPattern: ['^[$#]'],
 				},
 			],
 		},
@@ -149,6 +149,7 @@ export default defineConfig(
 			'unicorn/prefer-string-replace-all': 'error',
 			'unicorn/prefer-switch': 'off',
 			'unicorn/prefer-top-level-await': 'off',
+			'unicorn/name-replacements': 'off',
 			'unicorn/prevent-abbreviations': 'off',
 			'unicorn/require-module-specifiers': 'off',
 			'unicorn/prefer-global-this': 'off',

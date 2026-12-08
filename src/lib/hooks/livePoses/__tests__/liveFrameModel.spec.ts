@@ -115,8 +115,7 @@ describe('framePairPosing', () => {
 	describe('with the arm configured with DH parameters, which the descriptors cannot model', () => {
 		const parts = xArmScene.parts.map((part) => {
 			const json = part as { frame: { referenceFrame: string } }
-			if (json.frame.referenceFrame !== 'arm') return part
-			return { frame: json.frame, kinematics: { kinematic_param_type: 'DH', dhParams: [] } }
+			return json.frame.referenceFrame === 'arm' ? { frame: json.frame, kinematics: { kinematic_param_type: 'DH', dhParams: [] } } : part;
 		})
 		const dhModel = buildLiveFrameModel(decodeParts(parts))
 

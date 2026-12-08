@@ -1,9 +1,9 @@
 /**
- * Transforms the gltf and glb files in static/models into Threlte components and
- * moves them into src/lib/components/models.
- *
- * Usage: node scripts/model-pipeline.js
- */
+Transforms the gltf and glb files in static/models into Threlte components and
+moves them into src/lib/components/models.
+
+Usage: node scripts/model-pipeline.js
+*/
 import { execSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs'
 import path from 'node:path'

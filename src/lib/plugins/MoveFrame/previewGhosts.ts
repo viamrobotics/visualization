@@ -12,43 +12,51 @@ import { PreviewGhost } from './previewGhostTrait'
 import { ikGhostName, previewName, savedPoseName } from './previewNames'
 
 /**
- * Lower than the staged-goal ghost's 0.5: the two are on screen together, a whole ghosted machine
- * behind the single ghosted subtree at the goal, and the goal is the thing being decided on.
- */
+Lower than the staged-goal ghost's 0.5: the two are on screen together, a whole ghosted machine
+behind the single ghosted subtree at the goal, and the goal is the thing being decided on.
+*/
 const PREVIEW_OPACITY = 0.35
 
-/** Matches `moveGhosts`: `traits.Color` is read back through `Color.setRGB`, which does not convert. */
+/**
+Matches `moveGhosts`: `traits.Color` is read back through `Color.setRGB`, which does not convert.
+*/
 const moveGhostColor = new Color(MOVE_GHOST_COLOR)
 const ikGhostColor = new Color(IK_GHOST_COLOR)
 
 export interface PreviewGhosts {
-	/** Every twin the preview owns, root-most first, which is the order teardown wants. */
+	/**
+	Every twin the preview owns, root-most first, which is the order teardown wants.
+	*/
 	entities: Entity[]
-	/** The twins a step rewrites. Static frames hold still for the whole scrub. */
+	/**
+	The twins a step rewrites. Static frames hold still for the whole scrub.
+	*/
 	joints: PosedJoint[]
-	/** How many twins carry geometry. Zero means the preview would draw nothing at all. */
+	/**
+	How many twins carry geometry. Zero means the preview would draw nothing at all.
+	*/
 	drawn: number
 }
 
 export const createPreviewGhosts = (): PreviewGhosts => ({ entities: [], joints: [], drawn: 0 })
 
 /**
- * Three orders above the noise trajectory optimization leaves on a component the plan holds still
- * (up to 8.3e-10 rad in `salad-plan.json`), and below any prismatic slide worth ghosting.
- */
+Three orders above the noise trajectory optimization leaves on a component the plan holds still
+(up to 8.3e-10 rad in `salad-plan.json`), and below any prismatic slide worth ghosting.
+*/
 const MOTION_TOLERANCE = 1e-6
 
 /**
- * The components whose joint values actually change over the plan. RDK answers with a column for
- * every component in the frame system, not just the ones it moved.
- */
+The components whose joint values actually change over the plan. RDK answers with a column for
+every component in the frame system, not just the ones it moved.
+*/
 const movingComponents = (trajectory: readonly TrajectoryStep[]): Set<string> => {
 	const moving = new Set<string>()
 	const [first] = trajectory
 	if (!first) return moving
 
 	for (const [component, values] of Object.entries(first)) {
-		const changes = trajectory.some((step) => {
+		const isChanges = trajectory.some((step) => {
 			// `hasOwn`, not a plain index: a step that does not own the component reads through to
 			// `Object.prototype`, where `toString` reads back as a function whose `.length` is a
 			// valid DoF count.
@@ -60,7 +68,7 @@ const movingComponents = (trajectory: readonly TrajectoryStep[]): Set<string> =>
 				values.some((value, index) => Math.abs(value - other[index]) > MOTION_TOLERANCE)
 			)
 		})
-		if (changes) moving.add(component)
+		if (isChanges) moving.add(component)
 	}
 
 	// `hasOwn`, not `in`: `in` walks the prototype chain, so `'toString' in first` is true even when
@@ -75,10 +83,10 @@ const movingComponents = (trajectory: readonly TrajectoryStep[]): Set<string> =>
 }
 
 /**
- * Whether this frame moves under this plan: whether it is a joint the plan turns, or hangs below
- * one. The walk is what keeps a mounted gripper, which owns no column of its own while the arm
- * joints above it do.
- */
+Whether this frame moves under this plan: whether it is a joint the plan turns, or hangs below
+one. The walk is what keeps a mounted gripper, which owns no column of its own while the arm
+joints above it do.
+*/
 const drivenByMovingJoint = (
 	name: string,
 	byName: ReadonlyMap<string, FrameDescriptor>,
@@ -94,23 +102,23 @@ const drivenByMovingJoint = (
 	const descriptor = byName.get(name)
 	// A joint whose component is held still is not the end of the walk: an ancestor may still move,
 	// as on a gripper bolted to a moving arm.
-	const driven =
+	const isDriven =
 		descriptor !== undefined &&
 		((descriptor.kind === 'joint' && moving.has(descriptor.componentName)) ||
 			drivenByMovingJoint(descriptor.parent, byName, moving, memo))
 
-	memo.set(name, driven)
-	return driven
+	memo.set(name, isDriven)
+	return isDriven
 }
 
 /**
- * Frame names the user has hidden, read off the live entity that carries each name.
- *
- * The `InheritedInvisible` cascade reaches a ghost only through `ChildOf`, and the ghost chain is a
- * sibling of the live one rather than a subtree of it. Hiding the frame the preview hangs off does
- * carry, because that frame is a real ancestor. Hiding one of the moving links does not, so the
- * names are matched here instead.
- */
+Frame names the user has hidden, read off the live entity that carries each name.
+
+The `InheritedInvisible` cascade reaches a ghost only through `ChildOf`, and the ghost chain is a
+sibling of the live one rather than a subtree of it. Hiding the frame the preview hangs off does
+carry, because that frame is a real ancestor. Hiding one of the moving links does not, so the
+names are matched here instead.
+*/
 const hiddenFrameNames = (world: World): Set<string> => {
 	const hidden = new Set<string>()
 
@@ -124,21 +132,21 @@ const hiddenFrameNames = (world: World): Set<string> => {
 }
 
 /**
- * Fills `ghosts` in place: the caller holds the only handle it will ever tear down by.
- *
- * Every frame the plan moves gets a twin, not only the ones that draw. A joint and a geometry-less
- * mount carry a transform the frames below them compose against, so leaving them out would strand
- * everything under them at the wrong pose.
- *
- * A previewed plan drawn as a ghost twin of every frame it moves, laid over the live machine rather
- * than replacing it: the real arm is not moving, and animating its frames would say otherwise. The
- * twins are ordinary frames. They carry a `Name`, a parent and a local `Matrix`, so the ECS
- * composes their world matrices the same way it does the live ones, and a step only has to rewrite
- * the joints.
- *
- * That frame is one this plan holds still, so wherever the machine has it is where the preview
- * should hang, and hiding or moving it carries the whole preview along.
- */
+Fills `ghosts` in place: the caller holds the only handle it will ever tear down by.
+
+Every frame the plan moves gets a twin, not only the ones that draw. A joint and a geometry-less
+mount carry a transform the frames below them compose against, so leaving them out would strand
+everything under them at the wrong pose.
+
+A previewed plan drawn as a ghost twin of every frame it moves, laid over the live machine rather
+than replacing it: the real arm is not moving, and animating its frames would say otherwise. The
+twins are ordinary frames. They carry a `Name`, a parent and a local `Matrix`, so the ECS
+composes their world matrices the same way it does the live ones, and a step only has to rewrite
+the joints.
+
+That frame is one this plan holds still, so wherever the machine has it is where the preview
+should hang, and hiding or moving it carries the whole preview along.
+*/
 export const spawnPreviewGhosts = (
 	world: World,
 	descriptors: FrameDescriptor[],
@@ -157,9 +165,9 @@ export const spawnPreviewGhosts = (
 }
 
 /**
- * Fills `ghosts` with a twin of `arm`, and whatever hangs off it, held at `joints`: where a saver
- * would put the arm. Twins carry `savedPoseName`, so several savers can be shown side by side.
- */
+Fills `ghosts` with a twin of `arm`, and whatever hangs off it, held at `joints`: where a saver
+would put the arm. Twins carry `savedPoseName`, so several savers can be shown side by side.
+*/
 export const spawnSavedPoseGhosts = (
 	world: World,
 	descriptors: FrameDescriptor[],
@@ -180,9 +188,9 @@ export const spawnSavedPoseGhosts = (
 }
 
 /**
- * Fills `ghosts` with a twin of `arm`, and whatever hangs off it, held at `joints`: an IK result.
- * Twins carry `ikGhostName` and `IK_GHOST_COLOR`.
- */
+Fills `ghosts` with a twin of `arm`, and whatever hangs off it, held at `joints`: an IK result.
+Twins carry `ikGhostName` and `IK_GHOST_COLOR`.
+*/
 export const spawnIkGhosts = (
 	world: World,
 	descriptors: FrameDescriptor[],
@@ -201,7 +209,9 @@ export const spawnIkGhosts = (
 	)
 }
 
-/** Twin every frame `moving` drives, posed at `start` and named by `ghostName`. */
+/**
+Twin every frame `moving` drives, posed at `start` and named by `ghostName`.
+*/
 const spawnGhosts = (
 	world: World,
 	descriptors: FrameDescriptor[],
@@ -257,7 +267,9 @@ const spawnGhosts = (
 	}
 }
 
-/** Drop every twin. Call when the preview is discarded or the panel unmounts. */
+/**
+Drop every twin. Call when the preview is discarded or the panel unmounts.
+*/
 export const clearPreviewGhosts = (ghosts: PreviewGhosts): void => {
 	for (const entity of ghosts.entities) {
 		if (entity.isAlive()) entity.destroy()

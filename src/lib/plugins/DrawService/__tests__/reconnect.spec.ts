@@ -3,16 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { runWithReconnect } from '../reconnect'
 
-/** Let queued microtasks settle, then advance fake timers past the pending backoff. */
+/**
+Let queued microtasks settle, then advance fake timers past the pending backoff.
+*/
 const advance = async (ms: number) => {
 	await Promise.resolve()
 	await vi.advanceTimersByTimeAsync(ms)
 }
 
 /**
- * Records the gap before each attempt. The first entry is always 0 (the first attempt is
- * immediate), so a run of failures reads as the backoff sequence.
- */
+Records the gap before each attempt. The first entry is always 0 (the first attempt is
+immediate), so a run of failures reads as the backoff sequence.
+*/
 const attemptDelays = () => {
 	const stamps: number[] = []
 	return {

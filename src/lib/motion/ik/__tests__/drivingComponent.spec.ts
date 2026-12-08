@@ -19,7 +19,7 @@ const staticFrame = (name: string, parent: string, terminalOf?: string): FrameDe
 	localPose: new Pose(0, 0, 0),
 	geometry: null,
 	uuid: zeroUuid(),
-	...(terminalOf === undefined ? {} : { terminalOf }),
+	...(terminalOf !== undefined && { terminalOf }),
 })
 
 const joint = (name: string, parent: string, componentName: string): FrameDescriptor => ({
@@ -34,7 +34,9 @@ const joint = (name: string, parent: string, componentName: string): FrameDescri
 	uuid: zeroUuid(),
 })
 
-/** An arm, a camera on its tip, a gripper on the camera, and a table beside the arm. */
+/**
+An arm, a camera on its tip, a gripper on the camera, and a table beside the arm.
+*/
 const frameSystem = (): FrameDescriptor[] => [
 	staticFrame(`${ARM}_origin`, 'world'),
 	joint(`${ARM}:joint`, `${ARM}_origin`, ARM),

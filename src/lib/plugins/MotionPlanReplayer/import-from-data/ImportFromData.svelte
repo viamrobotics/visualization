@@ -24,7 +24,7 @@
 		() => partID
 	)
 
-	let open = $state(false)
+	let isOpen = $state(false)
 	let selectedIds = $state.raw(new Set<string>())
 	let isImporting = $state(false)
 
@@ -59,7 +59,7 @@
 				addPlan: ctx.addPlan,
 			})
 			for (const failure of failures) toast.danger(failure)
-			open = false
+			isOpen = false
 		} finally {
 			isImporting = false
 		}
@@ -68,7 +68,7 @@
 	const formatTime = (date: Date | undefined): string => date?.toLocaleString() ?? 'Unknown'
 </script>
 
-<Dialog bind:open>
+<Dialog bind:isOpen>
 	<Dialog.Trigger
 		class="border-light text-subtle-1 hover:bg-light w-full rounded border px-2 py-1"
 		onclick={openDialog}
@@ -95,8 +95,9 @@
 			<p class="text-subtle-1 text-xs">Loading plans…</p>
 		{:else if captured.plans.length === 0}
 			<p class="text-subtle-1 text-xs">
-				No plans tagged motion-plan or motion-plan-err for this part. Set <code>plan_file_path</code
-				>
+				No plans tagged motion-plan or motion-plan-err for this part. Set <code>
+					plan_file_path
+				</code>
 				on the motion service and sync it.
 			</p>
 		{:else}
@@ -106,16 +107,22 @@
 						<tr>
 							<th
 								scope="col"
-								class="w-8 px-2 py-1"><span class="sr-only">Select</span></th
+								class="w-8 px-2 py-1"
 							>
+								<span class="sr-only">Select</span>
+							</th>
 							<th
 								scope="col"
-								class="px-2 py-1 font-medium">Time received</th
+								class="px-2 py-1 font-medium"
 							>
+								Time received
+							</th>
 							<th
 								scope="col"
-								class="px-2 py-1 font-medium">File name</th
+								class="px-2 py-1 font-medium"
 							>
+								File name
+							</th>
 						</tr>
 					</thead>
 					<tbody>

@@ -3,10 +3,10 @@ import type { HotkeyKeybinding } from '#lib/keybindings/index.js'
 import type { TransformGizmoMode } from './useTransformGizmos.svelte'
 
 /**
- * The shortcuts that pick a transform gizmo's mode, declared here rather than at a call
- * site because three places need them: the gizmo registry registers them, and both the
- * build and move dashboards print them on their buttons.
- */
+The shortcuts that pick a transform gizmo's mode, declared here rather than at a call
+site because three places need them: the gizmo registry registers them, and both the
+build and move dashboards print them on their buttons.
+*/
 export const TRANSFORM_KEYBINDINGS: Record<TransformGizmoMode, HotkeyKeybinding> = {
 	none: {
 		id: 'transform.none',

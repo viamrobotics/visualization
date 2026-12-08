@@ -7,15 +7,17 @@ import { traits, useWorld } from '#lib/ecs/index.js'
 const SELECTION_ORDER_KEY = Symbol('selection-order')
 
 interface SelectionOrderContext {
-	/** The selected entities, first selected first. */
+	/**
+	The selected entities, first selected first.
+	*/
 	readonly current: readonly Entity[]
 }
 
 /**
- * Tracks the order entities were selected in. `traits.Selected` is a bare tag, and a
- * query over it reorders when an entity leaves it, so the first-selected entity, which
- * the transform gizmo pivots on, is kept here instead.
- */
+Tracks the order entities were selected in. `traits.Selected` is a bare tag, and a
+query over it reorders when an entity leaves it, so the first-selected entity, which
+the transform gizmo pivots on, is kept here instead.
+*/
 export const provideSelectionOrder = (): SelectionOrderContext => {
 	const world = useWorld()
 

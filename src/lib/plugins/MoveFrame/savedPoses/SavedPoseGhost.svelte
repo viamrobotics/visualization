@@ -26,13 +26,19 @@ the triad of where the end of the arm would be.
 
 	const { entity }: Props = $props()
 
-	/** Metres. Matches the triad `MoveTargetGhost` draws at a staged goal. */
+	/**
+	Metres. Matches the triad `MoveTargetGhost` draws at a staged goal.
+	*/
 	const AXES_LENGTH = 0.08
 	const AXES_OPACITY = 0.9
-	/** Metres. A dot at the origin, so the pose reads even where the axes are edge-on. */
+	/**
+	Metres. A dot at the origin, so the pose reads even where the axes are edge-on.
+	*/
 	const ORIGIN_RADIUS = 0.008
 	const ORIGIN_OPACITY = 0.5
-	/** After the scene, so the marker draws over whatever stands in front of it. */
+	/**
+	After the scene, so the marker draws over whatever stands in front of it.
+	*/
 	const OVERLAY_RENDER_ORDER = 1
 
 	const world = useWorld()

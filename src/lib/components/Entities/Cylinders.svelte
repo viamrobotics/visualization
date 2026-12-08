@@ -28,7 +28,9 @@ instance writes and one `invalidate()`.
 	const world = useWorld()
 	const shapes = useShapeBatches()
 
-	/** `shape` is kept so a `capped` flip can be spotted without re-reading the batch. */
+	/**
+	`shape` is kept so a `capped` flip can be spotted without re-reading the batch.
+	*/
 	interface CylinderInstance {
 		ids: ShapeInstanceIds
 		shape: Shape
@@ -39,7 +41,9 @@ instance writes and one `invalidate()`.
 	const matrix = new Matrix4()
 	const colorUtil = new Color()
 
-	/** Same resolution order as `Boxes.svelte` / `Capsules.svelte`. */
+	/**
+	Same resolution order as `Boxes.svelte` / `Capsules.svelte`.
+	*/
 	const resolveColor = (entity: Entity): Color => {
 		const vertexColors = entity.get(traits.Colors)
 		if (vertexColors && vertexColors.length >= 3) {
@@ -47,29 +51,27 @@ instance writes and one `invalidate()`.
 		}
 
 		const color = entity.get(traits.Color)
-		if (color) {
-			return colorUtil.setRGB(color.r, color.g, color.b)
-		}
-
-		return colorUtil.set(colors.default)
+		return color ? colorUtil.setRGB(color.r, color.g, color.b) : colorUtil.set(colors.default);
 	}
 
 	const writeAppearance = (entity: Entity, instance: CylinderInstance) => {
-		const visible = !entity.has(traits.InheritedInvisible) && !entity.has(traits.ColliderHidden)
+		const isVisible = !entity.has(traits.InheritedInvisible) && !entity.has(traits.ColliderHidden)
 
-		shapes.setAppearance(instance.ids, resolveColor(entity), resolveOpacity(entity), visible)
+		shapes.setAppearance(instance.ids, resolveColor(entity), resolveOpacity(entity), isVisible)
 
 		/**
-		 * Mirrors `useEntityEvents`' invisibility watcher: an instance that
-		 * vanishes under a motionless cursor gets no pointerleave until the
-		 * pointer moves, so drop its hover state here.
-		 */
-		if (!visible && entity.has(traits.Hovered)) {
+		Mirrors `useEntityEvents`' invisibility watcher: an instance that
+		vanishes under a motionless cursor gets no pointerleave until the
+		pointer moves, so drop its hover state here.
+		*/
+		if (!isVisible && entity.has(traits.Hovered)) {
 			entity.remove(traits.Hovered)
 		}
 	}
 
-	/** Caller composes the instance transform into `matrix` first. */
+	/**
+	Caller composes the instance transform into `matrix` first.
+	*/
 	const addInstance = (entity: Entity, shape: Shape) => {
 		const instance = { ids: shapes.add(entity, shape), shape }
 		shapes.setMatrix(instance.ids, matrix)
@@ -83,13 +85,13 @@ instance writes and one `invalidate()`.
 	}
 
 	/**
-	 * Transform work (matrix/dimension changes, adds, removes) is tracked
-	 * separately from appearance work (color/opacity/visibility) so a robot in
-	 * motion only rewrites matrices, not the color texture.
-	 */
+	Transform work (matrix/dimension changes, adds, removes) is tracked
+	separately from appearance work (color/opacity/visibility) so a robot in
+	motion only rewrites matrices, not the color texture.
+	*/
 	const dirtyTransform = new Set<Entity>()
 	const dirtyAppearance = new Set<Entity>()
-	let scheduled = false
+	let isScheduled = false
 
 	const flush = () => {
 		if (dirtyTransform.size === 0 && dirtyAppearance.size === 0) {
@@ -132,20 +134,20 @@ instance writes and one `invalidate()`.
 	}
 
 	const schedule = () => {
-		if (scheduled) return
-		scheduled = true
+		if (isScheduled) return
+		isScheduled = true
 		queueMicrotask(() => {
-			scheduled = false
+			isScheduled = false
 			flush()
 		})
 	}
 
 	/**
-	 * `WorldMatrix` changes fire for every entity on every kinematics tick —
-	 * filter to cylinder entities before touching the dirty sets.
-	 * `instanceByEntity` catches entities whose `Cylinder` trait was just
-	 * removed.
-	 */
+	`WorldMatrix` changes fire for every entity on every kinematics tick —
+	filter to cylinder entities before touching the dirty sets.
+	`instanceByEntity` catches entities whose `Cylinder` trait was just
+	removed.
+	*/
 	const enqueue = (dirty: Set<Entity>) => (entity: Entity) => {
 		if (!entity.has(traits.Cylinder) && !instanceByEntity.has(entity)) return
 		dirty.add(entity)

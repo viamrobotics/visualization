@@ -19,21 +19,29 @@ const DEFAULT_POLL_INTERVAL_SECONDS = 5
 // Keeps a short-lived or lifetime-less token from refreshing in a tight loop.
 const MIN_REFRESH_DELAY_MS = 5000
 
-/** A logged-in session as kept in IndexedDB, beside the manual connection configs. */
+/**
+A logged-in session as kept in IndexedDB, beside the manual connection configs.
+*/
 export interface ViamSession {
 	accessToken: string
 	refreshToken: string
-	/** Epoch milliseconds. */
+	/**
+	Epoch milliseconds.
+	*/
 	expiresAt: number
 	email: string
-	/** Empty when the ID token carries no name claims. */
+	/**
+	Empty when the ID token carries no name claims.
+	*/
 	displayName: string
 }
 
 export interface PendingLogin {
 	userCode: string
 	verificationUri: string
-	/** Epoch milliseconds. */
+	/**
+	Epoch milliseconds.
+	*/
 	expiresAt: number
 }
 
@@ -42,13 +50,17 @@ export type ViamSessionState =
 	| { status: 'logged-out' }
 	| { status: 'awaiting-approval'; pending: PendingLogin }
 	| { status: 'active'; session: ViamSession }
-	/** The token lapsed while refresh kept failing, such as with the draw server down. Retries go on. */
+	/**
+	The token lapsed while refresh kept failing, such as with the draw server down. Retries go on.
+	*/
 	| { status: 'expired'; session: ViamSession }
 
 interface Context {
 	readonly state: ViamSessionState
 	readonly error: string | undefined
-	/** Starts a device-code login and opens the approval page in a new tab. */
+	/**
+	Starts a device-code login and opens the approval page in a new tab.
+	*/
 	login: () => Promise<void>
 	cancelLogin: () => void
 	logout: () => void
@@ -87,14 +99,14 @@ const describeLoginError = (error: unknown): string => {
 }
 
 /**
- * Holds the Viam account session for the local app. Tokens come from the draw server's
- * `ViamLoginService`, since Viam's auth server rejects requests from a browser origin.
- *
- * @param getBaseUrl The draw server URL, or undefined until the desktop sidecar reports its
- *   port. Restoring a saved session waits for it.
- * @param onSessionEnd Runs whenever the app ends up logged out with no session, whether by sign
- *   out, revocation, or a restore that found nothing usable. Clears state tied to the account.
- */
+Holds the Viam account session for the local app. Tokens come from the draw server's
+`ViamLoginService`, since Viam's auth server rejects requests from a browser origin.
+
+@param getBaseUrl The draw server URL, or undefined until the desktop sidecar reports its
+  port. Restoring a saved session waits for it.
+@param onSessionEnd Runs whenever the app ends up logged out with no session, whether by sign
+  out, revocation, or a restore that found nothing usable. Clears state tied to the account.
+*/
 export const provideViamSession = (
 	getBaseUrl: () => string | undefined,
 	onSessionEnd: () => void

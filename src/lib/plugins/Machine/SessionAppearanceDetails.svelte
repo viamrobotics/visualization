@@ -4,16 +4,22 @@
 >
 	import type { Entity } from 'koota'
 
-	/** One selected frame whose appearance edits last for the session. */
+	/**
+	One selected frame whose appearance edits last for the session.
+	*/
 	export interface SessionAppearanceTarget {
-		/** The frame being styled, whose current look fills in what nothing sets. */
+		/**
+		The frame being styled, whose current look fills in what nothing sets.
+		*/
 		entity: Entity
-		/** The component the edits are kept under. It need not be in the part config. */
+		/**
+		The component the edits are kept under. It need not be in the part config.
+		*/
 		componentName: string
 		/**
-		 * The id after `<name>:` of the frame inside the component being styled, or undefined when it
-		 * is the component's own frame.
-		 */
+		The id after `<name>:` of the frame inside the component being styled, or undefined when it
+		is the component's own frame.
+		*/
 		frameId: string | undefined
 	}
 </script>
@@ -38,7 +44,9 @@
 	} from '#lib/resourceAppearance.js'
 
 	interface Props {
-		/** One per selected frame. Never empty. */
+		/**
+		One per selected frame. Never empty.
+		*/
 		targets: SessionAppearanceTarget[]
 	}
 
@@ -67,9 +75,7 @@
 			values: levelOf(editedOf(componentName), frameId),
 			// A key left unset shows what the config saves at this level, then what a frame inside follows.
 			fallback: {
-				...(frameId === undefined
-					? {}
-					: inheritedAppearance(resourceAppearance.current.get(componentName)?.own ?? {})),
+				...(frameId !== undefined && inheritedAppearance(resourceAppearance.current.get(componentName)?.own ?? {})),
 				...levelOf(savedOf(componentName), frameId),
 			},
 		}))

@@ -25,12 +25,12 @@
 	const obbHelpers = $derived(selected.current.map((entity) => [entity, new OBBHelper()] as const))
 
 	/**
-	 * Geometry-less frames have no bounds to outline, so selecting one instead
-	 * redraws the frame's axes on top of the scene — a thicker copy with depth
-	 * testing off, so the axes read through whatever geometry surrounds them.
-	 * Axis length matches `Entities/AxesHelpers.svelte` so the axes don't appear
-	 * to change size when selected.
-	 */
+	Geometry-less frames have no bounds to outline, so selecting one instead
+	redraws the frame's axes on top of the scene — a thicker copy with depth
+	testing off, so the axes read through whatever geometry surrounds them.
+	Axis length matches `Entities/AxesHelpers.svelte` so the axes don't appear
+	to change size when selected.
+	*/
 	const selectedAxes = new BatchedAxesHelpers({
 		capacity: 16,
 		linewidth: 5,
@@ -42,10 +42,14 @@
 
 	const axesInstances = new Map<Entity, { instance: number; world: Matrix4 }>()
 
-	/** Helpers that have been drawn at least once, so a fresh one always renders. */
+	/**
+	Helpers that have been drawn at least once, so a fresh one always renders.
+	*/
 	const drawnHelpers = new WeakSet<OBBHelper>()
 
-	/** Shows or moves the entity's selected axes, returning whether anything changed. */
+	/**
+	Shows or moves the entity's selected axes, returning whether anything changed.
+	*/
 	const showAxes = (entity: Entity, world: Matrix4): boolean => {
 		const shown = axesInstances.get(entity)
 
@@ -64,7 +68,9 @@
 		return true
 	}
 
-	/** Removes the entity's selected axes, returning whether any were shown. */
+	/**
+	Removes the entity's selected axes, returning whether any were shown.
+	*/
 	const hideAxes = (entity: Entity): boolean => {
 		const shown = axesInstances.get(entity)
 
@@ -76,15 +82,15 @@
 	}
 
 	/**
-	 * Point `obbHelper` at the entity's bounds, returning `false` when the entity
-	 * has none to measure.
-	 */
+	Point `obbHelper` at the entity's bounds, returning `false` when the entity
+	has none to measure.
+	*/
 	const setHelperBounds = (entity: Entity, obbHelper: OBBHelper): boolean => {
 		/**
-		 * Boxes, capsules, cylinders, spheres, and parsed meshes all render
-		 * batched, so the entity has no named scene object carrying geometry —
-		 * derive the OBB straight from traits.
-		 */
+		Boxes, capsules, cylinders, spheres, and parsed meshes all render
+		batched, so the entity has no named scene object carrying geometry —
+		derive the OBB straight from traits.
+		*/
 		if (
 			composeBoxMatrix(entity, matrix4) ||
 			composeCapsuleBoundsMatrix(entity, matrix4) ||
@@ -116,10 +122,10 @@
 	}
 
 	/**
-	 * Re-measures the entity's outline and axes, returning whether either moved.
-	 * Bounds can change outside the ECS, such as a model's meshes, so this runs
-	 * every frame and the caller renders only on a change.
-	 */
+	Re-measures the entity's outline and axes, returning whether either moved.
+	Bounds can change outside the ECS, such as a model's meshes, so this runs
+	every frame and the caller renders only on a change.
+	*/
 	const updateSelection = (entity: Entity, obbHelper: OBBHelper): boolean => {
 		previousHelperMatrix.copy(obbHelper.matrix)
 		const wasVisible = obbHelper.visible
@@ -130,37 +136,37 @@
 		const isFirstDraw = !drawnHelpers.has(obbHelper)
 		drawnHelpers.add(obbHelper)
 
-		const outlineChanged =
+		const isOutlineChanged =
 			isFirstDraw || wasVisible !== hasBounds || !obbHelper.matrix.equals(previousHelperMatrix)
 
 		const world = hasBounds ? undefined : entity.get(traits.WorldMatrix)
-		const axesChanged = world ? showAxes(entity, world) : hideAxes(entity)
+		const isAxesChanged = world ? showAxes(entity, world) : hideAxes(entity)
 
-		return outlineChanged || axesChanged
+		return isOutlineChanged || isAxesChanged
 	}
 
 	$effect(() => {
 		const stillSelected = new Set<Entity>(selected.current)
 
-		let hidAny = false
+		let isHidAny = false
 		for (const entity of axesInstances.keys()) {
 			if (!stillSelected.has(entity)) {
-				hidAny = hideAxes(entity) || hidAny
+				isHidAny = hideAxes(entity) || isHidAny
 			}
 		}
 
 		// The task stops once nothing is selected, so it can't render this removal itself.
-		if (hidAny) invalidate()
+		if (isHidAny) invalidate()
 	})
 
 	useTask(
 		() => {
-			let changed = false
+			let isChanged = false
 			for (const [entity, obbHelper] of obbHelpers) {
-				changed = updateSelection(entity, obbHelper) || changed
+				isChanged = updateSelection(entity, obbHelper) || isChanged
 			}
 
-			if (changed) invalidate()
+			if (isChanged) invalidate()
 		},
 		{
 			running: () => selected.current.length > 0,

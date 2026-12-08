@@ -7,17 +7,23 @@ import {
 	type ObstacleGeometryConfig,
 } from '#lib/obstacleAttributes.js'
 
-/** How far apart two wall values may be and still match, in mm. Absorbs float noise from recovery. */
+/**
+How far apart two wall values may be and still match, in mm. Absorbs float noise from recovery.
+*/
 const WALL_TOLERANCE_MM = 1e-6
 
-/** Decimal places a recovered hint value keeps, matching {@link WALL_TOLERANCE_MM}. */
+/**
+Decimal places a recovered hint value keeps, matching {@link WALL_TOLERANCE_MM}.
+*/
 const RECOVERED_DECIMALS = 6
 
 type Axis = 'x' | 'y' | 'z'
 
 const AXES: readonly Axis[] = ['x', 'y', 'z']
 
-/** The axis each wall is thin along, and offset along. */
+/**
+The axis each wall is thin along, and offset along.
+*/
 const WALL_AXIS: Record<BoundsFace, Axis> = {
 	x_max: 'x',
 	x_min: 'x',
@@ -38,7 +44,9 @@ const isBoundsFace = (value: unknown): value is BoundsFace => BOUNDS_FACE_SET.ha
 const isPositiveFinite = (value: unknown): value is number =>
 	typeof value === 'number' && Number.isFinite(value) && value > 0
 
-/** Structural equality that ignores object key order and float noise, but respects array order. */
+/**
+Structural equality that ignores object key order and float noise, but respects array order.
+*/
 const matches = (left: unknown, right: unknown): boolean => {
 	if (typeof left === 'number' && typeof right === 'number') {
 		return Math.abs(left - right) <= WALL_TOLERANCE_MM
@@ -64,29 +72,25 @@ const matches = (left: unknown, right: unknown): boolean => {
 	return Object.is(left, right)
 }
 
-/** `value` as a Bounds hint, or undefined unless it is one with a positive interior and walls. */
+/**
+`value` as a Bounds hint, or undefined unless it is one with a positive interior and walls.
+*/
 export const parseBoundsHint = (value: unknown): BoundsHint | undefined => {
 	if (!isRecord(value) || value.type !== 'bounds') return undefined
 
 	const { x_mm, y_mm, z_mm, wall_thickness_mm, exclude } = value
-	if (
-		!isPositiveFinite(x_mm) ||
-		!isPositiveFinite(y_mm) ||
-		!isPositiveFinite(z_mm) ||
-		!isPositiveFinite(wall_thickness_mm) ||
-		!Array.isArray(exclude) ||
-		!exclude.every((face) => isBoundsFace(face))
-	) {
-		return undefined
-	}
-
-	return { type: 'bounds', x_mm, y_mm, z_mm, wall_thickness_mm, exclude }
+	return isPositiveFinite(x_mm) &&
+		isPositiveFinite(y_mm) &&
+		isPositiveFinite(z_mm) &&
+		isPositiveFinite(wall_thickness_mm) &&
+		Array.isArray(exclude) &&
+		exclude.every((face) => isBoundsFace(face)) ? { type: 'bounds', x_mm, y_mm, z_mm, wall_thickness_mm, exclude } : undefined;
 }
 
 /**
- * Whether `geometries` are exactly the walls `hint` generates, matched by label so their order
- * does not matter. A moved or resized wall does not match.
- */
+Whether `geometries` are exactly the walls `hint` generates, matched by label so their order
+does not matter. A moved or resized wall does not match.
+*/
 export const boundsWallsMatch = (
 	hint: BoundsHint,
 	geometries: ObstacleGeometryConfig[]
@@ -104,10 +108,10 @@ export const boundsWallsMatch = (
 const recovered = (value: number): number => Number(value.toFixed(RECOVERED_DECIMALS))
 
 /**
- * The Bounds hint `geometries` were generated from, for an obstacle stored without one. Any one
- * wall gives the whole interior: its thin side is the wall thickness, its other two sides span
- * the interior plus two walls, and its offset is half the interior plus half a wall.
- */
+The Bounds hint `geometries` were generated from, for an obstacle stored without one. Any one
+wall gives the whole interior: its thin side is the wall thickness, its other two sides span
+the interior plus two walls, and its offset is half the interior plus half a wall.
+*/
 export const boundsHintFromWalls = (
 	geometries: ObstacleGeometryConfig[]
 ): BoundsHint | undefined => {

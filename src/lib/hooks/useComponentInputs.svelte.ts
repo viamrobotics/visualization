@@ -10,10 +10,14 @@ import type { InputComponentKind } from './livePoses/componentInputsFromReading'
 
 import { usePoseRefetchOptions } from './usePoseRefetchOptions.svelte'
 
-/** One component's latest input read. */
+/**
+One component's latest input read.
+*/
 export interface ComponentReading {
 	kind: InputComponentKind
-	/** As the component reports them: degrees or mm per arm joint, mm per gantry axis. */
+	/**
+	As the component reports them: degrees or mm per arm joint, mm per gantry axis.
+	*/
 	values: number[] | undefined
 	error: Error | null
 	isFetching: boolean
@@ -22,7 +26,9 @@ export interface ComponentReading {
 }
 
 interface Context {
-	/** Every arm and gantry on the part, by name. */
+	/**
+	Every arm and gantry on the part, by name.
+	*/
 	readonly readings: ReadonlyMap<string, ComponentReading>
 }
 
@@ -32,10 +38,10 @@ const namesOf = (statuses: { name?: { name: string } }[]) =>
 	statuses.map((status) => status.name?.name).filter((name): name is string => name !== undefined)
 
 /**
- * Reads every arm's joint positions and every gantry's position at the **Poses** refresh rate.
- * Live frames are posed from these, and the arm UI reads its joint positions here too, so each
- * component is read once per tick.
- */
+Reads every arm's joint positions and every gantry's position at the **Poses** refresh rate.
+Live frames are posed from these, and the arm UI reads its joint positions here too, so each
+component is read once per tick.
+*/
 export const provideComponentInputs = (partID: () => string) => {
 	const refetchOptions = usePoseRefetchOptions(partID)
 	const options = () => refetchOptions.options

@@ -5,7 +5,9 @@ import {
 	type ObstacleGeometryConfig,
 } from '#lib/obstacleAttributes.js'
 
-/** Negates without producing `-0`, which a stored config would round-trip as `0`. */
+/**
+Negates without producing `-0`, which a stored config would round-trip as `0`.
+*/
 const negate = (value: number): number => (value === 0 ? 0 : -value)
 
 const buildWall = (
@@ -51,9 +53,9 @@ const buildWall = (
 }
 
 /**
- * One box geometry per included wall of a Bounds obstacle, labeled by face and positioned
- * around an interior centered on the component frame. Walls overlap at the edges so the
- * shell is closed.
- */
+One box geometry per included wall of a Bounds obstacle, labeled by face and positioned
+around an interior centered on the component frame. Walls overlap at the edges so the
+shell is closed.
+*/
 export const generateBoundsGeometries = (hint: BoundsHint): ObstacleGeometryConfig[] =>
 	BOUNDS_FACES.filter((face) => !hint.exclude.includes(face)).map((face) => buildWall(face, hint))

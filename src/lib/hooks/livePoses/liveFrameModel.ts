@@ -13,21 +13,23 @@ import { descriptorLocalPose } from '#lib/motion/jointPose.js'
 
 const WORLD = 'world'
 
-/** A machine's frame system as descriptors, ready to pose any frame against any other. */
+/**
+A machine's frame system as descriptors, ready to pose any frame against any other.
+*/
 export interface LiveFrameModel {
 	descriptors: readonly FrameDescriptor[]
 	byName: ReadonlyMap<string, FrameDescriptor>
 	/**
-	 * Parts that carry kinematics the descriptors could not model, such as a DH arm. Their bare
-	 * name sits at identity, where RDK puts it at the model's forward kinematics.
-	 */
+	Parts that carry kinematics the descriptors could not model, such as a DH arm. Their bare
+	name sits at identity, where RDK puts it at the model's forward kinematics.
+	*/
 	unmodeledParts: ReadonlySet<string>
 }
 
 /**
- * How one frame is posed relative to another. `childPath` and `parentPath` run from their common
- * ancestor down, and `components` names every component with a joint on either path.
- */
+How one frame is posed relative to another. `childPath` and `parentPath` run from their common
+ancestor down, and `components` names every component with a joint on either path.
+*/
 export type FramePairPosing =
 	| { kind: 'unexplained' }
 	| {
@@ -72,10 +74,12 @@ export const buildLiveFrameModel = (parts: robotApi.FrameSystemConfig[]): LiveFr
 	}
 }
 
-/** The frame and each ancestor up to the world, exclusive, or `undefined` if any is missing. */
+/**
+The frame and each ancestor up to the world, exclusive, or `undefined` if any is missing.
+*/
 const ancestry = (model: LiveFrameModel, name: string): string[] | undefined => {
 	const chain: string[] = []
-	for (let current = name; current !== WORLD; ) {
+	for (let current = name; current !== WORLD;) {
 		const descriptor = model.byName.get(current)
 		// A parent cycle would never reach the world. No chain is longer than the frame count.
 		if (!descriptor || chain.length > model.byName.size) return undefined
@@ -86,10 +90,10 @@ const ancestry = (model: LiveFrameModel, name: string): string[] | undefined => 
 }
 
 /**
- * Explains `name`'s pose in `parent` from the frame system alone, or reports that it can't.
- * A frame is unexplained when either frame, or a frame between them, has no descriptor, or
- * when the path crosses a part the descriptors could not model.
- */
+Explains `name`'s pose in `parent` from the frame system alone, or reports that it can't.
+A frame is unexplained when either frame, or a frame between them, has no descriptor, or
+when the path crosses a part the descriptors could not model.
+*/
 export const framePairPosing = (
 	model: LiveFrameModel,
 	name: string,
@@ -131,9 +135,9 @@ const chainMatrix = (path: readonly FrameDescriptor[], inputs: TrajectoryStep): 
 }
 
 /**
- * The child's pose in its parent at `inputs`: `inverse(parent) × child`, both composed down from
- * their common ancestor. A column missing from `inputs` reads as zero.
- */
+The child's pose in its parent at `inputs`: `inverse(parent) × child`, both composed down from
+their common ancestor. A column missing from `inputs` reads as zero.
+*/
 export const relativeFrameMatrix = (
 	posing: Extract<FramePairPosing, { kind: 'explained' }>,
 	inputs: TrajectoryStep

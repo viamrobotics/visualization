@@ -1,6 +1,8 @@
 import { appApi } from '@viamrobotics/sdk'
 
-/** One machine in the flat account machine list, with the location it belongs to. */
+/**
+One machine in the flat account machine list, with the location it belongs to.
+*/
 export interface MachineRow {
 	machine: appApi.MachineSummary
 	locationName: string
@@ -10,7 +12,9 @@ export interface MachineRow {
 export type MachineSortProperty = 'name' | 'status'
 export type SortDirection = 'ascending' | 'descending'
 
-/** Which column the list is sorted by. Ascending status puts online machines first. */
+/**
+Which column the list is sorted by. Ascending status puts online machines first.
+*/
 export interface MachineSort {
 	property: MachineSortProperty
 	direction: SortDirection
@@ -34,9 +38,9 @@ const compareRows = ({ property, direction }: MachineSort) => {
 }
 
 /**
- * The sort after clicking a column header, as on app.viam.com: the active column flips direction,
- * and a new column starts ascending.
- */
+The sort after clicking a column header, as on app.viam.com: the active column flips direction,
+and a new column starts ascending.
+*/
 export const nextMachineSort = (sort: MachineSort, property: MachineSortProperty): MachineSort =>
 	sort.property === property
 		? { property, direction: sort.direction === 'ascending' ? 'descending' : 'ascending' }
@@ -48,12 +52,12 @@ const matchesQuery = (row: MachineRow, query: string) =>
 	row.machine.partSummaries.some((part) => part.partName.toLowerCase().includes(query))
 
 /**
- * Flattens location summaries into one machine list, filtered by a case-insensitive query on
- * machine, part, or location name. A machine counts as online when any of its parts is.
- *
- * @param favoritesFirst Starred machine ids to lift above the rest, each group keeping the column
- *   sort. Null leaves favorites in place.
- */
+Flattens location summaries into one machine list, filtered by a case-insensitive query on
+machine, part, or location name. A machine counts as online when any of its parts is.
+
+@param favoritesFirst Starred machine ids to lift above the rest, each group keeping the column
+  sort. Null leaves favorites in place.
+*/
 export const toMachineRows = (
 	locations: appApi.LocationSummary[],
 	query: string,

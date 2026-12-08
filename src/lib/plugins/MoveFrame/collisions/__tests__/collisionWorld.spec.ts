@@ -9,10 +9,10 @@ import { createCollisionWorld } from '../collisionWorld'
 import { ENVIRONMENT_BIT } from '../interactionGroups'
 
 /**
- * Exercises the real Rapier pipeline rather than a stand-in. Every collider
- * here is parentless, which Rapier treats as fixed, and fixed-vs-fixed pairs
- * are rejected by default — a mistake no amount of mocking would catch.
- */
+Exercises the real Rapier pipeline rather than a stand-in. Every collider
+here is parentless, which Rapier treats as fixed, and fixed-vs-fixed pairs
+are rejected by default — a mistake no amount of mocking would catch.
+*/
 beforeAll(async () => {
 	await RAPIER.init()
 })
@@ -20,7 +20,9 @@ beforeAll(async () => {
 const ARM_BIT = 1
 const OTHER_ARM_BIT = 2
 
-/** A 200mm cube — half-extents of 0.1m, so two overlap below 0.2m apart. */
+/**
+A 200mm cube — half-extents of 0.1m, so two overlap below 0.2m apart.
+*/
 const CUBE_MM = 200
 
 let world: ReturnType<typeof createWorld>

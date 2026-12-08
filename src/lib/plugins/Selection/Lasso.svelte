@@ -35,15 +35,15 @@
 	const triangle = new Triangle()
 	const triangleBox = new Box3()
 
-	let frameScheduled = false
-	let drawing = false
+	let isFrameScheduled = false
+	let isDrawing = false
 
 	const onpointerdown = (event: PointerEvent) => {
 		if (!isSelectionStart(event, selecting)) return
 
 		const { x, y } = raycast(event, camera.current)
 
-		drawing = true
+		isDrawing = true
 
 		world.spawn(
 			traits.LinePositions(new Float32Array([x, y, 0])),
@@ -62,22 +62,20 @@
 	}
 
 	const onpointermove = (event: PointerEvent) => {
-		if (!drawing) return
+		if (!isDrawing) return
 
 		let lasso = world.query(selectionTraits.Lasso).at(-1)
 
-		if (!lasso) return
+		if (!lasso || isFrameScheduled) return
 
-		if (frameScheduled) return
-
-		frameScheduled = true
+		isFrameScheduled = true
 
 		/**
-		 * pointermove can execute at a rate much higher than screen
-		 * refresh, creating huge polygon vertex counts, so we cap it.
-		 */
+		pointermove can execute at a rate much higher than screen
+		refresh, creating huge polygon vertex counts, so we cap it.
+		*/
 		requestAnimationFrame(() => {
-			frameScheduled = false
+			isFrameScheduled = false
 
 			const { x, y } = raycast(event, camera.current)
 			const positions = lasso.get(traits.LinePositions)
@@ -102,15 +100,15 @@
 	}
 
 	const onpointerleave = () => {
-		if (!drawing) return
+		if (!isDrawing) return
 
 		onpointerup()
 	}
 
 	const onpointerup = () => {
-		if (!drawing) return
+		if (!isDrawing) return
 
-		drawing = false
+		isDrawing = false
 
 		let lasso = world.query(selectionTraits.Lasso).at(-1)
 
@@ -148,7 +146,7 @@
 		if (!lassoBox) return
 
 		min.set(lassoBox.minX, lassoBox.minY, Number.NEGATIVE_INFINITY)
-		max.set(lassoBox.maxX, lassoBox.maxY, Number.POSITIVE_INFINITY)
+		max.set(lassoBox.maxX, lassoBox.maxY, Infinity)
 		box3.set(min, max)
 
 		const enclosedPoints = new Map<Entity, number[]>()
@@ -178,17 +176,21 @@
 						const { minX, minY, maxX, maxY } = boxes[j]
 
 						min.set(minX, minY, Number.NEGATIVE_INFINITY)
-						max.set(maxX, maxY, Number.POSITIVE_INFINITY)
+						max.set(maxX, maxY, Infinity)
 						triangleBox.set(min, max)
 
-						if (triangleBox.containsPoint(point)) {
-							getTriangleFromIndex(i, indices, positions, triangle)
-
-							if (triangle.containsPoint(point)) {
-								if (!enclosedPoints.has(pointsEntity)) enclosedPoints.set(pointsEntity, [])
-								enclosedPoints.get(pointsEntity)!.push(point.x, point.y, point.z)
-							}
+						if (!triangleBox.containsPoint(point)) {
+							continue;
 						}
+
+						getTriangleFromIndex(i, indices, positions, triangle)
+
+						if (!triangle.containsPoint(point)) {
+							continue;
+						}
+
+						if (!enclosedPoints.has(pointsEntity)) enclosedPoints.set(pointsEntity, [])
+						enclosedPoints.get(pointsEntity)!.push(point.x, point.y, point.z)
 					}
 				},
 				// `ShapecastCallbacks` has no `intersectsPoint`. `PointsBVH.shapecast` declares one,

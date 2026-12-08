@@ -1,6 +1,8 @@
 import { type Intrinsics, isUsableIntrinsics } from '#lib/cameraIntrinsics.js'
 
-/** Image corners as fractions of the image, wound clockwise from the top left. */
+/**
+Image corners as fractions of the image, wound clockwise from the top left.
+*/
 const CORNERS = [
 	[0, 0],
 	[1, 0],
@@ -9,9 +11,9 @@ const CORNERS = [
 ] as const
 
 /**
- * Endpoint pairs into the eight corners below: near ring 0-3, far ring 4-7. Both rings
- * are wound in {@link CORNERS} order, so corner `i` joins corner `i + 4`.
- */
+Endpoint pairs into the eight corners below: near ring 0-3, far ring 4-7. Both rings
+are wound in {@link CORNERS} order, so corner `i` joins corner `i + 4`.
+*/
 const EDGES = [
 	[0, 1],
 	[1, 2],
@@ -28,19 +30,19 @@ const EDGES = [
 ] as const
 
 /**
- * Wireframe line-segment endpoints for a camera's view frustum, in the camera frame's
- * own coordinates: metres, optical axis along +Z, image-down along +Y — the convention
- * `FramePovView` renders against.
- *
- * Suitable for a `LineSegments` position attribute as returned. Undefined when the
- * intrinsics cannot describe a frustum, or when the depth range is empty; the caller
- * draws nothing rather than a volume the camera does not actually see.
- *
- * @param near - Depth of the near plane, in metres. Zero collapses the near ring onto
- *   the camera origin, which draws the apex the four joining edges converge on.
- * @param far - Depth of the far plane, in metres. How far out coverage is drawn is a
- *   display choice, not a camera property — `GetProperties` reports no depth range.
- */
+Wireframe line-segment endpoints for a camera's view frustum, in the camera frame's
+own coordinates: metres, optical axis along +Z, image-down along +Y — the convention
+`FramePovView` renders against.
+
+Suitable for a `LineSegments` position attribute as returned. Undefined when the
+intrinsics cannot describe a frustum, or when the depth range is empty; the caller
+draws nothing rather than a volume the camera does not actually see.
+
+@param near - Depth of the near plane, in metres. Zero collapses the near ring onto
+  the camera origin, which draws the apex the four joining edges converge on.
+@param far - Depth of the far plane, in metres. How far out coverage is drawn is a
+  display choice, not a camera property — `GetProperties` reports no depth range.
+*/
 export const frustumPositions = (
 	intrinsics: Intrinsics,
 	near: number,

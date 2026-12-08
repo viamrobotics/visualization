@@ -1,21 +1,23 @@
 import { z } from 'zod'
 
 /**
- * Wire schemas for the request `<LLMSceneBuilder />`'s `onInfer` callback makes and the response
- * it expects back.
- *
- * These are deliberately independent of the plugin's own `ComponentFrameInfo` / `FrameDelta`
- * types: those live behind Svelte and three.js imports, and this module has to stay importable
- * from a Node or edge handler. `inferContract.spec.ts` asserts the two stay structurally
- * compatible, so a change on either side fails there rather than at a consumer's runtime.
- *
- * All distances are millimeters and all angles are Euler degrees, matching
- * {@link SCENE_BUILDER_SYSTEM_PROMPT}.
- */
+Wire schemas for the request `<LLMSceneBuilder />`'s `onInfer` callback makes and the response
+it expects back.
+
+These are deliberately independent of the plugin's own `ComponentFrameInfo` / `FrameDelta`
+types: those live behind Svelte and three.js imports, and this module has to stay importable
+from a Node or edge handler. `inferContract.spec.ts` asserts the two stay structurally
+compatible, so a change on either side fails there rather than at a consumer's runtime.
+
+All distances are millimeters and all angles are Euler degrees, matching
+{@link SCENE_BUILDER_SYSTEM_PROMPT}.
+*/
 
 const GeometryTypeSchema = z.enum(['none', 'box', 'sphere', 'capsule', 'cylinder'])
 
-/** A component's current frame, as sent to the model for context. */
+/**
+A component's current frame, as sent to the model for context.
+*/
 export const ComponentFrameInfoSchema = z.object({
 	name: z.string(),
 	frame: z.object({
@@ -38,13 +40,17 @@ export const ComponentFrameInfoSchema = z.object({
 	}),
 })
 
-/** The body `onInfer` should send to your handler. */
+/**
+The body `onInfer` should send to your handler.
+*/
 export const SceneBuilderRequestSchema = z.object({
 	prompt: z.string().min(1),
 	components: z.array(ComponentFrameInfoSchema),
 })
 
-/** One proposed change. Only the fields being changed are present. */
+/**
+One proposed change. Only the fields being changed are present.
+*/
 export const FrameDeltaSchema = z.object({
 	componentName: z
 		.string()
@@ -86,9 +92,9 @@ export const FrameDeltaSchema = z.object({
 })
 
 /**
- * What your handler must return. Pass this straight to a structured-output call: the field
- * descriptions are written to be read by the model.
- */
+What your handler must return. Pass this straight to a structured-output call: the field
+descriptions are written to be read by the model.
+*/
 export const SceneBuilderResponseSchema = z.object({
 	updates: z
 		.array(FrameDeltaSchema)

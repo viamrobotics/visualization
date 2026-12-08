@@ -1,9 +1,9 @@
 <script lang="ts">
 	/**
-	 * `provideMotionPlanReplayer` reads the world and the relationship registry off Svelte context,
-	 * which only a `setContext` during init can supply, so a spec cannot stand it up in an
-	 * `$effect.root`.
-	 */
+	`provideMotionPlanReplayer` reads the world and the relationship registry off Svelte context,
+	which only a `setContext` during init can supply, so a spec cannot stand it up in an
+	`$effect.root`.
+	*/
 
 	import type { World } from 'koota'
 
@@ -17,7 +17,9 @@
 	import { provideMotionPlanReplayer } from '../../useMotionPlanReplayer.svelte'
 
 	interface Props {
-		/** Handed the live context and the world it draws into, once, during init. */
+		/**
+		Handed the live context and the world it draws into, once, during init.
+		*/
 		onReady: (ctx: MotionPlanReplayerContext, world: World) => void
 	}
 

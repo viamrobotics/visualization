@@ -32,7 +32,9 @@ adds the vmodutils module when the machine has nothing to load that model from.
 
 	interface Props {
 		arm: string
-		/** Whether a move target is staged, which the dialog warns this does not save. */
+		/**
+		Whether a move target is staged, which the dialog warns this does not save.
+		*/
 		hasStagedMove: boolean
 	}
 
@@ -73,12 +75,12 @@ adds the vmodutils module when the machine has nothing to load that model from.
 		...Object.keys(fragmentInfo.current ?? {}),
 	])
 
-	let open = $state(false)
+	let isOpen = $state(false)
 	let name = $state('')
-	let saving = $state(false)
+	let isSaving = $state(false)
 
 	$effect(() => {
-		if (!open) return
+		if (!isOpen) return
 		name = nextObstacleName(
 			untrack(() => takenNames),
 			`${arm}-pose`
@@ -94,7 +96,9 @@ adds the vmodutils module when the machine has nothing to load that model from.
 		return undefined
 	})
 
-	/** The saver the config owes us a row for, selected once `useSavedPoseEntities` spawns it. */
+	/**
+	The saver the config owes us a row for, selected once `useSavedPoseEntities` spawns it.
+	*/
 	let pendingName: string | undefined
 
 	$effect(() => {
@@ -106,10 +110,10 @@ adds the vmodutils module when the machine has nothing to load that model from.
 	})
 
 	/**
-	 * Whether the running machine already serves the saver model, from any module, or `undefined`
-	 * when the machine cannot be asked. A module from a fragment is not in the part's own
-	 * `modules`, so the config alone cannot say.
-	 */
+	Whether the running machine already serves the saver model, from any module, or `undefined`
+	when the machine cannot be asked. A module from a fragment is not in the part's own
+	`modules`, so the config alone cannot say.
+	*/
 	const isSaverModelLoaded = async (): Promise<boolean | undefined> => {
 		const client = robotClient.current
 		if (!client) return undefined
@@ -128,8 +132,7 @@ adds the vmodutils module when the machine has nothing to load that model from.
 		)
 
 	const save = async () => {
-		if (saving || nameError !== undefined || disabledReason !== undefined) return
-		if (positions === undefined) return
+		if (isSaving || nameError !== undefined || disabledReason !== undefined || (positions === undefined)) return
 
 		const descriptors = buildFrameDescriptors(frameSystemToPlanFrames(frames.parts))
 		const joints = armInputsFromJointPositions(descriptors, arm, positions)
@@ -139,12 +142,12 @@ adds the vmodutils module when the machine has nothing to load that model from.
 		}
 
 		const saverName = trimmedName
-		saving = true
+		isSaving = true
 		const isLoaded = await isSaverModelLoaded()
-		saving = false
+		isSaving = false
 
 		// The dialog may have closed, or the name been taken, while the machine was answering.
-		if (!open) return
+		if (!isOpen) return
 		if (takenNames.includes(saverName)) return
 
 		// Unknown is not "absent": a fragment may already load the module, and a second entry beside
@@ -159,7 +162,7 @@ adds the vmodutils module when the machine has nothing to load that model from.
 			createArmPositionSaver(saverName, arm, joints, defaultService),
 			isLoaded === false ? VMODUTILS_MODULE : undefined
 		)
-		open = false
+		isOpen = false
 		// A failed save already shows its own error toast.
 		if (partConfig.canSave && !(await partConfig.save())) return
 		toast.success(
@@ -181,14 +184,14 @@ adds the vmodutils module when the machine has nothing to load that model from.
 	aria-disabled={disabledReason !== undefined || undefined}
 	title={disabledReason ?? `Save where "${arm}" is now as a position saver`}
 	onclick={() => {
-		if (disabledReason === undefined) open = true
+		if (disabledReason === undefined) isOpen = true
 	}}
 >
 	<Icon icon={mdiContentSaveOutline} />
 	Save current pose
 </button>
 
-<Dialog bind:open>
+<Dialog bind:isOpen>
 	<Dialog.Content class="w-full max-w-sm gap-3">
 		<Dialog.Title>Save current pose</Dialog.Title>
 
@@ -239,11 +242,11 @@ adds the vmodutils module when the machine has nothing to load that model from.
 			<button
 				type="button"
 				class="button button-compact"
-				aria-disabled={nameError !== undefined || saving || undefined}
-				aria-busy={saving || undefined}
+				aria-disabled={nameError !== undefined || isSaving || undefined}
+				aria-busy={isSaving || undefined}
 				onclick={() => void save()}
 			>
-				{#if saving}
+				{#if isSaving}
 					<span
 						class="progress-dots"
 						aria-hidden="true"

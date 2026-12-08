@@ -7,7 +7,9 @@
 	import ObstacleEditor from './ObstacleEditor.svelte'
 
 	interface Props {
-		/** Name of the part-owned obstacle component to edit. */
+		/**
+		Name of the part-owned obstacle component to edit.
+		*/
 		name: string
 		preview: ObstaclePreviewToggle
 	}
@@ -16,10 +18,10 @@
 
 	const unavailableReason = $derived(preview.unavailableReason(name))
 
-	let open = $state(true)
+	let isOpen = $state(true)
 </script>
 
-<Collapsible bind:open>
+<Collapsible bind:isOpen>
 	<Collapsible.Trigger>
 		<strong class="font-semibold">obstacle</strong>
 	</Collapsible.Trigger>

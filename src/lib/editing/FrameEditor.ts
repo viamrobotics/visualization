@@ -20,10 +20,10 @@ type Geometry = EditableFrameGeometry
 type GeometryType = Geometry['type']
 
 /**
- * Fill a partial geometry edit (e.g. a slider changing one capsule dimension)
- * with the frame's current dimensions so untouched fields are preserved. Returns
- * undefined when the edit carries no dimensions to apply.
- */
+Fill a partial geometry edit (e.g. a slider changing one capsule dimension)
+with the frame's current dimensions so untouched fields are preserved. Returns
+undefined when the edit carries no dimensions to apply.
+*/
 const resolveGeometry = (entity: Entity, geometry: Partial<Geometry>): Geometry | undefined => {
 	if (geometry.type === 'none') {
 		return { type: 'none' }
@@ -60,13 +60,15 @@ const resolveGeometry = (entity: Entity, geometry: Partial<Geometry>): Geometry 
 			r: geometry.r ?? cur?.r ?? 0,
 			l: geometry.l ?? cur?.l ?? 0,
 			// rdk writes `capped` only to mark an open tube.
-			...(capped ? {} : { capped }),
+			...(!capped && { capped }),
 		}
 	}
 	return
 }
 
-/** Write a resolved geometry onto the entity's geometry trait, dropping the others. */
+/**
+Write a resolved geometry onto the entity's geometry trait, dropping the others.
+*/
 export const applyGeometryTrait = (entity: Entity, geometry: Geometry): void => {
 	if (geometry.type === 'box') {
 		entity.remove(traits.Sphere, traits.Capsule, traits.Cylinder)
@@ -96,15 +98,15 @@ export const applyGeometryTrait = (entity: Entity, geometry: Geometry): void => 
 const parentName = (entity: Entity): string => hierarchy.getParentName(entity) ?? 'world'
 
 /**
- * Applies a frame edit immediately and independently: mutates the entity's
- * traits and writes the change into the dirty part config. Every frame-editing
- * tool — the desktop gizmo, the details-panel inputs, the XR configurator —
- * builds one of these and calls it per drag/input event. There's no staged
- * gesture to commit or abort; each call stands on its own.
- *
- * Every mutator no-ops on an entity without `Editable`, so a tool that forgets
- * to check cannot write a frame that has no config entry behind it.
- */
+Applies a frame edit immediately and independently: mutates the entity's
+traits and writes the change into the dirty part config. Every frame-editing
+tool — the desktop gizmo, the details-panel inputs, the XR configurator —
+builds one of these and calls it per drag/input event. There's no staged
+gesture to commit or abort; each call stands on its own.
+
+Every mutator no-ops on an entity without `Editable`, so a tool that forgets
+to check cannot write a frame that has no config entry behind it.
+*/
 export class FrameEditor {
 	#updateFrame: UpdateFrameFn
 	#deleteFrame: DeleteFrameFn
@@ -118,11 +120,11 @@ export class FrameEditor {
 	}
 
 	/**
-	 * The frame's staged-edit local pose. `EditedMatrix` exists only while an edit
-	 * is staged, so create it lazily from the saved baseline (`Matrix`) on first
-	 * edit. Seeding from the baseline keeps the frame at its current pose until the
-	 * caller writes an actual change.
-	 */
+	The frame's staged-edit local pose. `EditedMatrix` exists only while an edit
+	is staged, so create it lazily from the saved baseline (`Matrix`) on first
+	edit. Seeding from the baseline keeps the frame at its current pose until the
+	caller writes an actual change.
+	*/
 	#stagedMatrix = (entity: Entity) => {
 		const existing = entity.get(traits.EditedMatrix)
 		if (existing) return existing
@@ -134,7 +136,9 @@ export class FrameEditor {
 		return entity.get(traits.EditedMatrix)
 	}
 
-	/** Merge a partial local pose (position and/or orientation) into the frame. */
+	/**
+	Merge a partial local pose (position and/or orientation) into the frame.
+	*/
 	setPose = (entity: Entity, pose: PosePatch): void => {
 		if (!entity.has(traits.Editable)) return
 
@@ -155,13 +159,17 @@ export class FrameEditor {
 		this.#updateFrame(name, parentName(entity), next)
 	}
 
-	/** Merge partial geometry dimensions into the frame's current geometry. */
+	/**
+	Merge partial geometry dimensions into the frame's current geometry.
+	*/
 	setGeometry = (entity: Entity, geometry: Partial<Geometry>): void => {
 		const resolved = resolveGeometry(entity, geometry)
 		if (resolved) this.#writeGeometry(entity, resolved)
 	}
 
-	/** Replace the frame's geometry with a default of the given type. */
+	/**
+	Replace the frame's geometry with a default of the given type.
+	*/
 	setGeometryType = (entity: Entity, type: GeometryType): void => {
 		this.#writeGeometry(entity, defaultFrameGeometry(type))
 	}

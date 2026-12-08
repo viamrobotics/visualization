@@ -53,8 +53,7 @@ const DEFAULT_NURBS_COLORS = new Uint8Array([0, 255, 255])
 export type Transform = TransformWithUUID | TransformProto
 
 export const uuidBytesToString = (bytes: Uint8Array | undefined): string | undefined => {
-	if (!bytes || bytes.length === 0) return undefined
-	return UuidTool.toString([...bytes])
+	return !bytes || bytes.length === 0 ? undefined : UuidTool.toString([...bytes]);
 }
 
 export const uuidStringToBytes = (uuid: string): Uint8Array<ArrayBuffer> => {
@@ -293,7 +292,9 @@ export const updateModel = (
 	return drawDrawing(world, drawing, api, { removable })
 }
 
-/** Whether the root's asset children are the ones `drawing` would spawn. Their names derive from the root's. */
+/**
+Whether the root's asset children are the ones `drawing` would spawn. Their names derive from the root's.
+*/
 const keepsLoadedAssets = (
 	entity: Entity,
 	{ referenceFrame, physicalObject }: ModelDrawing
@@ -555,9 +556,9 @@ const parsePointCloud = (
 }
 
 /**
- * Re-parses a redrawn point cloud. Its metadata colors override the cloud's own per-point colors,
- * as they do in `parsePointCloud` at spawn.
- */
+Re-parses a redrawn point cloud. Its metadata colors override the cloud's own per-point colors,
+as they do in `parsePointCloud` at spawn.
+*/
 const reparsePointCloud = (entity: Entity, pointCloud: Uint8Array, colors: Uint8Array): void => {
 	parsePcdInWorker(new Uint8Array(pointCloud))
 		.then((parsed) => {

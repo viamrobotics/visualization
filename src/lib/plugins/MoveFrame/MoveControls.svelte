@@ -49,14 +49,18 @@
 	import { usePreviewMove } from './usePreviewMove.svelte'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
-		/** The selected frame this panel is the details for. */
+		/**
+		The selected frame this panel is the details for.
+		*/
 		entity: Entity
 		frameName: string
 	}
 
 	const { entity, frameName, ...rest }: Props = $props()
 
-	/** The gizmo is dragged in world space, so the goal is committed against it. */
+	/**
+	The gizmo is dragged in world space, so the goal is committed against it.
+	*/
 	const WORLD_FRAME = 'world'
 
 	const id = $props.id()
@@ -95,32 +99,36 @@
 		persistedState(`move-constraints:${partID.current}:${frameName}`, '')
 	)
 
-	/** This panel's own move is running, so it shows progress rather than disabling outright. */
-	const executing = $derived(moveExecutionOwner.movingFrame === frameName)
+	/**
+	This panel's own move is running, so it shows progress rather than disabling outright.
+	*/
+	const isExecuting = $derived(moveExecutionOwner.movingFrame === frameName)
 
-	/** Another panel is already driving the machine; see `moveExecutionOwner` for why that matters. */
-	const otherPanelMoving = $derived(
+	/**
+	Another panel is already driving the machine; see `moveExecutionOwner` for why that matters.
+	*/
+	const isOtherPanelMoving = $derived(
 		moveExecutionOwner.movingFrame !== undefined && moveExecutionOwner.movingFrame !== frameName
 	)
 
 	/**
-	 * A resource *name* is not a client: names come from cache, while `createResourceClient` yields
-	 * `undefined` until the connection is `CONNECTED`, so `service` can be set when `motion` is not.
-	 */
+	A resource *name* is not a client: names come from cache, while `createResourceClient` yields
+	`undefined` until the connection is `CONNECTED`, so `service` can be set when `motion` is not.
+	*/
 	const canCommand = $derived(motion.current !== undefined && service !== undefined)
 
 	/**
-	 * The staged goal in world space, or `undefined` while the gizmo still tracks
-	 * the frame. Raw because it is a Three.js instance replaced wholesale on every
-	 * drag frame.
-	 */
+	The staged goal in world space, or `undefined` while the gizmo still tracks
+	the frame. Raw because it is a Three.js instance replaced wholesale on every
+	drag frame.
+	*/
 	let targetWorldMatrix = $state.raw<Matrix4>()
 
 	/**
-	 * The end effector, not the `<name>_origin` mount the scene draws the
-	 * component at — that is the frame the motion service moves, so it is the
-	 * frame the handle belongs on. Resolved in world space.
-	 */
+	The end effector, not the `<name>_origin` mount the scene draws the
+	component at — that is the frame the motion service moves, so it is the
+	frame the handle belongs on. Resolved in world space.
+	*/
 	const currentWorldMatrix = useMovedFrameMatrix(
 		() => partID.current,
 		() => frameName,
@@ -134,21 +142,25 @@
 		return () => moveGizmoOwner.disarm(frameName)
 	})
 
-	const armed = $derived(moveGizmoOwner.armedFrame === frameName)
-
-	/** Another open panel took the gizmo out from under this one. */
-	const preempted = $derived(!armed)
-
-	const showGizmo = $derived(armed && !executing && currentWorldMatrix.current !== undefined)
-
-	/** Whether the handle has been dragged off the frame's live pose. */
-	const staged = $derived(targetWorldMatrix !== undefined)
+	const isArmed = $derived(moveGizmoOwner.armedFrame === frameName)
 
 	/**
-	 * What the readout describes: the staged goal once dragged, otherwise where
-	 * the frame is right now. The panel shows the same rows either way, so the
-	 * numbers are readable before the first drag rather than appearing with it.
-	 */
+	Another open panel took the gizmo out from under this one.
+	*/
+	const isPreempted = $derived(!isArmed)
+
+	const isShowGizmo = $derived(isArmed && !isExecuting && currentWorldMatrix.current !== undefined)
+
+	/**
+	Whether the handle has been dragged off the frame's live pose.
+	*/
+	const isStaged = $derived(targetWorldMatrix !== undefined)
+
+	/**
+	What the readout describes: the staged goal once dragged, otherwise where
+	the frame is right now. The panel shows the same rows either way, so the
+	numbers are readable before the first drag rather than appearing with it.
+	*/
 	const readoutMatrix = $derived(targetWorldMatrix ?? currentWorldMatrix.current)
 
 	// The handle is placed and dragged in world space, so the goal is expressed in
@@ -167,10 +179,11 @@
 		DEFAULT_ORIENTATION_FORMAT
 	)
 
-	/** The orientation as Euler angles (deg), for the Euler rotation tab. */
+	/**
+	The orientation as Euler angles (deg), for the Euler rotation tab.
+	*/
 	const eulerValue = $derived.by(() => {
-		if (!targetPose) return { roll: 0, pitch: 0, yaw: 0 }
-		return targetPose.toEulerDegrees()
+		return targetPose ? targetPose.toEulerDegrees() : { roll: 0, pitch: 0, yaw: 0 };
 	})
 
 	const POSITION_FIELDS = [
@@ -194,7 +207,7 @@
 	// The subtree rides the delta between these two matrices, which the hook
 	// composes itself so a live gizmo isn't allocating one per frame.
 	useMoveGhosts(
-		() => (armed ? entity : undefined),
+		() => (isArmed ? entity : undefined),
 		() => currentWorldMatrix.current,
 		() => targetWorldMatrix
 	)
@@ -206,10 +219,10 @@
 	})
 
 	/**
-	 * Stage an edited pose as the goal. Typing into a field before the first drag
-	 * stages the frame's current pose with that one value changed, so the inputs
-	 * and the gizmo are two views of the same goal.
-	 */
+	Stage an edited pose as the goal. Typing into a field before the first drag
+	stages the frame's current pose with that one value changed, so the inputs
+	and the gizmo are two views of the same goal.
+	*/
 	const stagePose = (pose: Pose) => {
 		const matrix = fromDestinationPose(pose)
 		targetWorldMatrix = matrix
@@ -241,7 +254,7 @@
 
 	const planOnSettle = usePlanOnSettle({
 		preview,
-		canPlan: () => staged && !executing && !otherPanelMoving && canCommand,
+		canPlan: () => isStaged && !isExecuting && !isOtherPanelMoving && canCommand,
 		replanOn: () => [
 			worldStateJson.current,
 			constraintsJson.current,
@@ -261,8 +274,8 @@
 	const moveButton = $derived(
 		moveButtonAction({
 			status: preview.status,
-			isStaged: staged,
-			isMoving: executing || otherPanelMoving,
+			isStaged: isStaged,
+			isMoving: isExecuting || isOtherPanelMoving,
 			canCommand,
 		})
 	)
@@ -270,22 +283,23 @@
 	const residualLine = $derived(residualReadout(ikGhost.residual))
 	const travelLine = $derived(delta ? travelReadout(delta) : undefined)
 
-	const resetDisabled = $derived(!staged || executing)
+	const isResetDisabled = $derived(!isStaged || isExecuting)
 
-	/** Drop the staged goal so the gizmo snaps back to wherever the frame is now. */
+	/**
+	Drop the staged goal so the gizmo snaps back to wherever the frame is now.
+	*/
 	const resetTarget = () => {
 		targetWorldMatrix = undefined
 		planOnSettle.cancel()
 	}
 
 	/**
-	 * Runs the trajectory the preview drew, exactly as drawn. `execute` does not replan, which is
-	 * the point: the preview is what is being approved.
-	 */
+	Runs the trajectory the preview drew, exactly as drawn. `execute` does not replan, which is
+	the point: the preview is what is being approved.
+	*/
 	const executePreviewedMove = async () => {
 		const client = motion.current
-		if (!client || preview.status !== 'ready') return
-		if (!moveExecutionOwner.claim(frameName)) return
+		if (!client || preview.status !== 'ready' || !moveExecutionOwner.claim(frameName)) return
 
 		let didFail = false
 		try {
@@ -308,8 +322,7 @@
 
 	const executeMove = async () => {
 		const client = motion.current
-		if (!client || !targetPose || !service || !staged) return
-		if (!moveExecutionOwner.claim(frameName)) return
+		if (!client || !targetPose || !service || !isStaged || !moveExecutionOwner.claim(frameName)) return
 
 		// Canceling before rather than after drops a plan still in flight, which would otherwise land
 		// and describe a configuration the machine has already left.
@@ -320,13 +333,13 @@
 				worldStateJson.current,
 				constraintsJson.current
 			)
-			const success = await client.move(
+			const isSuccess = await client.move(
 				{ referenceFrame: WORLD_FRAME, pose: targetPose },
 				frameName,
 				worldState,
 				constraints
 			)
-			if (success) {
+			if (isSuccess) {
 				toast.success(`Moved "${frameName}" to the target.`)
 				resetTarget()
 			} else {
@@ -385,7 +398,7 @@
 	</div>
 
 	<div class="bg-extralight flex flex-col gap-4 px-2 pt-3 pb-2">
-		{#if preempted}
+		{#if isPreempted}
 			<!-- `role={null}`: this notice had no live region before, and a panel taking the gizmo is not urgent. -->
 			<CompactBanner role={null}>
 				<div class="flex items-center justify-between gap-2">
@@ -415,10 +428,10 @@
 				<button
 					type="button"
 					class="button button-compact button-ghost"
-					aria-disabled={resetDisabled || undefined}
+					aria-disabled={isResetDisabled || undefined}
 					title="Put the target back where the frame is"
 					onclick={() => {
-						if (!resetDisabled) resetTarget()
+						if (!isResetDisabled) resetTarget()
 					}}
 				>
 					Reset
@@ -434,7 +447,7 @@
 						aria-label="move target position (mm)"
 						fields={POSITION_FIELDS}
 						values={{ x: targetPose.x, y: targetPose.y, z: targetPose.z }}
-						disabled={executing}
+						disabled={isExecuting}
 						onchange={stagePosePatch}
 					/>
 				</div>
@@ -462,7 +475,7 @@
 									oZ: targetPose.oZ,
 									theta: targetPose.theta,
 								}}
-								disabled={executing}
+								disabled={isExecuting}
 								onchange={stagePosePatch}
 							/>
 						</Tabs.Content>
@@ -471,7 +484,7 @@
 								aria-label="move target orientation (Euler, deg)"
 								fields={EULER_FIELDS}
 								values={eulerValue}
-								disabled={executing}
+								disabled={isExecuting}
 								onchange={stageEulerPatch}
 							/>
 						</Tabs.Content>
@@ -514,11 +527,11 @@
 					type="button"
 					class="button button-compact button-success"
 					aria-disabled={moveButton.action === 'disabled' || undefined}
-					aria-busy={executing || undefined}
+					aria-busy={isExecuting || undefined}
 					aria-describedby={moveActionLineId}
 					onclick={runMoveButton}
 				>
-					{#if executing}
+					{#if isExecuting}
 						<span
 							class="progress-dots"
 							aria-hidden="true"
@@ -528,12 +541,12 @@
 				</button>
 				<StopMoveButton
 					arm={frameName}
-					isMoving={executing}
+					isMoving={isExecuting}
 				/>
 				{#if armClient.names.includes(frameName)}
 					<SavePoseButton
 						arm={frameName}
-						hasStagedMove={staged}
+						hasStagedMove={isStaged}
 					/>
 				{/if}
 			</div>
@@ -547,7 +560,7 @@
 	</div>
 </DetailsPanel>
 
-{#if showGizmo && currentWorldMatrix.current}
+{#if isShowGizmo && currentWorldMatrix.current}
 	<MoveGizmo
 		currentWorldMatrix={currentWorldMatrix.current}
 		{targetWorldMatrix}
@@ -562,7 +575,7 @@
 	/>
 {/if}
 
-{#if armed && targetWorldMatrix && currentWorldMatrix.current}
+{#if isArmed && targetWorldMatrix && currentWorldMatrix.current}
 	<MoveTargetGhost
 		currentWorldMatrix={currentWorldMatrix.current}
 		{targetWorldMatrix}

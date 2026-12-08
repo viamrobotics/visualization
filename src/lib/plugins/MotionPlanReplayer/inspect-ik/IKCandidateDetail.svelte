@@ -38,14 +38,14 @@
 	const stepsInputID = $props.id()
 	const stepsLabelID = `${stepsInputID}-label`
 
-	let expanded = $state(false)
+	let isExpanded = $state(false)
 
 	const cost = $derived(candidate.solution.cost)
 	const detail = $derived(candidate.solution.error ?? candidate.solution.firstError ?? '')
 	// Roughly the two lines the clamp shows — below it the reveal control is just noise.
-	const clampable = $derived(detail.length > 120)
+	const isClampable = $derived(detail.length > 120)
 	const hasStartPose = $derived(poseSets.some((poseSet) => poseSet.kind === 'start'))
-	const solved = $derived(hasSolution(candidate.solution))
+	const isSolved = $derived(hasSolution(candidate.solution))
 </script>
 
 <div class="border-light flex shrink-0 flex-col gap-2 border-t p-2">
@@ -68,23 +68,23 @@
 	<div class="flex flex-wrap items-center gap-1">
 		<span class="text-subtle-1 mr-0.5">Show</span>
 		{#each poseSets as poseSet (poseSet.kind)}
-			{@const shown = poseVisibility[poseSet.kind]}
+			{@const isShown = poseVisibility[poseSet.kind]}
 			<button
 				type="button"
-				aria-pressed={shown}
+				aria-pressed={isShown}
 				class={[
 					'flex items-center gap-1 rounded border px-1.5 py-0.5',
 					'hover:bg-ghost-light focus-visible:ring-info-dark focus-visible:ring-1 focus-visible:outline-none',
-					shown ? 'border-medium bg-light' : 'border-light text-subtle-2',
+					isShown ? 'border-medium bg-light' : 'border-light text-subtle-2',
 				]}
-				onclick={() => setPoseVisible(poseSet.kind, !shown)}
+				onclick={() => setPoseVisible(poseSet.kind, !isShown)}
 			>
 				<span
 					class={[
 						'size-2 shrink-0 rounded-full',
 						poseSet.style.swatchClass,
 						// Hollow rather than hidden, so the row keeps its shape and the colour stays legible.
-						!shown && 'opacity-40',
+						!isShown && 'opacity-40',
 					]}
 					aria-hidden="true"
 				></span>
@@ -93,19 +93,19 @@
 		{/each}
 
 		{#if pathPlayer.totalSteps > 0}
-			{@const shown = poseVisibility.path}
+			{@const isShown = poseVisibility.path}
 			<button
 				type="button"
-				aria-pressed={shown}
+				aria-pressed={isShown}
 				class={[
 					'flex items-center gap-1 rounded border px-1.5 py-0.5',
 					'hover:bg-ghost-light focus-visible:ring-info-dark focus-visible:ring-1 focus-visible:outline-none',
-					shown ? 'border-medium bg-light' : 'border-light text-subtle-2',
+					isShown ? 'border-medium bg-light' : 'border-light text-subtle-2',
 				]}
-				onclick={() => setPoseVisible('path', !shown)}
+				onclick={() => setPoseVisible('path', !isShown)}
 			>
 				<span
-					class={['size-2 shrink-0 rounded-full', PATH_STYLE.swatchClass, !shown && 'opacity-40']}
+					class={['size-2 shrink-0 rounded-full', PATH_STYLE.swatchClass, !isShown && 'opacity-40']}
 					aria-hidden="true"
 				></span>
 				Path
@@ -119,8 +119,10 @@
 				<label
 					id={stepsLabelID}
 					class="text-subtle-1"
-					for={stepsInputID}>Interpolate</label
+					for={stepsInputID}
 				>
+					Interpolate
+				</label>
 				<NumberField
 					id={stepsInputID}
 					aria-labelledby={stepsLabelID}
@@ -146,7 +148,7 @@
 					: { step: lastGoodStepIndex, label: 'last good' }}
 			/>
 		</div>
-	{:else if candidate.status === 'invalid' && solved}
+	{:else if candidate.status === 'invalid' && isSolved}
 		<p class="text-subtle-2">
 			No path to walk — this candidate's end pose is itself in collision, so the goal is the problem
 			rather than the route to it.
@@ -161,21 +163,21 @@
 
 	{#if detail}
 		<div class="border-light bg-extralight rounded border p-1.5">
-			<p class={['font-roboto-mono text-[11px] break-words', !expanded && 'line-clamp-2']}>
+			<p class={['font-roboto-mono text-[11px] break-words', !isExpanded && 'line-clamp-2']}>
 				{detail}
 			</p>
-			{#if clampable}
+			{#if isClampable}
 				<button
 					type="button"
 					class="text-link hover:text-link focus-visible:ring-info-dark mt-1 rounded focus-visible:ring-1 focus-visible:outline-none"
-					aria-expanded={expanded}
-					onclick={() => (expanded = !expanded)}
+					aria-expanded={isExpanded}
+					onclick={() => (isExpanded = !isExpanded)}
 				>
-					{expanded ? 'Show less' : 'Show more'}
+					{isExpanded ? 'Show less' : 'Show more'}
 				</button>
 			{/if}
 		</div>
-	{:else if !solved}
+	{:else if !isSolved}
 		<p class="text-subtle-1">
 			The solver returned no configuration for this seed, so there is no pose to draw — it failed
 			before producing a candidate rather than producing one that collides.

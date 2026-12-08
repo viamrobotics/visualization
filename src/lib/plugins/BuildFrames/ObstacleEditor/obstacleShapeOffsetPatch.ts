@@ -2,9 +2,9 @@ import type { Pose, PosePatch } from '#lib/math/index.js'
 import type { ObstacleGeometryPatch } from '#lib/obstacleGeometryList.js'
 
 /**
- * A shape's offset from its obstacle with `patch` applied. The whole offset is written, with the
- * orientation spelled as `ov_degrees`, so every edit leaves a shape in the same config shape.
- */
+A shape's offset from its obstacle with `patch` applied. The whole offset is written, with the
+orientation spelled as `ov_degrees`, so every edit leaves a shape in the same config shape.
+*/
 export const obstacleShapeOffsetPatch = (
 	offset: Pose,
 	patch: PosePatch

@@ -169,8 +169,10 @@
 							ctx.removePlan(i)
 						}}
 						aria-label="Remove plan"
-						title="Remove plan">×</button
+						title="Remove plan"
 					>
+						×
+					</button>
 				</div>
 
 				{#if plan.status === 'error'}

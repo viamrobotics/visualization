@@ -16,7 +16,9 @@ const geometryMatrix = new Matrix4()
 const geometryOrigin = new Vector3()
 const downward = new Vector3()
 
-/** How far the dragged geometries reach from the anchor in `direction`, taken together. */
+/**
+How far the dragged geometries reach from the anchor in `direction`, taken together.
+*/
 const reachFromAnchor = (query: SnapQuery, orientation: Quaternion, direction: Vector3): number => {
 	let reach = -Infinity
 
@@ -33,10 +35,10 @@ const reachFromAnchor = (query: SnapQuery, orientation: Quaternion, direction: V
 }
 
 /**
- * Sets the dragged geometry down on the surface under the cursor, touching it without sinking in.
- * Returns `null` when the entity has no geometry, the cursor is over no surface, or the drag
- * constraint cannot move toward the surface.
- */
+Sets the dragged geometry down on the surface under the cursor, touching it without sinking in.
+Returns `null` when the entity has no geometry, the cursor is over no surface, or the drag
+constraint cannot move toward the surface.
+*/
 export const surfaceSnap = (query: SnapQuery): SnapResult | null => {
 	if (query.dragged.length === 0) return null
 

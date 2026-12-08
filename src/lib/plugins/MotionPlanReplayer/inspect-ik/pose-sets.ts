@@ -3,23 +3,31 @@ import type { IKCandidate } from './ik-candidates'
 export type PoseKind = 'start' | 'lastGood' | 'end' | 'path'
 
 export interface PoseStyle {
-	/** Scene colour, 0-1 floats. Three.js materials can't read Tailwind tokens. */
+	/**
+	Scene colour, 0-1 floats. Three.js materials can't read Tailwind tokens.
+	*/
 	rgb: { r: number; g: number; b: number }
 	opacity: number
-	/** The same role as a DOM class, kept alongside the scene colour so the two can't drift. */
+	/**
+	The same role as a DOM class, kept alongside the scene colour so the two can't drift.
+	*/
 	swatchClass: string
 }
 
 export interface PoseSet {
 	kind: PoseKind
-	/** Frame-name namespace, and the name of the set's root entity. */
+	/**
+	Frame-name namespace, and the name of the set's root entity.
+	*/
 	prefix: string
 	label: string
 	configuration: Record<string, number[]>
 	style: PoseStyle
 }
 
-/** Onion-skin of PATH_STYLE: same hue, faded, so a pose and where it came from read as one arm. */
+/**
+Onion-skin of PATH_STYLE: same hue, faded, so a pose and where it came from read as one arm.
+*/
 const START: PoseStyle = {
 	rgb: { r: 0, g: 0.47, b: 1 },
 	opacity: 0.25,
@@ -45,17 +53,19 @@ const END_FAILED: PoseStyle = {
 }
 
 /**
- * The replayer's own arm colour and opacity (useMotionPlanReplayer.svelte.ts), because this is the
- * same thing: an arm being scrubbed along a trajectory. Staying out of the traffic-light palette
- * also keeps it from reading as a verdict on the candidate.
- */
+The replayer's own arm colour and opacity (useMotionPlanReplayer.svelte.ts), because this is the
+same thing: an arm being scrubbed along a trajectory. Staying out of the traffic-light palette
+also keeps it from reading as a verdict on the candidate.
+*/
 export const PATH_STYLE: PoseStyle = {
 	rgb: { r: 0, g: 0.47, b: 1 },
 	opacity: 0.6,
 	swatchClass: 'bg-info-bright',
 }
 
-/** Deliberately desaturated: obstacles are the fixed world, not one of the candidate poses. */
+/**
+Deliberately desaturated: obstacles are the fixed world, not one of the candidate poses.
+*/
 export const OBSTACLE_STYLE: PoseStyle = {
 	rgb: { r: 0.45, g: 0.45, b: 0.48 },
 	opacity: 0.35,
@@ -70,9 +80,9 @@ export const PREFIX: Record<PoseKind, string> = {
 }
 
 /**
- * A red candidate's end pose is itself in collision, so interpolating towards it only animates the
- * arm into a goal already known to be unreachable — the failure is the goal, not the route.
- */
+A red candidate's end pose is itself in collision, so interpolating towards it only animates the
+arm into a goal already known to be unreachable — the failure is the goal, not the route.
+*/
 export const supportsInterpolation = (
 	candidate: IKCandidate,
 	startConfiguration: Record<string, number[]>
@@ -82,10 +92,10 @@ export const supportsInterpolation = (
 	Object.keys(startConfiguration).length > 0
 
 /**
- * Which poses a candidate is worth drawing. A green candidate only needs start and end; a yellow
- * one also needs the last configuration the path check accepted, which is where the useful
- * information is — the end pose itself was fine.
- */
+Which poses a candidate is worth drawing. A green candidate only needs start and end; a yellow
+one also needs the last configuration the path check accepted, which is where the useful
+information is — the end pose itself was fine.
+*/
 export const poseSetsForCandidate = (
 	candidate: IKCandidate,
 	startConfiguration: Record<string, number[]>
@@ -122,14 +132,14 @@ export const poseSetsForCandidate = (
 	// Only a red candidate's end pose actually collides. A yellow one reached a valid configuration
 	// and failed on the way there, so drawing its end pose as a failure would point the user at the
 	// goal when the goal is fine.
-	const endFailed = status === 'invalid'
+	const isEndFailed = status === 'invalid'
 
 	sets.push({
 		kind: 'end',
 		prefix: PREFIX.end,
-		label: endFailed ? 'Failing pose' : 'End',
+		label: isEndFailed ? 'Failing pose' : 'End',
 		configuration: solution.configuration,
-		style: endFailed ? END_FAILED : END_VALID,
+		style: isEndFailed ? END_FAILED : END_VALID,
 	})
 
 	return sets

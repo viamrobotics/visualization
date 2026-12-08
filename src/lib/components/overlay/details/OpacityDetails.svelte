@@ -10,7 +10,9 @@
 	import { MIXED, sharedNumber } from './sharedValue'
 
 	interface Props {
-		/** The selection. Never empty. */
+		/**
+		The selection. Never empty.
+		*/
 		entities: readonly Entity[]
 	}
 
@@ -27,11 +29,11 @@
 	const opacity = $derived(sharedNumber(opacities.current))
 
 	/**
-	 * Writes `OpacityOverride`, never `Opacity`: reconcilers own the latter and
-	 * rewrite it from the source on every tick, which is what used to drop the
-	 * edit a moment after it was made. Clamped, because the slider's readout
-	 * takes typed values outside its range.
-	 */
+	Writes `OpacityOverride`, never `Opacity`: reconcilers own the latter and
+	rewrite it from the source on every tick, which is what used to drop the
+	edit a moment after it was made. Clamped, because the slider's readout
+	takes typed values outside its range.
+	*/
 	const writeOpacity = (next: number) => {
 		const opacity = MathUtils.clamp(next, 0, 1)
 		for (const entity of entities) setOrAddTrait(entity, traits.OpacityOverride, opacity)
@@ -47,6 +49,6 @@
 		min={0}
 		max={1}
 		step={0.01}
-		bind:value={() => (opacity === MIXED ? Number.NaN : opacity), writeOpacity}
+		bind:value={() => (opacity === MIXED ? NaN : opacity), writeOpacity}
 	/>
 </div>

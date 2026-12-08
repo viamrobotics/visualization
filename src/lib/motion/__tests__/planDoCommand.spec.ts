@@ -18,9 +18,9 @@ import {
 const goal = new Pose(100, -200, 350).merge({ oX: 0.6, oY: -0.8, oZ: 1, theta: 45 })
 
 /**
- * The message's own field shape with no prototype, which is what the SDK's `WorldState` type means:
- * it aliases to `PlainMessage`. A spread keeps the fields, including the `{case, value}` oneofs.
- */
+The message's own field shape with no prototype, which is what the SDK's `WorldState` type means:
+it aliases to `PlainMessage`. A spread keeps the fields, including the `{case, value}` oneofs.
+*/
 const asPlainMessage = <T extends object>(message: T): T => ({ ...message })
 
 const request = (overrides: Partial<Parameters<typeof planCommand>[0]> = {}) =>
@@ -31,11 +31,15 @@ const request = (overrides: Partial<Parameters<typeof planCommand>[0]> = {}) =>
 		...overrides,
 	})
 
-/** RDK `protojson.Unmarshal`s the command's value, so the payload is a JSON *string*. */
+/**
+RDK `protojson.Unmarshal`s the command's value, so the payload is a JSON *string*.
+*/
 const moveRequestOf = (command: Record<string, JsonValue>) =>
 	JSON.parse(command.plan as string) as Record<string, JsonValue>
 
-/** A sphere obstacle and a linear constraint, as the message instances a caller builds from JSON. */
+/**
+A sphere obstacle and a linear constraint, as the message instances a caller builds from JSON.
+*/
 const moveOptions = () => ({
 	worldState: WorldState.fromJsonString(
 		'{"obstacles":[{"referenceFrame":"world","geometries":[{"sphere":{"radiusMm":50}}]}]}'
@@ -66,7 +70,7 @@ describe('planCommand', () => {
 	})
 
 	it.each(['x', 'theta'])('refuses a goal whose %s is not finite', (field) => {
-		const broken = goal.clone().merge({ [field]: Number.NaN })
+		const broken = goal.clone().merge({ [field]: NaN })
 
 		expect(() => request({ destination: { referenceFrame: 'world', pose: broken } })).toThrow(
 			PlanCommandError
@@ -88,9 +92,9 @@ describe('planCommand', () => {
 	})
 
 	/**
-	 * The other tests pass real message instances, for which the rebuild is a no-op, so with only
-	 * that input deleting the rebuild passes every other test here.
-	 */
+	The other tests pass real message instances, for which the rebuild is a no-op, so with only
+	that input deleting the rebuild passes every other test here.
+	*/
 	it('accepts the plain-message shape its signature actually describes', () => {
 		const options = moveOptions()
 
@@ -141,9 +145,9 @@ describe('parsePlanResult', () => {
 	})
 
 	/**
-	 * Each row asserts its own message. A bare `toThrow(PlanCommandError)` cannot tell a non-array
-	 * plan from a null step, so they could drift into sharing one message that fits only one cause.
-	 */
+	Each row asserts its own message. A bare `toThrow(PlanCommandError)` cannot tell a non-array
+	plan from a null step, so they could drift into sharing one message that fits only one cause.
+	*/
 	it.each([
 		['a non-object reply', 'nope' as JsonValue, /unexpected plan response/],
 		['a reply with no plan key', { execute: true } as JsonValue, /no trajectory/],
@@ -163,9 +167,9 @@ describe('parsePlanResult', () => {
 	})
 
 	/**
-	 * `{}` and `[]` share a message: both name zero components, and that is the whole of what is wrong
-	 * with either. A non-empty array step is a different defect, a list where a map was expected.
-	 */
+	`{}` and `[]` share a message: both name zero components, and that is the whole of what is wrong
+	with either. A non-empty array step is a different defect, a list where a map was expected.
+	*/
 	it.each([
 		['a step with no columns', { plan: [{ arm: [0] }, {}] } as JsonValue, /naming no components/],
 		[
@@ -186,8 +190,8 @@ describe('parsePlanResult', () => {
 	})
 
 	it.each([
-		['NaN', Number.NaN],
-		['Infinity', Number.POSITIVE_INFINITY],
+		['NaN', NaN],
+		['Infinity', Infinity],
 		['-Infinity', Number.NEGATIVE_INFINITY],
 	])('rejects a trajectory carrying %s rather than sampling the whole plan away', (_label, bad) => {
 		const value = { plan: [{ arm: [0, 0] }, { arm: [0.5, bad] }] } as unknown as JsonValue
@@ -210,9 +214,9 @@ describe('isAlreadyAtGoal', () => {
 	})
 
 	/**
-	 * With only single-component steps `every` and `some` behave identically, so "all components held
-	 * still" versus "any one of them did" goes untested. RDK pads zero-DoF frames with `[]`.
-	 */
+	With only single-component steps `every` and `some` behave identically, so "all components held
+	still" versus "any one of them did" goes untested. RDK pads zero-DoF frames with `[]`.
+	*/
 	it('recognizes a full multi-component step, padding and all', () => {
 		const step: TrajectoryStep = {
 			'arm-1': [0, 0, 0, 0, 0, 0],
@@ -250,9 +254,9 @@ describe('isAlreadyAtGoal', () => {
 	})
 
 	/**
-	 * The second case pins the length check itself: destructuring reads indices 0 and 1, so a plan
-	 * whose first two steps differ stays false even if the length test is loosened.
-	 */
+	The second case pins the length check itself: destructuring reads indices 0 and 1, so a plan
+	whose first two steps differ stays false even if the length test is loosened.
+	*/
 	it.each<[string, TrajectoryStep[]]>([
 		['ending where it started', [{ arm: [0] }, { arm: [1] }, { arm: [0] }]],
 		['repeating its seed before moving', [{ arm: [0] }, { arm: [0] }, { arm: [1] }]],

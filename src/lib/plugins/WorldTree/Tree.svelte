@@ -17,9 +17,13 @@
 
 	interface Props {
 		rootNode: TreeNodeType
-		/** Child value to parent value, following drawn edges rather than `ChildOf`. */
+		/**
+		Child value to parent value, following drawn edges rather than `ChildOf`.
+		*/
 		parents: Map<string, string>
-		/** Name query. Empty shows everything. See `filterTree`. */
+		/**
+		Name query. Empty shows everything. See `filterTree`.
+		*/
 		filter?: string
 		dragElement?: HTMLElement
 		onSelectionChange?: (event: tree.SelectionChangeDetails) => void
@@ -159,7 +163,7 @@
 		const port = scroller
 
 		const frame = requestAnimationFrame(() => {
-			const row = port.querySelector(`[data-scope="tree-view"][data-value="${value}"]`)
+			const row = port.querySelector(`[data-scope="tree-view"][data-value="${CSS.escape(value)}"]`)
 			if (!(row instanceof HTMLElement)) return
 
 			// Vertical only. Rows are `w-max min-w-full` and labels `flex: 1 0 auto`, so
@@ -230,7 +234,7 @@
 			{#each rootChildren as node, index (node.entity)}
 				<TreeNode
 					{node}
-					indexPath={[Number(index)]}
+					indexPath={[index]}
 					{api}
 				/>
 			{/each}

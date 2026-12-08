@@ -214,7 +214,7 @@ describe('validateProposedFrameDeltas', () => {
 		const config = makeConfig([{ name: 'arm', frame: makeFrame() }])
 
 		const { prepared, errors } = validateProposedFrameDeltas(
-			[{ componentName: 'arm', translation: { x: Number.NaN } }],
+			[{ componentName: 'arm', translation: { x: NaN } }],
 			config
 		)
 

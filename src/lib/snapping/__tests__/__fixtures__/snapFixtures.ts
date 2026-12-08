@@ -4,7 +4,9 @@ import type { SnapShape } from '../../snapShape'
 
 import { type SnapQuery } from '../../snapQuery'
 
-/** Canvas pixels per metre in the top-down view the snap specs look through. */
+/**
+Canvas pixels per metre in the top-down view the snap specs look through.
+*/
 export const PIXELS_PER_METRE = 100
 
 export const box = (x: number, y: number, z: number): SnapShape => ({
@@ -15,13 +17,15 @@ export const box = (x: number, y: number, z: number): SnapShape => ({
 export const placed = (x: number, y: number, z: number, orientation = new Quaternion()) =>
 	new Matrix4().compose(new Vector3(x, y, z), orientation, new Vector3(1, 1, 1))
 
-/** The camera height the top-down view looks down from. */
+/**
+The camera height the top-down view looks down from.
+*/
 const CAMERA_Z = 10
 
 /**
- * A query seen from straight above: rays drop from `CAMERA_Z`, and a world point lands at its x
- * and y scaled to pixels.
- */
+A query seen from straight above: rays drop from `CAMERA_Z`, and a world point lands at its x
+and y scaled to pixels.
+*/
 export const topDownQuery = (
 	cursor: { x: number; y: number },
 	overrides: Partial<SnapQuery>

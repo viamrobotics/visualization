@@ -194,7 +194,9 @@
 		}
 	})
 
-	/** Transform an XR-frame quaternion into the robot frame, `T * q * inv(T)`. */
+	/**
+	Transform an XR-frame quaternion into the robot frame, `T * q * inv(T)`.
+	*/
 	function transformToRobotFrame(q: Quaternion, transform: Quaternion) {
 		const transformInv = transform.clone().invert()
 		return transform.clone().multiply(q).multiply(transformInv)
@@ -302,8 +304,7 @@
 		ghostPosArray = ghostPos.toArray()
 		ghostRotArray = ghostRot.toArray()
 
-		if (now - lastCommandTime < COMMAND_INTERVAL) return
-		if (isSending) return
+		if ((now - lastCommandTime < COMMAND_INTERVAL) || isSending) return
 
 		if (now < errorTimeout) {
 			if (now - lastErrorHapticTime > ERROR_HAPTIC_INTERVAL) {
@@ -336,8 +337,8 @@
 			},
 		}
 
-		let USE_UFACTORY_IK = false
-		if (USE_UFACTORY_IK) {
+		let IS_USE_UFACTORY_IK = false
+		if (IS_USE_UFACTORY_IK) {
 			const client = armClient.current
 			if (client) {
 				client

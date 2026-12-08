@@ -5,7 +5,9 @@ import type { CapturedPlan } from './list-captured-plans'
 
 import { planDropper, type ResolvePlanSnapshots } from '../plan-dropper'
 
-/** Matches the import cap the app had before the replayer owned this flow. */
+/**
+Matches the import cap the app had before the replayer owned this flow.
+*/
 export const MAX_PLANS_PER_IMPORT = 5
 
 interface ImportCapturedPlansOptions {
@@ -16,12 +18,12 @@ interface ImportCapturedPlansOptions {
 }
 
 /**
- * Downloads, parses, and adds each plan without selecting it. One file failing never stops the
- * rest. Fetched by ID rather than through the signed URL, which a localhost or Electron origin
- * cannot read across CORS.
- *
- * @returns One message per plan that did not load.
- */
+Downloads, parses, and adds each plan without selecting it. One file failing never stops the
+rest. Fetched by ID rather than through the signed URL, which a localhost or Electron origin
+cannot read across CORS.
+
+@returns One message per plan that did not load.
+*/
 export const importCapturedPlans = async ({
 	dataClient,
 	plans,

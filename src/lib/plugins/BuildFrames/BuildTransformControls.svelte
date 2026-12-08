@@ -128,9 +128,9 @@
 	const tempDecomposedScale = new Vector3()
 
 	/**
-	 * Where the gizmo grabs an entity, with unit scale: its world transform, or for a
-	 * Complex shape, whose frame sits at the obstacle origin, the shape itself.
-	 */
+	Where the gizmo grabs an entity, with unit scale: its world transform, or for a
+	Complex shape, whose frame sits at the obstacle origin, the shape itself.
+	*/
 	const gizmoWorldOf = (entity: Entity, isComplexShape: boolean): Matrix4 | undefined => {
 		const world = entity.get(traits.WorldMatrix)
 		if (!world) return undefined
@@ -150,9 +150,9 @@
 		!!target?.shapeOwner && !!target.complexShape
 
 	/**
-	 * Whether the gizmo grabs `entity` by its Complex obstacle shape. Read from the entity
-	 * itself, since the first selected entity need not be one the gizmo moves.
-	 */
+	Whether the gizmo grabs `entity` by its Complex obstacle shape. Read from the entity
+	itself, since the first selected entity need not be one the gizmo moves.
+	*/
 	const isComplexShape = (entity: Entity) =>
 		entity.has(traits.ComplexObstacleShape) &&
 		!!complexShapeOwner(partConfig.current.components, entity.get(traits.Name))
@@ -205,7 +205,7 @@
 	const isEveryScalable = $derived(targets.current.every((target) => target.geometry))
 
 	const activeMode = $derived.by<'translate' | 'rotate' | 'scale' | undefined>(() => {
-		if (mode === 'none' || !targets.current.every((target) => target.isMovable)) return
+		if (mode === 'none' || targets.current.some((target) => !target.isMovable)) return
 
 		// Scale only does anything for primitive geometries the gizmo can size.
 		if (mode === 'scale' && !isEveryScalable) return
@@ -213,16 +213,18 @@
 		return mode
 	})
 
-	/** The orientation a drag stages: the gizmo's own, or during a move, the snap's. */
+	/**
+	The orientation a drag stages: the gizmo's own, or during a move, the snap's.
+	*/
 	const stagedOrientation = (gizmo: Group) =>
 		activeMode === 'translate' && objectSnap.isDragging ? objectSnap.orientation : gizmo.quaternion
 
 	// A rotate orbits a group's other members about the pivot, so it moves them as well.
-	const stagesPosition = $derived(
+	const isStagesPosition = $derived(
 		activeMode === 'translate' || (activeMode === 'rotate' && isGroup)
 	)
 	// Align-to-surface turns the object during a move, so a move writes orientation too.
-	const stagesOrientation = $derived(
+	const isStagesOrientation = $derived(
 		activeMode === 'rotate' || (activeMode === 'translate' && objectSnap.hasTurned)
 	)
 
@@ -238,12 +240,10 @@
 			targets.current.flatMap((target, index) => {
 				const world = gizmoWorlds.current[index]
 				return target.geometry && world
-					? [
-							{
+					? {
 								geometry: target.geometry,
 								orientation: new Quaternion().setFromRotationMatrix(world),
-							},
-						]
+							}
 					: []
 			}),
 			gizmoOrientation
@@ -258,11 +258,11 @@
 			movers.length > 0 &&
 			activeMode &&
 			partConfig.hasEditPermissions &&
-			!targets.current.some((target) => target.isFragmentLocked || target.isInvisible)
+			targets.current.every((target) => !(target.isFragmentLocked || target.isInvisible))
 	)
 
 	// Aligning several objects to one surface is ill-defined, so object snap is for one at a time.
-	const usesObjectSnap = $derived(activeMode === 'translate' && !isGroup)
+	const isUsesObjectSnap = $derived(activeMode === 'translate' && !isGroup)
 
 	const tempGizmoWorld = new Matrix4()
 	const tempGizmoStart = new Matrix4()
@@ -276,12 +276,14 @@
 
 	interface DragStart {
 		target: Target
-		/** Where the gizmo grabbed the entity when the drag began, with unit scale. */
+		/**
+		Where the gizmo grabbed the entity when the drag began, with unit scale.
+		*/
 		world: Matrix4
 	}
 
 	let dragStarts: DragStart[] = []
-	let frameHistoryEntryOpen = false
+	let isFrameHistoryEntryOpen = false
 	// State, so the anchor re-derives from the selection once a drag ends.
 	let isGizmoDragging = $state(false)
 	let controls = $state.raw<ThreeTransformControls>()
@@ -292,13 +294,13 @@
 
 	const beginFrameHistoryEntry = () => {
 		partConfig.beginFrameEditHistoryEntry()
-		frameHistoryEntryOpen = true
+		isFrameHistoryEntryOpen = true
 	}
 
 	const endFrameHistoryEntry = () => {
-		if (!frameHistoryEntryOpen) return
+		if (!isFrameHistoryEntryOpen) return
 		partConfig.endFrameEditHistoryEntry()
-		frameHistoryEntryOpen = false
+		isFrameHistoryEntryOpen = false
 	}
 
 	const releaseGizmo = () => {
@@ -321,14 +323,14 @@
 	// Same unmount, plus a switch out of translate mid-drag. End the snap drag with them, or the
 	// next drag starts from a stale one.
 	$effect(() => {
-		if (!transforming || !usesObjectSnap || !selectionKey) return
+		if (!transforming || !isUsesObjectSnap || !selectionKey) return
 		return () => objectSnap.end()
 	})
 
 	/**
-	 * Complex shape edits from the current drag step, keyed by obstacle and then by shape index.
-	 * `flushShapePatches` writes each obstacle once, so two shapes of one obstacle both move.
-	 */
+	Complex shape edits from the current drag step, keyed by obstacle and then by shape index.
+	`flushShapePatches` writes each obstacle once, so two shapes of one obstacle both move.
+	*/
 	const pendingShapePatches = new Map<
 		string,
 		{ owner: NonNullable<Target['shapeOwner']>; patches: Map<number, ObstacleGeometryPatch> }
@@ -366,11 +368,11 @@
 		tempGizmoStart.compose(ref.position, ref.quaternion, UNIT_SCALE)
 		dragStarts = targets.current.flatMap((target, index) => {
 			const world = gizmoWorlds.current[index]
-			return world ? [{ target, world: world.clone() }] : []
+			return world ? { target, world: world.clone() } : []
 		})
 
 		beginFrameHistoryEntry()
-		if (usesObjectSnap && first) objectSnap.begin(first, ref)
+		if (isUsesObjectSnap && first) objectSnap.begin(first, ref)
 
 		isGizmoDragging = true
 		transformControls.setActive(true)
@@ -386,7 +388,7 @@
 			return
 		}
 
-		if (usesObjectSnap && controls?.axis) objectSnap.apply(ref, controls.axis)
+		if (isUsesObjectSnap && controls?.axis) objectSnap.apply(ref, controls.axis)
 
 		tempGizmoWorld.compose(ref.position, stagedOrientation(ref), UNIT_SCALE)
 		dragDelta(tempGizmoStart, tempGizmoWorld, tempDelta)
@@ -407,7 +409,9 @@
 		endFrameHistoryEntry()
 	}
 
-	/** Moves one entity so the gizmo grabs it at `targetWorld`. */
+	/**
+	Moves one entity so the gizmo grabs it at `targetWorld`.
+	*/
 	const stagePose = (target: Target, targetWorld: Matrix4) => {
 		if (isComplexShapeTarget(target)) {
 			stageComplexShapePose(target, targetWorld)
@@ -422,8 +426,8 @@
 
 		const offset = shapeOffsetFromGizmo(world, targetWorld)
 		patchComplexShape(target, {
-			...(stagesPosition && { translation: { x: offset.x, y: offset.y, z: offset.z } }),
-			...(stagesOrientation && {
+			...(isStagesPosition && { translation: { x: offset.x, y: offset.y, z: offset.z } }),
+			...(isStagesOrientation && {
 				orientation: {
 					type: 'ov_degrees',
 					value: { x: offset.oX, y: offset.oY, z: offset.oZ, th: offset.theta },
@@ -433,15 +437,15 @@
 	}
 
 	/**
-	 * Writes `entity`'s parent-relative transform for the world transform `targetWorld`
-	 * into `out`.
-	 *
-	 * Entity renderers mount at the scene root with `matrixAutoUpdate = false`
-	 * and recompose `group.matrix` from the `WorldMatrix` trait, so the gizmo works
-	 * in world space. Matrix-shaped traits store local-to-parent, so we left-multiply
-	 * by the parent's inverted WorldMatrix. Otherwise recomposition (parentWorld × local)
-	 * re-applies the parent transform and the entity lands at parentWorld × where-it-was-dragged.
-	 */
+	Writes `entity`'s parent-relative transform for the world transform `targetWorld`
+	into `out`.
+	
+	Entity renderers mount at the scene root with `matrixAutoUpdate = false`
+	and recompose `group.matrix` from the `WorldMatrix` trait, so the gizmo works
+	in world space. Matrix-shaped traits store local-to-parent, so we left-multiply
+	by the parent's inverted WorldMatrix. Otherwise recomposition (parentWorld × local)
+	re-applies the parent transform and the entity lands at parentWorld × where-it-was-dragged.
+	*/
 	const localTargetOf = (entity: Entity, targetWorld: Matrix4, out: Matrix4) => {
 		out.copy(targetWorld)
 
@@ -454,13 +458,13 @@
 	}
 
 	/**
-	 * Applies a translate/rotate drag for a frame system entity. With a kinematic
-	 * offset (LiveMatrix + Matrix both present), the parent-relative target feeds
-	 * solveEditedMatrix to back out the EditedMatrix satisfying
-	 * live × baseline⁻¹ × edited = local. Without one, `toLocalMatrix` in
-	 * `#lib/ecs/worldMatrix.ts` short-circuits to EditedMatrix, so we write the
-	 * target pose directly.
-	 */
+	Applies a translate/rotate drag for a frame system entity. With a kinematic
+	offset (LiveMatrix + Matrix both present), the parent-relative target feeds
+	solveEditedMatrix to back out the EditedMatrix satisfying
+	live × baseline⁻¹ × edited = local. Without one, `toLocalMatrix` in
+	`#lib/ecs/worldMatrix.ts` short-circuits to EditedMatrix, so we write the
+	target pose directly.
+	*/
 	const stageFramePose = (entity: Entity, targetWorld: Matrix4) => {
 		localTargetOf(entity, targetWorld, tempLocal)
 		refPose.setFromMatrix4(tempLocal)
@@ -470,8 +474,8 @@
 
 		if (!live || !config) {
 			frameEditor.setPose(entity, {
-				...(stagesPosition && { x: refPose.x, y: refPose.y, z: refPose.z }),
-				...(stagesOrientation && {
+				...(isStagesPosition && { x: refPose.x, y: refPose.y, z: refPose.z }),
+				...(isStagesOrientation && {
 					oX: refPose.oX,
 					oY: refPose.oY,
 					oZ: refPose.oZ,
@@ -486,7 +490,9 @@
 		frameEditor.setPose(entity, { ...tempPose })
 	}
 
-	/** Bakes the gizmo's scale factor into each geometry's own dimensions, leaving positions alone. */
+	/**
+	Bakes the gizmo's scale factor into each geometry's own dimensions, leaving positions alone.
+	*/
 	const stageScale = (factor: Vector3) => {
 		partConfig.batchEdits(() => {
 			for (const { target } of dragStarts) {

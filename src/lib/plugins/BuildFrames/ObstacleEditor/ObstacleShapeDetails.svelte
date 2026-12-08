@@ -37,11 +37,17 @@
 	import { obstacleShapeOffsetPatch } from './obstacleShapeOffsetPatch'
 
 	interface Props {
-		/** The shape's own frame entity. */
+		/**
+		The shape's own frame entity.
+		*/
 		entity: Entity
-		/** The Complex obstacle the shape belongs to. */
+		/**
+		The Complex obstacle the shape belongs to.
+		*/
 		component: PartComponent
-		/** The shape's place in the obstacle's `attributes.geometries`. */
+		/**
+		The shape's place in the obstacle's `attributes.geometries`.
+		*/
 		index: number
 	}
 
@@ -77,7 +83,9 @@
 
 	let labelDraft = $derived(shape ? explicitGeometryLabel(shape) : '')
 
-	/** The frame a relabel renames this shape to. Its entity replaces this one, so the selection follows it. */
+	/**
+	The frame a relabel renames this shape to. Its entity replaces this one, so the selection follows it.
+	*/
 	let renamedFrame: string | undefined
 
 	$effect(() => {
@@ -89,7 +97,9 @@
 		})
 	})
 
-	/** Writes the shape with `patch` applied when rdk would accept it. Returns whether it wrote. */
+	/**
+	Writes the shape with `patch` applied when rdk would accept it. Returns whether it wrote.
+	*/
 	const commit = (patch: ObstacleGeometryPatch, scope: ObstacleEditScope): boolean => {
 		const next = patchObstacleGeometry(geometries, index, patch)
 		error = obstacleEditError(geometries, next, index, scope)

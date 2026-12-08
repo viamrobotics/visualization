@@ -33,14 +33,18 @@ The local position and orientation of one or more poses. A value that differs ac
 	import { formatSharedNumber, MIXED, type Shared } from './sharedValue'
 
 	interface Props {
-		/** The poses shown. Never empty. */
+		/**
+		The poses shown. Never empty.
+		*/
 		poses: readonly Pose[]
-		/** When false, the poses render as read-only text instead of editable controls. */
+		/**
+		When false, the poses render as read-only text instead of editable controls.
+		*/
 		editable: boolean
 		/**
-		 * Called on an edit with one patch per pose, in the order of `poses`. Each patch carries only
-		 * the fields that pose has to change.
-		 */
+		Called on an edit with one patch per pose, in the order of `poses`. Each patch carries only
+		the fields that pose has to change.
+		*/
 		onchange: (patches: PosePatch[]) => void
 	}
 
@@ -71,10 +75,10 @@ The local position and orientation of one or more poses. A value that differs ac
 	)
 
 	/**
-	 * A shared orientation shows the first pose's spelling, and another pose can spell the same
-	 * rotation differently. So the whole shown orientation is written, never one field onto each
-	 * pose's own spelling. A mixed orientation keeps each pose's own untouched fields.
-	 */
+	A shared orientation shows the first pose's spelling, and another pose can spell the same
+	rotation differently. So the whole shown orientation is written, never one field onto each
+	pose's own spelling. A mixed orientation keeps each pose's own untouched fields.
+	*/
 	const writeOrientation = (patch: Partial<Record<'oX' | 'oY' | 'oZ' | 'theta', number>>) => {
 		const next = isOrientationShared
 			? {
@@ -89,9 +93,9 @@ The local position and orientation of one or more poses. A value that differs ac
 	}
 
 	/**
-	 * Writes the edited Euler angle into each pose's own orientation. An angle left alone keeps
-	 * each pose's own value, so the rotation is rebuilt per pose.
-	 */
+	Writes the edited Euler angle into each pose's own orientation. An angle left alone keeps
+	each pose's own value, so the rotation is rebuilt per pose.
+	*/
 	const writeEuler = (patch: Partial<Record<'x' | 'y' | 'z', number>>) => {
 		onchange(
 			poses.map((pose) => {

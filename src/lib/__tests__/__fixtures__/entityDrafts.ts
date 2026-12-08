@@ -9,7 +9,9 @@ import { Drawing, Shape } from '#lib/buf/draw/v1/drawing_pb.js'
 import { Metadata } from '#lib/buf/draw/v1/metadata_pb.js'
 import { Pose } from '#lib/math/index.js'
 
-/** Which `draw.ts` entry point renders a draft: `Transform` or `Drawing`. */
+/**
+Which `draw.ts` entry point renders a draft: `Transform` or `Drawing`.
+*/
 export type EntityKind = 'transform' | 'drawing'
 
 export interface DraftPose {
@@ -31,10 +33,10 @@ export interface DraftMetadata {
 }
 
 /**
- * Wire-agnostic description of a single entity. `toTransform` and `toDrawing`
- * render it into the proto its entry point expects, so a spawn payload and the
- * update payload it is compared against are built from one source.
- */
+Wire-agnostic description of a single entity. `toTransform` and `toDrawing`
+render it into the proto its entry point expects, so a spawn payload and the
+update payload it is compared against are built from one source.
+*/
 export interface EntityDraft {
 	name: string
 	kind: EntityKind
@@ -42,9 +44,13 @@ export interface EntityDraft {
 	parent?: string
 	pose: DraftPose
 	center?: DraftPose
-	/** `common.v1.Geometry` oneof, for `transform` drafts. */
+	/**
+	`common.v1.Geometry` oneof, for `transform` drafts.
+	*/
 	geometry?: PartialMessage<Geometry>['geometryType']
-	/** `draw.v1.Shape` oneof, for `drawing` drafts. */
+	/**
+	`draw.v1.Shape` oneof, for `drawing` drafts.
+	*/
 	shape?: PartialMessage<Shape>['geometryType']
 	metadata: DraftMetadata
 }
@@ -65,10 +71,10 @@ const toBase64 = (bytes: Uint8Array): string => {
 }
 
 /**
- * A `Transform` carries metadata as a `google.protobuf.Struct`, which has no
- * binary type, so `metadataFromStruct` base64-decodes `colors` and `opacities`.
- * A `Drawing` carries the typed `Metadata` message and takes the raw bytes.
- */
+A `Transform` carries metadata as a `google.protobuf.Struct`, which has no
+binary type, so `metadataFromStruct` base64-decodes `colors` and `opacities`.
+A `Drawing` carries the typed `Metadata` message and takes the raw bytes.
+*/
 const toMetadataStruct = (metadata: DraftMetadata): Struct => {
 	const fields: Record<string, JsonValue> = {}
 
@@ -124,6 +130,8 @@ export const toDrawing = (draft: EntityDraft): Drawing =>
 		}),
 	})
 
-/** Packs float32 values into the little-endian byte layout the protos use. */
+/**
+Packs float32 values into the little-endian byte layout the protos use.
+*/
 export const packFloats = (...values: number[]): Uint8Array<ArrayBuffer> =>
 	new Uint8Array(new Float32Array(values).buffer as ArrayBuffer)

@@ -4,9 +4,9 @@ import { getContext, setContext } from 'svelte'
 import { SvelteMap } from 'svelte/reactivity'
 
 /**
- * Moves the element into `target`, `document.body` by default. Only the DOM moves: the component
- * that rendered the element still owns it, so everything inside keeps that component's context.
- */
+Moves the element into `target`, `document.body` by default. Only the DOM moves: the component
+that rendered the element still owns it, so everything inside keeps that component's context.
+*/
 export const domPortal = (target?: HTMLElement): Attachment => {
 	return (element) => {
 		const finalTarget = target ?? document.body
@@ -21,13 +21,19 @@ export const domPortal = (target?: HTMLElement): Attachment => {
 const key = Symbol('dom-portals')
 
 interface DomPortals {
-	/** The element `<DomPortalTarget {id}>` renders, once it has mounted. */
+	/**
+	The element `<DomPortalTarget {id}>` renders, once it has mounted.
+	*/
 	get: (id: string) => HTMLElement | undefined
-	/** Makes `element` the target for `id` until the returned release runs. */
+	/**
+	Makes `element` the target for `id` until the returned release runs.
+	*/
 	register: (id: string, element: HTMLElement) => () => void
 }
 
-/** The targets `<DomPortal>` content is moved into, keyed by id. */
+/**
+The targets `<DomPortal>` content is moved into, keyed by id.
+*/
 export const provideDomPortals = (): void => {
 	const targets = new SvelteMap<string, HTMLElement>()
 

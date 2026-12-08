@@ -16,7 +16,9 @@
 	import { formatSharedNumber, type Shared } from './sharedValue'
 
 	interface Props {
-		/** The selection. Never empty. */
+		/**
+		The selection. Never empty.
+		*/
 		entities: readonly Entity[]
 	}
 

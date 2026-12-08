@@ -9,9 +9,9 @@ import { modelJointColumns } from '../jointColumns'
 const columnsOf = (model: ModelJson) => modelJointColumns(model, 'test-model').columns
 
 /**
- * A serial chain, where schema order and declaration order agree: it holds ordering still while
- * the mimic rule is tested.
- */
+A serial chain, where schema order and declaration order agree: it holds ordering still while
+the mimic rule is tested.
+*/
 const chain = (...joints: JointJson[]): ModelJson => ({
 	joints: joints.map((joint, index) => ({
 		...joint,

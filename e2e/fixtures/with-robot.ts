@@ -123,13 +123,13 @@ interface ApplyMachineConfigOptions {
 }
 
 /**
- * Pushes a config to the machine and gives viam-server time to apply it.
- *
- * The wait is elapsed time because there is nothing to poll. `getRobotPart`
- * only proves the cloud accepted the config, and the machine itself cannot be
- * dialled from here: `createRobotClient` needs a browser for WebRTC and hangs
- * in the test process.
- */
+Pushes a config to the machine and gives viam-server time to apply it.
+
+The wait is elapsed time because there is nothing to poll. `getRobotPart`
+only proves the cloud accepted the config, and the machine itself cannot be
+dialled from here: `createRobotClient` needs a browser for WebRTC and hangs
+in the test process.
+*/
 export const applyMachineConfig = async (
 	client: ViamClient,
 	partId: string,
@@ -148,7 +148,9 @@ export const applyMachineConfig = async (
 	await new Promise((resolve) => setTimeout(resolve, settleMs))
 }
 
-/** Org-scoped credentials from `.env.e2e`, for operations a machine key cannot do (e.g. fragment management). */
+/**
+Org-scoped credentials from `.env.e2e`, for operations a machine key cannot do (e.g. fragment management).
+*/
 export const connectOrgViamClient = async (): Promise<ViamClient> => {
 	const config = loadE2EConfig()
 	return connectAppClient(config.apiKeyId, config.apiKey)
@@ -175,13 +177,13 @@ export const withRobot = base.extend<{ robotPage: RobotTestPage }>({
 		const machineConfigButton = page.getByRole('button', { name: /^Machine connection:/ })
 
 		const maxRetries = 5
-		let connected = false
+		let isConnected = false
 		for (let attempt = 1; attempt <= maxRetries; attempt += 1) {
 			try {
 				await expect(machineConfigButton.getByText('live', { exact: true })).toBeVisible({
 					timeout: 15_000,
 				})
-				connected = true
+				isConnected = true
 				break
 			} catch {
 				if (attempt < maxRetries) {
@@ -194,7 +196,7 @@ export const withRobot = base.extend<{ robotPage: RobotTestPage }>({
 			}
 		}
 
-		if (!connected) {
+		if (!isConnected) {
 			throw new Error(`Machine failed to show "live" status after ${maxRetries} attempts.`)
 		}
 

@@ -1,4 +1,6 @@
-/** A color as 0–1 channels, in whatever color space the caller already holds them. */
+/**
+A color as 0–1 channels, in whatever color space the caller already holds them.
+*/
 export interface ColorChannels {
 	r: number
 	g: number
@@ -14,13 +16,15 @@ const channelHex = (channel: number): string =>
 		.padStart(2, '0')
 
 /**
- * The `#rrggbb` a color input shows for these channels. No color-space conversion happens, so a
- * round trip through `hexToColorChannels` changes a channel only by its 8-bit rounding.
- */
+The `#rrggbb` a color input shows for these channels. No color-space conversion happens, so a
+round trip through `hexToColorChannels` changes a channel only by its 8-bit rounding.
+*/
 export const colorChannelsToHex = ({ r, g, b }: ColorChannels): string =>
 	`#${channelHex(r)}${channelHex(g)}${channelHex(b)}`
 
-/** The 0–1 channels of a `#rrggbb` string, the format a color input reports. */
+/**
+The 0–1 channels of a `#rrggbb` string, the format a color input reports.
+*/
 export const hexToColorChannels = (hex: string): ColorChannels => {
 	const value = Number.parseInt(hex.slice(1), HEX_RADIX)
 	return {

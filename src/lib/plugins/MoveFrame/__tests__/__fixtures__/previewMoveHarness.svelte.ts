@@ -17,7 +17,9 @@ import type { PreviewMove } from '../../usePreviewMove.svelte'
 
 import PreviewMoveHost from './PreviewMoveHost.svelte'
 
-/** One `doCommand` the harness is holding open, so a spec decides when — and whether — it answers. */
+/**
+One `doCommand` the harness is holding open, so a spec decides when — and whether — it answers.
+*/
 export interface PendingCommand {
 	command: Record<string, JsonValue>
 	signal: AbortSignal | undefined
@@ -28,38 +30,44 @@ export interface PendingCommand {
 export interface PreviewMoveHarness {
 	preview: PreviewMove
 	world: World
-	/** Every `doCommand` still awaiting an answer, oldest first. */
+	/**
+	Every `doCommand` still awaiting an answer, oldest first.
+	*/
 	pending: PendingCommand[]
 	/**
-	 * Re-key the invalidation input, standing in for anything the panel names there: dragging the
-	 * gizmo to a new goal, editing the world state, switching motion service.
-	 */
+	Re-key the invalidation input, standing in for anything the panel names there: dragging the
+	gizmo to a new goal, editing the world state, switching motion service.
+	*/
 	invalidate: () => void
 	flush: () => void
 	/**
-	 * Swap the frame system, the way a config revision does — `useFrames` refetches on every one,
-	 * so this can happen while a plan is in flight.
-	 */
+	Swap the frame system, the way a config revision does — `useFrames` refetches on every one,
+	so this can happen while a plan is in flight.
+	*/
 	setParts: (next: robotApi.FrameSystemConfig[]) => void
-	/** Unmount, the way closing the move panel or leaving move mode does. Safe to call twice. */
+	/**
+	Unmount, the way closing the move panel or leaving move mode does. Safe to call twice.
+	*/
 	dispose: () => void
 	/**
-	 * Unmount and hand the koota world id back. Koota's pool is 16 and only `destroy` returns one,
-	 * so a spec that leaks them starves whatever runs later in the same browser context.
-	 */
+	Unmount and hand the koota world id back. Koota's pool is 16 and only `destroy` returns one,
+	so a spec that leaks them starves whatever runs later in the same browser context.
+	*/
 	destroy: () => void
 }
 
 /**
- * Mounts {@link PreviewMoveHost}, which is a component because `usePreviewMove` reads the world
- * off Svelte context. The inputs a spec drives are runes, which only compile in a `.svelte.ts`
- * file, so they live here and the assertions stay in the spec.
- */
+Mounts {@link PreviewMoveHost}, which is a component because `usePreviewMove` reads the world
+off Svelte context. The inputs a spec drives are runes, which only compile in a `.svelte.ts`
+file, so they live here and the assertions stay in the spec.
+*/
 export const createPreviewMoveHarness = (
 	initialParts: robotApi.FrameSystemConfig[] = [],
 	options: {
 		moveOptions?: () => MoveOptions
-		/** One visualizer's persisted states, to share remembered values across mounts. */
+		/**
+		One visualizer's persisted states, to share remembered values across mounts.
+		*/
 		persistedStates?: ReturnType<typeof createPersistedStatesContext>
 	} = {}
 ): PreviewMoveHarness => {
@@ -124,10 +132,10 @@ export const createPreviewMoveHarness = (
 
 	flushSync()
 
-	let disposed = false
+	let isDisposed = false
 	const dispose = () => {
-		if (disposed) return
-		disposed = true
+		if (isDisposed) return
+		isDisposed = true
 		unmount(component)
 		target.remove()
 	}

@@ -8,20 +8,28 @@ import { MIXED_POSE, type SharedPose, sharedPose } from './sharedPose'
 import { type MIXED, sharedValue } from './sharedValue'
 
 /**
- * The pose a selection shares: each entity's local pose, the world pose they have in common, and
- * the parent they have in common. A value they differ on is `MIXED`, shown as a dash.
- */
+The pose a selection shares: each entity's local pose, the world pose they have in common, and
+the parent they have in common. A value they differ on is `MIXED`, shown as a dash.
+*/
 export const useSharedPose = (
 	entities: () => readonly Entity[]
 ): {
-	/** Each entity's local pose, in the order of `entities`. */
+	/**
+	Each entity's local pose, in the order of `entities`.
+	*/
 	readonly localPoses: Pose[]
-	/** Undefined when no entity has a world transform yet. */
+	/**
+	Undefined when no entity has a world transform yet.
+	*/
 	readonly worldPose: SharedPose | undefined
-	/** Each entity's parent name, in the order of `entities`. */
+	/**
+	Each entity's parent name, in the order of `entities`.
+	*/
 	readonly parentNames: string[]
 	readonly parentName: string | typeof MIXED
-	/** Undefined at the world root, and while an `Orphan` waits for its parent to appear. */
+	/**
+	Undefined at the world root, and while an `Orphan` waits for its parent to appear.
+	*/
 	readonly parentEntity: Entity | undefined | typeof MIXED
 } => {
 	const reads = useMappedEntitiesTraits(

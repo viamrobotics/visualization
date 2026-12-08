@@ -118,7 +118,7 @@
 	const yawAxis = $derived(input.axis('rotateLeft', 'rotateRight'))
 	const pitchAxis = $derived(input.axis('tiltUp', 'tiltDown'))
 
-	const anyKeysPressed = $derived(
+	const isAnyKeysPressed = $derived(
 		truckAxis !== 0 || forwardAxis !== 0 || dollyAxis !== 0 || yawAxis !== 0 || pitchAxis !== 0
 	)
 
@@ -200,7 +200,7 @@
 		},
 		{
 			after: input.task,
-			running: () => anyKeysPressed,
+			running: () => isAnyKeysPressed,
 			autoInvalidate: false,
 		}
 	)

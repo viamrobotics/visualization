@@ -35,22 +35,22 @@ export const transformsToSnapshot = (transforms: Transform[]): Snapshot =>
 	new Snapshot({ transforms, uuid: snapshotUuid() })
 
 /**
- * Bytes bridge protobuf-es (this package) and protobuf-ts (host) without sharing generated types.
- * One inner array = one trajectory step.
- */
+Bytes bridge protobuf-es (this package) and protobuf-ts (host) without sharing generated types.
+One inner array = one trajectory step.
+*/
 export const transformBytesToSnapshots = (transformsPerStep: Uint8Array[][]): Snapshot[] =>
 	transformsPerStep.map((step) =>
 		transformsToSnapshot(step.map((bytes) => Transform.fromBinary(bytes)))
 	)
 
 /**
- * The snapshot half of the client-side fallback described in `parse-plan.ts`. Pairs the frame
- * chain from `#lib/motion/frameDescriptors` with the plan's trajectory to produce one
- * `Snapshot` per step.
- *
- * @throws `PlanParseError` for a plan it cannot draw as well as one it cannot read, so a caller
- * has one error type to present and the reason survives to the user.
- */
+The snapshot half of the client-side fallback described in `parse-plan.ts`. Pairs the frame
+chain from `#lib/motion/frameDescriptors` with the plan's trajectory to produce one
+`Snapshot` per step.
+
+@throws `PlanParseError` for a plan it cannot draw as well as one it cannot read, so a caller
+has one error type to present and the reason survives to the user.
+*/
 export const parsedPlanToSnapshots = (plan: ParsedPlan): Snapshot[] => {
 	try {
 		const descriptors = buildFrameDescriptors(plan)

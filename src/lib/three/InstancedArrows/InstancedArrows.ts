@@ -47,7 +47,9 @@ const COLORS_RGBA = 4
 const OPAQUE = 255
 const MILLIMETERS_TO_METERS = 0.001
 
-/** Past this, the direction is too close to +Z for Z to serve as the basis helper axis. */
+/**
+Past this, the direction is too close to +Z for Z to serve as the basis helper axis.
+*/
 const NEARLY_PARALLEL_TO_Z = 0.999
 
 const origin = new Vector3()
@@ -61,7 +63,9 @@ const createUniforms = (options: {
 	headLength: number
 	headWidth: number
 }) => ({
-	/** 1 puts the head tip at the pose origin, 0 puts the base there. */
+	/**
+	1 puts the head tip at the pose origin, 0 puts the base there.
+	*/
 	headAtOrigin: uniform(1),
 	arrowLength: uniform(options.arrowLength),
 	shaftRadius: uniform(options.shaftRadius),
@@ -72,9 +76,9 @@ const createUniforms = (options: {
 type ArrowUniforms = ReturnType<typeof createUniforms>
 
 /**
- * Places a unit shaft or cone vertex along its instance's pose. `instanceOrigin` is in
- * millimetres, and `instanceDirection` only orients: every arrow is `arrowLength` long.
- */
+Places a unit shaft or cone vertex along its instance's pose. `instanceOrigin` is in
+millimetres, and `instanceDirection` only orients: every arrow is `arrowLength` long.
+*/
 const arrowPosition = (uniforms: ArrowUniforms, isHead: boolean) =>
 	Fn(() => {
 		const arrowLength = maxNode(uniforms.arrowLength, MINIMUM_ARROW_LENGTH)
@@ -122,9 +126,9 @@ const arrowPosition = (uniforms: ArrowUniforms, isHead: boolean) =>
 	})()
 
 /**
- * Per-arrow colors arrive as sRGB bytes, so they are decoded to linear for the output pass to
- * encode again. A uniform color is already linear, since `Color.set` converts it.
- */
+Per-arrow colors arrive as sRGB bytes, so they are decoded to linear for the output pass to
+encode again. A uniform color is already linear, since `Color.set` converts it.
+*/
 const createMaterial = (options: {
 	isHead: boolean
 	uniforms: ArrowUniforms
@@ -224,14 +228,14 @@ export class InstancedArrows extends Group {
 	}
 
 	/**
-	 * Copies as much of each buffer as this instance has room for, dropping the
-	 * rest. The colors buffer is sized independently of the poses, so a caller
-	 * that sends more colors than arrows is writing past the end of the
-	 * attribute. `TypedArray.set` throws on that rather than truncating, and the
-	 * throw would surface inside the koota `onAdd` that `entity.add` runs
-	 * synchronously, taking the whole draw-service flush down with it and
-	 * stranding the entity the flush was spawning.
-	 */
+	Copies as much of each buffer as this instance has room for, dropping the
+	rest. The colors buffer is sized independently of the poses, so a caller
+	that sends more colors than arrows is writing past the end of the
+	attribute. `TypedArray.set` throws on that rather than truncating, and the
+	throw would surface inside the koota `onAdd` that `entity.add` runs
+	synchronously, taking the whole draw-service flush down with it and
+	stranding the entity the flush was spawning.
+	*/
 	update(arrows: { poses?: Float32Array; colors?: Uint8Array; headAtPose?: boolean }) {
 		if (arrows.poses) {
 			const poses = this.poses.array

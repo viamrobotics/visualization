@@ -8,10 +8,10 @@ import type { MeshSlot, Shape, ShapeBatches, ShapeInstanceIds } from '#lib/three
 const SHAPE_BATCHES_CONTEXT_KEY = Symbol('shape-batches')
 
 /**
- * The shared primitive batches, with each instance tied to the entity it draws.
- * `ShapeBatches` itself stays free of ECS types, so the entity bookkeeping
- * lives here instead.
- */
+The shared primitive batches, with each instance tied to the entity it draws.
+`ShapeBatches` itself stays free of ECS types, so the entity bookkeeping
+lives here instead.
+*/
 export interface EntityShapeBatches {
 	add: (entity: Entity, shape: Shape) => ShapeInstanceIds
 	setMatrix: (ids: ShapeInstanceIds, matrix: Matrix4) => void
@@ -19,12 +19,16 @@ export interface EntityShapeBatches {
 	setShape: (ids: ShapeInstanceIds, shape: Shape) => void
 	release: (ids: ShapeInstanceIds) => void
 
-	/** Uploads an arbitrary mesh, shared and refcounted across entities drawing it. */
+	/**
+	Uploads an arbitrary mesh, shared and refcounted across entities drawing it.
+	*/
 	registerMesh: (geometry: BufferGeometry) => MeshSlot
 	releaseMesh: (geometry: BufferGeometry) => void
 	addMesh: (entity: Entity, slot: MeshSlot) => ShapeInstanceIds
 
-	/** The entity a pointer hit landed on, given the faces batch hit and its `batchId`. */
+	/**
+	The entity a pointer hit landed on, given the faces batch hit and its `batchId`.
+	*/
 	entityAt: (mesh: Object3D, batchId: number) => Entity | undefined
 }
 

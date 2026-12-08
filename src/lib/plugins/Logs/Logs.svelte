@@ -61,9 +61,9 @@
 	$effect(() => issueMirror.clear)
 
 	/**
-	 * One badge, not two stacked in the same corner. Errors outrank warnings, so
-	 * that count is what the button carries when both are present.
-	 */
+	One badge, not two stacked in the same corner. Errors outrank warnings, so
+	that count is what the button carries when both are present.
+	*/
 	const alert = $derived.by(() => {
 		const { errorCount, warnCount } = logs
 		if (errorCount > 0) {

@@ -34,8 +34,8 @@ function makeNode(id: string, ax: number, ay: number, w = 30, h = 14, dotR = 3):
 		locked: false,
 		centroidX: ax,
 		centroidY: ay,
-		prevAx: Number.NaN,
-		prevAy: Number.NaN,
+		prevAx: NaN,
+		prevAy: NaN,
 		neighbors: [],
 		labelEl: null as unknown as HTMLElement,
 		textEl: null as unknown as HTMLElement,
@@ -46,7 +46,9 @@ function makeNode(id: string, ax: number, ay: number, w = 30, h = 14, dotR = 3):
 	return node
 }
 
-/** Wire up a closed scene: every node neighbors every other, shared centroid. */
+/**
+Wire up a closed scene: every node neighbors every other, shared centroid.
+*/
 function link(nodes: LabelNode[]) {
 	let sx = 0
 	let sy = 0

@@ -14,7 +14,9 @@
 	interface Props {
 		title?: string
 		defaultSize?: { width: number; height: number }
-		/** Pass a stable object reference: the size is re-applied whenever it changes, discarding a manual resize.*/
+		/**
+		Pass a stable object reference: the size is re-applied whenever it changes, discarding a manual resize.
+		*/
 		size?: { width: number; height: number }
 		minSize?: { width: number; height: number }
 		defaultPosition?: { x: number; y: number }

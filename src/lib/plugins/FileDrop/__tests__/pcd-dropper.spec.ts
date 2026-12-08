@@ -73,9 +73,11 @@ describe('pcdDropper', () => {
 		})
 
 		expect(result.success).toBe(false)
-		if (!result.success) {
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('failed to parse')
+		if (result.success) {
+			return;
 		}
+
+		expect(result.error).toBeInstanceOf(FileDropperError)
+		expect(result.error.message).toContain('failed to parse')
 	})
 })

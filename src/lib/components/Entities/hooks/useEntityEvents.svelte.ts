@@ -20,12 +20,12 @@ const infoToLocalMatrix = (info: HoverInfo, out: Matrix4) => {
 }
 
 /**
- * Shared pointer handlers behind `useEntityEvents` and
- * `useInstancedEntityEvents`. `entityForEvent` maps an event to the entity it
- * targets. No invisibility handling lives here: single-entity renderers layer
- * that on in `useEntityEvents`; instanced renderers don't need it because
- * invisible instances are skipped by the instanced raycast.
- */
+Shared pointer handlers behind `useEntityEvents` and
+`useInstancedEntityEvents`. `entityForEvent` maps an event to the entity it
+targets. No invisibility handling lives here: single-entity renderers layer
+that on in `useEntityEvents`; instanced renderers don't need it because
+invisible instances are skipped by the instanced raycast.
+*/
 const createEntityEvents = (
 	entityForEvent: (event: IntersectionEvent<MouseEvent>) => Entity | undefined,
 	cursor: ReturnType<typeof useCursor>
@@ -35,11 +35,11 @@ const createEntityEvents = (
 	const world = useWorld()
 
 	/**
-	 * A hit on a `NonSelectable` entity is treated as if the object weren't
-	 * there: no cursor change, no hover or selection, and — because the handler
-	 * returns before `stopPropagation` — the next intersection along the ray
-	 * still receives the event, so a ghost never shadows the geometry behind it.
-	 */
+	A hit on a `NonSelectable` entity is treated as if the object weren't
+	there: no cursor change, no hover or selection, and — because the handler
+	returns before `stopPropagation` — the next intersection along the ray
+	still receives the event, so a ghost never shadows the geometry behind it.
+	*/
 	const isNonSelectable = (event: IntersectionEvent<MouseEvent>) =>
 		entityForEvent(event)?.has(traits.NonSelectable) ?? false
 
@@ -183,17 +183,17 @@ const createEntityEvents = (
 }
 
 /**
- * Pointer handlers for a renderer that draws a single entity — every event
- * targets the closed-over entity.
- *
- * Layers invisibility on top of the shared handlers: enter/move/down/click are
- * suppressed while the entity is invisible, because raycasting still hits the
- * visible leaf mesh of `Mesh.svelte`, `GeometryModel.svelte`, or `GLTF.svelte`
- * and the scene visibility filter cannot block them.
- * `onpointerleave` is intentionally left active. The effect tears down a stale
- * Hovered/InstancedMatrix for an entity that turns invisible while hovered,
- * since the guarded handlers can no longer fire to clean it up.
- */
+Pointer handlers for a renderer that draws a single entity — every event
+targets the closed-over entity.
+
+Layers invisibility on top of the shared handlers: enter/move/down/click are
+suppressed while the entity is invisible, because raycasting still hits the
+visible leaf mesh of `Mesh.svelte`, `GeometryModel.svelte`, or `GLTF.svelte`
+and the scene visibility filter cannot block them.
+`onpointerleave` is intentionally left active. The effect tears down a stale
+Hovered/InstancedMatrix for an entity that turns invisible while hovered,
+since the guarded handlers can no longer fire to clean it up.
+*/
 export const useEntityEvents = (entity: () => Entity | undefined) => {
 	const cursor = useCursor()
 	const invisible = useTrait(entity, traits.InheritedInvisible)
@@ -207,17 +207,19 @@ export const useEntityEvents = (entity: () => Entity | undefined) => {
 		}
 
 	$effect(() => {
-		if (invisible.current) {
-			cursor.onPointerLeave()
+		if (!invisible.current) {
+			return;
+		}
 
-			const currentEntity = entity()
-			if (currentEntity?.has(traits.Hovered)) {
-				currentEntity.remove(traits.Hovered)
-			}
+		cursor.onPointerLeave()
 
-			if (currentEntity?.has(traits.InstancedMatrix)) {
-				currentEntity.remove(traits.InstancedMatrix)
-			}
+		const currentEntity = entity()
+		if (currentEntity?.has(traits.Hovered)) {
+			currentEntity.remove(traits.Hovered)
+		}
+
+		if (currentEntity?.has(traits.InstancedMatrix)) {
+			currentEntity.remove(traits.InstancedMatrix)
 		}
 	})
 
@@ -231,13 +233,13 @@ export const useEntityEvents = (entity: () => Entity | undefined) => {
 }
 
 /**
- * Pointer handlers for an instanced renderer that draws many entities through
- * one object — `entityForEvent` maps each event back to the entity it targets
- * (typically via `event.instanceId`). Threlte keys hover identity by object
- * uuid + instance id, so enter/leave fire per instance with the id on the
- * event. No invisibility watcher: invisible instances are skipped by the
- * instanced raycast, so they never receive events.
- */
+Pointer handlers for an instanced renderer that draws many entities through
+one object — `entityForEvent` maps each event back to the entity it targets
+(typically via `event.instanceId`). Threlte keys hover identity by object
+uuid + instance id, so enter/leave fire per instance with the id on the
+event. No invisibility watcher: invisible instances are skipped by the
+instanced raycast, so they never receive events.
+*/
 export const useInstancedEntityEvents = (
 	entityForEvent: (event: IntersectionEvent<MouseEvent>) => Entity | undefined
 ) => {

@@ -2,7 +2,9 @@ import type { PanelButtonVariant } from './panelNode'
 
 export type PanelButtonState = 'idle' | 'hover' | 'pressed'
 
-/** Colors and sizes shared by every canvas panel. Hex because these fill a canvas, not the DOM. */
+/**
+Colors and sizes shared by every canvas panel. Hex because these fill a canvas, not the DOM.
+*/
 export const PANEL_THEME = {
 	textColor: '#ffffff',
 	lineHeight: 1.4,
@@ -23,5 +25,7 @@ export const PANEL_THEME = {
 
 const FONT_FAMILY = '"Public Sans", system-ui, sans-serif'
 
-/** The canvas `font` string for text at `fontSize` layout pixels. */
+/**
+The canvas `font` string for text at `fontSize` layout pixels.
+*/
 export const panelFont = (fontSize: number) => `500 ${fontSize}px ${FONT_FAMILY}`

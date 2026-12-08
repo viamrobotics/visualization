@@ -18,7 +18,9 @@
 	import { useParentFrameOptions } from './useParentFrameOptions.svelte'
 
 	interface Props {
-		/** The selection. Never empty. */
+		/**
+		The selection. Never empty.
+		*/
 		entities: readonly Entity[]
 	}
 
@@ -38,10 +40,10 @@
 	const parentOptions = useParentFrameOptions(() => names.current)
 
 	/**
-	 * `useParentFrameOptions` can lag the current parent, such as an unresolved orphan or frames
-	 * that have not loaded yet, and a select shows no label for a value it has no item for. So a
-	 * shared parent is always offered. It is cycle-safe, being neither self nor a descendant.
-	 */
+	`useParentFrameOptions` can lag the current parent, such as an unresolved orphan or frames
+	that have not loaded yet, and a select shows no label for a value it has no item for. So a
+	shared parent is always offered. It is cycle-safe, being neither self nor a descendant.
+	*/
 	const parentFrameItems = $derived.by(() => {
 		const options = parentOptions.current
 		const { parentName } = pose

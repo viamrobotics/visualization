@@ -7,22 +7,28 @@ import { createFavoriteMachinesClient } from './favoriteMachinesClient'
 const key = Symbol('favorite-machines-context')
 
 interface Context {
-	/** Machine ids the user has starred on app.viam.com. */
+	/**
+	Machine ids the user has starred on app.viam.com.
+	*/
 	readonly ids: ReadonlySet<string>
-	/** Whether starred machines sort above the rest, independent of the column sort. */
+	/**
+	Whether starred machines sort above the rest, independent of the column sort.
+	*/
 	isFavoritesFirst: boolean
 	readonly error: string | undefined
-	/** Stars or unstars a machine. Shows at once and rolls back if the server refuses. */
+	/**
+	Stars or unstars a machine. Shows at once and rolls back if the server refuses.
+	*/
 	setFavorite: (machineId: string, isFavorite: boolean) => Promise<void>
 	refetch: () => void
 }
 
 /**
- * The user's favorite machines, shared with app.viam.com's machines page. Provided once at the
- * layout, beside the machine list, so the set survives the machines popover closing.
- *
- * @param getAccessToken The session's current access token. Logging out clears the favorites.
- */
+The user's favorite machines, shared with app.viam.com's machines page. Provided once at the
+layout, beside the machine list, so the set survives the machines popover closing.
+
+@param getAccessToken The session's current access token. Logging out clears the favorites.
+*/
 export const provideFavoriteMachines = (getAccessToken: () => string | undefined): Context => {
 	const ids = new SvelteSet<string>()
 	let error = $state<string>()

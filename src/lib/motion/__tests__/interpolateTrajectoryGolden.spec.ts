@@ -12,9 +12,9 @@ const cases = goldenFile.cases as {
 }[]
 
 /**
- * Both sides compute `from + (to - from) * by`, but Go may fuse that multiply-add on arm64, so
- * the last bit can differ and exact equality would fail on some machines only.
- */
+Both sides compute `from + (to - from) * by`, but Go may fuse that multiply-add on arm64, so
+the last bit can differ and exact equality would fail on some machines only.
+*/
 const PLACES = 12
 
 describe('lerpTrajectoryStep, against the inputs SimpleModel.Interpolate blends to', () => {

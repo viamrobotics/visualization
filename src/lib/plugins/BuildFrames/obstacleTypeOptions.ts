@@ -13,12 +13,16 @@ export interface ObstacleTypeOption {
 	type: ObstacleType
 	label: string
 	description: string
-	/** What a new obstacle of this type is named before the user renames it: `<namePrefix>-N`. */
+	/**
+	What a new obstacle of this type is named before the user renames it: `<namePrefix>-N`.
+	*/
 	namePrefix: string
 	create: (name: string) => PartComponent
 }
 
-/** What each obstacle type is called, how it is described, and how it is created. */
+/**
+What each obstacle type is called, how it is described, and how it is created.
+*/
 export const OBSTACLE_TYPE_OPTIONS: Record<ObstacleType, ObstacleTypeOption> = {
 	simple: {
 		type: 'simple',
@@ -43,5 +47,7 @@ export const OBSTACLE_TYPE_OPTIONS: Record<ObstacleType, ObstacleTypeOption> = {
 	},
 }
 
-/** The order the Add menu lists the types in. */
+/**
+The order the Add menu lists the types in.
+*/
 export const OBSTACLE_TYPE_ORDER: readonly ObstacleType[] = ['simple', 'bounds', 'complex']

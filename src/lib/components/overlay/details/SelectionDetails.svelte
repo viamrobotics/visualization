@@ -21,9 +21,13 @@
 	import SectionNotice from './SectionNotice.svelte'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
-		/** The selection. Never empty. */
+		/**
+		The selection. Never empty.
+		*/
 		entities: readonly Entity[]
-		/** Shown above the tabs, for why the mode offers nothing more for this selection. */
+		/**
+		Shown above the tabs, for why the mode offers nothing more for this selection.
+		*/
 		notice?: string
 	}
 

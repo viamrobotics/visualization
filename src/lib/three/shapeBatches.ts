@@ -26,7 +26,9 @@ import { toFacesBatchLayout } from './toFacesBatchLayout'
 const UNIT_BOX = new BoxGeometry(1, 1, 1)
 const UNIT_SPHERE = new SphereGeometry(1, 16, 12)
 
-/** rdk's capsule and cylinder axis is Z. Three builds both around Y. */
+/**
+rdk's capsule and cylinder axis is Z. Three builds both around Y.
+*/
 const UNIT_TUBE = new CylinderGeometry(1, 1, 1, 16, 1, true).rotateX(Math.PI / 2)
 const UNIT_CAPSULE_HEAD = new SphereGeometry(1, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(
 	Math.PI / 2
@@ -34,15 +36,15 @@ const UNIT_CAPSULE_HEAD = new SphereGeometry(1, 16, 6, 0, Math.PI * 2, 0, Math.P
 const UNIT_CAPPED_CYLINDER = new CylinderGeometry(1, 1, 1, 16, 1, false).rotateX(Math.PI / 2)
 
 /**
- * Unit face geometry per primitive. Every instance references one of these and
- * sets its dimensions through the per-instance matrix scale, so resizing never
- * rebuilds GPU buffers. Each matches the geometry the former per-entity
- * renderer used, so the sphere is radius 1 at 16 × 12 segments.
- *
- * One open-ended tube serves both a capsule's body and an uncapped cylinder.
- * They were always the same shape, and now that the faces material is
- * `DoubleSide` nothing distinguishes them.
- */
+Unit face geometry per primitive. Every instance references one of these and
+sets its dimensions through the per-instance matrix scale, so resizing never
+rebuilds GPU buffers. Each matches the geometry the former per-entity
+renderer used, so the sphere is radius 1 at 16 × 12 segments.
+
+One open-ended tube serves both a capsule's body and an uncapped cylinder.
+They were always the same shape, and now that the faces material is
+`DoubleSide` nothing distinguishes them.
+*/
 const FACE_GEOMETRIES = {
 	box: toFacesBatchLayout(UNIT_BOX),
 	capsuleHead: toFacesBatchLayout(UNIT_CAPSULE_HEAD),
@@ -54,10 +56,10 @@ const FACE_GEOMETRIES = {
 export type Shape = keyof typeof FACE_GEOMETRIES
 
 /**
- * Outlines are derived from the faces they wrap, so the two cannot drift apart.
- * `EdgesGeometry` already emits non-indexed `position` alone, which is the
- * layout the edges batch wants, so these need no further flattening.
- */
+Outlines are derived from the faces they wrap, so the two cannot drift apart.
+`EdgesGeometry` already emits non-indexed `position` alone, which is the
+layout the edges batch wants, so these need no further flattening.
+*/
 const EDGE_GEOMETRIES: Record<Shape, BufferGeometry> = {
 	box: new EdgesGeometry(UNIT_BOX, 0),
 	capsuleHead: new EdgesGeometry(UNIT_CAPSULE_HEAD, 0),
@@ -71,9 +73,9 @@ const SHAPES = Object.keys(FACE_GEOMETRIES) as Shape[]
 const PASS_NAMES: readonly ShapePassName[] = ['opaque', 'translucent']
 
 /**
- * How much darker an outline is than the face it wraps, in percent. A translucent
- * outline draws under both walls of its shell, so it needs more contrast to show.
- */
+How much darker an outline is than the face it wraps, in percent. A translucent
+outline draws under both walls of its shell, so it needs more contrast to show.
+*/
 const EDGE_DARKEN: Record<ShapePassName, number> = { opaque: 10, translucent: 25 }
 
 const sumIndices = (geometries: BufferGeometry[]): number =>
@@ -87,17 +89,17 @@ const faceColor = new Vector4()
 const edgeColor = new Vector4()
 
 /**
- * A geometry uploaded into both passes, shared by every instance drawing it. Field
- * names differ from `ShapeInstanceIds` on purpose: these index the geometry buffers,
- * not the instance lists, and mixing the two is silent.
- */
+A geometry uploaded into both passes, shared by every instance drawing it. Field
+names differ from `ShapeInstanceIds` on purpose: these index the geometry buffers,
+not the instance lists, and mixing the two is silent.
+*/
 export type MeshSlot = Readonly<Record<ShapePassName, GeometryPair>>
 
 /**
- * One shape's handle. The batches own every field and rewrite them when opacity moves
- * the shape between passes, so a caller keeps the same handle for the shape's lifetime
- * and never writes to it.
- */
+One shape's handle. The batches own every field and rewrite them when opacity moves
+the shape between passes, so a caller keeps the same handle for the shape's lifetime
+and never writes to it.
+*/
 export interface ShapeInstanceIds {
 	pass: ShapePassName
 	face: number
@@ -105,7 +107,9 @@ export interface ShapeInstanceIds {
 	geometry: MeshSlot
 }
 
-/** The scene objects one pass draws with. */
+/**
+The scene objects one pass draws with.
+*/
 export type ShapePassMeshes = Pick<ShapePass, 'faces' | 'edges' | 'faceParameters'>
 
 export interface ShapeBatches {
@@ -113,43 +117,51 @@ export interface ShapeBatches {
 	readonly translucent: ShapePassMeshes
 	add: (shape: Shape) => ShapeInstanceIds
 	setMatrix: (ids: ShapeInstanceIds, matrix: Matrix4) => void
-	/** Also moves the shape to the pass its opacity belongs in. */
+	/**
+	Also moves the shape to the pass its opacity belongs in.
+	*/
 	setAppearance: (ids: ShapeInstanceIds, color: Color, opacity: number, visible: boolean) => void
-	/** Repoints existing slots at a different shape, keeping their instance ids. */
+	/**
+	Repoints existing slots at a different shape, keeping their instance ids.
+	*/
 	setShape: (ids: ShapeInstanceIds, shape: Shape) => void
 	release: (ids: ShapeInstanceIds) => void
 
 	/**
-	 * Uploads an arbitrary mesh and its outline, so entities that are not one of
-	 * the unit primitives can draw from the same batches. Registering the same
-	 * geometry again returns the slot already uploaded.
-	 */
+	Uploads an arbitrary mesh and its outline, so entities that are not one of
+	the unit primitives can draw from the same batches. Registering the same
+	geometry again returns the slot already uploaded.
+	*/
 	registerMesh: (geometry: BufferGeometry) => MeshSlot
-	/** Drops one registration. The geometry leaves the buffers once none are left. */
+	/**
+	Drops one registration. The geometry leaves the buffers once none are left.
+	*/
 	releaseMesh: (geometry: BufferGeometry) => void
 	addMesh: (slot: MeshSlot) => ShapeInstanceIds
 
-	/** The live shape behind a pointer hit, given the faces batch hit and its `batchId`. */
+	/**
+	The live shape behind a pointer hit, given the faces batch hit and its `batchId`.
+	*/
 	instanceAt: (mesh: Object3D, batchId: number) => ShapeInstanceIds | undefined
 }
 
 /**
- * Builds the batches every primitive renderer draws into: an opaque pass and a
- * translucent pass, each with a faces batch and the outlines that wrap it.
- *
- * Opaque shapes draw in three's opaque pass and rely on the depth buffer. Every
- * translucent shape shares one faces batch, because three sorts transparent objects
- * against each other by their `matrixWorld` position and a batch is a single object.
- * Two translucent batches would each sort as though they sat at the world origin, and
- * no material setting would let their instances interleave. Inside one batch
- * `sortObjects` orders every instance by its own distance, every frame.
- *
- * Every geometry is uploaded into both passes, so a shape whose opacity crosses 1 can
- * move between them without a fresh upload.
- *
- * @param createFacesMaterial Builds a face material from the pass's options. Each pass
- * calls it once, with options that must survive any later rebuild of the material.
- */
+Builds the batches every primitive renderer draws into: an opaque pass and a
+translucent pass, each with a faces batch and the outlines that wrap it.
+
+Opaque shapes draw in three's opaque pass and rely on the depth buffer. Every
+translucent shape shares one faces batch, because three sorts transparent objects
+against each other by their `matrixWorld` position and a batch is a single object.
+Two translucent batches would each sort as though they sat at the world origin, and
+no material setting would let their instances interleave. Inside one batch
+`sortObjects` orders every instance by its own distance, every frame.
+
+Every geometry is uploaded into both passes, so a shape whose opacity crosses 1 can
+move between them without a fresh upload.
+
+@param createFacesMaterial Builds a face material from the pass's options. Each pass
+calls it once, with options that must survive any later rebuild of the material.
+*/
 export const createShapeBatches = (
 	createFacesMaterial: (parameters: MaterialParameters) => Material
 ): ShapeBatches => {
@@ -167,7 +179,9 @@ export const createShapeBatches = (
 		translucent: createShapePass('translucent', createFacesMaterial, capacity),
 	}
 
-	/** Live handles per pass, indexed by face instance id, so a pointer hit resolves to its shape. */
+	/**
+	Live handles per pass, indexed by face instance id, so a pointer hit resolves to its shape.
+	*/
 	const handlesByPass: Record<ShapePassName, (ShapeInstanceIds | undefined)[]> = {
 		opaque: [],
 		translucent: [],
@@ -183,7 +197,9 @@ export const createShapeBatches = (
 		shapeSlots[shape] = allocate(FACE_GEOMETRIES[shape], EDGE_GEOMETRIES[shape])
 	}
 
-	/** Registered meshes, keyed by source geometry so repeats share one upload. */
+	/**
+	Registered meshes, keyed by source geometry so repeats share one upload.
+	*/
 	const meshSlots = new Map<BufferGeometry, { slot: MeshSlot; users: number }>()
 
 	const place = (handle: ShapeInstanceIds, pass: ShapePassName) => {
@@ -205,7 +221,9 @@ export const createShapeBatches = (
 		return handle
 	}
 
-	/** Color and visibility are not carried, because `setAppearance` writes both right after. */
+	/**
+	Color and visibility are not carried, because `setAppearance` writes both right after.
+	*/
 	const moveToPass = (handle: ShapeInstanceIds, pass: ShapePassName) => {
 		passes[handle.pass].faces.getMatrixAt(handle.face, movedMatrix)
 		remove(handle)

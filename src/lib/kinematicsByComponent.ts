@@ -5,9 +5,9 @@ import type { RawKinematicsModel } from '#lib/kinematicsTransform.js'
 import { partKinematicsJson } from '#lib/kinematicModelJson.js'
 
 /**
- * The kinematics model of every component in a `frameSystemConfig` reply, keyed by component name.
- * A component without a model, or with an empty one, is left out.
- */
+The kinematics model of every component in a `frameSystemConfig` reply, keyed by component name.
+A component without a model, or with an empty one, is left out.
+*/
 export const kinematicsByComponent = (
 	parts: readonly robotApi.FrameSystemConfig[]
 ): Record<string, RawKinematicsModel> => {

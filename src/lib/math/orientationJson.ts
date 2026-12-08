@@ -1,14 +1,16 @@
 /**
- * A hand conversion of `spatialmath/orientation_json.go`, so the switch below
- * can fall behind its original without failing. Separate from `./spatialJson`,
- * which re-exports it, because `Pose` needs it.
- */
+A hand conversion of `spatialmath/orientation_json.go`, so the switch below
+can fall behind its original without failing. Separate from `./spatialJson`,
+which re-exports it, because `Pose` needs it.
+*/
 
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
 
 import { OrientationVector } from './OrientationVector'
 
-/** Straight off the wire: `type` is any string RDK wrote, `value` whatever shape matches it. */
+/**
+Straight off the wire: `type` is any string RDK wrote, `value` whatever shape matches it.
+*/
 export type RawOrientation = { type?: string; value?: unknown }
 
 const tmpE = new Euler()
@@ -16,24 +18,23 @@ const tmpAxis = new Vector3()
 const tmpOv = new OrientationVector()
 
 /**
- * Either spelling: RDK marshals untagged Go fields as `{ W, X, Y, Z }`, the
- * frame editor writes `{ w, x, y, z }`, and Go's unmarshal accepts both.
- */
+Either spelling: RDK marshals untagged Go fields as `{ W, X, Y, Z }`, the
+frame editor writes `{ w, x, y, z }`, and Go's unmarshal accepts both.
+*/
 type QuatJson = Partial<Record<'W' | 'X' | 'Y' | 'Z' | 'w' | 'x' | 'y' | 'z', number>>
-type EulerJson = Partial<Record<'roll' | 'pitch' | 'yaw', number>>
 type OvJson = { x: number; y: number; z: number; th: number }
 
 /**
- * Writes `out` and reports whether it holds a real rotation; false leaves it identity. Callers that
- * only apply a rotation when one exists ask by calling — the switch below is the single list of
- * encodings this file handles, so there is nothing to keep in step with it.
- *
- * Identity is correct for an absent or empty-string orientation (RDK's own zero value) and wrong for
- * a `type` with no case here, which is why only the latter warns: it renders confidently wrong
- * rather than visibly missing. Guessing a default encoding would be worse than either, because
- * `axis_angles` and both orientation-vector types share the same `{ x, y, z, th }` field names — a
- * mis-tagged value still decodes to a plausible rotation.
- */
+Writes `out` and reports whether it holds a real rotation; false leaves it identity. Callers that
+only apply a rotation when one exists ask by calling — the switch below is the single list of
+encodings this file handles, so there is nothing to keep in step with it.
+
+Identity is correct for an absent or empty-string orientation (RDK's own zero value) and wrong for
+a `type` with no case here, which is why only the latter warns: it renders confidently wrong
+rather than visibly missing. Guessing a default encoding would be worse than either, because
+`axis_angles` and both orientation-vector types share the same `{ x, y, z, th }` field names — a
+mis-tagged value still decodes to a plausible rotation.
+*/
 export const quatFromJson = (orientation: RawOrientation | undefined, out: Quaternion): boolean => {
 	const value = orientation?.value
 	if (value) {
@@ -47,6 +48,7 @@ export const quatFromJson = (orientation: RawOrientation | undefined, out: Quate
 				return true
 			}
 			case 'euler_angles': {
+				type EulerJson = Partial<Record<'roll' | 'pitch' | 'yaw', number>>;
 				const v = value as EulerJson
 				// Note: if it's at all possible for the input here to be a json with omitted values
 				// this will break, because it will set the elements to NaNs.

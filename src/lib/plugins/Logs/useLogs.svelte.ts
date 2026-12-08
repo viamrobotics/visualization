@@ -4,29 +4,37 @@ import { MathUtils } from 'three'
 type Level = 'info' | 'warn' | 'error'
 
 /**
- * The world tree rows a line is about. Both may be set: a per-camera point cloud
- * failure is about that camera and about the folder whose poll produced it, and
- * naming both marks two rows from one line rather than logging it twice.
- */
+The world tree rows a line is about. Both may be set: a per-camera point cloud
+failure is about that camera and about the folder whose poll produced it, and
+naming both marks two rows from one line rather than logging it twice.
+*/
 export interface LogTarget {
-	/** A resource, matched against its `traits.Name`. */
+	/**
+	A resource, matched against its `traits.Name`.
+	*/
 	resource?: string
-	/** A folder, matched against its `traits.Folder` id. */
+	/**
+	A folder, matched against its `traits.Folder` id.
+	*/
 	folder?: string
 }
 
 export interface Log extends LogTarget {
 	uuid: string
 	message: string
-	/** Occurrences of this exact line. Repeats collapse rather than stacking up. */
+	/**
+	Occurrences of this exact line. Repeats collapse rather than stacking up.
+	*/
 	count: number
 	level: Level
-	/** Most recent occurrence, so a collapsed line still reads as current. */
+	/**
+	Most recent occurrence, so a collapsed line still reads as current.
+	*/
 	timestamp: string
 	/**
-	 * The producer that filed the line, which is what `retractSource` matches. Two producers
-	 * reporting the same message about the same rows keep separate lines.
-	 */
+	The producer that filed the line, which is what `retractSource` matches. Two producers
+	reporting the same message about the same rows keep separate lines.
+	*/
 	source?: string
 }
 
@@ -36,25 +44,29 @@ interface Context {
 	warnCount: number
 	add(message: string, level?: Level, target?: LogTarget, source?: string): void
 	/**
-	 * Drops one line, matched the same way `add` collapses repeats. For a warning
-	 * that describes a state rather than an event: once the condition stops
-	 * holding, a line nothing can withdraw goes on reporting a failure that has
-	 * already been fixed.
-	 *
-	 * Silent when no line matches, so a caller can retract unconditionally.
-	 */
+	Drops one line, matched the same way `add` collapses repeats. For a warning
+	that describes a state rather than an event: once the condition stops
+	holding, a line nothing can withdraw goes on reporting a failure that has
+	already been fixed.
+	
+	Silent when no line matches, so a caller can retract unconditionally.
+	*/
 	retract(message: string, level: Level, target?: LogTarget, source?: string): void
 	/**
-	 * Drops every line `source` filed, whatever its message, level, or rows. For a producer that
-	 * stops, such as a camera the user switched off, whose old failures would go on marking its rows.
-	 * Another producer's lines about the same rows are left alone.
-	 */
+	Drops every line `source` filed, whatever its message, level, or rows. For a producer that
+	stops, such as a camera the user switched off, whose old failures would go on marking its rows.
+	Another producer's lines about the same rows are left alone.
+	*/
 	retractSource(source: string): void
-	/** Drops every line and the row alerts they raised, for the panel's clear button. */
+	/**
+	Drops every line and the row alerts they raised, for the panel's clear button.
+	*/
 	clear(): void
 }
 
-/** Position of a line's first occurrence, which is what the list sorts by. */
+/**
+Position of a line's first occurrence, which is what the list sorts by.
+*/
 interface Entry extends Log {
 	sequence: number
 }
@@ -74,9 +86,9 @@ export const provideLogs = () => {
 	let nextSequence = 0
 
 	/**
-	 * Distinct warn and error lines, for the trigger badge. Kept as running totals
-	 * so a repeat, which is most adds at a live pose rate, costs the badge nothing.
-	 */
+	Distinct warn and error lines, for the trigger badge. Kept as running totals
+	so a repeat, which is most adds at a live pose rate, costs the badge nothing.
+	*/
 	const lineCounts = $state({ warn: 0, error: 0 })
 
 	const intl = new Intl.DateTimeFormat('en-US', {
@@ -85,13 +97,15 @@ export const provideLogs = () => {
 	})
 
 	/**
-	 * No timestamp: a line repeating across two clock minutes is the same line, and
-	 * keying on the time is what fragmented the list into near-identical rows.
-	 */
+	No timestamp: a line repeating across two clock minutes is the same line, and
+	keying on the time is what fragmented the list into near-identical rows.
+	*/
 	const dedupKey = (level: Level, target: LogTarget, message: string, source = ''): string =>
 		`${level}\0${target.resource ?? ''}\0${target.folder ?? ''}\0${source}\0${message}`
 
-	/** Move a line into or out of the badge totals. `delta` is `1` on add, `-1` on evict. */
+	/**
+	Move a line into or out of the badge totals. `delta` is `1` on add, `-1` on evict.
+	*/
 	const tally = (log: Log, delta: number): void => {
 		if (log.level === 'info') return
 		lineCounts[log.level] += delta
@@ -107,21 +121,20 @@ export const provideLogs = () => {
 	}
 
 	/**
-	 * Latest first appearance first. A repeat updates its line in place rather
-	 * than lifting it, since lines repeating every pose tick would otherwise
-	 * leapfrog each other faster than the list can be read.
-	 */
+	Latest first appearance first. A repeat updates its line in place rather
+	than lifting it, since lines repeating every pose tick would otherwise
+	leapfrog each other faster than the list can be read.
+	*/
 	const byFirstAppearance = (a: Entry, b: Entry): number => b.sequence - a.sequence
 
 	/**
-	 * Each read hands back fresh objects: the entries themselves are plain
-	 * (mutating one in place would not notify), so a new identity per version is
-	 * what makes a climbing `count` render.
-	 */
+	Each read hands back fresh objects: the entries themselves are plain
+	(mutating one in place would not notify), so a new identity per version is
+	what makes a climbing `count` render.
+	*/
 	const all = $derived.by(() => {
 		void version
-		const out: Entry[] = []
-		for (const log of entries.values()) out.push({ ...log })
+		const out: Entry[] = Array.from(entries.values(), log => ({ ...log }));
 		return out.toSorted(byFirstAppearance)
 	})
 
@@ -148,17 +161,17 @@ export const provideLogs = () => {
 		},
 		retractSource(source) {
 			untrack(() => {
-				let retracted = false
+				let isRetracted = false
 
 				for (const [key, log] of entries) {
 					if (log.source !== source) continue
 
 					entries.delete(key)
 					tally(log, -1)
-					retracted = true
+					isRetracted = true
 				}
 
-				if (retracted) version++
+				if (isRetracted) version++
 			})
 		},
 		clear() {
@@ -211,12 +224,12 @@ export const provideLogs = () => {
 }
 
 /**
- * The logs context, reading as empty while the Logs plugin is not installed.
- *
- * Every accessor resolves the provider on the call rather than at setup, so a
- * consumer that mounts before `<Logs />` still reaches the real sink instead of
- * holding a no-op forever. Plugin order in the layout is then not load-bearing.
- */
+The logs context, reading as empty while the Logs plugin is not installed.
+
+Every accessor resolves the provider on the call rather than at setup, so a
+consumer that mounts before `<Logs />` still reaches the real sink instead of
+holding a no-op forever. Plugin order in the layout is then not load-bearing.
+*/
 const facade: Context = {
 	get current() {
 		return context?.current ?? []

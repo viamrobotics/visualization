@@ -10,10 +10,10 @@ import {
 } from '../inferContract'
 
 /**
- * The wire schemas are defined independently of the plugin's own types so the contract stays
- * importable from a server handler. These assert the two descriptions of the same payload have
- * not drifted apart.
- */
+The wire schemas are defined independently of the plugin's own types so the contract stays
+importable from a server handler. These assert the two descriptions of the same payload have
+not drifted apart.
+*/
 describe('inferContract', () => {
 	it('accepts a ComponentFrameInfo as the plugin builds it', () => {
 		const component = {

@@ -16,17 +16,19 @@ const readAsset = (relativePath: string): Uint8Array<ArrayBuffer> =>
 	Uint8Array.from(fs.readFileSync(path.resolve(repoRoot, relativePath)))
 
 /**
- * The parity spec mocks the PLY and GLTF loaders, so its drafts carry an empty
- * mesh and a placeholder URL. A browser runs the real loaders, so the e2e
- * substitutes assets that parse. Small ones: every cell of the mesh and model
- * rows resends them.
- */
+The parity spec mocks the PLY and GLTF loaders, so its drafts carry an empty
+mesh and a placeholder URL. A browser runs the real loaders, so the e2e
+substitutes assets that parse. Small ones: every cell of the mesh and model
+rows resends them.
+*/
 const PLY_MESH = readAsset('client/data/lod_100.ply')
 const GLB_MODEL = readAsset('static/models/threlte.glb')
 // The smallest cloud with colours, so the cells exercise the real decode path.
 const PCD_CLOUD = readAsset('client/data/octagon.pcd')
 
-/** Where the `reparent` cases attach, one metre out along x so the composed world pose differs from the local one. */
+/**
+Where the `reparent` cases attach, one metre out along x so the composed world pose differs from the local one.
+*/
 export const PARENT_POSE = { x: 1000, y: 0, z: 0 }
 
 const withRealAssets = (type: EntityTypeDescriptor, draft: EntityDraft): EntityDraft => {
@@ -59,11 +61,15 @@ const withRealAssets = (type: EntityTypeDescriptor, draft: EntityDraft): EntityD
 	return draft
 }
 
-/** A fresh draft for `type`, named after it, carrying assets a browser can load. */
+/**
+A fresh draft for `type`, named after it, carrying assets a browser can load.
+*/
 export const matrixDraft = (type: EntityTypeDescriptor): EntityDraft =>
 	withRealAssets(type, type.draft(type.name))
 
-/** The frame `reparent` cases attach to. A bare transform, so it renders as axes. */
+/**
+The frame `reparent` cases attach to. A bare transform, so it renders as axes.
+*/
 export const parentDraft = (name: string, kind: EntityKind = 'transform'): EntityDraft => ({
 	name,
 	kind,

@@ -2,17 +2,19 @@ import type { Page } from '@playwright/test'
 
 import fs from 'node:fs'
 
-/** Either a path to read from disk, or literal content to synthesize. */
+/**
+Either a path to read from disk, or literal content to synthesize.
+*/
 export type DroppedFile = string | { name: string; content: string }
 
 /**
- * Drops a file on the app's drop zone.
- *
- * The bytes cross into the page as base64 because a `File` cannot survive the
- * CDP boundary, and the drop is dispatched at the zone rather than simulated
- * with the mouse: Playwright cannot produce a real OS drag, so the events are
- * the only way in.
- */
+Drops a file on the app's drop zone.
+
+The bytes cross into the page as base64 because a `File` cannot survive the
+CDP boundary, and the drop is dispatched at the zone rather than simulated
+with the mouse: Playwright cannot produce a real OS drag, so the events are
+the only way in.
+*/
 export const dropFileOnPage = async (page: Page, dropped: DroppedFile): Promise<void> => {
 	const isPath = typeof dropped === 'string'
 	const base64Data = isPath

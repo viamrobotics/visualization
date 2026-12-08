@@ -10,7 +10,9 @@
 	import { MIXED, MIXED_TEXT, sharedValue } from './sharedValue'
 
 	interface Props {
-		/** The selection. Never empty. */
+		/**
+		The selection. Never empty.
+		*/
 		entities: readonly Entity[]
 	}
 

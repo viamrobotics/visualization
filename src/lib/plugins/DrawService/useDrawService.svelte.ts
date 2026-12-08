@@ -79,13 +79,11 @@ export function provideDrawService() {
 	let connectionStatus = $state<ConnectionStatusType>(ConnectionStatus.DISCONNECTED)
 	// The stream retries on a backoff, so a server that is simply down would otherwise emit one
 	// "unreachable" line per attempt forever. Report it once per outage instead.
-	let reportedUnreachable = false
+	let isReportedUnreachable = false
 
 	const url = $derived.by(() => {
 		const config = drawConnectionConfig.current
-		if (!config?.backendIP) return undefined
-
-		return `http://${config.backendIP}:${config.port ?? DEFAULT_DRAW_SERVICE_PORT}`
+		return config?.backendIP ? `http://${config.backendIP}:${config.port ?? DEFAULT_DRAW_SERVICE_PORT}` : undefined;
 	})
 
 	const transformEntities = new Map<string, Entity>()
@@ -128,13 +126,13 @@ export function provideDrawService() {
 	}
 
 	/**
-	 * ADDED and UPDATED are both upserts.
-	 *
-	 * Every broadcast message carries the entity's full state, so an ADDED for a UUID we already
-	 * hold is newer state rather than a duplicate — treating it as a no-op would drop a redraw.
-	 * Updating in place also avoids destroying and respawning the scene object, which costs a
-	 * frame at the wrong world transform while the entity's parent link re-resolves.
-	 */
+	ADDED and UPDATED are both upserts.
+	
+	Every broadcast message carries the entity's full state, so an ADDED for a UUID we already
+	hold is newer state rather than a duplicate — treating it as a no-op would drop a redraw.
+	Updating in place also avoids destroying and respawning the scene object, which costs a
+	frame at the wrong world transform while the entity's parent link re-resolves.
+	*/
 	const processTransformEvent = (
 		transform: Transform,
 		changeType: EntityChangeType,
@@ -264,7 +262,9 @@ export function provideDrawService() {
 		}
 	}
 
-	/** ADDED and UPDATED are both upserts. See `processTransformEvent`. */
+	/**
+	ADDED and UPDATED are both upserts. See `processTransformEvent`.
+	*/
 	const processDrawingEvent = (drawing: Drawing, changeType: EntityChangeType, uuid: string) => {
 		if (changeType === EntityChangeType.REMOVED) {
 			serverRelationships.forget(uuid)
@@ -300,12 +300,12 @@ export function provideDrawService() {
 	}
 
 	/**
-	 * Apply a pending bulk removal by reconciling rather than tearing down.
-	 *
-	 * Entities the same flush is about to re-create are left alone; only the ones that did not
-	 * come back are destroyed. A redraw loop that clears and repopulates a scene therefore
-	 * updates in place instead of churning every scene object.
-	 */
+	Apply a pending bulk removal by reconciling rather than tearing down.
+	
+	Entities the same flush is about to re-create are left alone; only the ones that did not
+	come back are destroyed. A redraw loop that clears and repopulates a scene therefore
+	updates in place instead of churning every scene object.
+	*/
 	const applyClear = (pending: PendingChanges) => {
 		const scope = pending.clearedScope
 		if (scope === undefined) return
@@ -351,13 +351,13 @@ export function provideDrawService() {
 	}
 
 	/**
-	 * Drop every entity this consumer owns and discard buffered work.
-	 *
-	 * Runs before each connection attempt so the server's on-connect replay lands on an empty
-	 * world. Cancelling the scheduled flush matters as much as clearing the maps: a flush queued
-	 * before a reset would otherwise fire afterwards and respawn entities into the cleared maps,
-	 * leaving them unreachable and impossible to remove.
-	 */
+	Drop every entity this consumer owns and discard buffered work.
+	
+	Runs before each connection attempt so the server's on-connect replay lands on an empty
+	world. Cancelling the scheduled flush matters as much as clearing the maps: a flush queued
+	before a reset would otherwise fire afterwards and respawn entities into the cleared maps,
+	leaving them unreachable and impossible to remove.
+	*/
 	const clearLocalState = () => {
 		if (flushHandle !== undefined) {
 			cancelAnimationFrame(flushHandle)
@@ -380,12 +380,14 @@ export function provideDrawService() {
 		invalidate()
 	}
 
-	/** Every streamed message reports connectivity, so only log the edge into `connected`. */
+	/**
+	Every streamed message reports connectivity, so only log the edge into `connected`.
+	*/
 	const markConnected = () => {
 		if (connectionStatus === ConnectionStatus.CONNECTED) return
 
 		connectionStatus = ConnectionStatus.CONNECTED
-		reportedUnreachable = false
+		isReportedUnreachable = false
 		log(`Connected to draw server at ${url}`)
 	}
 
@@ -473,8 +475,8 @@ export function provideDrawService() {
 
 				if (wasConnected) {
 					log('Disconnected from draw server, reconnecting...', 'warn')
-				} else if (!reportedUnreachable) {
-					reportedUnreachable = true
+				} else if (!isReportedUnreachable) {
+					isReportedUnreachable = true
 					log(`Could not reach draw server at ${url}, retrying...`, 'warn')
 				}
 			},

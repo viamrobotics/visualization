@@ -6,7 +6,9 @@
 	import OpacityDetails from '#lib/components/overlay/details/OpacityDetails.svelte'
 
 	interface Props {
-		/** The selection. Never empty. */
+		/**
+		The selection. Never empty.
+		*/
 		entities: readonly Entity[]
 	}
 

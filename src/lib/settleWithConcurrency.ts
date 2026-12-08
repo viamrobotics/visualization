@@ -1,10 +1,10 @@
 /**
- * Runs `task` over `items` with at most `limit` in flight, settling each one the
- * way `Promise.allSettled` does. Results keep the order of `items`.
- *
- * A per-request timeout only means something once the request is sent. Starting
- * thousands at once queues them behind each other, and their timers run out together.
- */
+Runs `task` over `items` with at most `limit` in flight, settling each one the
+way `Promise.allSettled` does. Results keep the order of `items`.
+
+A per-request timeout only means something once the request is sent. Starting
+thousands at once queues them behind each other, and their timers run out together.
+*/
 export const settleWithConcurrency = async <TItem, TResult>(
 	items: readonly TItem[],
 	limit: number,

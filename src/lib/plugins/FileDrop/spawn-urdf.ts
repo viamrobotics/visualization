@@ -33,12 +33,12 @@ const appearanceTraits = (part: UrdfPart): ConfigurableTrait[] => [
 ]
 
 /**
- * Spawns a dropped URDF as a root entity named `name` with one child per part. Children are
- * parented by relation, not by name, and their names carry the root's as a prefix, so a part
- * named `base_link` can never adopt a machine frame waiting for a parent of that name.
- *
- * @returns The root, whose removal takes every part with it.
- */
+Spawns a dropped URDF as a root entity named `name` with one child per part. Children are
+parented by relation, not by name, and their names carry the root's as a prefix, so a part
+named `base_link` can never adopt a machine frame waiting for a parent of that name.
+
+@returns The root, whose removal takes every part with it.
+*/
 export const spawnUrdf = (world: World, name: string, parts: UrdfPart[]): Entity => {
 	const root = world.spawn(
 		traits.Name(name),

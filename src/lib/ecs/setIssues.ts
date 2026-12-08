@@ -14,11 +14,11 @@ const isSameLines = (a: IssueLine[] | undefined, b: IssueLine[]): boolean =>
 	(a?.length ?? 0) === b.length && b.every((line, index) => a && isSameLine(a[index], line))
 
 /**
- * Replaces the lines `key` owns on `entity`, leaving other writers' lines alone.
- * An empty `lines` drops the key, and the last key takes the trait with it. Lines
- * equal to what is there already write nothing, since every change rebuilds the
- * world tree. A dead entity is skipped, so a writer can clear unconditionally on teardown.
- */
+Replaces the lines `key` owns on `entity`, leaving other writers' lines alone.
+An empty `lines` drops the key, and the last key takes the trait with it. Lines
+equal to what is there already write nothing, since every change rebuilds the
+world tree. A dead entity is skipped, so a writer can clear unconditionally on teardown.
+*/
 export const setIssues = (entity: Entity, key: string, lines: IssueLine[]): void => {
 	if (!entity.isAlive()) return
 

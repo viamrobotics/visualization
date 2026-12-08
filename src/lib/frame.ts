@@ -12,7 +12,9 @@ type FrameOrientationMap = {
 	euler_angles: { type: 'euler_angles'; value: { roll: number; pitch: number; yaw: number } }
 	ov_degrees: { type: 'ov_degrees'; value: { x: number; y: number; z: number; th: number } }
 	ov_radians: { type: 'ov_radians'; value: { x: number; y: number; z: number; th: number } }
-	/** rdk's `R4AA`: an axis plus a rotation about it, in radians. */
+	/**
+	rdk's `R4AA`: an axis plus a rotation about it, in radians.
+	*/
 	axis_angles: { type: 'axis_angles'; value: { x: number; y: number; z: number; th: number } }
 }
 
@@ -29,7 +31,9 @@ type FrameGeometryMap = {
 	box: { type: 'box'; x: number; y: number; z: number } & FrameGeometryPose
 	sphere: { type: 'sphere'; r: number } & FrameGeometryPose
 	capsule: { type: 'capsule'; r: number; l: number } & FrameGeometryPose
-	/** `capped` false is an open tube. rdk omits the field for a solid cylinder. */
+	/**
+	`capped` false is an open tube. rdk omits the field for a solid cylinder.
+	*/
 	cylinder: { type: 'cylinder'; r: number; l: number; capped?: boolean } & FrameGeometryPose
 }
 
@@ -54,10 +58,10 @@ export interface Frame<
 }
 
 /**
- * A frame at its parent's origin with no geometry, matching what app.viam.com
- * writes when a frameless component gets a frame. The user picks a shape after,
- * so guessing one here would put a body in the scene they never asked for.
- */
+A frame at its parent's origin with no geometry, matching what app.viam.com
+writes when a frameless component gets a frame. The user picks a shape after,
+so guessing one here would put a body in the scene they never asked for.
+*/
 export const createFrame = (): Frame => {
 	return {
 		parent: 'world',

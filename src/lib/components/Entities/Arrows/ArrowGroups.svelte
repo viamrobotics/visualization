@@ -35,10 +35,10 @@
 	}
 
 	/**
-	 * Re-drawing an arrows entity in place (same UUID) rewrites its Positions/Colors
-	 * traits. Push the new buffers straight into the already-mounted InstancedArrows so it
-	 * re-renders without a remount.
-	 */
+	Re-drawing an arrows entity in place (same UUID) rewrites its Positions/Colors
+	traits. Push the new buffers straight into the already-mounted InstancedArrows so it
+	re-renders without a remount.
+	*/
 	const onChange = (entity: Entity) => {
 		if (!entity.has(traits.Arrows)) return
 
@@ -51,11 +51,11 @@
 		}
 
 		const colors = entity.get(traits.Colors)
-		const countChanged = poses.length / STRIDE.ARROWS !== existing.count
-		const colorLayoutChanged =
+		const isCountChanged = poses.length / STRIDE.ARROWS !== existing.count
+		const isColorLayoutChanged =
 			(colors !== undefined) !== (existing.attributes.instanceColor !== undefined)
 
-		if (countChanged || colorLayoutChanged) {
+		if (isCountChanged || isColorLayoutChanged) {
 			onRemove(entity)
 			onAdd(entity)
 			return

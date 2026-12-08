@@ -80,10 +80,10 @@ export class OBBHelper extends LineSegments2 {
 	}
 
 	/**
-	 * Drive the helper with a composed world transform whose scale holds the
-	 * box extents in meters — the helper's unit-box edges span ±0.5, so the
-	 * matrix maps them onto the box's faces directly.
-	 */
+	Drive the helper with a composed world transform whose scale holds the
+	box extents in meters — the helper's unit-box edges span ±0.5, so the
+	matrix maps them onto the box's faces directly.
+	*/
 	setFromMatrix4(matrix: Matrix4) {
 		this.matrix.copy(matrix)
 		this.matrixWorld.copy(this.matrix)

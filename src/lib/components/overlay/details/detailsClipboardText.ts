@@ -41,9 +41,9 @@ const detailsOf = (entity: Entity) => {
 }
 
 /**
- * The details panel's copy-to-clipboard text, as pretty-printed JSON. One entity copies
- * as an object, several as an array of objects that each carry the entity's name.
- */
+The details panel's copy-to-clipboard text, as pretty-printed JSON. One entity copies
+as an object, several as an array of objects that each carry the entity's name.
+*/
 export const detailsClipboardText = (entities: readonly Entity[]): string => {
 	const [only] = entities
 	const payload =

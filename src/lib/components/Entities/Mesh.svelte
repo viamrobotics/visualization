@@ -47,19 +47,18 @@ entities sharing a mesh share the upload.
 	const matrix = new Matrix4()
 
 	/**
-	 * A geometry that parsed to nothing would upload an empty slot and draw
-	 * nothing, so it is skipped until the trait is replaced with a real one.
-	 */
+	A geometry that parsed to nothing would upload an empty slot and draw
+	nothing, so it is skipped until the trait is replaced with a real one.
+	*/
 	const geometry = $derived.by(() => {
 		const parsed = bufferGeometry.current
-		if (!parsed || (parsed.getAttribute('position')?.count ?? 0) === 0) return undefined
-		return parsed
+		return !parsed || (parsed.getAttribute('position')?.count ?? 0) === 0 ? undefined : parsed;
 	})
 
 	/**
-	 * Per-vertex colors ride in the geometry and multiply with the instance
-	 * color, so an instance color of white is what leaves them untinted.
-	 */
+	Per-vertex colors ride in the geometry and multiply with the instance
+	color, so an instance color of white is what leaves them untinted.
+	*/
 	const hasVertexColors = $derived(geometry?.getAttribute('color') !== undefined)
 
 	const color = $derived.by(() => {
@@ -67,9 +66,7 @@ entities sharing a mesh share the upload.
 		if (entityColors.current) return asColor(entityColors.current, colorUtil)
 
 		const rgb = entityColor.current
-		if (rgb) return colorUtil.setRGB(rgb.r, rgb.g, rgb.b)
-
-		return colorUtil.set(colors.default)
+		return rgb ? colorUtil.setRGB(rgb.r, rgb.g, rgb.b) : colorUtil.set(colors.default);
 	})
 
 	let instance = $state.raw<ShapeInstanceIds | undefined>()
@@ -102,15 +99,15 @@ entities sharing a mesh share the upload.
 	$effect(() => {
 		if (!instance) return
 
-		const visible = invisible.current !== true && !colliderHidden.current
-		shapes.setAppearance(instance, color, opacity.current, visible)
+		const isVisible = invisible.current !== true && !colliderHidden.current
+		shapes.setAppearance(instance, color, opacity.current, isVisible)
 
 		/**
-		 * Mirrors `useEntityEvents`' invisibility watcher: an instance that
-		 * vanishes under a motionless cursor gets no pointerleave until the
-		 * pointer moves, so drop its hover state here.
-		 */
-		if (!visible && entity.has(traits.Hovered)) {
+		Mirrors `useEntityEvents`' invisibility watcher: an instance that
+		vanishes under a motionless cursor gets no pointerleave until the
+		pointer moves, so drop its hover state here.
+		*/
+		if (!isVisible && entity.has(traits.Hovered)) {
 			entity.remove(traits.Hovered)
 		}
 

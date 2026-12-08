@@ -43,10 +43,10 @@
 	// Expanded by default only while logged out. Toggling overrides it until the session changes.
 	let isManualOpen = $derived(viamSession.state.status !== 'active')
 
-	const connected = $derived(
+	const isConnected = $derived(
 		machineConnection.connectionStatus === MachineConnectionEvent.CONNECTED
 	)
-	const disconnected = $derived(
+	const isDisconnected = $derived(
 		machineConnection.hasMachine &&
 			(machineConnection.connectionStatus === MachineConnectionEvent.DISCONNECTED ||
 				machineConnection.connectionStatus === MachineConnectionEvent.RECONNECTION_FAILED)
@@ -103,7 +103,7 @@
 		<div class="text-default relative">
 			<Popover placement="bottom-end">
 				{#snippet trigger(triggerProps, { isOpen: open })}
-					{@const awaitingRetry = machineConnection.isAwaitingRetry}
+					{@const isAwaitingRetry = machineConnection.isAwaitingRetry}
 					<div class="flex items-center">
 						<!--
 							zag resolves the popper anchor once, when the popover opens. Rendering the
@@ -112,29 +112,29 @@
 						-->
 						<button
 							{...triggerProps}
-							aria-label="Machine connection: {awaitingRetry
+							aria-label="Machine connection: {isAwaitingRetry
 								? `retry in ${machineConnection.secondsUntilRetry}s`
 								: text}"
 							class={[
 								'flex items-center gap-2 border px-2.5 py-1.5 text-xs',
-								awaitingRetry ? 'rounded-l border-r-0' : 'rounded',
+								isAwaitingRetry ? 'rounded-l border-r-0' : 'rounded',
 								{
-									'border-gray-5 bg-white': !awaitingRetry && !connected && !disconnected,
+									'border-gray-5 bg-white': !isAwaitingRetry && !isConnected && !isDisconnected,
 									'border-success-medium bg-success-light text-success-dark hover:bg-[#D6F2D9] focus:bg-[#D6F2D9]':
-										!awaitingRetry && connected,
+										!isAwaitingRetry && isConnected,
 									'border-danger-medium bg-danger-light text-danger-dark hover:bg-[#F8E1DF] focus:bg-[#F8E1DF]':
-										awaitingRetry || disconnected,
+										isAwaitingRetry || isDisconnected,
 								},
 							]}
 						>
-							<Icon icon={awaitingRetry || disconnected ? mdiBroadcastOff : mdiBroadcast} />
-							<span class={['truncate whitespace-nowrap', !awaitingRetry && 'capitalize']}>
-								{awaitingRetry ? `Retry in ${machineConnection.secondsUntilRetry}s...` : text}
+							<Icon icon={isAwaitingRetry || isDisconnected ? mdiBroadcastOff : mdiBroadcast} />
+							<span class={['truncate whitespace-nowrap', !isAwaitingRetry && 'capitalize']}>
+								{isAwaitingRetry ? `Retry in ${machineConnection.secondsUntilRetry}s...` : text}
 							</span>
 							<Icon icon={open ? mdiChevronUp : mdiChevronDown} />
 						</button>
 
-						{#if awaitingRetry}
+						{#if isAwaitingRetry}
 							<button
 								aria-label="Reconnect now"
 								class="border-danger-medium bg-danger-light text-danger-dark flex items-center rounded-r border px-2 py-1.5 text-xs hover:bg-[#F8E1DF] focus:bg-[#F8E1DF]"
@@ -163,7 +163,7 @@
 							</div>
 						{/if}
 
-						{#if machineConnection.hasMachine && machineConnection.error && !connected}
+						{#if machineConnection.hasMachine && machineConnection.error && !isConnected}
 							<div
 								role="alert"
 								class="shrink-0"
@@ -262,8 +262,10 @@
 												<label
 													id="{config.host}-partId-label"
 													for="{config.host}-partId"
-													class="text-xs">Part ID</label
+													class="text-xs"
 												>
+													Part ID
+												</label>
 												<TextField
 													id="{config.host}-partId"
 													aria-labelledby="{config.host}-partId-label"
@@ -278,8 +280,10 @@
 												<label
 													id="{config.host}-apiKeyId-label"
 													for="{config.host}-apiKeyId"
-													class="text-xs">API key ID</label
+													class="text-xs"
 												>
+													API key ID
+												</label>
 												<TextField
 													id="{config.host}-apiKeyId"
 													aria-labelledby="{config.host}-apiKeyId-label"
@@ -294,8 +298,10 @@
 												<label
 													id="{config.host}-apiKeyValue-label"
 													for="{config.host}-apiKeyValue"
-													class="text-xs">API key value</label
+													class="text-xs"
 												>
+													API key value
+												</label>
 												<TextField
 													id="{config.host}-apiKeyValue"
 													aria-labelledby="{config.host}-apiKeyValue-label"
@@ -310,8 +316,10 @@
 												<label
 													id="{config.host}-address-label"
 													for="{config.host}-address"
-													class="text-xs">Signaling address</label
+													class="text-xs"
 												>
+													Signaling address
+												</label>
 												<TextField
 													id="{config.host}-address"
 													aria-labelledby="{config.host}-address-label"

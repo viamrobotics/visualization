@@ -10,10 +10,10 @@
 
 	const { label, value, onChange }: Props = $props()
 
-	let open = $state(false)
+	let isOpen = $state(false)
 </script>
 
-<Collapsible bind:open>
+<Collapsible bind:isOpen>
 	<Collapsible.Trigger>
 		<span class="flex items-center gap-1">
 			<strong class="font-semibold">{label}</strong>

@@ -110,7 +110,9 @@ describe('buildSimScene', () => {
 		],
 	}
 
-	/** `TWO_LINK_ARM` as the scene draws it, with the shoulder turned 30° about Z. */
+	/**
+	`TWO_LINK_ARM` as the scene draws it, with the shoulder turned 30° about Z.
+	*/
 	const spawnArmAtThirtyDegrees = () => {
 		const live = new Matrix4()
 			.makeRotationFromQuaternion(
@@ -190,7 +192,9 @@ describe('buildSimScene', () => {
 		],
 	}
 
-	/** A gripper 50 mm out along X from the wrist, its scene pose either polled through the arm or not. */
+	/**
+	A gripper 50 mm out along X from the wrist, its scene pose either polled through the arm or not.
+	*/
 	const spawnGripperOnWrist = (isPolled: boolean) => {
 		const { arm, endEffectorInArm } = spawnArmAtThirtyDegrees()
 		const offset = new Pose(50).toMatrix4()
@@ -318,7 +322,9 @@ describe('buildSimScene', () => {
 		expect(notes).toContainEqual({ reason: 'link-not-articulated', subject: 'arm:upper' })
 	})
 
-	/** A 1000-unit cube under a root scaled to millimetres and offset 0.5 m along X. */
+	/**
+	A 1000-unit cube under a root scaled to millimetres and offset 0.5 m along X.
+	*/
 	const millimetreModel = () => {
 		const root = new Group()
 		root.scale.setScalar(0.001)

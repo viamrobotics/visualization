@@ -2,7 +2,9 @@ import type { Entity, World } from 'koota'
 
 import * as traits from './traits'
 
-/** Makes `entities` the whole selection, in the order given, clearing whatever was selected before. */
+/**
+Makes `entities` the whole selection, in the order given, clearing whatever was selected before.
+*/
 export const selectOnly = (world: World, ...entities: Entity[]): void => {
 	const keep = new Set(entities)
 	for (const selected of world.query(traits.Selected)) {

@@ -3,9 +3,13 @@ export type RdkIkDifferenceCategory = 'rdk-failed' | 'ours-missed' | 'other-solu
 export interface RdkIkKnownDifference {
 	id: string
 	category: RdkIkDifferenceCategory
-	/** Max per-joint gap from RDK's joints to ours, radians or mm, to 4 significant digits. `null` when RDK has no joints. */
+	/**
+	Max per-joint gap from RDK's joints to ours, radians or mm, to 4 significant digits. `null` when RDK has no joints.
+	*/
 	distance: number | null
-	/** Whether our solve met the IK tolerances. */
+	/**
+	Whether our solve met the IK tolerances.
+	*/
 	reached: boolean
 }
 

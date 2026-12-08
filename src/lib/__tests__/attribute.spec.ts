@@ -15,7 +15,9 @@ import {
 
 const rgb = { colorFormat: ColorFormat.RGB }
 
-/** What three.js will actually draw: `min(drawRange.count, position.count)`. */
+/**
+What three.js will actually draw: `min(drawRange.count, position.count)`.
+*/
 const renderedVertexCount = (geometry: {
 	drawRange: { count: number }
 	getAttribute: (name: string) => { count: number } | undefined

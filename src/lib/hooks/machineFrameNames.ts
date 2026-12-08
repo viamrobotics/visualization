@@ -1,12 +1,12 @@
 import type { robotApi } from '@viamrobotics/sdk'
 
 /**
- * Frames the machine can answer a `getPose` for: the ones its frame system
- * reports, plus the links derived from a component's kinematics model.
- *
- * A frame in the scene but outside this set reached it through the part config
- * alone, so the machine has never built it and cannot resolve it.
- */
+Frames the machine can answer a `getPose` for: the ones its frame system
+reports, plus the links derived from a component's kinematics model.
+
+A frame in the scene but outside this set reached it through the part config
+alone, so the machine has never built it and cannot resolve it.
+*/
 export const machineFrameNames = (
 	parts: robotApi.FrameSystemConfig[] = [],
 	derivedFrameNames: Iterable<string> = []

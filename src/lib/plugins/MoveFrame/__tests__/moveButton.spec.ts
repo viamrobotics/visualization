@@ -109,7 +109,9 @@ vi.mock('#lib/hooks/useArmClient.svelte.js', () => ({
 	useArmClient: () => ({ names: [], currentPositions: {} }),
 }))
 
-/** One `doCommand` held open, so a test decides when and how it answers. */
+/**
+One `doCommand` held open, so a test decides when and how it answers.
+*/
 interface PendingCommand {
 	command: Record<string, JsonValue>
 	signal: AbortSignal | undefined
@@ -121,7 +123,9 @@ const PLAN_LINE = 'Plans on the machine and moves. The path is not shown first.'
 const RUN_LINE = 'Runs the drawn path.'
 const STAGE_LINE = 'Drag the gizmo or edit the pose to stage a target.'
 const AT_GOAL_LINE = 'Already at the target.'
-/** Long enough that a retry, had one been scheduled, would have fired. */
+/**
+Long enough that a retry, had one been scheduled, would have fired.
+*/
 const WAIT_FOR_ANY_RETRY_MS = PLAN_EDIT_DEBOUNCE_MS * 10
 
 const THREE_STEP_PLAN = { plan: [{ arm: [0, 0] }, { arm: [1, 1] }, { arm: [2, 2] }] }
@@ -131,7 +135,9 @@ const builtin = {
 	name: { namespace: 'rdk', type: 'service', subtype: 'motion', name: 'builtin' },
 } as unknown as ResourceName
 
-/** The panel only hands the entity to the shell and the ghosts, both stubbed here. */
+/**
+The panel only hands the entity to the shell and the ghosts, both stubbed here.
+*/
 const entity = 1 as unknown as Entity
 
 let pending: PendingCommand[] = []
@@ -155,14 +161,18 @@ const renderPanel = (worldStateJson = '') => {
 	})
 }
 
-/** Edit a pose field, then let the debounce run out so the panel plans. */
+/**
+Edit a pose field, then let the debounce run out so the panel plans.
+*/
 const stageTarget = async () => {
 	await enterNumber(axisField('move target position (mm)', 'X'), '500')
 	await vi.advanceTimersByTimeAsync(PLAN_EDIT_DEBOUNCE_MS)
 	await tick()
 }
 
-/** Answer the oldest held-open command and let the panel catch up. */
+/**
+Answer the oldest held-open command and let the panel catch up.
+*/
 const answer = async (reply: JsonValue) => {
 	const next = pending.shift()
 	if (!next) throw new Error('no command is waiting for an answer')

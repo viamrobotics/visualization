@@ -8,13 +8,13 @@ import {
 } from '../kinematicsTransform'
 
 /**
- * These cover the wire boundary: rdk marshals `LinkConfig` / `GeometryConfig`
- * with Go's capitalisation quirks (`{ X, Y, Z }` translations, a bare `Label`)
- * and infers geometry shape from whichever params are set when `type` is
- * omitted. Orientation decoding and the geometry-center frame convention live in
- * `spatialJson.spec.ts`; what's asserted here is the reshaping and the model
- * hierarchy questions.
- */
+These cover the wire boundary: rdk marshals `LinkConfig` / `GeometryConfig`
+with Go's capitalisation quirks (`{ X, Y, Z }` translations, a bare `Label`)
+and infers geometry shape from whichever params are set when `type` is
+omitted. Orientation decoding and the geometry-center frame convention live in
+`spatialJson.spec.ts`; what's asserted here is the reshaping and the model
+hierarchy questions.
+*/
 
 describe('parseKinematicsGeometry', () => {
 	const geometry = (raw: RawKinematicsGeometry) => parseKinematicsGeometry(raw)
@@ -84,9 +84,9 @@ describe('parseKinematicsGeometry', () => {
 	})
 
 	/**
-	 * rdk before RSDK-14708 sent `mesh_data` as one number per byte, and after it as base64. A
-	 * machine on either version is live, so both shapes stay readable.
-	 */
+	rdk before RSDK-14708 sent `mesh_data` as one number per byte, and after it as base64. A
+	machine on either version is live, so both shapes stay readable.
+	*/
 	describe('mesh data', () => {
 		const stl = new TextEncoder().encode('solid t\nendsolid t\n')
 
@@ -116,7 +116,9 @@ describe('parseKinematicsGeometry', () => {
 		})
 	})
 
-	/** Mirrors rdk's `GeometryConfig.ParseConfig` `UnknownType` branch. */
+	/**
+	Mirrors rdk's `GeometryConfig.ParseConfig` `UnknownType` branch.
+	*/
 	describe('with no type', () => {
 		it('infers a box from any non-zero dimension', () => {
 			expect(geometry({ z: 3 }).geometryType).toEqual({
@@ -149,10 +151,10 @@ describe('parseKinematicsGeometry', () => {
 	})
 
 	/**
-	 * A link geometry's offset is measured from the link's parent, so passing the
-	 * link's own pose is what keeps it from being applied twice. Without it the
-	 * offset is read as already-local — correct for an obstacle, wrong for a link.
-	 */
+	A link geometry's offset is measured from the link's parent, so passing the
+	link's own pose is what keeps it from being applied twice. Without it the
+	offset is read as already-local — correct for an obstacle, wrong for a link.
+	*/
 	describe('relative to the owning link', () => {
 		it('subtracts the link pose when one is given', () => {
 			const parsed = parseKinematicsGeometry(
@@ -176,9 +178,9 @@ describe('parseKinematicsGeometry', () => {
 })
 
 /**
- * rdk builds a `"DH"` model from `dhParams` instead of `links`/`joints`, so one
- * yields no frames at all. Detecting it is what turns silence into a warning.
- */
+rdk builds a `"DH"` model from `dhParams` instead of `links`/`joints`, so one
+yields no frames at all. Detecting it is what turns silence into a warning.
+*/
 describe('isDHModel', () => {
 	it('recognises the declared param type', () => {
 		expect(isDHModel({ kinematic_param_type: 'DH', dhParams: [{}] })).toBe(true)

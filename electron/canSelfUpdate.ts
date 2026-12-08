@@ -1,17 +1,21 @@
-/** The parts of the running process that decide whether it can update itself. */
+/**
+The parts of the running process that decide whether it can update itself.
+*/
 export interface SelfUpdateContext {
 	env: NodeJS.ProcessEnv
 	isPackaged: boolean
-	/** The `package-type` file electron-builder writes into a Linux package's resources. */
+	/**
+	The `package-type` file electron-builder writes into a Linux package's resources.
+	*/
 	packageType?: string
 	platform: NodeJS.Platform
 }
 
 /**
- * Whether this install can replace itself with a newer release: a packaged Windows NSIS install,
- * Linux AppImage, or Linux .deb. macOS updates need a Developer ID signature, which the app does
- * not have. Setting `VIAM_VISUALIZER_NO_AUTO_UPDATE` turns updates off.
- */
+Whether this install can replace itself with a newer release: a packaged Windows NSIS install,
+Linux AppImage, or Linux .deb. macOS updates need a Developer ID signature, which the app does
+not have. Setting `VIAM_VISUALIZER_NO_AUTO_UPDATE` turns updates off.
+*/
 export const canSelfUpdate = ({
 	env,
 	isPackaged,

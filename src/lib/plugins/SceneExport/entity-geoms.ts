@@ -28,7 +28,9 @@ const centerOf = (entity: Entity): Matrix4 => {
 	return center ? centerPose.copy(center).toMatrix4() : new Matrix4()
 }
 
-/** Empty or truncated mesh bytes parse to a geometry with no vertices, which STL cannot hold. */
+/**
+Empty or truncated mesh bytes parse to a geometry with no vertices, which STL cannot hold.
+*/
 const hasVertices = (geometry: BufferGeometry): boolean =>
 	(geometry.getAttribute('position')?.count ?? 0) > 0
 
@@ -71,7 +73,9 @@ const WHITE = 0xffffff
 
 const isMesh = (object: Object3D): object is Mesh => (object as Mesh).isMesh === true
 
-/** The material's own color, or white for one that has none, as glTF's default material is. */
+/**
+The material's own color, or white for one that has none, as glTF's default material is.
+*/
 const meshRgba = (mesh: Mesh): [number, number, number, number] => {
 	const material: Material | undefined = Array.isArray(mesh.material)
 		? mesh.material[0]
@@ -83,11 +87,11 @@ const meshRgba = (mesh: Mesh): [number, number, number, number] => {
 }
 
 /**
- * Where a visual model's root sits in its entity's frame. A draw-API GLTF keeps its own root
- * transform, as `GLTF.svelte` draws it. An arm model's root takes the entity's `Center` for its
- * position and rotation but keeps its own scale, as `GeometryModel` draws it, and keeps its whole
- * transform when the entity has no `Center`.
- */
+Where a visual model's root sits in its entity's frame. A draw-API GLTF keeps its own root
+transform, as `GLTF.svelte` draws it. An arm model's root takes the entity's `Center` for its
+position and rotation but keeps its own scale, as `GeometryModel` draws it, and keeps its whole
+transform when the entity has no `Center`.
+*/
 const modelRootPlacement = (entity: Entity, model: Object3D): Matrix4 => {
 	model.updateMatrix()
 	const center = entity.has(traits.GLTF) ? undefined : entity.get(traits.Center)
@@ -95,9 +99,9 @@ const modelRootPlacement = (entity: Entity, model: Object3D): Matrix4 => {
 }
 
 /**
- * One visual geom per mesh in `model`, with each mesh's transform baked into its vertices. A mesh
- * with no vertices draws nothing in the scene either, so it is left out.
- */
+One visual geom per mesh in `model`, with each mesh's transform baked into its vertices. A mesh
+with no vertices draws nothing in the scene either, so it is left out.
+*/
 const visualModelGeoms = (model: Object3D, rootPlacement: Matrix4): SimGeom[] => {
 	model.updateMatrixWorld(true)
 	const rootInverse = model.matrixWorld.clone().invert()
@@ -118,9 +122,9 @@ const visualModelGeoms = (model: Object3D, rootPlacement: Matrix4): SimGeom[] =>
 }
 
 /**
- * The geoms `entity` contributes to its body. With a `visualModel`, the model's meshes are the
- * visuals and the Viam geometry collides alone. Without one, the Viam geometry is both.
- */
+The geoms `entity` contributes to its body. With a `visualModel`, the model's meshes are the
+visuals and the Viam geometry collides alone. Without one, the Viam geometry is both.
+*/
 export const entityGeoms = (
 	entity: Entity,
 	visualModel: Object3D | undefined,

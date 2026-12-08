@@ -8,9 +8,13 @@ const key = Symbol('arm-client-context')
 
 interface Context {
 	names: string[]
-	/** Each arm's joint positions as it reports them, read at the **Poses** refresh rate. */
+	/**
+	Each arm's joint positions as it reports them, read at the **Poses** refresh rate.
+	*/
 	currentPositions: Record<string, number[] | undefined>
-	/** Halts the named arm, which also fails any motion request currently driving it. */
+	/**
+	Halts the named arm, which also fails any motion request currently driving it.
+	*/
 	stop: (name: string) => Promise<void>
 }
 

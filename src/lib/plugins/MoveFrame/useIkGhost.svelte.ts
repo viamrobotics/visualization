@@ -14,30 +14,38 @@ import { clearIkGhost, createIkGhost, updateIkGhost } from './ikGhost'
 
 interface IkGhostOptions {
 	frames: FramesContext
-	/** The frame the gizmo moves: an arm, or a frame an arm carries, such as a camera on its tip. */
+	/**
+	The frame the gizmo moves: an arm, or a frame an arm carries, such as a camera on its tip.
+	*/
 	frameName: () => string
 	/**
-	 * The named arm's `GetJointPositions` values: degrees for rotational joints, mm for
-	 * translational. Called with the arm that drives `frameName`, which may not be `frameName`.
-	 */
+	The named arm's `GetJointPositions` values: degrees for rotational joints, mm for
+	translational. Called with the arm that drives `frameName`, which may not be `frameName`.
+	*/
 	currentPositions: (arm: string) => readonly number[] | undefined
 }
 
 export interface IkGhostHandle {
-	/** How far the ghost's end effector sits from the last goal. Reset to `undefined` on release. */
+	/**
+	How far the ghost's end effector sits from the last goal. Reset to `undefined` on release.
+	*/
 	readonly residual: IkResidual | undefined
 	readonly isReached: boolean | undefined
-	/** Solve for `goal` (world, meters) and pose the ghost. Call on every drag frame. */
+	/**
+	Solve for `goal` (world, meters) and pose the ghost. Call on every drag frame.
+	*/
 	drag: (goal: Matrix4) => void
-	/** Drop the ghost and the last solution. */
+	/**
+	Drop the ghost and the last solution.
+	*/
 	release: () => void
 }
 
 /**
- * Drives the IK ghost of the arm that moves `frameName` from a gizmo drag. The solve puts
- * `frameName` at the goal, runs on the main thread, and is seeded from the arm's current joints each
- * frame. A frame no arm moves gets no ghost. The ghost is destroyed with the owning component.
- */
+Drives the IK ghost of the arm that moves `frameName` from a gizmo drag. The solve puts
+`frameName` at the goal, runs on the main thread, and is seeded from the arm's current joints each
+frame. A frame no arm moves gets no ghost. The ghost is destroyed with the owning component.
+*/
 export const useIkGhost = ({
 	frames,
 	frameName,

@@ -22,12 +22,12 @@ const buildPhysicalObject = (entry: ObstacleGeometryConfig): Transform['physical
 }
 
 /**
- * Build an obstacle component's `<name>:<label>` frames from its `attributes.geometries`,
- * hung off the component's own frame, the way rdk's frame system names them.
- *
- * Each frame has an identity pose and carries its geometry at the entry's own offset. A
- * shape that cannot be drawn still gets its frame. A repeated name keeps the first entry.
- */
+Build an obstacle component's `<name>:<label>` frames from its `attributes.geometries`,
+hung off the component's own frame, the way rdk's frame system names them.
+
+Each frame has an identity pose and carries its geometry at the entry's own offset. A
+shape that cannot be drawn still gets its frame. A repeated name keeps the first entry.
+*/
 export const deriveObstacleFrames = (
 	componentName: string,
 	geometries: ObstacleGeometryConfig[]

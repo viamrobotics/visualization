@@ -3,10 +3,10 @@ import { Color, type ColorRepresentation, type RGB } from 'three'
 const original = new Color()
 const hsl = { h: 0, s: 0, l: 0 }
 /**
- * Darkens a color by a percentage of its HSL lightness, preserving hue and saturation.
- *
- * @param percent 0 to 100.
- */
+Darkens a color by a percentage of its HSL lightness, preserving hue and saturation.
+
+@param percent 0 to 100.
+*/
 export const darkenColor = (value: ColorRepresentation, percent: number): Color => {
 	original.set(value)
 	original.getHSL(hsl)
@@ -19,30 +19,19 @@ export const colors = {
 } as const
 
 export const isColorRepresentation = (color: unknown): color is ColorRepresentation => {
-	if (!color) return false
-	if (isColorString(color)) return true
-	if (isColorHex(color)) return true
-	if (isColor(color)) return true
-	return false
+	return color ? (isColorString(color) || isColorHex(color) || isColor(color)) : false;
 }
 
 export const parseColor = (color: unknown, defaultColor: ColorRepresentation = 'black'): Color => {
-	if (!isColorRepresentation(color)) return new Color(defaultColor)
-	return new Color(color)
+	return isColorRepresentation(color) ? new Color(color) : new Color(defaultColor);
 }
 
 export const isRGB = (color: unknown): color is RGB => {
-	if (
-		!color ||
-		typeof color !== 'object' ||
-		!('r' in color) ||
-		!('g' in color) ||
-		!('b' in color)
-	) {
-		return false
-	}
-
-	return typeof color.r === 'number' && typeof color.g === 'number' && typeof color.b === 'number'
+	return color &&
+		typeof color === 'object' &&
+		('r' in color) &&
+		('g' in color) &&
+		('b' in color) ? typeof color.r === 'number' && typeof color.g === 'number' && typeof color.b === 'number' : false;
 }
 
 export const parseRGB = (color: unknown, defaultColor: RGB = { r: 0, g: 0, b: 0 }): Color => {
@@ -61,8 +50,7 @@ export const parseRGB = (color: unknown, defaultColor: RGB = { r: 0, g: 0, b: 0 
 }
 
 const isColor = (color: unknown): color is Color => {
-	if (!color) return false
-	return color instanceof Color
+	return color ? color instanceof Color : false;
 }
 
 const isColorString = (color: unknown): color is string => {

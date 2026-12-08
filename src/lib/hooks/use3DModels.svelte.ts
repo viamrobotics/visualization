@@ -15,40 +15,49 @@ const key = Symbol('3d-models-context')
 
 type Models = Record<string, Record<string, Group>>
 
-/** What an arm link draws: its collider, its 3D model, or both. */
+/**
+What an arm link draws: its collider, its 3D model, or both.
+*/
 type ModelDisplay = Settings['renderArmModels']
 
-/** The GLB buffers `get3DModels` returns, keyed by kinematics link id. */
+/**
+The GLB buffers `get3DModels` returns, keyed by kinematics link id.
+*/
 type ArmMeshes = Awaited<ReturnType<ArmClient['get3DModels']>>
 
 interface Context {
 	current: Models
 	readonly arms: string[]
-	/** Whether an arm's models are worth fetching at all. */
+	/**
+	Whether an arm's models are worth fetching at all.
+	*/
 	readonly shouldRender: boolean
-	/** What the links this provider serves draw, for anyone attaching its models elsewhere. */
+	/**
+	What the links this provider serves draw, for anyone attaching its models elsewhere.
+	*/
 	readonly display: ModelDisplay
-	/** Hands one arm's fetched meshes to the shared parse queue. */
+	/**
+	Hands one arm's fetched meshes to the shared parse queue.
+	*/
 	parseArm: (armName: string, meshes: ArmMeshes) => void
 }
 
 /**
- * Resolves the loaded 3D model for a kinematics link name, formatted
- * `"<componentName>:<id>"`. Returns undefined when the name is malformed or no
- * model has been fetched for it.
- */
+Resolves the loaded 3D model for a kinematics link name, formatted
+`"<componentName>:<id>"`. Returns undefined when the name is malformed or no
+model has been fetched for it.
+*/
 export const matchModel = (name: string | undefined, models: Models): Group | undefined => {
 	if (!name) return undefined
-	const [componentName, id] = name.split(':')
-	if (!componentName || !id) return undefined
-	return models[componentName]?.[id]
+	const [componentName, id] = name.split(':', 2)
+	return componentName && id ? models[componentName]?.[id] : undefined;
 }
 
 /**
- * Attaches `model` as the entity's `Model`, or removes its `Model` when there is none. Hides the
- * entity's collider only while a model is attached and `display` is `'model'`, so a link whose
- * model is missing, still loading, or failed to parse draws its collider instead.
- */
+Attaches `model` as the entity's `Model`, or removes its `Model` when there is none. Hides the
+entity's collider only while a model is attached and `display` is `'model'`, so a link whose
+model is missing, still loading, or failed to parse draws its collider instead.
+*/
 export const syncModelTrait = (
 	entity: Entity,
 	model: Group | undefined,
@@ -80,18 +89,20 @@ const applyModelAppearance = (object: Object3D) => {
 
 	const { material } = object
 
-	if (isInstanceOf(material, 'MeshStandardMaterial')) {
-		material.roughness = 0.3
-		material.metalness = 0.1
+	if (!isInstanceOf(material, 'MeshStandardMaterial')) {
+		return;
 	}
+
+	material.roughness = 0.3
+	material.metalness = 0.1
 }
 
 /**
- * Fetches, parses and attaches arm models for `partID`, and owns what its links draw.
- *
- * @param display What the links draw. Read here and nowhere else, so pass the setting, or a
- *   caller's own choice in its place.
- */
+Fetches, parses and attaches arm models for `partID`, and owns what its links draw.
+
+@param display What the links draw. Read here and nowhere else, so pass the setting, or a
+  caller's own choice in its place.
+*/
 export const provide3DModels = (partID: () => string, display: () => ModelDisplay) => {
 	const settings = useSettings()
 	const world = useWorld()
@@ -109,11 +120,11 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 	)
 
 	/**
-	 * Parsed models are owned here rather than derived from the queries. A
-	 * disconnect re-keys every resource query onto an empty one, and mirroring
-	 * that into the scene is what dropped the arms back to their primitive
-	 * colliders. An entry leaves only when its arm leaves the machine's config.
-	 */
+	Parsed models are owned here rather than derived from the queries. A
+	disconnect re-keys every resource query onto an empty one, and mirroring
+	that into the scene is what dropped the arms back to their primitive
+	colliders. An entry leaves only when its arm leaves the machine's config.
+	*/
 	const parsedModels: Models = {}
 	// The buffer each parsed model came from, keyed `<arm>:<id>`. A reconnect
 	// replays the same cached buffers, and re-parsing them would rebuild every
@@ -136,7 +147,9 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 		}
 	}
 
-	/** @returns Whether anything new was parsed. */
+	/**
+	@returns Whether anything new was parsed.
+	*/
 	const parseArmMeshes = async (armName: string, meshes: ArmMeshes) => {
 		let didParse = false
 
@@ -189,10 +202,10 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 	})
 
 	/**
-	 * Drops an arm's models once it leaves the machine's config. Gated on a live
-	 * connection, because a disconnect empties the resource list too, and reading
-	 * that as "the arm is gone" is the wipe this hook exists to avoid.
-	 */
+	Drops an arm's models once it leaves the machine's config. Gated on a live
+	connection, because a disconnect empties the resource list too, and reading
+	that as "the arm is gone" is the wipe this hook exists to avoid.
+	*/
 	$effect(() => {
 		if (!isConnected) return
 
@@ -209,10 +222,10 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 	})
 
 	/**
-	 * Hands each kinematics link frame, named `<component>:<id>`, its loaded model.
-	 * Reacts to `current` (models finishing loading) and `display`. The `onAdd`
-	 * listener covers frames that stream in while neither has changed.
-	 */
+	Hands each kinematics link frame, named `<component>:<id>`, its loaded model.
+	Reacts to `current` (models finishing loading) and `display`. The `onAdd`
+	listener covers frames that stream in while neither has changed.
+	*/
 	$effect(() => {
 		const models = shouldRenderModels ? current : {}
 		const currentDisplay = display()
@@ -225,12 +238,12 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 	})
 
 	/**
-	 * A model whose key matches no frame renders nothing, and silently: it is the
-	 * same outcome as an arm that ships no models at all. The two are worth
-	 * telling apart, because a mismatch means the model keys and the kinematics
-	 * link ids have drifted — `get3DModels` keys by bare link id, and frames are
-	 * named `<component>:<id>` from the same ids.
-	 */
+	A model whose key matches no frame renders nothing, and silently: it is the
+	same outcome as an arm that ships no models at all. The two are worth
+	telling apart, because a mismatch means the model keys and the kinematics
+	link ids have drifted — `get3DModels` keys by bare link id, and frames are
+	named `<component>:<id>` from the same ids.
+	*/
 	$effect(() => {
 		const loaded = Object.entries(current).flatMap(([component, parts]) =>
 			Object.keys(parts).map((id) => `${component}:${id}`)

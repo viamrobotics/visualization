@@ -1,8 +1,8 @@
 /**
- * The entry point for reading rdk's `spatialmath` JSON: geometry offsets here,
- * orientation and shape decoding re-exported. Shared by the config, motion plan
- * and kinematics readers so none can drift.
- */
+The entry point for reading rdk's `spatialmath` JSON: geometry offsets here,
+orientation and shape decoding re-exported. Shared by the config, motion plan
+and kinematics readers so none can drift.
+*/
 
 import { Quaternion, Vector3 } from 'three'
 
@@ -12,7 +12,9 @@ import { Pose } from './pose'
 export { inferGeometryType, type RawGeometryJson } from './geometryJson'
 export { quatFromJson, type RawOrientation } from './orientationJson'
 
-/** Go marshals untagged `r3.Vector` fields under their exported names. */
+/**
+Go marshals untagged `r3.Vector` fields under their exported names.
+*/
 export type Vec3Json = { X: number; Y: number; Z: number }
 
 export type FramePoseJson = { translation?: Vec3Json; orientation?: RawOrientation }
@@ -24,7 +26,9 @@ const tmpQInv = new Quaternion()
 const tmpQLocal = new Quaternion()
 const tmpV = new Vector3()
 
-/** A frame's own local pose: capitalised translation plus an orientation config. */
+/**
+A frame's own local pose: capitalised translation plus an orientation config.
+*/
 export const poseFromJson = (
 	translation: Vec3Json | undefined,
 	orientation: RawOrientation | undefined
@@ -36,19 +40,19 @@ export const poseFromJson = (
 }
 
 /**
- * A model link's geometry offset is measured from the link's *parent*, sibling to the link's own
- * pose — but the renderer attaches geometry to the link and reads the center as link-local.
- * Passing it through unchanged doubles every offset, so the frame's own pose has to be undone:
- * `P_frame⁻¹ ∘ P_geometry`.
- *
- * This is RDK's convention, not a workaround. `FrameSystem.Transform` skips the final transform
- * when the subject is a `GeometriesInFrame`, explaining itself in `referenceframe/frame_system.go`:
- * "A frame is assigned a pose and a geometry and the two are not coupled together. This way you can
- * define everything relative to the parent frame."
- *
- * Only for frames carrying a model link's geometry. An obstacle's center is already local, and the
- * JSON looks identical either way — only the frame's kind says which convention applies.
- */
+A model link's geometry offset is measured from the link's *parent*, sibling to the link's own
+pose — but the renderer attaches geometry to the link and reads the center as link-local.
+Passing it through unchanged doubles every offset, so the frame's own pose has to be undone:
+`P_frame⁻¹ ∘ P_geometry`.
+
+This is RDK's convention, not a workaround. `FrameSystem.Transform` skips the final transform
+when the subject is a `GeometriesInFrame`, explaining itself in `referenceframe/frame_system.go`:
+"A frame is assigned a pose and a geometry and the two are not coupled together. This way you can
+define everything relative to the parent frame."
+
+Only for frames carrying a model link's geometry. An obstacle's center is already local, and the
+JSON looks identical either way — only the frame's kind says which convention applies.
+*/
 export const geometryCenterInFrame = (
 	geoTrans: Vec3Json | undefined,
 	geoOrient: RawOrientation | undefined,

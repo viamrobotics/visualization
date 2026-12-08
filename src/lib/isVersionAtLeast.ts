@@ -8,12 +8,12 @@ const parse = (version: string) => {
 }
 
 /**
- * Whether a semantic version such as a Go module's `v0.1.610` is at or after `minimum`.
- *
- * A prerelease sorts before its release, so a Go pseudo-version `v0.1.609-0.<time>-<hash>`,
- * built from a commit before `v0.1.609` was tagged, reads as older than `v0.1.609`. A version
- * that does not parse, such as rdk's `"?"` or `"unknown"`, reads as false.
- */
+Whether a semantic version such as a Go module's `v0.1.610` is at or after `minimum`.
+
+A prerelease sorts before its release, so a Go pseudo-version `v0.1.609-0.<time>-<hash>`,
+built from a commit before `v0.1.609` was tagged, reads as older than `v0.1.609`. A version
+that does not parse, such as rdk's `"?"` or `"unknown"`, reads as false.
+*/
 export const isVersionAtLeast = (version: string, minimum: string): boolean => {
 	const actual = parse(version)
 	const floor = parse(minimum)

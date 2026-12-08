@@ -1,13 +1,11 @@
 import { type Quaternion, Vector3 } from 'three'
 
 /**
- * The directions a translate drag may move in: anywhere, along one axis, or within one plane.
- * Directions are unit vectors in world space.
- */
+The directions a translate drag may move in: anywhere, along one axis, or within one plane.
+Directions are unit vectors in world space.
+*/
 export type DragConstraint =
-	| { kind: 'free' }
-	| { kind: 'axis'; direction: Vector3 }
-	| { kind: 'plane'; normal: Vector3 }
+	{ kind: 'free' } | { kind: 'axis'; direction: Vector3 } | { kind: 'plane'; normal: Vector3 }
 
 const AXIS_LETTERS = ['X', 'Y', 'Z'] as const
 
@@ -18,11 +16,11 @@ const AXIS_VECTORS = {
 } as const
 
 /**
- * The constraint behind a `TransformControls` translate handle.
- *
- * @param axis The handle being dragged, as `TransformControls.axis` names it: `'X'`, `'XY'`, `'XYZ'`.
- * @param orientation The gizmo's orientation at drag start, used when `space` is `'local'`.
- */
+The constraint behind a `TransformControls` translate handle.
+
+@param axis The handle being dragged, as `TransformControls.axis` names it: `'X'`, `'XY'`, `'XYZ'`.
+@param orientation The gizmo's orientation at drag start, used when `space` is `'local'`.
+*/
 export const dragConstraintFor = (
 	axis: string,
 	space: 'local' | 'world',
@@ -47,7 +45,9 @@ export const dragConstraintFor = (
 	return { kind: 'free' }
 }
 
-/** Drops the part of `delta` the constraint forbids, in place. */
+/**
+Drops the part of `delta` the constraint forbids, in place.
+*/
 export const constrainDelta = (delta: Vector3, constraint: DragConstraint): Vector3 => {
 	switch (constraint.kind) {
 		case 'free': {

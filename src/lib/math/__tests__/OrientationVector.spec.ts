@@ -34,7 +34,7 @@ describe('OrientationVector', () => {
 		expectedQuat.set(-0.707_106_781_186_547_6, 0, 0, 0.707_106_781_186_547_6)
 		expect(quatAppxEqual(expectedQuat, ov.toQuaternion(actualQuat))).toBe(true)
 
-		ov.set(-0.5376, 0, 0.8432, -1 * Math.PI)
+		ov.set(-0.5376, 0, 0.8432, -Math.PI)
 		expectedQuat.set(0, -0.28, 0, 0.96)
 		expect(quatAppxEqual(expectedQuat, ov.toQuaternion(actualQuat))).toBe(true)
 
@@ -50,7 +50,7 @@ describe('OrientationVector', () => {
 		expectedQuat.set(0.28, 0, 0, 0.96)
 		expect(quatAppxEqual(expectedQuat, ov.toQuaternion(actualQuat))).toBe(true)
 
-		ov.set(0, 1, 0, -1 * Math.PI)
+		ov.set(0, 1, 0, -Math.PI)
 		expectedQuat.set(-0.5, -0.5, -0.5, 0.5)
 		expect(quatAppxEqual(expectedQuat, ov.toQuaternion(actualQuat))).toBe(true)
 
@@ -78,7 +78,7 @@ describe('OrientationVector', () => {
 		expect(ovAppxEqual(expectedOv, actualOv.setFromQuaternion(quaternion))).toBe(true)
 
 		quaternion.set(0, -0.28, 0, 0.96)
-		expectedOv.set(-0.5376, 0, 0.8432, -1 * Math.PI)
+		expectedOv.set(-0.5376, 0, 0.8432, -Math.PI)
 		expect(ovAppxEqual(expectedOv, actualOv.setFromQuaternion(quaternion))).toBe(true)
 
 		quaternion.set(0, 0, -0.28, 0.96)
@@ -94,7 +94,7 @@ describe('OrientationVector', () => {
 		expect(ovAppxEqual(expectedOv, actualOv.setFromQuaternion(quaternion))).toBe(true)
 
 		quaternion.set(-0.5, -0.5, -0.5, 0.5)
-		expectedOv.set(0, 1, 0, -1 * Math.PI)
+		expectedOv.set(0, 1, 0, -Math.PI)
 		expect(ovAppxEqual(expectedOv, actualOv.setFromQuaternion(quaternion))).toBe(true)
 
 		quaternion.set(
@@ -119,10 +119,10 @@ describe('OrientationVector', () => {
 	})
 
 	/**
-	 * What a `common.v1.Pose` carrying only a position decodes to, since protobuf
-	 * materialises absent scalars as `0`. RDK's `Normalize` reads it as unset and
-	 * assigns `OZ = 1` before every conversion.
-	 */
+	What a `common.v1.Pose` carrying only a position decodes to, since protobuf
+	materialises absent scalars as `0`. RDK's `Normalize` reads it as unset and
+	assigns `OZ = 1` before every conversion.
+	*/
 	describe('zero-length vector', () => {
 		it.each([
 			['set', () => new OrientationVector().set(0, 0, 0, 0)],
@@ -143,7 +143,9 @@ describe('OrientationVector', () => {
 			expect(quatAppxEqual(new Quaternion(0, 0, 0, 1), identity)).toBe(true)
 		})
 
-		/** The vector is unset, not the angle: theta still turns about the substituted axis. */
+		/**
+		The vector is unset, not the angle: theta still turns about the substituted axis.
+		*/
 		it('keeps theta as a rotation about +Z', () => {
 			const quarterTurn = new OrientationVector()
 				.set(0, 0, 0, Math.PI / 2)

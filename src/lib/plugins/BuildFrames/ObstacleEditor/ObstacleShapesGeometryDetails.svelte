@@ -19,7 +19,9 @@ The geometry of several selected Complex obstacle shapes. A dimension that diffe
 	import { useObstacleShapeWrites } from './useObstacleShapeWrites'
 
 	interface Props {
-		/** The selected shapes. Never empty. */
+		/**
+		The selected shapes. Never empty.
+		*/
 		shapes: readonly SelectedObstacleShape[]
 	}
 
@@ -43,7 +45,9 @@ The geometry of several selected Complex obstacle shapes. A dimension that diffe
 
 	let error = $state<string | undefined>()
 
-	/** Writes one patch to every selected shape, so each keeps its own value for every field left alone. */
+	/**
+	Writes one patch to every selected shape, so each keeps its own value for every field left alone.
+	*/
 	const writeAll = (patch: Partial<ObstacleShape>) => {
 		error = shapeWrites.write(
 			shapePatchEdits(

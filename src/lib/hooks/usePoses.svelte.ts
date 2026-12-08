@@ -27,49 +27,54 @@ import { useComponentInputs } from './useComponentInputs.svelte'
 import { useFrames } from './useFrames.svelte'
 import { usePoseRefetchOptions } from './usePoseRefetchOptions.svelte'
 
-/** How often the freshness gap is re-measured. */
+/**
+How often the freshness gap is re-measured.
+*/
 const FRESHNESS_TICK_MS = 500
 
 const tempPose = new Pose()
 
-type ExplainedPosing = Extract<FramePairPosing, { kind: 'explained' }>
+;
 
 const key = Symbol('use-poses-context')
 
 export interface Context {
 	/**
-	 * True while the scene is drawing poses older than the poll rate can
-	 * explain. A frozen frame is indistinguishable from a stationary one, so
-	 * nothing else gives the staleness away.
-	 */
+	True while the scene is drawing poses older than the poll rate can
+	explain. A frozen frame is indistinguishable from a stationary one, so
+	nothing else gives the staleness away.
+	*/
 	readonly isStale: boolean
 
-	/** Refetches the pose of every frame the current part config expects. */
+	/**
+	Refetches the pose of every frame the current part config expects.
+	*/
 	refetch: () => Promise<PromiseSettledResult<unknown>[]>
 }
 
 /**
- * Mirrors each live-machine frame's pose into its `LiveMatrix` trait, so
- * `Frame.svelte` can compose the rendered transform via
- * `composeLocalMatrix(live, baseline, edited)`.
- *
- * A frame the frame system explains is posed in the client: from the config
- * alone when no joint sits between it and its parent, which never polls, or
- * from the arm and gantry input reads of `provideComponentInputs`. Every other
- * frame polls `getPose`: one under a component whose inputs can't be read,
- * whose readings don't fit its kinematics, or whose part the descriptors
- * could not model.
- *
- * A frame carrying `ConfigOnlyFrame` is left out: the machine's frame system
- * has no such frame, so polling it only produces an error every tick and a
- * freshness gap that reads as the whole scene having gone stale.
- *
- * Replaces the former per-entity `<Pose>` wrapper component with a single
- * reactor mounted alongside the other `provide*` hooks. Each frame's query is
- * built in its own `$effect.root` and tracked in a stable map, so adding or
- * removing one frame never tears down the other frames' queries.
- */
+Mirrors each live-machine frame's pose into its `LiveMatrix` trait, so
+`Frame.svelte` can compose the rendered transform via
+`composeLocalMatrix(live, baseline, edited)`.
+
+A frame the frame system explains is posed in the client: from the config
+alone when no joint sits between it and its parent, which never polls, or
+from the arm and gantry input reads of `provideComponentInputs`. Every other
+frame polls `getPose`: one under a component whose inputs can't be read,
+whose readings don't fit its kinematics, or whose part the descriptors
+could not model.
+
+A frame carrying `ConfigOnlyFrame` is left out: the machine's frame system
+has no such frame, so polling it only produces an error every tick and a
+freshness gap that reads as the whole scene having gone stale.
+
+Replaces the former per-entity `<Pose>` wrapper component with a single
+reactor mounted alongside the other `provide*` hooks. Each frame's query is
+built in its own `$effect.root` and tracked in a stable map, so adding or
+removing one frame never tears down the other frames' queries.
+*/
 export const providePoses = (partID: () => string) => {
+	type ExplainedPosing = Extract<FramePairPosing, { kind: 'explained' }>;
 	const bus = useEventBus()
 	const robotClient = useRobotClient(partID)
 	const frames = useFrames()
@@ -85,7 +90,9 @@ export const providePoses = (partID: () => string) => {
 
 	const model = $derived(buildLiveFrameModel(frames.parts))
 
-	/** Each readable component's inputs, and the components whose readings don't fit their kinematics. */
+	/**
+	Each readable component's inputs, and the components whose readings don't fit their kinematics.
+	*/
 	const liveInputs = $derived.by(() => {
 		const inputs: TrajectoryStep = {}
 		const misfits: string[] = []
@@ -106,7 +113,9 @@ export const providePoses = (partID: () => string) => {
 	const isReadable = (component: string): boolean =>
 		componentInputs.readings.has(component) && !liveInputs.misfits.includes(component)
 
-	/** The frame's pose from the explained path, or `undefined` until every input on it has a reading. */
+	/**
+	The frame's pose from the explained path, or `undefined` until every input on it has a reading.
+	*/
 	const computedMatrix = (posing: ExplainedPosing): Matrix4 | undefined => {
 		const inputs: TrajectoryStep = {}
 		for (const component of posing.components) {
@@ -117,36 +126,38 @@ export const providePoses = (partID: () => string) => {
 		return relativeFrameMatrix(posing, inputs)
 	}
 
-	/** The scene draws one node per component, at its mount, so the query redirects there. */
+	/**
+	The scene draws one node per component, at its mount, so the query redirects there.
+	*/
 	const toQueryName = (frameName: string | undefined): string | undefined =>
 		frameName !== undefined && frames.kinematicsComponents.has(frameName)
 			? originFrameName(frameName)
 			: frameName
 
 	/**
-	 * Builds one frame's pose source plus the reactive name/parent it reads.
-	 * Every hook here (`useTrait`, `useParentName`, `createRobotQuery`) allocates
-	 * `$state` and registers `$effect`s / Koota subscriptions, so each entry is
-	 * created inside its own `$effect.root` (below) — never inside a `$derived`
-	 * over the frame list, which would tear down and re-fetch *every* frame's
-	 * query whenever a single frame is added or removed.
-	 *
-	 * Within a stable entry, name / parent / kinematics reactivity flows through
-	 * the derived posing and the query's args closure, so a reparent or a
-	 * newly-arrived model re-poses without rebuilding anything.
-	 */
+	Builds one frame's pose source plus the reactive name/parent it reads.
+	Every hook here (`useTrait`, `useParentName`, `createRobotQuery`) allocates
+	`$state` and registers `$effect`s / Koota subscriptions, so each entry is
+	created inside its own `$effect.root` (below) — never inside a `$derived`
+	over the frame list, which would tear down and re-fetch *every* frame's
+	query whenever a single frame is added or removed.
+	
+	Within a stable entry, name / parent / kinematics reactivity flows through
+	the derived posing and the query's args closure, so a reparent or a
+	newly-arrived model re-poses without rebuilding anything.
+	*/
 	const buildEntry = (entity: Entity) => {
 		const name = useTrait(() => entity, traits.Name)
 		const parentName = useParentName(() => entity)
 
 		/**
-		 * The name to ask for this frame's pose by, or `''` once the entity is gone.
-		 *
-		 * A destroyed entity has no `Name`, and this entry outlives it by a flush,
-		 * so the empty case is how the query learns its frame no longer exists.
-		 * `entity.isAlive()` would read better here but is not reactive, so it would
-		 * never recompute. rdk rejects a nameless pose request outright.
-		 */
+		The name to ask for this frame's pose by, or `''` once the entity is gone.
+		
+		A destroyed entity has no `Name`, and this entry outlives it by a flush,
+		so the empty case is how the query learns its frame no longer exists.
+		`entity.isAlive()` would read better here but is not reactive, so it would
+		never recompute. rdk rejects a nameless pose request outright.
+		*/
 		const queryName = $derived(toQueryName(name.current) ?? '')
 		// Parent too: measured from a parent arm's tip, children would mount at
 		// the wrong end of the arm.
@@ -154,7 +165,9 @@ export const providePoses = (partID: () => string) => {
 
 		const posing = $derived(framePairPosing(model, queryName, queryParent))
 
-		/** The explained path, when every component moving it has readable inputs. */
+		/**
+		The explained path, when every component moving it has readable inputs.
+		*/
 		const computed = $derived(
 			posing.kind === 'explained' &&
 				[...posing.components].every((component) => isReadable(component))
@@ -213,22 +226,22 @@ export const providePoses = (partID: () => string) => {
 	let entries = $state.raw<PoseEntry[]>([])
 
 	/**
-	 * When a frame last joined the polled set. A frame that arrives long after
-	 * polling started has no pose yet through no fault of the machine, so the
-	 * freshness window restarts here instead of running from `pollingStartedAt`.
-	 */
+	When a frame last joined the polled set. A frame that arrives long after
+	polling started has no pose yet through no fault of the machine, so the
+	freshness window restarts here instead of running from `pollingStartedAt`.
+	*/
 	let framesJoinedAt = $state(0)
 
 	/**
-	 * Reconcile the query map against the live frame set: a newly-added frame
-	 * gets a fresh `$effect.root`, a departed one is disposed, and a tick that
-	 * doesn't change membership is a no-op. `entries` is only reassigned when
-	 * the set actually changes, so stable frames keep their query instances.
-	 */
+	Reconcile the query map against the live frame set: a newly-added frame
+	gets a fresh `$effect.root`, a departed one is disposed, and a tick that
+	doesn't change membership is a no-op. `entries` is only reassigned when
+	the set actually changes, so stable frames keep their query instances.
+	*/
 	$effect(() => {
 		const present = new Set(frameEntities.current)
-		let changed = false
-		let joined = false
+		let isChanged = false
+		let isJoined = false
 
 		for (const entity of frameEntities.current) {
 			if (entryByEntity.has(entity)) continue
@@ -238,22 +251,22 @@ export const providePoses = (partID: () => string) => {
 				built = buildEntry(entity)
 			})
 			entryByEntity.set(entity, { entry: built, dispose })
-			changed = true
-			joined = true
+			isChanged = true
+			isJoined = true
 		}
 
 		for (const [entity, { dispose }] of entryByEntity) {
 			if (present.has(entity)) continue
 			dispose()
 			entryByEntity.delete(entity)
-			changed = true
+			isChanged = true
 		}
 
-		if (joined) {
+		if (isJoined) {
 			framesJoinedAt = Date.now()
 		}
 
-		if (changed) {
+		if (isChanged) {
 			entries = [...entryByEntity.values()].map(({ entry }) => entry)
 		}
 	})
@@ -330,13 +343,13 @@ export const providePoses = (partID: () => string) => {
 	})
 
 	/**
-	 * Mirror each resolved pose into `LiveMatrix`. One nested effect per frame
-	 * so a single pose update only rewrites that frame's matrix — and only its
-	 * subtree re-composes in `provideWorldMatrix` — rather than every frame's.
-	 * The write signals `entity.changed(LiveMatrix)`, which drives the
-	 * microtask-deferred WorldMatrix walk, so a plain `$effect` suffices (same
-	 * as the `Matrix` write in `provideGeometries`).
-	 */
+	Mirror each resolved pose into `LiveMatrix`. One nested effect per frame
+	so a single pose update only rewrites that frame's matrix — and only its
+	subtree re-composes in `provideWorldMatrix` — rather than every frame's.
+	The write signals `entity.changed(LiveMatrix)`, which drives the
+	microtask-deferred WorldMatrix walk, so a plain `$effect` suffices (same
+	as the `Matrix` write in `provideGeometries`).
+	*/
 	$effect(() => {
 		for (const entry of entries) {
 			const { entity } = entry
@@ -381,12 +394,16 @@ export const providePoses = (partID: () => string) => {
 		return () => clearInterval(id)
 	})
 
-	/** The components moving any computed frame. A static frame depends on none and never polls. */
+	/**
+	The components moving any computed frame. A static frame depends on none and never polls.
+	*/
 	const usedComponents = $derived(
 		new Set(entries.flatMap((entry) => (entry.computed ? [...entry.computed.components] : [])))
 	)
 
-	/** When each read that poses a frame last returned: `getPose` fallbacks and input reads. */
+	/**
+	When each read that poses a frame last returned: `getPose` fallbacks and input reads.
+	*/
 	const pollUpdatedAts = $derived([
 		...entries.flatMap(({ computed, query }) => (computed ? [] : [query.dataUpdatedAt])),
 		...[...usedComponents].map(

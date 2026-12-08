@@ -317,10 +317,10 @@ describe('releaseMesh', () => {
 
 describe('swapping an entity geometry, the sequence `Mesh.svelte` runs on a mesh update', () => {
 	/**
-	 * Two entities share the mesh on purpose. With a single holder,
-	 * `deleteGeometry` force-deletes the instances itself, which hides whether
-	 * the caller released its own.
-	 */
+	Two entities share the mesh on purpose. With a single holder,
+	`deleteGeometry` force-deletes the instances itself, which hides whether
+	the caller released its own.
+	*/
 	const swapOneOfTwoSharers = (
 		batches: ReturnType<typeof createBatches>,
 		from: BufferGeometry,

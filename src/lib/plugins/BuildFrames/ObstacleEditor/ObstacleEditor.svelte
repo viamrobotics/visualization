@@ -7,7 +7,9 @@
 	import SimpleObstacleEditor from './SimpleObstacleEditor.svelte'
 
 	interface Props {
-		/** Name of the part-owned obstacle component to edit. */
+		/**
+		Name of the part-owned obstacle component to edit.
+		*/
 		name: string
 	}
 

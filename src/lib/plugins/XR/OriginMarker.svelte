@@ -9,7 +9,9 @@
 	import { useOrigin } from './useOrigin.svelte'
 
 	interface Props {
-		/** The `localStorage` key the persistent anchor's UUID is saved under. */
+		/**
+		The `localStorage` key the persistent anchor's UUID is saved under.
+		*/
 		anchorKey: string
 	}
 
@@ -128,7 +130,7 @@
 	const fineTranslateStart = new Vector3()
 	const fineTranslateOriginStart = new Vector3()
 	const fineTranslateCurrent = new Vector3()
-	let fineTranslating = $state(false)
+	let isFineTranslating = $state(false)
 
 	rightPad.squeeze.on('change', () => {
 		const ray = rightController.current?.targetRay
@@ -138,9 +140,9 @@
 			origin.toZUpPos(fineTranslateStart, ray.position)
 			const [ox, oy, oz] = origin.position
 			fineTranslateOriginStart.set(ox, oy, oz)
-			fineTranslating = true
+			isFineTranslating = true
 		} else {
-			fineTranslating = false
+			isFineTranslating = false
 		}
 	})
 
@@ -159,12 +161,12 @@
 			)
 			commit()
 		},
-		{ running: () => fineTranslating }
+		{ running: () => isFineTranslating }
 	)
 
 	let fineRotateStartYaw = 0
 	let fineRotateOriginStart = 0
-	let fineRotating = $state(false)
+	let isFineRotating = $state(false)
 
 	leftPad.squeeze.on('change', () => {
 		const ray = leftController.current?.targetRay
@@ -173,9 +175,9 @@
 			// so the delta stays stable while origin.rotation updates.
 			fineRotateStartYaw = quatYaw(ray.quaternion) + origin.rotation
 			fineRotateOriginStart = origin.rotation
-			fineRotating = true
+			isFineRotating = true
 		} else {
-			fineRotating = false
+			isFineRotating = false
 		}
 	})
 
@@ -187,7 +189,7 @@
 			origin.set(origin.position, fineRotateOriginStart + yawZup - fineRotateStartYaw)
 			commit()
 		},
-		{ running: () => fineRotating }
+		{ running: () => isFineRotating }
 	)
 
 	let startLeftPinchTranslation = new Vector3()
@@ -199,8 +201,8 @@
 	const leftHand = useHand('left')
 	const rightHand = useHand('right')
 
-	let translating = $state(false)
-	let rotating = $state(false)
+	let isTranslating = $state(false)
+	let isRotating = $state(false)
 
 	const { renderer } = useThrelte()
 	const { isPresenting } = useXR()
@@ -221,11 +223,11 @@
 			return
 		}
 
-		let cancelled = false
+		let isCancelled = false
 		anchors
 			.restore(uuid)
 			.then((anchor) => {
-				if (cancelled) return
+				if (isCancelled) return
 				if (anchor) {
 					persistedAnchor = anchor
 					pendingRestore = anchor
@@ -235,13 +237,13 @@
 				}
 			})
 			.catch(() => {
-				if (cancelled) return
+				if (isCancelled) return
 				localStorage.removeItem(storageKey)
 				origin.set(DEFAULT_ORIGIN, 0)
 			})
 
 		return () => {
-			cancelled = true
+			isCancelled = true
 		}
 	})
 
@@ -272,39 +274,43 @@
 		}
 		renderer.xr.getHand(0).addEventListener('pinchstart', () => {
 			const p = leftHand.current?.targetRay.position
-			if (p) {
-				translating = true
-				// Pinch start position in zUp. The delta is cumulative from here.
-				origin.toZUpPos(startLeftPinchTranslation, p)
+			if (!p) {
+				return;
 			}
+
+			isTranslating = true
+			// Pinch start position in zUp. The delta is cumulative from here.
+			origin.toZUpPos(startLeftPinchTranslation, p)
 		})
 	})
 
 	useTask(
 		() => {
 			const p = leftHand.current?.targetRay.position
-			if (p && translating) {
-				origin.toZUpPos(leftPinchTranslation, p)
-				origin.set(
-					[
-						leftPinchTranslation.x - startLeftPinchTranslation.x,
-						leftPinchTranslation.y - startLeftPinchTranslation.y,
-						leftPinchTranslation.z - startLeftPinchTranslation.z,
-					],
-					origin.rotation
-				)
-				commit()
+			if (!(p && isTranslating)) {
+				return;
 			}
+
+			origin.toZUpPos(leftPinchTranslation, p)
+			origin.set(
+				[
+					leftPinchTranslation.x - startLeftPinchTranslation.x,
+					leftPinchTranslation.y - startLeftPinchTranslation.y,
+					leftPinchTranslation.z - startLeftPinchTranslation.z,
+				],
+				origin.rotation
+			)
+			commit()
 		},
 		{
-			running: () => translating,
+			running: () => isTranslating,
 		}
 	)
 
 	useTask(
 		() => {
 			const p = rightHand.current?.targetRay.position
-			if (p && rotating) {
+			if (p && isRotating) {
 				origin.toZUpPos(rightPinchCurrent, p)
 				const deltaX = rightPinchCurrent.x - startRightPinchTranslation.x
 				origin.set(origin.position, startRightPinchRotation + deltaX)
@@ -312,7 +318,7 @@
 			}
 		},
 		{
-			running: () => rotating,
+			running: () => isRotating,
 		}
 	)
 </script>
@@ -321,23 +327,27 @@
 	left
 	onpinchstart={() => {
 		const p = leftHand.current?.targetRay.position
-		if (p) {
-			translating = true
-			origin.toZUpPos(startLeftPinchTranslation, p)
+		if (!p) {
+			return;
 		}
+
+		isTranslating = true
+		origin.toZUpPos(startLeftPinchTranslation, p)
 	}}
-	onpinchend={() => (translating = false)}
+	onpinchend={() => (isTranslating = false)}
 />
 
 <Hand
 	right
 	onpinchstart={() => {
 		const p = rightHand.current?.targetRay.position
-		if (p) {
-			rotating = true
-			origin.toZUpPos(startRightPinchTranslation, p)
-			startRightPinchRotation = origin.rotation
+		if (!p) {
+			return;
 		}
+
+		isRotating = true
+		origin.toZUpPos(startRightPinchTranslation, p)
+		startRightPinchRotation = origin.rotation
 	}}
-	onpinchend={() => (rotating = false)}
+	onpinchend={() => (isRotating = false)}
 />

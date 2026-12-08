@@ -18,20 +18,24 @@ export interface GoldenProbe {
 	inputs: TrajectoryStep
 	frames: Record<string, GoldenPose>
 	geometries: Record<string, GoldenPose>
-	/** Each frame's pose in its first non-model parent and in every part mount above it. */
+	/**
+	Each frame's pose in its first non-model parent and in every part mount above it.
+	*/
 	relative: Record<string, Record<string, GoldenPose>>
 }
 
 /**
- * One scene from `frame_descriptors_golden.json`: as RDK's `FrameSystem.MarshalJSON` writes it, as
- * the protojson of each `FrameSystemConfig` a robot would send for it, and where RDK puts every frame
- * and geometry at each probe.
- */
+One scene from `frame_descriptors_golden.json`: as RDK's `FrameSystem.MarshalJSON` writes it, as
+the protojson of each `FrameSystemConfig` a robot would send for it, and where RDK puts every frame
+and geometry at each probe.
+*/
 export interface FrameSystemGoldenCase {
 	name: string
 	frameSystem: FrameSystemJson
 	parts: unknown[]
-	/** Set on a scene with a link inside the orientation vector's pole radius but not on the pole. */
+	/**
+	Set on a scene with a link inside the orientation vector's pole radius but not on the pole.
+	*/
 	nearPole: boolean
 	probes: GoldenProbe[]
 }
@@ -47,14 +51,16 @@ interface Tolerance {
 	quaternionPlaces: number
 }
 
-/** The scenes span about 1.5 m, and each side composes a dozen transforms. */
+/**
+The scenes span about 1.5 m, and each side composes a dozen transforms.
+*/
 const EXACT_TOLERANCE: Tolerance = { mmPlaces: 6, quaternionPlaces: 8 }
 
 /**
- * A `Pose` stores its orientation as a `common.v1.Pose` orientation vector, which treats a direction
- * within 1e-4 of a pole as on it and drops its longitude. RDK's frame system composes quaternions
- * and keeps that tilt, so a near-pole link comes back about 1e-6 rad off, up to 1e-3 mm at the tip.
- */
+A `Pose` stores its orientation as a `common.v1.Pose` orientation vector, which treats a direction
+within 1e-4 of a pole as on it and drops its longitude. RDK's frame system composes quaternions
+and keeps that tilt, so a near-pole link comes back about 1e-6 rad off, up to 1e-3 mm at the tip.
+*/
 const NEAR_POLE_TOLERANCE: Tolerance = { mmPlaces: 2, quaternionPlaces: 5 }
 
 const toleranceFor = (nearPole: boolean): Tolerance =>
@@ -65,9 +71,9 @@ const M_TO_MM = 1000
 const WORLD = 'world'
 
 /**
- * RDK's model frames. `buildFrameDescriptors` emits no descriptor for one, so a model's pose is only
- * observable through the frames parented to it.
- */
+RDK's model frames. `buildFrameDescriptors` emits no descriptor for one, so a model's pose is only
+observable through the frames parented to it.
+*/
 export const modelFrameNames = (frameSystem: FrameSystemJson): Set<string> =>
 	new Set(
 		Object.entries(frameSystem.frames)
@@ -76,9 +82,9 @@ export const modelFrameNames = (frameSystem: FrameSystemJson): Set<string> =>
 	)
 
 /**
- * Every name a descriptor should exist for: each frame RDK marshaled except its models, plus each
- * geometry label, since a link with several colliders gets a child frame per collider.
- */
+Every name a descriptor should exist for: each frame RDK marshaled except its models, plus each
+geometry label, since a link with several colliders gets a child frame per collider.
+*/
 export const describableFrameNames = (
 	frameSystem: FrameSystemJson,
 	probe: GoldenProbe
@@ -89,9 +95,9 @@ export const describableFrameNames = (
 }
 
 /**
- * Every descriptor's world matrix at `step`, composed up its `parent` chain. A parent with no
- * descriptor throws, since that frame would be drawn at the scene origin.
- */
+Every descriptor's world matrix at `step`, composed up its `parent` chain. A parent with no
+descriptor throws, since that frame would be drawn at the scene origin.
+*/
 const worldMatrices = (
 	descriptors: FrameDescriptor[],
 	step: TrajectoryStep
@@ -118,9 +124,9 @@ const worldMatrices = (
 }
 
 /**
- * `q` and `-q` are the same rotation, so the quaternion is flipped onto the golden's hemisphere
- * before components are compared.
- */
+`q` and `-q` are the same rotation, so the quaternion is flipped onto the golden's hemisphere
+before components are compared.
+*/
 const poseAgainstGolden = (
 	matrix: Matrix4,
 	golden: GoldenPose,
@@ -161,13 +167,17 @@ const poseAgainstGolden = (
 
 type PoseRow = readonly [string, ReturnType<typeof poseAgainstGolden>]
 
-/** Two name-keyed maps shaped for one `toEqual`, so a failure lists every frame that disagrees. */
+/**
+Two name-keyed maps shaped for one `toEqual`, so a failure lists every frame that disagrees.
+*/
 const actualAndExpected = (rows: PoseRow[]) => ({
 	actual: Object.fromEntries(rows.map(([name, { actual }]) => [name, actual])),
 	expected: Object.fromEntries(rows.map(([name, { expected }]) => [name, expected])),
 })
 
-/** Each non-model frame's world pose from `descriptors`, beside where RDK put it. */
+/**
+Each non-model frame's world pose from `descriptors`, beside where RDK put it.
+*/
 export const framePosesAgainstGolden = (
 	descriptors: FrameDescriptor[],
 	{
@@ -191,9 +201,9 @@ export const framePosesAgainstGolden = (
 }
 
 /**
- * Each geometry's world pose from `descriptors`, beside where RDK put it, plus the names of the
- * frames that carried one. RDK labels a geometry with the frame that owns it.
- */
+Each geometry's world pose from `descriptors`, beside where RDK put it, plus the names of the
+frames that carried one. RDK labels a geometry with the frame that owns it.
+*/
 export const geometryPosesAgainstGolden = (
 	descriptors: FrameDescriptor[],
 	{ probe, nearPole }: Pick<FrameSystemGoldenCase, 'nearPole'> & { probe: GoldenProbe }
@@ -213,27 +223,27 @@ export const geometryPosesAgainstGolden = (
 }
 
 /**
- * Each frame's pose in every ancestor RDK recorded for it, from `relativeMatrix`, beside what
- * `FrameSystem.Transform` returned for the same pair.
- */
+Each frame's pose in every ancestor RDK recorded for it, from `relativeMatrix`, beside what
+`FrameSystem.Transform` returned for the same pair.
+*/
 export const relativePosesAgainstGolden = (
 	relativeMatrix: (name: string, ancestor: string) => Matrix4,
 	{ probe, nearPole }: Pick<FrameSystemGoldenCase, 'nearPole'> & { probe: GoldenProbe }
 ) => {
 	const tolerance = toleranceFor(nearPole)
 	const rows = Object.entries(probe.relative).flatMap(([name, byAncestor]) =>
-		Object.entries(byAncestor).map(
-			([ancestor, golden]): PoseRow => [
-				`${name} in ${ancestor}`,
-				poseAgainstGolden(relativeMatrix(name, ancestor), golden, tolerance),
-			]
-		)
+		Object.entries(byAncestor).map(([ancestor, golden]): PoseRow => [
+			`${name} in ${ancestor}`,
+			poseAgainstGolden(relativeMatrix(name, ancestor), golden, tolerance),
+		])
 	)
 
 	return actualAndExpected(rows)
 }
 
-/** `inverse(ancestor) × frame` over the descriptors' world matrices at `step`. */
+/**
+`inverse(ancestor) × frame` over the descriptors' world matrices at `step`.
+*/
 export const relativeMatricesOf = (descriptors: FrameDescriptor[], step: TrajectoryStep) => {
 	const matrices = worldMatrices(descriptors, step)
 	return (name: string, ancestor: string): Matrix4 =>

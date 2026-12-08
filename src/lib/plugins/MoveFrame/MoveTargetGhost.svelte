@@ -8,19 +8,23 @@
 	import { MOVE_GHOST_COLOR } from './moveGhostColor'
 
 	interface Props {
-		/** Where the frame is right now — world space, metres. */
+		/**
+		Where the frame is right now — world space, metres.
+		*/
 		currentWorldMatrix: Matrix4
-		/** Where the gizmo has staged it — world space, metres. */
+		/**
+		Where the gizmo has staged it — world space, metres.
+		*/
 		targetWorldMatrix: Matrix4
 		/**
-		 * How far the move goes, such as "120.3 mm · 15.0°", drawn at the middle of the travel line.
-		 * Visual only: the panel carries the same text for assistive technology.
-		 */
+		How far the move goes, such as "120.3 mm · 15.0°", drawn at the middle of the travel line.
+		Visual only: the panel carries the same text for assistive technology.
+		*/
 		travelLabel: string | undefined
 		/**
-		 * How far the IK estimate falls short, drawn beside the target. `undefined` while it reaches.
-		 * Visual only, like `travelLabel`.
-		 */
+		How far the IK estimate falls short, drawn beside the target. `undefined` while it reaches.
+		Visual only, like `travelLabel`.
+		*/
 		residualLabel: string | undefined
 	}
 
@@ -29,7 +33,9 @@
 	const { invalidate } = useThrelte()
 
 	const AXES_LENGTH = 0.08
-	/** Below this the travel line degenerates, so only the triad is worth drawing. */
+	/**
+	Below this the travel line degenerates, so only the triad is worth drawing.
+	*/
 	const MIN_TRAVEL = 0.001
 
 	// Both ends of the travel line, reused across drag frames. The array the
@@ -44,12 +50,16 @@
 		return [origin, end]
 	})
 
-	/** Read through `points` so the distance can never go stale against it. */
+	/**
+	Read through `points` so the distance can never go stale against it.
+	*/
 	const travel = $derived(points[0].distanceTo(points[1]))
 
 	const hasTravelLine = $derived(travel > MIN_TRAVEL)
 
-	/** Where the travel label sits: mid-line, or on the target for a rotation in place. */
+	/**
+	Where the travel label sits: mid-line, or on the target for a rotation in place.
+	*/
 	const travelLabelPosition = $derived(
 		hasTravelLine
 			? new Vector3().lerpVectors(points[0], points[1], 0.5).toArray()
@@ -57,9 +67,9 @@
 	)
 
 	/**
-	 * The staged pose is a rigid world transform, so the triad takes the matrix
-	 * whole — no decompose, and no position/quaternion arrays per drag frame.
-	 */
+	The staged pose is a rigid world transform, so the triad takes the matrix
+	whole — no decompose, and no position/quaternion arrays per drag frame.
+	*/
 	const anchor = new Group()
 	anchor.matrixAutoUpdate = false
 
@@ -69,7 +79,9 @@
 		invalidate()
 	})
 
-	/** Draw the ghost through occluding geometry — the goal is usually behind something. */
+	/**
+	Draw the ghost through occluding geometry — the goal is usually behind something.
+	*/
 	const seeThrough = (material: LineBasicMaterial) => {
 		material.depthTest = false
 		material.transparent = true

@@ -15,11 +15,15 @@ export const RESOURCE_APPEARANCE_CONTEXT_KEY = Symbol('resource-appearance-conte
 export interface ResourceAppearanceContext {
 	readonly current: ReadonlyMap<string, SavedAppearance>
 	readonly session: ReadonlyMap<string, Record<string, unknown>>
-	/** Replaces one resource's session edits. An empty record drops them. */
+	/**
+	Replaces one resource's session edits. An empty record drops them.
+	*/
 	setSession: (componentName: string, visualizer: Record<string, unknown>) => void
 }
 
-/** The session's unsaved appearance edits, by component name, each shaped like a `visualizer` config. */
+/**
+The session's unsaved appearance edits, by component name, each shaped like a `visualizer` config.
+*/
 export const createSessionAppearance = () => {
 	let edits = $state.raw<ReadonlyMap<string, Record<string, unknown>>>(new Map())
 
@@ -27,7 +31,9 @@ export const createSessionAppearance = () => {
 		get current(): ReadonlyMap<string, Record<string, unknown>> {
 			return edits
 		},
-		/** Replaces one resource's edits. An empty record drops them. */
+		/**
+		Replaces one resource's edits. An empty record drops them.
+		*/
 		set: (componentName: string, visualizer: Record<string, unknown>) => {
 			const next = new Map(edits)
 			if (Object.keys(visualizer).length === 0) next.delete(componentName)
@@ -41,9 +47,9 @@ export const createSessionAppearance = () => {
 }
 
 /**
- * Resolves how each resource is drawn and writes it onto its frames, in every mode (see
- * `resolvedAppearanceByComponent`). Color is resolved by `useFrames`, which reads `current`.
- */
+Resolves how each resource is drawn and writes it onto its frames, in every mode (see
+`resolvedAppearanceByComponent`). Color is resolved by `useFrames`, which reads `current`.
+*/
 export const provideResourceAppearance = (partID: () => string): ResourceAppearanceContext => {
 	const partConfig = usePartConfig()
 	const environment = useEnvironment()

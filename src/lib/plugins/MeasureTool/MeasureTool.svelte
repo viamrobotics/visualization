@@ -27,10 +27,10 @@
 	let p1 = $state.raw<Vector3>()
 	let p2 = $state.raw<Vector3>()
 
-	const enabled = $derived(settings.current.interactionMode === 'measure')
+	const isEnabled = $derived(settings.current.interactionMode === 'measure')
 
 	const { onclick, onmove, raycaster } = useMouseRaycaster(() => ({
-		enabled,
+		enabled: isEnabled,
 	}))
 	raycaster.firstHitOnly = true
 	raycaster.params.Points.threshold = 0.005
@@ -76,7 +76,7 @@
 	}
 
 	$effect(() => {
-		if (!enabled) {
+		if (!isEnabled) {
 			untrack(() => clear())
 		}
 	})
@@ -86,17 +86,17 @@
 	<fieldset class="relative">
 		<div class="flex">
 			<Button
-				active={enabled}
+				active={isEnabled}
 				class="rounded-r-none"
 				icon="ruler"
 				description="Measurement"
 				onclick={() => {
-					settings.current.interactionMode = enabled ? 'navigate' : 'measure'
+					settings.current.interactionMode = isEnabled ? 'navigate' : 'measure'
 				}}
 			/>
 			<DropdownPane
 				title="Measurement"
-				active={enabled}
+				active={isEnabled}
 				description="Measurement settings"
 			>
 				<div class="text-subtle-1 flex items-center gap-2">
@@ -124,7 +124,7 @@
 	</fieldset>
 </DashboardPortal>
 
-{#if enabled}
+{#if isEnabled}
 	{#if intersection && step !== 'p2'}
 		<MeasurePoint
 			position={intersection.point.toArray()}

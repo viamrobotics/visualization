@@ -4,9 +4,9 @@ import { useFrames } from '#lib/hooks/useFrames.svelte.js'
 import { kinematicsByComponent } from '#lib/kinematicsByComponent.js'
 
 /**
- * Puts each component's kinematics model on the frame named after that component, as
- * `traits.Kinematics`. A component without a model has none.
- */
+Puts each component's kinematics model on the frame named after that component, as
+`traits.Kinematics`. A component without a model has none.
+*/
 export const useKinematicsTraits = (): void => {
 	const frames = useFrames()
 	const frameEntities = useFrameEntities()

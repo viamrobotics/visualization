@@ -5,16 +5,20 @@
 	import type { Snippet } from 'svelte'
 
 	export interface DetailsTab {
-		/** Stable value the tabs machine tracks. Also the tab's key. */
+		/**
+		Stable value the tabs machine tracks. Also the tab's key.
+		*/
 		id: string
 		label: string
 		content: Snippet
-		/** Leaves the panel unpainted so a `<View>` behind it shows through. */
+		/**
+		Leaves the panel unpainted so a `<View>` behind it shows through.
+		*/
 		transparent?: boolean
 		/**
-		 * Marks the tab with a dot, for something waiting there the user should know about while on
-		 * another tab. The text is what a screen reader announces in place of the dot.
-		 */
+		Marks the tab with a dot, for something waiting there the user should know about while on
+		another tab. The text is what a screen reader announces in place of the dot.
+		*/
 		indicatorLabel?: string
 	}
 </script>
@@ -25,12 +29,14 @@
 	import { usePersistedStates } from '#lib/hooks/usePersistedStates.svelte.js'
 
 	interface Props {
-		/** Rendered left to right. The first one is selected until the user picks another. */
+		/**
+		Rendered left to right. The first one is selected until the user picks another.
+		*/
 		items: DetailsTab[]
 		/**
-		 * Where the selected tab is remembered. Tab sets with different ids need different keys, or
-		 * choosing a tab in one forgets the choice made in the other.
-		 */
+		Where the selected tab is remembered. Tab sets with different ids need different keys, or
+		choosing a tab in one forgets the choice made in the other.
+		*/
 		storageKey?: string
 	}
 

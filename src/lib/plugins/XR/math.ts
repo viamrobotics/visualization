@@ -11,10 +11,10 @@ export function getFrameTransformationQuaternion(): Quaternion {
 }
 
 /**
- * The arm target position in the robot frame, in millimetres. The controller's movement
- * since the reference pose is rotated into the robot frame, scaled, and added to the
- * robot's reference position.
- */
+The arm target position in the robot frame, in millimetres. The controller's movement
+since the reference pose is rotated into the robot frame, scaled, and added to the
+robot's reference position.
+*/
 export function calculatePositionTarget(
 	currentControllerPos: Vector3,
 	referenceControllerPos: Vector3,

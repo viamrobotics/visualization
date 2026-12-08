@@ -20,9 +20,9 @@
 	const tempOv = new OrientationVector()
 
 	/**
-	 * Decompose the entity's `WorldMatrix` directly into the arrow's world
-	 * origin (translation) and direction (OV components from the rotation).
-	 */
+	Decompose the entity's `WorldMatrix` directly into the arrow's world
+	origin (translation) and direction (OV components from the rotation).
+	*/
 	const decompose = (entity: Entity): boolean => {
 		const worldMatrix = entity.get(traits.WorldMatrix)
 		if (!worldMatrix) return false
@@ -65,10 +65,12 @@
 		const instanceID = entity.get(traits.Instance)?.instanceID
 		const colorRGB = entity.get(traits.Color)
 
-		if (instanceID && instanceID !== -1 && colorRGB) {
-			color.set(colorRGB.r, colorRGB.g, colorRGB.b)
-			batched.mesh.setColorAt(instanceID, color)
+		if (!(instanceID && instanceID !== -1 && colorRGB)) {
+			return;
 		}
+
+		color.set(colorRGB.r, colorRGB.g, colorRGB.b)
+		batched.mesh.setColorAt(instanceID, color)
 	}
 
 	const onInstanceRemove = (entity: Entity) => {

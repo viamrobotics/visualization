@@ -2,7 +2,9 @@ import type { Frame } from '#lib/frame.js'
 
 export type EditableFrameGeometry = NonNullable<Frame['geometry']>
 
-/** The geometry a frame gets when the user switches it to `type`, in mm. */
+/**
+The geometry a frame gets when the user switches it to `type`, in mm.
+*/
 export const defaultFrameGeometry = (
 	type: EditableFrameGeometry['type']
 ): EditableFrameGeometry => {

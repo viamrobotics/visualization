@@ -51,11 +51,13 @@
 					bind:value={prompt}
 					onkeydown={(e) => {
 						e.stopImmediatePropagation()
-						if (e.key === 'Enter' && !e.shiftKey && canSubmit) {
-							e.preventDefault()
-							sceneBuilder.submit(prompt)
-							prompt = ''
+						if (!(e.key === 'Enter' && !e.shiftKey && canSubmit)) {
+							return;
 						}
+
+						e.preventDefault()
+						sceneBuilder.submit(prompt)
+						prompt = ''
 					}}
 				/>
 				<button
@@ -92,8 +94,10 @@
 											{#if group.explanation}
 												<span
 													class="text-gray-5 shrink-0"
-													aria-hidden="true">·</span
+													aria-hidden="true"
 												>
+													·
+												</span>
 												<DiffHeaderLabel
 													text={group.explanation}
 													containerClass="min-w-0 flex-1"
@@ -114,12 +118,12 @@
 													{#each group.changes as change (change.field)}
 														<tr class="border-t border-gray-100 first:border-t-0">
 															<td class="px-2 py-1 font-mono">{change.field}</td>
-															<td class="bg-danger-light text-danger-dark px-2 py-1 font-mono"
-																>{change.oldValue}</td
-															>
-															<td class="bg-success-light text-success-dark px-2 py-1 font-mono"
-																>{change.newValue}</td
-															>
+															<td class="bg-danger-light text-danger-dark px-2 py-1 font-mono">
+																{change.oldValue}
+															</td>
+															<td class="bg-success-light text-success-dark px-2 py-1 font-mono">
+																{change.newValue}
+															</td>
 														</tr>
 													{/each}
 												</tbody>
@@ -143,8 +147,10 @@
 									<li class="flex min-w-0 gap-1">
 										<span
 											class="min-w-0 flex-1 overflow-hidden font-mono text-nowrap text-ellipsis"
-											title={err.componentName}>{err.componentName}</span
-										><span class="shrink-0">:</span><span>{err.reason}</span>
+											title={err.componentName}
+										>
+											{err.componentName}
+										</span><span class="shrink-0">:</span><span>{err.reason}</span>
 									</li>
 								{/each}
 							</ul>

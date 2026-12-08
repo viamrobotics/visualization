@@ -6,22 +6,34 @@
 	import { useWorld } from '#lib/ecs/index.js'
 	import { createGpuFrameTimer } from '#lib/three/gpuFrameTimer.js'
 
-	/** Milliseconds between pane updates. Matches three-perf's 10 logs per second. */
+	/**
+	Milliseconds between pane updates. Matches three-perf's 10 logs per second.
+	*/
 	const PUBLISH_INTERVAL_MS = 100
 
-	/** One frame at 60Hz. The CPU and GPU graphs peg when a frame busts the budget. */
+	/**
+	One frame at 60Hz. The CPU and GPU graphs peg when a frame busts the budget.
+	*/
 	const FRAME_BUDGET_MS = 1000 / 60
 
-	/** Animation frames the activity waveform holds, about 1.7 seconds at 60Hz. */
+	/**
+	Animation frames the activity waveform holds, about 1.7 seconds at 60Hz.
+	*/
 	const ACTIVITY_SAMPLES = 100
 
-	/** Trailing window the long frame counters report over. */
+	/**
+	Trailing window the long frame counters report over.
+	*/
 	const LONG_FRAME_WINDOW_MS = 1000
 
-	/** `memory` is non-standard and Chrome-only. Safari and Firefox omit it. */
+	/**
+	`memory` is non-standard and Chrome-only. Safari and Firefox omit it.
+	*/
 	type PerformanceWithMemory = Performance & { memory?: { usedJSHeapSize: number } }
 
-	/** Not in lib.dom: the script that ran inside a long animation frame. */
+	/**
+	Not in lib.dom: the script that ran inside a long animation frame.
+	*/
 	interface ScriptTiming {
 		duration: number
 		invoker: string
@@ -34,7 +46,7 @@
 	}
 
 	const describeScript = (script: ScriptTiming): string => {
-		const file = script.sourceURL.split('?')[0]?.split('/').at(-1) ?? ''
+		const file = script.sourceURL.split('?', 1)[0]?.split('/').at(-1) ?? ''
 		const name = script.sourceFunctionName || script.invoker
 
 		return file === '' ? name : `${name} @ ${file}`
@@ -53,8 +65,8 @@
 	const world = useWorld()
 
 	const gpuTimer = createGpuFrameTimer(renderer)
-	const heapSupported = (performance as PerformanceWithMemory).memory !== undefined
-	const longFramesSupported =
+	const isHeapSupported = (performance as PerformanceWithMemory).memory !== undefined
+	const isLongFramesSupported =
 		PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')
 
 	let frameStats = $state.raw({
@@ -91,7 +103,7 @@
 	let frames = 0
 	let periodTotal = 0
 	let periods = 0
-	let rendered = false
+	let isRendered = false
 	let lastFramePublish = 0
 	let lastLivePublish = 0
 
@@ -113,7 +125,7 @@
 	// message decoding all land here rather than in CPU. Long animation frames
 	// carry the script that blocked, which `longtask` entries do not.
 	$effect(() => {
-		if (!longFramesSupported) {
+		if (!isLongFramesSupported) {
 			return
 		}
 
@@ -216,7 +228,7 @@
 		() => {
 			gpuTimer?.end()
 			endFpsSample?.()
-			rendered = true
+			isRendered = true
 
 			const now = performance.now()
 			cpuTotal += now - frameStart
@@ -237,8 +249,8 @@
 	// stage has already passed the frame over.
 	useTask(
 		() => {
-			activity = [...activity.slice(1), rendered ? 1 : 0]
-			rendered = false
+			activity = [...activity.slice(1), isRendered ? 1 : 0]
+			isRendered = false
 
 			const now = performance.now()
 
@@ -308,7 +320,7 @@
 		/>
 	{/if}
 
-	{#if longFramesSupported}
+	{#if isLongFramesSupported}
 		<Folder title="Main thread">
 			<Monitor
 				value={liveStats.longFrames}
@@ -377,7 +389,7 @@
 			format={formatCount}
 		/>
 
-		{#if heapSupported}
+		{#if isHeapSupported}
 			<Monitor
 				value={liveStats.heapMb}
 				label="JS heap"

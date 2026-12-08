@@ -14,7 +14,7 @@
 
 	const instances = new Map<Entity, number>()
 	const dirty = new Set<Entity>()
-	let scheduled = false
+	let isScheduled = false
 
 	const addInstance = (entity: Entity, matrix: Matrix4): number => {
 		const instance = axesHelpers.addHelper(matrix)
@@ -25,10 +25,12 @@
 	const removeInstance = (entity: Entity) => {
 		const instance = instances.get(entity)
 
-		if (instance !== undefined) {
-			axesHelpers.removeHelper(instance)
-			instances.delete(entity)
+		if (instance === undefined) {
+			return;
 		}
+
+		axesHelpers.removeHelper(instance)
+		instances.delete(entity)
 	}
 
 	const flush = () => {
@@ -48,8 +50,8 @@
 					axesHelpers.setMatrixAt(instance, worldMatrix)
 				}
 
-				const invisible = entity.get(traits.InheritedInvisible) ?? false
-				axesHelpers.setVisibleAt(instance, !invisible)
+				const isInvisible = entity.get(traits.InheritedInvisible) ?? false
+				axesHelpers.setVisibleAt(instance, !isInvisible)
 			} else {
 				removeInstance(entity)
 			}
@@ -60,10 +62,10 @@
 	}
 
 	const schedule = () => {
-		if (scheduled) return
-		scheduled = true
+		if (isScheduled) return
+		isScheduled = true
 		queueMicrotask(() => {
-			scheduled = false
+			isScheduled = false
 			flush()
 		})
 	}

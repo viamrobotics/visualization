@@ -31,7 +31,9 @@ drives its arm there through the saver's "go to" switch position.
 
 	const { entity, ...rest }: Props = $props()
 
-	/** `arm-position-saver`'s "go to" position. Index 0 is idle and 1 saves. */
+	/**
+	`arm-position-saver`'s "go to" position. Index 0 is idle and 1 saves.
+	*/
 	const GO_TO_POSITION = 2
 
 	const CHOOSE_SERVICE_LABEL = 'choose a service'
@@ -75,9 +77,9 @@ drives its arm there through the saver's "go to" switch position.
 	)
 
 	/**
-	 * Keeps a configured service the machine no longer has, so the selector shows what the saver
-	 * will actually call rather than silently picking another.
-	 */
+	Keeps a configured service the machine no longer has, so the selector shows what the saver
+	will actually call rather than silently picking another.
+	*/
 	const motionItems = $derived(
 		(motion === '' || motionServices.includes(motion)
 			? motionServices
@@ -111,7 +113,9 @@ drives its arm there through the saver's "go to" switch position.
 		return undefined
 	})
 
-	/** Writes the saver's `motion` and saves, which rebuilds the saver with the new service. */
+	/**
+	Writes the saver's `motion` and saves, which rebuilds the saver with the new service.
+	*/
 	const setMotionService = (next: string | undefined) => {
 		if (!next || next === motion) return
 
@@ -128,8 +132,7 @@ drives its arm there through the saver's "go to" switch position.
 
 	const moveToPose = async () => {
 		const client = saver.current
-		if (!client || disabledReason !== undefined) return
-		if (!moveExecutionOwner.claim(arm)) return
+		if (!client || disabledReason !== undefined || !moveExecutionOwner.claim(arm)) return
 
 		try {
 			await client.setPosition(GO_TO_POSITION)
@@ -143,10 +146,10 @@ drives its arm there through the saver's "go to" switch position.
 		}
 	}
 
-	let deleteOpen = $state(false)
+	let isDeleteOpen = $state(false)
 
 	const deleteSaver = async () => {
-		deleteOpen = false
+		isDeleteOpen = false
 		partConfig.deleteComponent(saverName)
 		// A failed save already shows its own error toast.
 		if (partConfig.canSave && !(await partConfig.save())) return
@@ -182,8 +185,10 @@ drives its arm there through the saver's "go to" switch position.
 			<div>
 				<strong
 					id={motionLabelId}
-					class="font-semibold">motion service</strong
+					class="font-semibold"
 				>
+					motion service
+				</strong>
 				<Select
 					aria-labelledby={motionLabelId}
 					items={motionItems}
@@ -223,7 +228,7 @@ drives its arm there through the saver's "go to" switch position.
 							? `Remove ${saverName} from the machine config`
 							: 'You do not have permission to edit this machine’s config.'}
 						onclick={() => {
-							if (canEditConfig && !isMoving) deleteOpen = true
+							if (canEditConfig && !isMoving) isDeleteOpen = true
 						}}
 					>
 						Delete
@@ -237,7 +242,7 @@ drives its arm there through the saver's "go to" switch position.
 	</div>
 </DetailsPanel>
 
-<Dialog bind:open={deleteOpen}>
+<Dialog bind:open={isDeleteOpen}>
 	<Dialog.Content class="w-full max-w-sm gap-3">
 		<Dialog.Title>{`Delete ${saverName}?`}</Dialog.Title>
 		<Dialog.Description>

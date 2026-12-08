@@ -1,12 +1,16 @@
 import type { ObstacleGeometryConfig } from '#lib/obstacleAttributes.js'
 
-/** Pushes one obstacle's geometries to the machine, e.g. through `DoCommand {"command": "set"}`. */
+/**
+Pushes one obstacle's geometries to the machine, e.g. through `DoCommand {"command": "set"}`.
+*/
 export type SendObstacleGeometries = (
 	componentName: string,
 	geometries: ObstacleGeometryConfig[]
 ) => void
 
-/** Deep equality for JSON values. Object key order is ignored, array order is not. */
+/**
+Deep equality for JSON values. Object key order is ignored, array order is not.
+*/
 const isSameJson = (left: unknown, right: unknown): boolean => {
 	if (left === right) return true
 	if (typeof left !== 'object' || typeof right !== 'object' || left === null || right === null) {
@@ -25,11 +29,9 @@ const isSameJson = (left: unknown, right: unknown): boolean => {
 	const leftRecord = left as Record<string, unknown>
 	const rightRecord = right as Record<string, unknown>
 	const leftKeys = Object.keys(leftRecord)
-	if (leftKeys.length !== Object.keys(rightRecord).length) return false
-
-	return leftKeys.every(
+	return leftKeys.length === Object.keys(rightRecord).length ? leftKeys.every(
 		(key) => key in rightRecord && isSameJson(leftRecord[key], rightRecord[key])
-	)
+	) : false;
 }
 
 interface PendingSend {
@@ -38,11 +40,11 @@ interface PendingSend {
 }
 
 /**
- * Mirrors draft obstacle geometries onto the machine's live frame system while they
- * are edited. It sends an obstacle's geometries once they differ from what the
- * machine last received, debounced, so a discard (which reverts the config)
- * sends the saved geometries back and a save sends nothing.
- */
+Mirrors draft obstacle geometries onto the machine's live frame system while they
+are edited. It sends an obstacle's geometries once they differ from what the
+machine last received, debounced, so a discard (which reverts the config)
+sends the saved geometries back and a save sends nothing.
+*/
 export class ObstaclePreviewController {
 	private readonly received = new Map<string, ObstacleGeometryConfig[]>()
 	private readonly pending = new Map<string, PendingSend>()
@@ -53,10 +55,10 @@ export class ObstaclePreviewController {
 	) {}
 
 	/**
-	 * Feed the latest config geometries of every obstacle the machine knows. The
-	 * first call after construction or `stop` takes a clean config as what the
-	 * machine already has, and a dirty one as a draft to send.
-	 */
+	Feed the latest config geometries of every obstacle the machine knows. The
+	first call after construction or `stop` takes a clean config as what the
+	machine already has, and a dirty one as a draft to send.
+	*/
 	update(obstacles: Record<string, ObstacleGeometryConfig[]>, isDirty: boolean): void {
 		for (const name of [...this.received.keys(), ...this.pending.keys()]) {
 			if (!(name in obstacles)) this.forget(name)
@@ -76,9 +78,9 @@ export class ObstaclePreviewController {
 	}
 
 	/**
-	 * Sends `obstacles` right away to every obstacle whose last sent geometries differ,
-	 * then stops. Ends a preview whose draft was discarded, so it does not stay on the machine.
-	 */
+	Sends `obstacles` right away to every obstacle whose last sent geometries differ,
+	then stops. Ends a preview whose draft was discarded, so it does not stay on the machine.
+	*/
 	restore(obstacles: Record<string, ObstacleGeometryConfig[]>): void {
 		for (const [name, lastReceived] of this.received) {
 			const geometries = obstacles[name]
@@ -90,7 +92,9 @@ export class ObstaclePreviewController {
 		this.stop()
 	}
 
-	/** Cancels pending sends and forgets what was sent. */
+	/**
+	Cancels pending sends and forgets what was sent.
+	*/
 	stop(): void {
 		for (const { timer } of this.pending.values()) clearTimeout(timer)
 		this.pending.clear()

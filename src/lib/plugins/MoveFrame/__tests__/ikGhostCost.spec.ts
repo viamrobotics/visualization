@@ -48,8 +48,7 @@ const upperVector = (vector: { x: number; y: number; z: number }) => ({
 })
 
 const withUpperTranslation = (geometry: (typeof ur5eModel.links)[number]['geometry']) => {
-	if (!geometry || !('translation' in geometry) || !geometry.translation) return geometry
-	return { ...geometry, translation: upperVector(geometry.translation) }
+	return geometry && ('translation' in geometry) && geometry.translation ? { ...geometry, translation: upperVector(geometry.translation) } : geometry;
 }
 
 const linkGeometryByFrame = new Map(

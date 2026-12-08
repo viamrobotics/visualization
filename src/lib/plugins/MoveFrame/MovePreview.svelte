@@ -12,15 +12,19 @@
 
 	interface Props {
 		preview: PreviewMove
-		/** The frame this previews, for labeling the controls when several panels are open. */
+		/**
+		The frame this previews, for labeling the controls when several panels are open.
+		*/
 		frameName: string
-		/** Rendered between the plan's status and its trajectory, such as the IK residual. */
+		/**
+		Rendered between the plan's status and its trajectory, such as the IK residual.
+		*/
 		children?: Snippet
 	}
 
 	const { preview, frameName, children }: Props = $props()
 
-	const ready = $derived(preview.status === 'ready')
+	const isReady = $derived(preview.status === 'ready')
 
 	const detailItems: { value: PreviewDetail; label: string }[] = [
 		{ value: 'waypoints', label: 'Waypoints' },
@@ -29,7 +33,9 @@
 
 	const frameCount = $derived(preview.player.totalSteps)
 
-	/** What the scrubber walks, in a tooltip by the toggle rather than a standing line. */
+	/**
+	What the scrubber walks, in a tooltip by the toggle rather than a standing line.
+	*/
 	const frameSummary = $derived(
 		preview.detail === 'waypoints'
 			? `${frameCount} frames, one per configuration the planner returned and nothing between.`
@@ -72,7 +78,7 @@
 
 	{@render children?.()}
 
-	{#if ready}
+	{#if isReady}
 		<!-- A standing caveat, not an update, so a `note` rather than a live `status`. -->
 		<CompactBanner role="note">
 			<span class="inline-flex items-center gap-1">

@@ -40,7 +40,9 @@ const converged = async (scene: MatrixScene, name: string, expectation: CellExpe
 	).toBe(expectation.canvas === 'blank')
 }
 
-/** Spawns the frame a `reparent` case attaches to, so the hierarchy has something to resolve against. */
+/**
+Spawns the frame a `reparent` case attaches to, so the hierarchy has something to resolve against.
+*/
 const spawnParent = async (scene: MatrixScene, draft: EntityDraft) => {
 	if (draft.parent !== PARENT_FRAME) return
 	await scene.add(parentDraft(PARENT_FRAME))
@@ -48,16 +50,16 @@ const spawnParent = async (scene: MatrixScene, draft: EntityDraft) => {
 }
 
 /**
- * Every entity type crossed with every behavior it supports, driven over the
- * wire the app actually uses: a Connect client to the Go draw service, its
- * `StreamEntityChanges` broadcast, and the browser's coalescing reconciler.
- *
- * The equivalent unit spec (`draw-parity.spec.ts`) proves the spawn and update
- * code paths agree with each other. It cannot prove either one is right,
- * because it hands protos straight to `draw.ts`. These cells assert the
- * absolute end state instead, so a field the service drops on the floor fails
- * here even though both paths still agree.
- */
+Every entity type crossed with every behavior it supports, driven over the
+wire the app actually uses: a Connect client to the Go draw service, its
+`StreamEntityChanges` broadcast, and the browser's coalescing reconciler.
+
+The equivalent unit spec (`draw-parity.spec.ts`) proves the spawn and update
+code paths agree with each other. It cannot prove either one is right,
+because it hands protos straight to `draw.ts`. These cells assert the
+absolute end state instead, so a field the service drops on the floor fails
+here even though both paths still agree.
+*/
 for (const type of ENTITY_TYPES) {
 	test.describe(type.name, () => {
 		test.beforeEach(async ({ scene }) => {

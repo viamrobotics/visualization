@@ -54,8 +54,7 @@
 
 	const dotColorHex = $derived.by<string | undefined>(() => {
 		const colors = dotColors.current
-		if (!colors || colors.length < 3) return undefined
-		return rgbToHex(colors)
+		return !colors || colors.length < 3 ? undefined : rgbToHex(colors);
 	})
 
 	const writeLinePosition = (index: number, value: LinePosition) => {

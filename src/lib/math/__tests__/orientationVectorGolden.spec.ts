@@ -37,7 +37,9 @@ const normalizeCases = goldenFile.normalize as {
 	normalized: GoldenVector
 }[]
 
-/** RDK's own quatCompare in spatialmath/quat_test.go holds two quaternions equal to 1e-8. */
+/**
+RDK's own quatCompare in spatialmath/quat_test.go holds two quaternions equal to 1e-8.
+*/
 const PLACES = 8
 
 const vectorOf = ({ th, x, y, z }: GoldenVector) => new OrientationVector(x, y, z, th)
@@ -91,10 +93,10 @@ describe('OrientationVector normalization, against what RDKs Normalize leaves be
 })
 
 /**
- * An euler triple is not a unique encoding of a rotation. RDK and Three.js disagree by
- * a full turn on one of these vectors, and at gimbal lock they are free to pick different triples
- * entirely, so the angles are compared through the rotation they encode. The order is pinned to 'ZYX'.
- */
+An euler triple is not a unique encoding of a rotation. RDK and Three.js disagree by
+a full turn on one of these vectors, and at gimbal lock they are free to pick different triples
+entirely, so the angles are compared through the rotation they encode. The order is pinned to 'ZYX'.
+*/
 describe('OrientationVector.toEuler, against the euler angles RDK derived', () => {
 	it.each(fromVectorCases)(
 		'builds RDKs rotation as euler angles for a vector $name',

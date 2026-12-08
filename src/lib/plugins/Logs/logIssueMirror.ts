@@ -8,20 +8,22 @@ const ISSUES_KEY = 'logs'
 
 export interface LogIssueMirror {
 	/**
-	 * Writes every warn and error line in `logs` onto the rows it names, and clears
-	 * rows that no longer have one. Lines keep their identity across calls, so a
-	 * repeat that only bumps a count rewrites nothing.
-	 */
+	Writes every warn and error line in `logs` onto the rows it names, and clears
+	rows that no longer have one. Lines keep their identity across calls, so a
+	repeat that only bumps a count rewrites nothing.
+	*/
 	apply(logs: readonly Log[]): void
-	/** Takes every line this mirror wrote back off its rows. */
+	/**
+	Takes every line this mirror wrote back off its rows.
+	*/
 	clear(): void
 }
 
 /**
- * Rows a resource name stands for. A name is not unique across the world: a drawn
- * transform takes its reference frame's name (`#lib/draw.ts`), so only frames and
- * frameless components count.
- */
+Rows a resource name stands for. A name is not unique across the world: a drawn
+transform takes its reference frame's name (`#lib/draw.ts`), so only frames and
+frameless components count.
+*/
 const resourceRowsByName = (world: World): Map<string, Entity[]> => {
 	const rows = new Map<string, Entity[]>()
 	const resourceEntities = [
@@ -43,11 +45,11 @@ const folderRowsById = (world: World): Map<string, Entity> =>
 	new Map(world.query(traits.Folder).map((entity) => [entity.get(traits.Folder)?.id ?? '', entity]))
 
 /**
- * Mirrors log lines into `Issues` under the `logs` key.
- *
- * @param countOf Reads a line's live repeat count by `uuid`. It backs each line's
- * `count` getter, so a reactive source here re-renders a count without a trait write.
- */
+Mirrors log lines into `Issues` under the `logs` key.
+
+@param countOf Reads a line's live repeat count by `uuid`. It backs each line's
+`count` getter, so a reactive source here re-renders a count without a trait write.
+*/
 export const createLogIssueMirror = (
 	world: World,
 	countOf: (uuid: string) => number | undefined

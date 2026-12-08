@@ -7,13 +7,13 @@ import { dropFileOnPage } from './helpers/dropFile'
 const dirname = path.dirname(url.fileURLToPath(import.meta.url))
 
 /**
- * Checks that the deployed playground is actually alive, which the rest of the
- * suite no longer covers now that it runs against a local production build.
- *
- * Deliberately has no screenshots. The deploy differs from a local build by
- * `BASE_PATH` and Sentry, so it cannot share baselines, and maintaining a
- * second set to prove the page loads would cost more than it catches.
- */
+Checks that the deployed playground is actually alive, which the rest of the
+suite no longer covers now that it runs against a local production build.
+
+Deliberately has no screenshots. The deploy differs from a local build by
+`BASE_PATH` and Sentry, so it cannot share baselines, and maintaining a
+second set to prove the page loads would cost more than it catches.
+*/
 test.describe('playground deploy', () => {
 	test('loads and accepts a dropped point cloud', async ({ page }) => {
 		await page.goto('')

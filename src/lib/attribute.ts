@@ -4,7 +4,9 @@ import type { Metadata } from './metadata'
 
 import { colorStride, STRIDE } from './buffer'
 
-/** Extent of a set of positions, in the form three.js caches on a `BufferGeometry`. */
+/**
+Extent of a set of positions, in the form three.js caches on a `BufferGeometry`.
+*/
 export interface Bounds {
 	min: Vector3Like
 	max: Vector3Like
@@ -13,9 +15,9 @@ export interface Bounds {
 }
 
 /**
- * Callers that already know the extent hand it over here. Without it the cached values must be
- * dropped instead, and three.js walks every position again on the next render.
- */
+Callers that already know the extent hand it over here. Without it the cached values must be
+dropped instead, and three.js walks every position again on the next render.
+*/
 const applyBounds = (geometry: BufferGeometry, bounds: Bounds | undefined) => {
 	if (!bounds) {
 		geometry.boundingBox = null
@@ -55,10 +57,10 @@ export const createBufferGeometry = (
 }
 
 /**
- * Uploads only what was just written. A reused attribute can be far larger than the incoming
- * data, and three.js re-sends the whole buffer for an attribute carrying no ranges. Replacing
- * rather than appending keeps ranges from piling up across updates that never got rendered.
- */
+Uploads only what was just written. A reused attribute can be far larger than the incoming
+data, and three.js re-sends the whole buffer for an attribute carrying no ranges. Replacing
+rather than appending keeps ranges from piling up across updates that never got rendered.
+*/
 const setUpdateRange = (attribute: BufferAttribute, length: number) => {
 	attribute.clearUpdateRanges()
 	attribute.addUpdateRange(0, length)
@@ -66,10 +68,10 @@ const setUpdateRange = (attribute: BufferAttribute, length: number) => {
 }
 
 /**
- * Rewrite the color and opacity attributes in place, reallocating only when the
- * incoming data outgrows the existing capacity. Leaves positions and the draw
- * range untouched, so it is safe to call on a partially-filled chunked cloud.
- */
+Rewrite the color and opacity attributes in place, reallocating only when the
+incoming data outgrows the existing capacity. Leaves positions and the draw
+range untouched, so it is safe to call on a partially-filled chunked cloud.
+*/
 export const updateBufferGeometryColors = (geometry: BufferGeometry, metadata: Metadata) => {
 	if (metadata.colors) {
 		const stride = colorStride(metadata.colorFormat)

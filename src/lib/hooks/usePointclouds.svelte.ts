@@ -6,7 +6,9 @@ const key = Symbol('pointcloud-context')
 interface Context {
 	refetch: () => void
 	readonly cameras: string[]
-	/** Each mounted camera registers its own refetch here, keyed by partID:name. */
+	/**
+	Each mounted camera registers its own refetch here, keyed by partID:name.
+	*/
 	readonly refetchers: Map<string, () => void>
 }
 

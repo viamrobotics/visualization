@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
-	 * `providePoses` reads the world and its providers off Svelte context, which only a component
-	 * init can supply. Hands the world to the spec so it can spawn frames into it.
-	 */
+	`providePoses` reads the world and its providers off Svelte context, which only a component
+	init can supply. Hands the world to the spec so it can spawn frames into it.
+	*/
 
 	import type { World } from 'koota'
 

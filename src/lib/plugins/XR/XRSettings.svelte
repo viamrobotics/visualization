@@ -2,7 +2,9 @@
 	lang="ts"
 	module
 >
-	/** The `DomPortal` id `<XRMachine>` fills with its settings, below the enable switch. */
+	/**
+	The `DomPortal` id `<XRMachine>` fills with its settings, below the enable switch.
+	*/
 	export const XR_MACHINE_SETTINGS_PORTAL_ID = 'xr-machine-settings'
 </script>
 

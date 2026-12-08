@@ -58,11 +58,11 @@ const waitForMachineOnline = async (
 }
 
 /**
- * viam-server has to outlive this worker, which exits as soon as the setup test
- * finishes, so it is spawned detached with its output redirected to a file
- * rather than piped back to a parent that will be gone. `robot-teardown` kills
- * it by the recorded pid.
- */
+viam-server has to outlive this worker, which exits as soon as the setup test
+finishes, so it is spawned detached with its output redirected to a file
+rather than piped back to a parent that will be gone. `robot-teardown` kills
+it by the recorded pid.
+*/
 const startViamServer = (partId: string, partSecret: string): number => {
 	const binaryPath = path.resolve(dirname, './.bin/viam-server')
 

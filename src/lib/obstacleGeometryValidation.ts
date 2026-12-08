@@ -1,9 +1,9 @@
 import { explicitGeometryLabel, type ObstacleGeometryConfig } from '#lib/obstacleAttributes.js'
 
 /**
- * A problem rdk's config validation would reject. `index` pins it to an entry, and
- * is undefined for a problem with the list as a whole.
- */
+A problem rdk's config validation would reject. `index` pins it to an entry, and
+is undefined for a problem with the list as a whole.
+*/
 export interface ObstacleGeometryIssue {
 	index: number | undefined
 	message: string
@@ -16,10 +16,7 @@ const CAPSULE_LENGTH_PER_RADIUS = 2
 const shapeProblem = (geometry: ObstacleGeometryConfig): string | undefined => {
 	switch (geometry.type) {
 		case 'box': {
-			if (geometry.x < 0 || geometry.y < 0 || geometry.z < 0) {
-				return 'A box dimension cannot be negative.'
-			}
-			return undefined
+			return geometry.x < 0 || geometry.y < 0 || geometry.z < 0 ? 'A box dimension cannot be negative.' : undefined;
 		}
 		case 'sphere': {
 			return geometry.r > 0 ? undefined : 'A sphere radius must be greater than zero.'
@@ -53,9 +50,9 @@ const labelProblem = (label: string, seenLabels: Set<string>): string | undefine
 }
 
 /**
- * The problems rdk's obstacle validation would reject `geometries` for, so they
- * surface before a save. An empty list of issues means rdk accepts them.
- */
+The problems rdk's obstacle validation would reject `geometries` for, so they
+surface before a save. An empty list of issues means rdk accepts them.
+*/
 export const validateObstacleGeometries = (
 	geometries: ObstacleGeometryConfig[]
 ): ObstacleGeometryIssue[] => {

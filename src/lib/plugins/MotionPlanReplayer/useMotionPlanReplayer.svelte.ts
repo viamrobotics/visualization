@@ -17,7 +17,9 @@ import * as planRelations from './relations'
 const PLAN_COLOR = { r: 0, g: 0.47, b: 1 }
 const PLAN_OPACITY = 0.6
 
-/** Marks the `Invisible` that `setPlanHidden` added, so showing the plan never reveals what the user hid. */
+/**
+Marks the `Invisible` that `setPlanHidden` added, so showing the plan never reveals what the user hid.
+*/
 const HiddenOutsideReplay = trait()
 
 export interface PlanEntry {
@@ -27,21 +29,29 @@ export interface PlanEntry {
 
 // Only primitives here — proto objects (Snapshot[]) live outside $state to avoid Svelte 5 deep proxy
 interface PlanState {
-	/** Survives the reindexing `removePlan` does to `plans`, which a position does not. */
+	/**
+	Survives the reindexing `removePlan` does to `plans`, which a position does not.
+	*/
 	id: number
 	name: string
 	content: string
 	status: 'idle' | 'ready' | 'error' | 'no-trajectory'
 	error: string | null
 	stepCount: number
-	/** Set on plans imported from Viam data, so the import list can mark them loaded. */
+	/**
+	Set on plans imported from Viam data, so the import list can mark them loaded.
+	*/
 	binaryDataId?: string
 }
 
 export interface AddPlanOptions {
-	/** Recorded on the plan, so the import list marks it loaded until it is removed. */
+	/**
+	Recorded on the plan, so the import list marks it loaded until it is removed.
+	*/
 	binaryDataId?: string
-	/** Select the plan once added. Defaults to true. A batch import passes false. */
+	/**
+	Select the plan once added. Defaults to true. A batch import passes false.
+	*/
 	select?: boolean
 }
 
@@ -50,7 +60,9 @@ export interface MotionPlanReplayerContext {
 	readonly activePlanIndex: number | null
 	readonly currentStep: number
 	readonly totalSteps: number
-	/** Playback state, shared with `TrajectoryScrubber`. */
+	/**
+	Playback state, shared with `TrajectoryScrubber`.
+	*/
 	readonly player: TrajectoryPlayer
 	addPlan: (
 		name: string,
@@ -63,9 +75,9 @@ export interface MotionPlanReplayerContext {
 	setStep: (step: number) => void
 	clearActivePlan: () => void
 	/**
-	 * Hides or shows the active plan's geometry while keeping the plan and its step, so leaving replay
-	 * mode and coming back resumes where it left off. Hiding pauses playback.
-	 */
+	Hides or shows the active plan's geometry while keeping the plan and its step, so leaving replay
+	mode and coming back resumes where it left off. Hiding pauses playback.
+	*/
 	setPlanHidden: (isHidden: boolean) => void
 }
 
@@ -94,9 +106,13 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 	)
 	let activePlanIndex = $state<number | null>(null)
 	let entityMap = $state.raw(new Map<string, SnapshotEntity>())
-	/** Unnamed, so it stays out of the world tree. It owns the plan's frames through `PartOfPlan`. */
+	/**
+	Unnamed, so it stays out of the world tree. It owns the plan's frames through `PartOfPlan`.
+	*/
 	let planEntity: Entity | undefined
-	/** The active plan's name, which prefixes its frame names. */
+	/**
+	The active plan's name, which prefixes its frame names.
+	*/
 	let planPrefix = ''
 	let isPlanHidden = false
 
@@ -110,8 +126,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 			if (activePlanIndex === null) return false
 			const active = plans[activePlanIndex]
 			const snapshots = active && snapshotStore.get(active.id)
-			if (!snapshots || snapshots.length === 0) return false
-			return applyStep(snapshots, step)
+			return !snapshots || snapshots.length === 0 ? false : applyStep(snapshots, step);
 		},
 	})
 
@@ -123,7 +138,9 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		activePlanIndex = null
 	}
 
-	/** Reports whether the step was drawn; see `TrajectoryPlayerOptions.onStep`. */
+	/**
+	Reports whether the step was drawn; see `TrajectoryPlayerOptions.onStep`.
+	*/
 	const applyStep = (snapshots: Snapshot[], step: number): boolean => {
 		// The player clamps against `stepCount`, written from this same array, so a miss means the two
 		// came apart. Reconciling `undefined` would throw out of whatever input handler got here.
@@ -184,9 +201,9 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 	}
 
 	/**
-	 * For callers that scrub without a scrubber. Clamps, and also pauses: scrubbing by hand while
-	 * playback runs would fight it for the next frame.
-	 */
+	For callers that scrub without a scrubber. Clamps, and also pauses: scrubbing by hand while
+	playback runs would fight it for the next frame.
+	*/
 	const setStep = (step: number) => player.seek(step)
 
 	const loadPlan = (index: number): void => {
@@ -289,7 +306,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		snapshotStore.delete(removed.id)
 		plans = plans.filter((_, i) => i !== index)
 		if (activePlanIndex !== null && activePlanIndex > index) {
-			activePlanIndex = activePlanIndex - 1
+			activePlanIndex -= 1
 		}
 	}
 

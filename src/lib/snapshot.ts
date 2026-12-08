@@ -25,10 +25,10 @@ export type SnapshotEntity = {
 }
 
 /**
- * Merges scene-level metadata (grid, camera, point/line settings) into the
- * current viewer settings. Millimeter values from the proto are converted
- * to meters.
- */
+Merges scene-level metadata (grid, camera, point/line settings) into the
+current viewer settings. Millimeter values from the proto are converted
+to meters.
+*/
 export const applySceneMetadata = (settings: Settings, metadata: SceneMetadata): Settings => {
 	const next: Settings = { ...settings }
 	if (metadata.grid !== undefined) {
@@ -69,15 +69,15 @@ export const applySceneMetadata = (settings: Settings, metadata: SceneMetadata):
 }
 
 /**
- * Spawns ECS entities for every transform and drawing in a {@link Snapshot}.
- *
- * Each transform produces one entity with Name, Pose, Parent, Geometry, and
- * optional Color/Opacity traits. Each drawing produces one or more entities
- * depending on the geometry type (arrows, points, line, nurbs, model, or
- * simple shapes like box/sphere/capsule).
- *
- * @returns The spawned entities
- */
+Spawns ECS entities for every transform and drawing in a {@link Snapshot}.
+
+Each transform produces one entity with Name, Pose, Parent, Geometry, and
+optional Color/Opacity traits. Each drawing produces one or more entities
+depending on the geometry type (arrows, points, line, nurbs, model, or
+simple shapes like box/sphere/capsule).
+
+@returns The spawned entities
+*/
 export const spawnSnapshotEntities = (world: World, snapshot: Snapshot): SnapshotEntity[] => {
 	const entities: SnapshotEntity[] = []
 	const options = { removable: true, showAxesHelper: false }
@@ -214,13 +214,13 @@ export interface SnapshotPointCloud {
 }
 
 /**
- * Decodes every point-cloud drawing in a snapshot into `{ name, positions, colors }`,
- * keyed and merged by `referenceFrame`. Chunked clouds share a referenceFrame, so their
- * positions/colors are concatenated back into one cloud. Inverse of `DrawPoints`.
- *
- * Colors are gated through `isVertexColors`: only genuine per-vertex color arrays are kept;
- * single-uniform-color arrays (3 bytes) are discarded as `undefined`.
- */
+Decodes every point-cloud drawing in a snapshot into `{ name, positions, colors }`,
+keyed and merged by `referenceFrame`. Chunked clouds share a referenceFrame, so their
+positions/colors are concatenated back into one cloud. Inverse of `DrawPoints`.
+
+Colors are gated through `isVertexColors`: only genuine per-vertex color arrays are kept;
+single-uniform-color arrays (3 bytes) are discarded as `undefined`.
+*/
 export const decodeDrawnSnapshotPointClouds = (snapshot: Snapshot): SnapshotPointCloud[] => {
 	const snapshotPointClouds: SnapshotPointCloud[] = []
 	for (const drawing of snapshot.drawings) {

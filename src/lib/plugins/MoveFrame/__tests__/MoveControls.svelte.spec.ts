@@ -76,7 +76,9 @@ const service = (name: string) =>
 		name: { namespace: 'rdk', type: 'service', subtype: 'motion', name },
 	}) as unknown as ResourceName
 
-/** The panel only hands the entity to the shell and the ghosts, both stubbed here. */
+/**
+The panel only hands the entity to the shell and the ghosts, both stubbed here.
+*/
 const entity = 1 as unknown as Entity
 
 describe('MoveControls', () => {

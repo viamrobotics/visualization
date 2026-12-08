@@ -34,11 +34,11 @@ Renders an entity's `Model`
 	const center = useTrait(() => entity, traits.Center)
 	const invisible = useTrait(() => entity, traits.InheritedInvisible)
 	/**
-	 * The override alone, not `useOpacity`. This entity is a collider frame that
-	 * a CAD model stands in for, so its `Opacity` describes the collider and
-	 * applying it here would fade the model the collider's translucency exists to
-	 * reveal. A user's edit is about whatever they can see, so that one lands.
-	 */
+	The override alone, not `useOpacity`. This entity is a collider frame that
+	a CAD model stands in for, so its `Opacity` describes the collider and
+	applying it here would fade the model the collider's translucency exists to
+	reveal. A user's edit is about whatever they can see, so that one lands.
+	*/
 	const override = useTrait(() => entity, traits.OpacityOverride)
 	const ghostModelKey = useTrait(() => entity, traits.GhostModelKey)
 	const ghostColor = useTrait(() => entity, traits.Color)
@@ -63,10 +63,12 @@ Renders an entity's `Model`
 	const tempPose = new Pose()
 
 	$effect(() => {
-		if (model && center.current) {
-			tempPose.copy(center.current).toObject3D(model)
-			invalidate()
+		if (!(model && center.current)) {
+			return;
 		}
+
+		tempPose.copy(center.current).toObject3D(model)
+		invalidate()
 	})
 
 	$effect(() => {

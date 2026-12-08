@@ -65,16 +65,20 @@ inside it.
 	interface Props {
 		partID: string
 
-		/** The part config, when the embedding host owns and saves it. Omit to load and save it here. */
+		/**
+		The part config, when the embedding host owns and saves it. Omit to load and save it here.
+		*/
 		localConfigProps?: AppEmbeddedPartConfigProps
 
 		/**
-		 * Maps a component name to the fragment that defines it. Embedded hosts
-		 * supply this. Omit it to compute it from fragment queries.
-		 */
+		Maps a component name to the fragment that defines it. Embedded hosts
+		supply this. Omit it to compute it from fragment queries.
+		*/
 		componentNameToFragmentInfo?: Record<string, FragmentInfo>
 
-		/** Plugins that need the machine. */
+		/**
+		Plugins that need the machine.
+		*/
 		children?: Snippet
 	}
 
@@ -130,7 +134,9 @@ inside it.
 	useCameraTraits()
 	useKinematicsTraits()
 
-	/** A frame's appearance is kept per resource, so it reaches every frame of that resource. */
+	/**
+	A frame's appearance is kept per resource, so it reaches every frame of that resource.
+	*/
 	const isNamedFrame = (entity: Entity) => entity.has(traits.FramesAPI) && entity.has(traits.Name)
 </script>
 

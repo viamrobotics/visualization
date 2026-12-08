@@ -26,7 +26,7 @@ describe('parseBoundsHint', () => {
 		{ field: 'type', value: 'complex' },
 		{ field: 'x_mm', value: 0 },
 		{ field: 'y_mm', value: -600 },
-		{ field: 'z_mm', value: Number.NaN },
+		{ field: 'z_mm', value: NaN },
 		{ field: 'wall_thickness_mm', value: 0 },
 		{ field: 'exclude', value: ['roof'] },
 		{ field: 'exclude', value: 'ceiling' },

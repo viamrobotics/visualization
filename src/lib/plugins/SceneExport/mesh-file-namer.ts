@@ -1,9 +1,9 @@
 const UNSAFE_FILE_CHARACTERS = /[^\w-]/g
 
 /**
- * Hands out unique STL file names under `meshes/`, readable from the body they belong to. Body names
- * carry `:` and other characters a file system or URI may reject, so those become `_`.
- */
+Hands out unique STL file names under `meshes/`, readable from the body they belong to. Body names
+carry `:` and other characters a file system or URI may reject, so those become `_`.
+*/
 export const meshFileNamer = () => {
 	const taken = new Set<string>()
 	return (bodyName: string): string => {

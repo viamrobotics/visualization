@@ -21,18 +21,26 @@ that differs across the selection shows as a dash, and an edit reports only the 
 
 	interface Props {
 		type: GeometryType
-		/** The type's dimensions. A missing one shows as mixed. */
+		/**
+		The type's dimensions. A missing one shows as mixed.
+		*/
 		dimensions: Partial<Record<GeometryDimension, Shared<number>>>
-		/** Whether `None` is offered. An obstacle geometry always has a shape, a frame may have none. */
+		/**
+		Whether `None` is offered. An obstacle geometry always has a shape, a frame may have none.
+		*/
 		includeNone: boolean
 		/**
-		 * Whether the part's viam-server can run a cylinder. When false the Cylinder tab stays visible
-		 * but disabled, with a tooltip saying why, unless the selection is already a cylinder.
-		 */
+		Whether the part's viam-server can run a cylinder. When false the Cylinder tab stays visible
+		but disabled, with a tooltip saying why, unless the selection is already a cylinder.
+		*/
 		canCreateCylinder: boolean
-		/** Called when the user picks another type. The caller swaps in that type's defaults. */
+		/**
+		Called when the user picks another type. The caller swaps in that type's defaults.
+		*/
 		ontypechange: (type: GeometryType) => void
-		/** Called with the one dimension the user changed. */
+		/**
+		Called with the one dimension the user changed.
+		*/
 		ondimensionchange: (patch: Partial<Record<GeometryDimension, number>>) => void
 	}
 
@@ -107,8 +115,10 @@ that differs across the selection shows as a dash, and an edit reports only the 
 						<Tooltip.Trigger>
 							<Tabs.Trigger
 								value={option}
-								disabled>{TYPE_LABELS[option]}</Tabs.Trigger
+								disabled
 							>
+								{TYPE_LABELS[option]}
+							</Tabs.Trigger>
 						</Tooltip.Trigger>
 						<Tooltip.Content side="top">{CYLINDER_UNAVAILABLE_MESSAGE}</Tooltip.Content>
 					</Tooltip>

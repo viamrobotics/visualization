@@ -10,7 +10,9 @@
 	import { useObstacleShapeWrites } from './useObstacleShapeWrites'
 
 	interface Props {
-		/** The selected shapes. Never empty. */
+		/**
+		The selected shapes. Never empty.
+		*/
 		shapes: readonly SelectedObstacleShape[]
 	}
 
@@ -21,7 +23,7 @@
 
 	const groups = $derived(groupShapesByObstacle(shapes))
 	// An obstacle needs at least one shape, so a removal may not take every shape it has.
-	const emptiesAnObstacle = $derived(
+	const isEmptiesAnObstacle = $derived(
 		groups.some(
 			({ component, indices }) => new Set(indices).size >= obstacleGeometriesOf(component).length
 		)
@@ -31,7 +33,7 @@
 	let error = $state<string | undefined>()
 
 	const handleDelete = () => {
-		if (emptiesAnObstacle) return
+		if (isEmptiesAnObstacle) return
 
 		const obstacles = new Set(
 			shapes.flatMap(({ entity }): Entity[] => {
@@ -58,10 +60,10 @@
 	<button
 		type="button"
 		class="button button-compact button-danger w-full"
-		aria-disabled={emptiesAnObstacle || undefined}
-		title={emptiesAnObstacle ? 'An obstacle needs at least one geometry' : undefined}
+		aria-disabled={isEmptiesAnObstacle || undefined}
+		title={isEmptiesAnObstacle ? 'An obstacle needs at least one geometry' : undefined}
 		onclick={() => {
-			if (!emptiesAnObstacle) handleDelete()
+			if (!isEmptiesAnObstacle) handleDelete()
 		}}
 	>
 		{label}

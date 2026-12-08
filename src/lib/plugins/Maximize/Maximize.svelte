@@ -6,13 +6,13 @@
 
 	const root = useVisualizerRoot()
 
-	let maximized = $state(false)
+	let isMaximized = $state(false)
 
 	// Inline, so it wins over the root's own `relative` class. The teardown restores the host's
 	// layout on restore and on unmount, so removing the plugin never strands the page covered.
 	$effect(() => {
 		const element = root.current
-		if (!maximized || !element) return
+		if (!isMaximized || !element) return
 
 		const { style } = element
 		const previous = { position: style.position, inset: style.inset, zIndex: style.zIndex }
@@ -30,5 +30,5 @@
 </script>
 
 <WorkspacePortal>
-	<MaximizeButton bind:maximized />
+	<MaximizeButton bind:isMaximized />
 </WorkspacePortal>

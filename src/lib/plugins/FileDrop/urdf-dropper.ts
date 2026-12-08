@@ -41,10 +41,10 @@ const errorMessage = (error: unknown): string =>
 	error instanceof Error ? error.message : String(error)
 
 /**
- * A URDF `<texture>` or a Collada image names its file by URL, which the loaders would fetch from
- * any host the dropped file names. Only geometry is kept, so every request is pointed at an
- * empty data URL.
- */
+A URDF `<texture>` or a Collada image names its file by URL, which the loaders would fetch from
+any host the dropped file names. Only geometry is kept, so every request is pointed at an
+empty data URL.
+*/
 const textureFreeManager = (): LoadingManager => {
 	const manager = new LoadingManager()
 	manager.setURLModifier(() => 'data:,')
@@ -72,9 +72,9 @@ const loadMesh = async (reference: string, lookup: AssetLookup): Promise<Object3
 }
 
 /**
- * Builds the robot with every joint at zero and waits for its meshes. A mesh that cannot be
- * loaded is skipped and described in `warnings`, so the rest of the robot still displays.
- */
+Builds the robot with every joint at zero and waits for its meshes. A mesh that cannot be
+loaded is skipped and described in `warnings`, so the rest of the robot still displays.
+*/
 const loadRobot = async (
 	document: Document,
 	lookup: AssetLookup,
@@ -101,7 +101,9 @@ const loadRobot = async (
 	return robot
 }
 
-/** The geometry under a mesh visual, merged and moved into the visual's unscaled frame. */
+/**
+The geometry under a mesh visual, merged and moved into the visual's unscaled frame.
+*/
 const bakeMeshGeometry = (visual: URDFVisual, pose: Matrix4): BufferGeometry | undefined => {
 	const inversePose = pose.clone().invert()
 	const pieces: BufferGeometry[] = []
@@ -159,7 +161,9 @@ const partShape = (
 	}
 }
 
-/** The visual's `<material>` color, inline or by name from the robot's top-level materials. */
+/**
+The visual's `<material>` color, inline or by name from the robot's top-level materials.
+*/
 const materialColor = (
 	visualElement: Element,
 	robotElement: Element
@@ -177,10 +181,12 @@ const materialColor = (
 	if (!colorElement) return {}
 
 	const [r = 1, g = 1, b = 1, alpha = 1] = parseTuple(colorElement.getAttribute('rgba'))
-	return { color: { r, g, b }, ...(alpha < 1 ? { opacity: alpha } : {}) }
+	return { color: { r, g, b }, ...((alpha < 1) && { opacity: alpha }) }
 }
 
-/** The link's name, suffixed with the visual's own name or index when the link has several. */
+/**
+The link's name, suffixed with the visual's own name or index when the link has several.
+*/
 const partName = (visual: URDFVisual): string => {
 	const link = visual.parent
 	const linkName = link?.name ?? ''
@@ -220,9 +226,9 @@ const collectParts = (robot: URDFRobot, robotElement: Element): UrdfPart[] => {
 }
 
 /**
- * Parses a dropped URDF for display: one part per `<visual>`, posed with every joint at zero.
- * Meshes resolve against `assets`, the other files of the same drop.
- */
+Parses a dropped URDF for display: one part per `<visual>`, posed with every joint at zero.
+Meshes resolve against `assets`, the other files of the same drop.
+*/
 export const urdfDropper = async (
 	urdf: DroppedFileEntry,
 	assets: DroppedFileEntry[]

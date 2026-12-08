@@ -6,13 +6,13 @@ export interface PanelSurface {
 }
 
 /**
- * Creates a canvas of `width` × `height` canvas pixels and a texture that samples it.
- *
- * Create a new surface whenever the panel's layout size changes, instead of
- * resizing the canvas. three's WebGLRenderer allocates a texture's storage once,
- * at the size of its first upload. Later `needsUpdate` uploads only write into
- * that storage, so a resized canvas would never get a matching texture.
- */
+Creates a canvas of `width` × `height` canvas pixels and a texture that samples it.
+
+Create a new surface whenever the panel's layout size changes, instead of
+resizing the canvas. three's WebGLRenderer allocates a texture's storage once,
+at the size of its first upload. Later `needsUpdate` uploads only write into
+that storage, so a resized canvas would never get a matching texture.
+*/
 export const createPanelSurface = (width: number, height: number): PanelSurface => {
 	const canvas = document.createElement('canvas')
 	canvas.width = Math.max(1, width)

@@ -5,28 +5,36 @@ import { parsePortLine } from './drawServerPort'
 
 const LOG_PREFIX = 'draw-server:'
 
-/** A running draw server. */
+/**
+A running draw server.
+*/
 export interface DrawServer {
-	/** The bound port, or `undefined` once the process has exited. */
+	/**
+	The bound port, or `undefined` once the process has exited.
+	*/
 	readonly port: number | undefined
-	/** Kills the process. Safe to call more than once. */
+	/**
+	Kills the process. Safe to call more than once.
+	*/
 	stop(): void
 }
 
 interface StartOptions {
 	command: string
 	args: readonly string[]
-	/** How long to wait for the port line before killing the process. */
+	/**
+	How long to wait for the port line before killing the process.
+	*/
 	timeoutMs: number
 }
 
 /**
- * Spawns the draw server and resolves once it prints its port line. stdin stays piped and open,
- * so a server started with `-exit-on-stdin-close` exits when this process dies without cleanup.
- *
- * @throws When the process fails to spawn, exits, or stays silent past `timeoutMs` first. On a
- *   timeout the process is killed.
- */
+Spawns the draw server and resolves once it prints its port line. stdin stays piped and open,
+so a server started with `-exit-on-stdin-close` exits when this process dies without cleanup.
+
+@throws When the process fails to spawn, exits, or stays silent past `timeoutMs` first. On a
+  timeout the process is killed.
+*/
 export const startDrawServer = ({ command, args, timeoutMs }: StartOptions): Promise<DrawServer> =>
 	new Promise((resolve, reject) => {
 		const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] })

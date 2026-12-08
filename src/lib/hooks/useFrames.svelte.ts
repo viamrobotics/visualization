@@ -34,13 +34,17 @@ import { useResourceByName } from './useResourceByName.svelte'
 export interface FramesContext {
 	current: Transform[]
 	/**
-	 * The raw `frameSystemConfig` reply, the only place `kinematics` survives. A disabled query keeps
-	 * its data, so non-empty does not mean live: `current` may have fallen back to config frames.
-	 */
+	The raw `frameSystemConfig` reply, the only place `kinematics` survives. A disabled query keeps
+	its data, so non-empty does not mean live: `current` may have fallen back to config frames.
+	*/
 	parts: robotApi.FrameSystemConfig[]
-	/** Components whose frame is a model's mount — the set `usePoses` redirects. */
+	/**
+	Components whose frame is a model's mount — the set `usePoses` redirects.
+	*/
 	readonly kinematicsComponents: ReadonlySet<string>
-	/** The world tree folder the frames sit in, for writing `Issues` about them as a whole. */
+	/**
+	The world tree folder the frames sit in, for writing `Issues` about them as a whole.
+	*/
 	readonly folder: Entity
 }
 
@@ -135,9 +139,9 @@ export const provideFrames = (partID: () => string) => {
 	})
 
 	/**
-	 * The component a derived frame belongs to — `arm-1` for `arm-1:upper_arm`.
-	 * Gated on the prefix being a real kinematics component.
-	 */
+	The component a derived frame belongs to — `arm-1` for `arm-1:upper_arm`.
+	Gated on the prefix being a real kinematics component.
+	*/
 	const ownerComponent = $derived((frameName: string) => {
 		const namespaced = ownerOfInternalFrame(frameName)
 		if (namespaced === undefined) {
@@ -180,9 +184,9 @@ export const provideFrames = (partID: () => string) => {
 			}
 
 			/**
-			 * Remove frames that have just been deleted locally for optimistic updates,
-			 * or frames that have been removed by fragment overrides
-			 */
+			Remove frames that have just been deleted locally for optimistic updates,
+			or frames that have been removed by fragment overrides
+			*/
 			for (const name of configFrames.unsetFrames) {
 				delete mergedFrames[name]
 			}
@@ -191,9 +195,9 @@ export const provideFrames = (partID: () => string) => {
 		}
 
 		/**
-		 * If we haven't edited and we have a robot connection,
-		 * we only use frames reported by the machine
-		 */
+		If we haven't edited and we have a robot connection,
+		we only use frames reported by the machine
+		*/
 		return frames
 	})
 
@@ -225,11 +229,13 @@ export const provideFrames = (partID: () => string) => {
 	const componentSubtypeByName = $derived.by(() => {
 		const result: Record<string, string> = {}
 		for (const { name, api } of partConfig.current.components ?? []) {
-			if (api) {
-				const subtype = api.split(':').at(-1)
-				if (subtype) {
-					result[name] = subtype
-				}
+			if (!api) {
+				continue;
+			}
+
+			const subtype = api.split(':').at(-1)
+			if (subtype) {
+				result[name] = subtype
 			}
 		}
 		return result
@@ -433,10 +439,12 @@ export const provideFrames = (partID: () => string) => {
 			}
 
 			for (const [entityKey, entity] of entities) {
-				if (!active[entityKey]) {
-					entity?.destroy()
-					entities.delete(entityKey)
+				if (active[entityKey]) {
+					continue;
 				}
+
+				entity?.destroy()
+				entities.delete(entityKey)
 			}
 		})
 	})

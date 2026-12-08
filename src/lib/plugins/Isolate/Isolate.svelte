@@ -6,13 +6,13 @@
 
 	import { provideIsolate } from './provideIsolate.svelte'
 
-	let isolating = $state(false)
+	let isIsolating = $state(false)
 
-	provideIsolate(() => isolating)
+	provideIsolate(() => isIsolating)
 
 	const selected = useQuery(traits.Selected)
 
-	const canIsolate = $derived(selected.current.length > 0 || isolating)
+	const canIsolate = $derived(selected.current.length > 0 || isIsolating)
 
 	const isolate = useHotkey({
 		id: 'view.isolateSelection',
@@ -20,7 +20,7 @@
 		description: 'Isolate selection',
 		group: 'View',
 		when: () => canIsolate,
-		run: () => (isolating = !isolating),
+		run: () => (isIsolating = !isIsolating),
 	})
 </script>
 
@@ -28,11 +28,11 @@
 	<fieldset class="flex">
 		<Button
 			icon="crop-free"
-			active={isolating}
+			active={isIsolating}
 			disabled={!canIsolate}
 			description={isolate.description}
 			keybinding={isolate}
-			onclick={() => (isolating = !isolating)}
+			onclick={() => (isIsolating = !isIsolating)}
 		/>
 	</fieldset>
 </DashboardPortal>

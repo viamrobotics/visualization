@@ -4,47 +4,77 @@ import { createFolderResolver, worldFolders } from '#lib/ecs/folderMembership.js
 import { relations, traits } from '#lib/ecs/index.js'
 
 export interface TreeFolderRow {
-	/** See `traits.Folder`. What a log line names when it is about this folder. */
+	/**
+	See `traits.Folder`. What a log line names when it is about this folder.
+	*/
 	id: string
-	/** Display name. Folder entities carry no `Name`, which keeps them out of every row query. */
+	/**
+	Display name. Folder entities carry no `Name`, which keeps them out of every row query.
+	*/
 	name: string
-	/** Starts closed. See `traits.Folder`. */
+	/**
+	Starts closed. See `traits.Folder`.
+	*/
 	collapsed: boolean
-	/** Shows a settings button. See `traits.Folder`. */
+	/**
+	Shows a settings button. See `traits.Folder`.
+	*/
 	hasSettings: boolean
-	/** Its rows have no scene object, so it gets no visibility toggle. See `traits.Folder`. */
+	/**
+	Its rows have no scene object, so it gets no visibility toggle. See `traits.Folder`.
+	*/
 	sceneless: boolean
-	/** Entities in the folder at any depth, not just the rows directly under it. */
+	/**
+	Entities in the folder at any depth, not just the rows directly under it.
+	*/
 	itemCount: number
-	/** Shown in place of rows while the folder is empty. */
+	/**
+	Shown in place of rows while the folder is empty.
+	*/
 	placeholder?: string
 }
 
-/** The worst issue among a row's descendants, for a collapsed row to hint at. */
+/**
+The worst issue among a row's descendants, for a collapsed row to hint at.
+*/
 export interface IssueRollup {
 	severity: traits.IssueSeverity
-	/** Descendant entities carrying any issue. */
+	/**
+	Descendant entities carrying any issue.
+	*/
 	count: number
 }
 
 export interface TreeNode {
 	entity: Entity
 	children?: TreeNode[]
-	/** Set only on a folder row. Its truthiness is what marks the row as a folder. */
+	/**
+	Set only on a folder row. Its truthiness is what marks the row as a folder.
+	*/
 	folder?: TreeFolderRow
-	/** Row with no scene object behind it. See `traits.Folder`. */
+	/**
+	Row with no scene object behind it. See `traits.Folder`.
+	*/
 	sceneless?: boolean
-	/** The `ChildOf` parent, set when it sits in another folder. */
+	/**
+	The `ChildOf` parent, set when it sits in another folder.
+	*/
 	detachedParent?: Entity
-	/** The parent name an `Orphan` is waiting for, which has no entity to link. */
+	/**
+	The parent name an `Orphan` is waiting for, which has no entity to link.
+	*/
 	missingParent?: string
-	/** Set when a descendant carries `Issues`. The row's own issues are not counted. */
+	/**
+	Set when a descendant carries `Issues`. The row's own issues are not counted.
+	*/
 	rollup?: IssueRollup
 }
 
 export interface Tree {
 	nodes: TreeNode[]
-	/** Child value to parent value, following drawn edges rather than `ChildOf`. */
+	/**
+	Child value to parent value, following drawn edges rather than `ChildOf`.
+	*/
 	parents: Map<string, string>
 }
 
@@ -80,7 +110,9 @@ const mergeRollup = (
 	}
 }
 
-/** Folds a child row into its parent's rollup: the child's own issues, then everything under it. */
+/**
+Folds a child row into its parent's rollup: the child's own issues, then everything under it.
+*/
 const rollupWithChild = (into: IssueRollup | undefined, child: TreeNode): IssueRollup | undefined =>
 	mergeRollup(
 		mergeRollup(into, worstSeverity(child.entity), 1),
@@ -88,7 +120,9 @@ const rollupWithChild = (into: IssueRollup | undefined, child: TreeNode): IssueR
 		child.rollup?.count ?? 0
 	)
 
-/** The rollup a row with these children carries. Each child's own `rollup` must already be set. */
+/**
+The rollup a row with these children carries. Each child's own `rollup` must already be set.
+*/
 export const rollupOfChildren = (children: readonly TreeNode[]): IssueRollup | undefined => {
 	let rollup: IssueRollup | undefined
 	for (const child of children) rollup = rollupWithChild(rollup, child)
@@ -96,11 +130,11 @@ export const rollupOfChildren = (children: readonly TreeNode[]): IssueRollup | u
 }
 
 /**
- * Named entities grouped into the world's `Folder` entities, in `order`, with the orphans and
- * unclaimed folders last. A folder that claims nothing is left out unless it is pinned or has a
- * placeholder. An entity no folder claims is left out, which happens only in a world with no
- * unclaimed folder.
- */
+Named entities grouped into the world's `Folder` entities, in `order`, with the orphans and
+unclaimed folders last. A folder that claims nothing is left out unless it is pinned or has a
+placeholder. An entity no folder claims is left out, which happens only in a world with no
+unclaimed folder.
+*/
 export const buildTree = (world: World): Tree => {
 	const parents = new Map<string, string>()
 	const entities = world.query(traits.Name)

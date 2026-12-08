@@ -6,9 +6,13 @@
 	import { folderSettingsPortalId } from '#lib/ecs/index.js'
 
 	interface Props {
-		/** `traits.Folder.id`. The folder's owner moves its settings panel in under this id. */
+		/**
+		`traits.Folder.id`. The folder's owner moves its settings panel in under this id.
+		*/
 		folderId: string
-		/** Folder name, so the trigger names the group it opens. */
+		/**
+		Folder name, so the trigger names the group it opens.
+		*/
 		label: string
 	}
 

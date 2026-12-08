@@ -7,19 +7,29 @@ import { traits } from '#lib/ecs/index.js'
 import { type Metadata } from '#lib/metadata.js'
 
 /**
- * One chunk of an entity's point cloud. Chunking covers point-cloud positions with
- * metadata colors and opacities, and no other entity type.
- */
+One chunk of an entity's point cloud. Chunking covers point-cloud positions with
+metadata colors and opacities, and no other entity type.
+*/
 export interface EntityChunk {
-	/** Element offset (in points) where this chunk should be written. */
+	/**
+	Element offset (in points) where this chunk should be written.
+	*/
 	start: number
-	/** Flat `[x, y, z, ...]` positions in meters. */
+	/**
+	Flat `[x, y, z, ...]` positions in meters.
+	*/
 	positions: Float32Array
-	/** Optional colors aligned with `positions`. */
+	/**
+	Optional colors aligned with `positions`.
+	*/
 	colors?: Uint8Array
-	/** Optional per-vertex opacities aligned with `positions`. */
+	/**
+	Optional per-vertex opacities aligned with `positions`.
+	*/
 	opacities?: Uint8Array
-	/** `true` when the server has no more chunks for this entity. */
+	/**
+	`true` when the server has no more chunks for this entity.
+	*/
 	done: boolean
 }
 
@@ -49,11 +59,11 @@ export const createChunkLoader = ({
 	const controller = new AbortController()
 
 	/**
-	 * Resolves with the entity's geometry once it has one. A point cloud's geometry lands
-	 * after its worker parse, and a fast chunk fetch can beat that parse.
-	 *
-	 * @returns The geometry, or `undefined` when `signal` aborts first.
-	 */
+	Resolves with the entity's geometry once it has one. A point cloud's geometry lands
+	after its worker parse, and a fast chunk fetch can beat that parse.
+	
+	@returns The geometry, or `undefined` when `signal` aborts first.
+	*/
 	const whenBufferGeometry = (entity: Entity, signal: AbortSignal) =>
 		new Promise<BufferGeometry | undefined>((resolve) => {
 			const existing = entity.get(traits.BufferGeometry)
@@ -143,10 +153,10 @@ export const createChunkLoader = ({
 		},
 
 		/**
-		 * Restarts every pull that stopped short, each from the offset it reached.
-		 * Call when a connection is back: a pull that ran out of client mid-stream
-		 * would otherwise leave its point cloud permanently half-written.
-		 */
+		Restarts every pull that stopped short, each from the offset it reached.
+		Call when a connection is back: a pull that ran out of client mid-stream
+		would otherwise leave its point cloud permanently half-written.
+		*/
 		resume() {
 			const parked = [...suspended]
 			suspended.clear()
@@ -158,9 +168,9 @@ export const createChunkLoader = ({
 		},
 
 		/**
-		 * Abandons the pull for `uuid`, running or suspended. Call when its entity is
-		 * destroyed, so a later `start` under the same uuid pulls for the new entity.
-		 */
+		Abandons the pull for `uuid`, running or suspended. Call when its entity is
+		destroyed, so a later `start` under the same uuid pulls for the new entity.
+		*/
 		stop(uuid: string) {
 			active.get(uuid)?.abort()
 			active.delete(uuid)

@@ -74,14 +74,14 @@ interface TransformControlsContext {
 }
 
 export const provideTransformControls = () => {
-	let active = $state(false)
+	let isActive = $state(false)
 
 	setContext<TransformControlsContext>(TRANSFORM_CONTROLS_KEY, {
 		get active() {
-			return active
+			return isActive
 		},
 		setActive(value: boolean) {
-			active = value
+			isActive = value
 		},
 	})
 }

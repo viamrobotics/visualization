@@ -10,23 +10,29 @@ export interface PlanResult {
 }
 
 export interface PlanRequest {
-	/** The motion service's own resource name, `MoveRequest.name`. */
+	/**
+	The motion service's own resource name, `MoveRequest.name`.
+	*/
 	service: string
-	/** The frame being moved, `MoveRequest.component_name`. */
+	/**
+	The frame being moved, `MoveRequest.component_name`.
+	*/
 	componentName: string
-	/** Where it should end up, and the frame that pose is expressed in. */
+	/**
+	Where it should end up, and the frame that pose is expressed in.
+	*/
 	destination: { referenceFrame: string; pose: Pose }
 	worldState?: WorldState
 	constraints?: Constraints
 }
 
 /**
- * The builtin motion service's `plan` verb, absent from the motion proto and so from any generated
- * client.
- *
- * RDK `protojson.Unmarshal`s the string, so the payload uses protojson field names
- * (`componentName`, `oX`/`oY`/`oZ`) and the message's own units: millimeters, `theta` in degrees.
- */
+The builtin motion service's `plan` verb, absent from the motion proto and so from any generated
+client.
+
+RDK `protojson.Unmarshal`s the string, so the payload uses protojson field names
+(`componentName`, `oX`/`oY`/`oZ`) and the message's own units: millimeters, `theta` in degrees.
+*/
 export const planCommand = ({
 	service,
 	componentName,
@@ -68,27 +74,27 @@ export const planCommand = ({
 }
 
 /**
- * Selects RDK's own `defaultExecuteEpsilon`: `builtin.go` reads any value at or below zero as "use
- * the default". How far an arm may drift before its plan is stale is a property of the arm.
- */
+Selects RDK's own `defaultExecuteEpsilon`: `builtin.go` reads any value at or below zero as "use
+the default". How far an arm may drift before its plan is stale is a property of the arm.
+*/
 const RDK_DEFAULT_EPSILON = 0
 
 /**
- * The service's other `DoCommand` verb, absent from the motion proto for the same reason as `plan`.
- * Runs a trajectory verbatim.
- *
- * Builds the `execute` command. `executeCheckStart`'s presence is the switch (`builtin.go`); omit it
- * and epsilon is `math.MaxFloat64`, so the trajectory runs from wherever the components happen to be.
- */
+The service's other `DoCommand` verb, absent from the motion proto for the same reason as `plan`.
+Runs a trajectory verbatim.
+
+Builds the `execute` command. `executeCheckStart`'s presence is the switch (`builtin.go`); omit it
+and epsilon is `math.MaxFloat64`, so the trajectory runs from wherever the components happen to be.
+*/
 export const executeCommand = (trajectory: TrajectoryStep[]): Record<string, JsonValue> => ({
 	execute: trajectory,
 	executeCheckStart: RDK_DEFAULT_EPSILON,
 })
 
 /**
- * `every` says yes to two degenerate shapes by default: an array is `typeof 'object'`, and
- * `Object.values({})` is vacuously fine. Finite, not merely numeric, since `typeof NaN === 'number'`.
- */
+`every` says yes to two degenerate shapes by default: an array is `typeof 'object'`, and
+`Object.values({})` is vacuously fine. Finite, not merely numeric, since `typeof NaN === 'number'`.
+*/
 const isTrajectoryStep = (step: unknown): step is TrajectoryStep =>
 	typeof step === 'object' &&
 	step !== null &&
@@ -102,9 +108,9 @@ const isTrajectory = (value: unknown): value is TrajectoryStep[] =>
 	Array.isArray(value) && value.every((step) => isTrajectoryStep(step))
 
 /**
- * RDK older than ~v0.101 serialized `Input` as the struct `{Value: number}` rather than the float
- * alias it is today, so a plan that succeeded comes back looking like this. Given its own message.
- */
+RDK older than ~v0.101 serialized `Input` as the struct `{Value: number}` rather than the float
+alias it is today, so a plan that succeeded comes back looking like this. Given its own message.
+*/
 const isOldInputShape = (inputs: unknown): boolean =>
 	Array.isArray(inputs) &&
 	inputs.some((input) => typeof input === 'object' && input !== null && 'Value' in input)
@@ -120,9 +126,9 @@ const hasOldInputShape = (trajectory: unknown): boolean =>
 	)
 
 /**
- * Diagnoses a trajectory that already failed {@link isTrajectory}. Each structurally different way a
- * reply can be malformed gets its own message rather than one that guesses at an RDK version.
- */
+Diagnoses a trajectory that already failed {@link isTrajectory}. Each structurally different way a
+reply can be malformed gets its own message rather than one that guesses at an RDK version.
+*/
 const describeMalformedTrajectory = (value: unknown): string => {
 	if (!Array.isArray(value)) {
 		return 'Motion service returned a trajectory that is not a list of steps.'
@@ -175,9 +181,9 @@ export class PlanCommandError extends Error {
 }
 
 /**
- * Reads a `plan` reply. Throws rather than returning an empty trajectory: a silent empty result
- * would render as "planned successfully, nothing to show".
- */
+Reads a `plan` reply. Throws rather than returning an empty trajectory: a silent empty result
+would render as "planned successfully, nothing to show".
+*/
 export const parsePlanResult = (value: JsonValue): PlanResult => {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
 		throw new PlanCommandError('Motion service returned an unexpected plan response.')
@@ -232,10 +238,10 @@ const sameInputs = (firstStep: TrajectoryStep, secondStep: TrajectoryStep): bool
 }
 
 /**
- * RDK seeds its trajectory with the start configuration, so a satisfied goal returns two
- * bit-identical steps, never empty. Length two matters: a longer plan ending where it began is a
- * real move.
- */
+RDK seeds its trajectory with the start configuration, so a satisfied goal returns two
+bit-identical steps, never empty. Length two matters: a longer plan ending where it began is a
+real move.
+*/
 export const isAlreadyAtGoal = (trajectory: TrajectoryStep[]): boolean => {
 	if (trajectory.length !== 2) return false
 

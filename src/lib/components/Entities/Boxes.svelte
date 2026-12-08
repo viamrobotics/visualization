@@ -31,7 +31,9 @@ and one `invalidate()`.
 	const matrix = new Matrix4()
 	const colorUtil = new Color()
 
-	/** Same resolution order as `Capsules.svelte` / `Spheres.svelte`. */
+	/**
+	Same resolution order as `Capsules.svelte` / `Spheres.svelte`.
+	*/
 	const resolveColor = (entity: Entity): Color => {
 		const vertexColors = entity.get(traits.Colors)
 		if (vertexColors && vertexColors.length >= 3) {
@@ -39,29 +41,27 @@ and one `invalidate()`.
 		}
 
 		const color = entity.get(traits.Color)
-		if (color) {
-			return colorUtil.setRGB(color.r, color.g, color.b)
-		}
-
-		return colorUtil.set(colors.default)
+		return color ? colorUtil.setRGB(color.r, color.g, color.b) : colorUtil.set(colors.default);
 	}
 
 	const writeAppearance = (entity: Entity, ids: ShapeInstanceIds) => {
-		const visible = !entity.has(traits.InheritedInvisible) && !entity.has(traits.ColliderHidden)
+		const isVisible = !entity.has(traits.InheritedInvisible) && !entity.has(traits.ColliderHidden)
 
-		shapes.setAppearance(ids, resolveColor(entity), resolveOpacity(entity), visible)
+		shapes.setAppearance(ids, resolveColor(entity), resolveOpacity(entity), isVisible)
 
 		/**
-		 * Mirrors `useEntityEvents`' invisibility watcher: an instance that
-		 * vanishes under a motionless cursor gets no pointerleave until the
-		 * pointer moves, so drop its hover state here.
-		 */
-		if (!visible && entity.has(traits.Hovered)) {
+		Mirrors `useEntityEvents`' invisibility watcher: an instance that
+		vanishes under a motionless cursor gets no pointerleave until the
+		pointer moves, so drop its hover state here.
+		*/
+		if (!isVisible && entity.has(traits.Hovered)) {
 			entity.remove(traits.Hovered)
 		}
 	}
 
-	/** Caller composes the instance transform into `matrix` first. */
+	/**
+	Caller composes the instance transform into `matrix` first.
+	*/
 	const addInstance = (entity: Entity) => {
 		const ids = shapes.add(entity, 'box')
 		shapes.setMatrix(ids, matrix)
@@ -75,13 +75,13 @@ and one `invalidate()`.
 	}
 
 	/**
-	 * Transform work (matrix/dimension changes, adds, removes) is tracked
-	 * separately from appearance work (color/opacity/visibility) so a robot
-	 * in motion only rewrites matrices, not the color texture.
-	 */
+	Transform work (matrix/dimension changes, adds, removes) is tracked
+	separately from appearance work (color/opacity/visibility) so a robot
+	in motion only rewrites matrices, not the color texture.
+	*/
 	const dirtyTransform = new Set<Entity>()
 	const dirtyAppearance = new Set<Entity>()
-	let scheduled = false
+	let isScheduled = false
 
 	const flush = () => {
 		if (dirtyTransform.size === 0 && dirtyAppearance.size === 0) {
@@ -115,19 +115,19 @@ and one `invalidate()`.
 	}
 
 	const schedule = () => {
-		if (scheduled) return
-		scheduled = true
+		if (isScheduled) return
+		isScheduled = true
 		queueMicrotask(() => {
-			scheduled = false
+			isScheduled = false
 			flush()
 		})
 	}
 
 	/**
-	 * `WorldMatrix` changes fire for every entity on every kinematics tick —
-	 * filter to box entities before touching the dirty sets. `instanceIdsByEntity`
-	 * catches entities whose `Box` trait was just removed.
-	 */
+	`WorldMatrix` changes fire for every entity on every kinematics tick —
+	filter to box entities before touching the dirty sets. `instanceIdsByEntity`
+	catches entities whose `Box` trait was just removed.
+	*/
 	const enqueue = (dirty: Set<Entity>) => (entity: Entity) => {
 		if (!entity.has(traits.Box) && !instanceIdsByEntity.has(entity)) return
 		dirty.add(entity)

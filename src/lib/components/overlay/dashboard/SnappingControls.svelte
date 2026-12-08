@@ -10,7 +10,9 @@
 	import DropdownPane from './DropdownPane.svelte'
 
 	interface Props {
-		/** Settings past move and rotate increments that only some gizmos apply, such as scale. */
+		/**
+		Settings past move and rotate increments that only some gizmos apply, such as scale.
+		*/
 		children?: Snippet
 	}
 

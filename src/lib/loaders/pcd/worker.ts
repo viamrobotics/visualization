@@ -10,9 +10,9 @@ import { buildPointsBvh } from '../../three/pointsBvh'
 const loader = new PCDLoader()
 
 /**
- * A fixed seed keeps a cloud's permutation stable across refreshes, so a decimated view holds
- * still instead of resampling into a shimmer.
- */
+A fixed seed keeps a cloud's permutation stable across refreshes, so a decimated view holds
+still instead of resampling into a shimmer.
+*/
 const SHUFFLE_SEED = 1_013_904_223
 
 const mulberry32 = (seed: number) => {
@@ -28,11 +28,11 @@ const mulberry32 = (seed: number) => {
 }
 
 /**
- * Selection sampling: after k steps the first k points are a uniform random sample of the whole
- * cloud, which is what lets the renderer decimate with `setDrawRange` alone. Sensors emit in scan
- * order, where a prefix would be an angular wedge. Stops at k rather than permuting everything,
- * so cost tracks what can actually be drawn instead of how big the cloud is.
- */
+Selection sampling: after k steps the first k points are a uniform random sample of the whole
+cloud, which is what lets the renderer decimate with `setDrawRange` alone. Sensors emit in scan
+order, where a prefix would be an angular wedge. Stops at k rather than permuting everything,
+so cost tracks what can actually be drawn instead of how big the cloud is.
+*/
 const shufflePoints = (positions: Float32Array, colors: Uint8Array | undefined, depth: number) => {
 	const count = Math.floor(positions.length / 3)
 	const limit = Math.max(0, Math.min(depth, count - 1))
@@ -65,9 +65,9 @@ const shufflePoints = (positions: Float32Array, colors: Uint8Array | undefined, 
 }
 
 /**
- * Measuring here spares the renderer a walk over every position on the next frame. Order-
- * independent, so it doesn't matter that the points have already been shuffled.
- */
+Measuring here spares the renderer a walk over every position on the next frame. Order-
+independent, so it doesn't matter that the points have already been shuffled.
+*/
 const measure = (geometry: BufferGeometry): Bounds | undefined => {
 	if (!geometry.attributes.position) return undefined
 
@@ -99,9 +99,9 @@ globalThis.onmessage = async (event) => {
 		const pcd = loader.parse(data.buffer as ArrayBuffer)
 		if (pcd.geometry) {
 			/**
-			 * Positions is _usually_ defined. However, we have experienced parsing PCDs from Viam APIs that
-			 * result in the Three.js parser not attaching this attribute, throwing errors downstream.
-			 */
+			Positions is _usually_ defined. However, we have experienced parsing PCDs from Viam APIs that
+			result in the Three.js parser not attaching this attribute, throwing errors downstream.
+			*/
 			const positions =
 				(pcd.geometry.attributes.position?.array as Float32Array<ArrayBuffer>) ??
 				new Float32Array(0)

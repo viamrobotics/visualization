@@ -11,15 +11,23 @@
 	import { isolateTransformControls } from '#lib/three/renderLayers.js'
 
 	interface Props {
-		/** Where the frame is right now — world space, metres. */
+		/**
+		Where the frame is right now — world space, metres.
+		*/
 		currentWorldMatrix: Matrix4
-		/** The staged target, or `undefined` while the handle still tracks the frame. */
+		/**
+		The staged target, or `undefined` while the handle still tracks the frame.
+		*/
 		targetWorldMatrix?: Matrix4
 		mode: 'translate' | 'rotate'
 		space: 'local' | 'world'
-		/** Reports the dragged transform, world space, on every pointer move. */
+		/**
+		Reports the dragged transform, world space, on every pointer move.
+		*/
 		onDrag: (targetWorldMatrix: Matrix4) => void
-		/** The drag ended, or the gizmo unmounted mid-drag. */
+		/**
+		The drag ended, or the gizmo unmounted mid-drag.
+		*/
 		onRelease: () => void
 	}
 
@@ -32,14 +40,14 @@
 	const UNIT_SCALE = new Vector3(1, 1, 1)
 
 	/**
-	 * The handle `TransformControls` drags. It reads and writes
-	 * `position`/`quaternion`, so `matrixAutoUpdate` stays on and three recomposes
-	 * the matrix from the drag. It mounts at the scene root — where the entity
-	 * renderers mount — so its local transform is already world space.
-	 */
+	The handle `TransformControls` drags. It reads and writes
+	`position`/`quaternion`, so `matrixAutoUpdate` stays on and three recomposes
+	the matrix from the drag. It mounts at the scene root — where the entity
+	renderers mount — so its local transform is already world space.
+	*/
 	const anchor = new Group()
 
-	let dragging = false
+	let isDragging = false
 	let controls = $state.raw<ThreeTransformControls>()
 
 	$effect(() => {
@@ -47,14 +55,14 @@
 	})
 
 	/**
-	 * Seed the handle from the staged target, falling back to the frame's live
-	 * transform while nothing is staged. Skipped mid-drag: the frame keeps
-	 * streaming poses and re-seeding would yank the handle out from under the
-	 * pointer.
-	 */
+	Seed the handle from the staged target, falling back to the frame's live
+	transform while nothing is staged. Skipped mid-drag: the frame keeps
+	streaming poses and re-seeding would yank the handle out from under the
+	pointer.
+	*/
 	$effect.pre(() => {
 		const source = targetWorldMatrix ?? currentWorldMatrix
-		if (dragging) return
+		if (isDragging) return
 
 		source.decompose(anchor.position, anchor.quaternion, anchor.scale)
 		// Frames carry no scale. A non-unit one would only distort the gizmo.
@@ -64,7 +72,7 @@
 	})
 
 	const onMouseDown = () => {
-		dragging = true
+		isDragging = true
 		// Park the camera controls so an orbit drag can't ride along with the gizmo.
 		transformControls.setActive(true)
 	}
@@ -74,7 +82,7 @@
 	}
 
 	const onMouseUp = () => {
-		dragging = false
+		isDragging = false
 		transformControls.setActive(false)
 		onRelease()
 	}
@@ -82,7 +90,7 @@
 	// Unmounting mid-drag (panel closed, tab switched, gizmo handed off) never
 	// fires `mouseUp`, which would leave the camera controls parked for good.
 	$effect(() => () => {
-		if (!dragging) return
+		if (!isDragging) return
 
 		transformControls.setActive(false)
 		onRelease()

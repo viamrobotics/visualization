@@ -4,24 +4,34 @@ const INITIAL_DELAY_MS = 1_000
 const MAX_DELAY_MS = 30_000
 
 export interface ReconnectOptions {
-	/** Aborting this stops the loop. No further attempts are scheduled. */
+	/**
+	Aborting this stops the loop. No further attempts are scheduled.
+	*/
 	signal: AbortSignal
 	initialDelay?: number
 	maxDelay?: number
-	/** Runs before every attempt, including the first. Use it to clear local state. */
+	/**
+	Runs before every attempt, including the first. Use it to clear local state.
+	*/
 	onBeforeAttempt: () => void
 	/**
-	 * One connection attempt. Resolves or rejects when the connection ends. Call `onData` once
-	 * the connection has produced something, which resets the backoff.
-	 */
+	One connection attempt. Resolves or rejects when the connection ends. Call `onData` once
+	the connection has produced something, which resets the backoff.
+	*/
 	run: (signal: AbortSignal, onData: () => void) => Promise<void>
-	/** Called when an attempt ends without the loop being aborted. */
+	/**
+	Called when an attempt ends without the loop being aborted.
+	*/
 	onStatus?: (connected: boolean) => void
-	/** Reports a failed attempt somewhere the user can see. Resync requests are not failures. */
+	/**
+	Reports a failed attempt somewhere the user can see. Resync requests are not failures.
+	*/
 	onError?: (error: unknown) => void
 }
 
-/** Resolve after ms, or immediately when the signal aborts. */
+/**
+Resolve after ms, or immediately when the signal aborts.
+*/
 const sleep = (ms: number, signal: AbortSignal): Promise<void> =>
 	new Promise((resolve) => {
 		if (signal.aborted) {
@@ -40,20 +50,20 @@ const sleep = (ms: number, signal: AbortSignal): Promise<void> =>
 	})
 
 /**
- * A stream overflow is the server asking for a resync, not a failure. Reconnecting immediately
- * is correct: the replay on connect is exactly the snapshot the consumer needs.
- */
+A stream overflow is the server asking for a resync, not a failure. Reconnecting immediately
+is correct: the replay on connect is exactly the snapshot the consumer needs.
+*/
 const isResyncRequest = (error: unknown): boolean =>
 	error instanceof ConnectError && error.code === Code.ResourceExhausted
 
 /**
- * Run a streaming connection, restarting it with exponential backoff until the signal aborts.
- *
- * Each attempt gets its own AbortController chained to the outer signal. Work started by an
- * attempt (chunk pulls, in particular) must be cancelled when that attempt ends, not only when
- * the whole loop stops — otherwise a reconnect leaves the previous attempt writing into
- * entities the resync already destroyed.
- */
+Run a streaming connection, restarting it with exponential backoff until the signal aborts.
+
+Each attempt gets its own AbortController chained to the outer signal. Work started by an
+attempt (chunk pulls, in particular) must be cancelled when that attempt ends, not only when
+the whole loop stops — otherwise a reconnect leaves the previous attempt writing into
+entities the resync already destroyed.
+*/
 export const runWithReconnect = async (options: ReconnectOptions): Promise<void> => {
 	const {
 		signal,
@@ -72,7 +82,7 @@ export const runWithReconnect = async (options: ReconnectOptions): Promise<void>
 		const abortAttempt = () => attempt.abort()
 		signal.addEventListener('abort', abortAttempt, { once: true })
 
-		let resync = false
+		let isResync = false
 		// Reset on data received rather than on the attempt completing. A server that accepts the
 		// connection and immediately drops it would otherwise defeat the backoff entirely.
 		const onData = () => {
@@ -84,7 +94,7 @@ export const runWithReconnect = async (options: ReconnectOptions): Promise<void>
 			await run(attempt.signal, onData)
 		} catch (error) {
 			if (isResyncRequest(error)) {
-				resync = true
+				isResync = true
 			} else if (!signal.aborted) {
 				console.error('Draw service stream error:', error)
 				onError?.(error)
@@ -98,7 +108,7 @@ export const runWithReconnect = async (options: ReconnectOptions): Promise<void>
 
 		onStatus?.(false)
 
-		if (resync) {
+		if (isResync) {
 			delay = initialDelay
 			continue
 		}

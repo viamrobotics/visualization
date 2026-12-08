@@ -4,10 +4,10 @@ import { useFrameEntities } from '#lib/hooks/useFrameEntities.svelte.js'
 import { useResourceByName } from '#lib/hooks/useResourceByName.svelte.js'
 
 /**
- * Marks each frame of a camera resource with `traits.Camera`, carrying its intrinsics once
- * `GetProperties` reports them. Fetched once per camera and never polled, since intrinsics are
- * fixed for the life of a camera.
- */
+Marks each frame of a camera resource with `traits.Camera`, carrying its intrinsics once
+`GetProperties` reports them. Fetched once per camera and never polled, since intrinsics are
+fixed for the life of a camera.
+*/
 export const useCameraTraits = (): void => {
 	const resourceByName = useResourceByName()
 	const frames = useFrameEntities()

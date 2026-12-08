@@ -8,10 +8,7 @@ export const WEBLABS_CONTEXT_KEY = Symbol('weblabs-context')
 const getCookie = (name: string): string | null => {
 	const value = `; ${document.cookie}`
 	const parts = value.split(`; ${name}=`)
-	if (parts.length === 2) {
-		return parts.pop()?.split(';').shift() || null
-	}
-	return null
+	return parts.length === 2 ? parts.pop()?.split(';').shift() || null : null;
 }
 
 const addCookie = (name: string, value: string, days?: number, path: string = '/'): void => {
@@ -29,10 +26,7 @@ const addCookie = (name: string, value: string, days?: number, path: string = '/
 
 const getCookieExperiments = () => {
 	const cookie = getCookie('weblab_experiments')
-	if (!cookie) {
-		return []
-	}
-	return decodeURIComponent(cookie).split(',')
+	return cookie ? decodeURIComponent(cookie).split(',') : [];
 }
 
 interface Context {
@@ -76,7 +70,7 @@ export const createWeblabs = (): Context => {
 }
 
 export const provideWeblabs = () => {
-	const urlExperiment = new URLSearchParams(globalThis.location.search).get('experiment')
+	const urlExperiment = new URLSearchParams(location.search).get('experiment')
 
 	if (urlExperiment) {
 		const experimentSet = new Set([...getCookieExperiments(), urlExperiment])

@@ -4,20 +4,20 @@ import type { cameraApi } from '@viamrobotics/sdk'
 import { MathUtils } from 'three'
 
 /**
- * A camera's pinhole intrinsics, as `GetProperties` reports them.
- *
- * The fields of `IntrinsicParameters` without the `Message` methods, so a reply satisfies
- * it and a test can write one as a literal.
- */
+A camera's pinhole intrinsics, as `GetProperties` reports them.
+
+The fields of `IntrinsicParameters` without the `Message` methods, so a reply satisfies
+it and a test can write one as a literal.
+*/
 export type Intrinsics = PlainMessage<cameraApi.IntrinsicParameters>
 
 /**
- * Whether these intrinsics describe a real pinhole camera.
- *
- * A camera that reports the message but not the values leaves them zero, which would
- * otherwise unproject to a degenerate or wildly skewed volume. Requiring the principal
- * point to fall inside the image rejects that without rejecting any real camera.
- */
+Whether these intrinsics describe a real pinhole camera.
+
+A camera that reports the message but not the values leaves them zero, which would
+otherwise unproject to a degenerate or wildly skewed volume. Requiring the principal
+point to fall inside the image rejects that without rejecting any real camera.
+*/
 export const isUsableIntrinsics = (intrinsics: Intrinsics): boolean => {
 	const { widthPx, heightPx, focalXPx, focalYPx, centerXPx, centerYPx } = intrinsics
 
@@ -38,8 +38,8 @@ export const isUsableIntrinsics = (intrinsics: Intrinsics): boolean => {
 }
 
 /**
- * The full vertical field of view, in degrees, for a principal point at the image center.
- * An off-center principal point makes the view asymmetric, which one angle cannot describe.
- */
+The full vertical field of view, in degrees, for a principal point at the image center.
+An off-center principal point makes the view asymmetric, which one angle cannot describe.
+*/
 export const verticalFovDegrees = (intrinsics: Intrinsics): number =>
 	MathUtils.radToDeg(2 * Math.atan(intrinsics.heightPx / (2 * intrinsics.focalYPx)))

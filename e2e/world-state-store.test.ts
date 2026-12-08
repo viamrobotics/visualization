@@ -10,7 +10,9 @@ import { type ExpectedEntityState, readEntityState } from './matrix/entityState'
 const dirname = path.dirname(url.fileURLToPath(import.meta.url))
 const wsDir = path.resolve(dirname, 'fixtures/world-state-store')
 
-/** `numPoints` in the fixture's `add_chunked` command, `store.go`. */
+/**
+`numPoints` in the fixture's `add_chunked` command, `store.go`.
+*/
 const CHUNKED_CLOUD_POINTS = 10000
 
 const runGoTest = (testPath: string) => {
@@ -37,14 +39,18 @@ const runGoTest = (testPath: string) => {
 const expectEntityState = (page: Page, name: string, expected: ExpectedEntityState) =>
 	expect.poll(() => readEntityState(page, name), { timeout: 10_000 }).toMatchObject(expected)
 
-/** Clicks a tree row and waits for that entity to be the one selected and shown in the details panel. */
+/**
+Clicks a tree row and waits for that entity to be the one selected and shown in the details panel.
+*/
 const selectInTree = async (page: Page, name: string) => {
 	await page.getByText(name, { exact: true }).click()
 	await expect(page.getByRole('region', { name: 'Details panel' })).toBeVisible()
 	await expectEntityState(page, name, { selected: true })
 }
 
-/** The third column of a local matrix: where the entity's z axis points in its parent frame. */
+/**
+The third column of a local matrix: where the entity's z axis points in its parent frame.
+*/
 const readLocalZAxis = async (page: Page, name: string) => {
 	const { localMatrix } = await readEntityState(page, name)
 	return localMatrix?.slice(8, 11)

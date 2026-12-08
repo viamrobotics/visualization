@@ -35,10 +35,10 @@
 
 	$effect(() => {
 		let entity: Entity | undefined
-		let cancelled = false
+		let isCancelled = false
 
 		parsePcdInWorker(data).then(({ boundsTree, positions, colors, bounds, shuffled }) => {
-			if (cancelled) return
+			if (isCancelled) return
 
 			const geometry = createBufferGeometry(
 				positions,
@@ -77,7 +77,7 @@
 		})
 
 		return () => {
-			cancelled = true
+			isCancelled = true
 			if (entity && world.has(entity)) {
 				entity.destroy()
 			}

@@ -18,9 +18,9 @@ registration order.
 		entities: readonly Entity[]
 		tab: DetailsTabId
 		/**
-		 * The panel edits appearance itself, so sections that replace the built-in appearance
-		 * controls are left out instead of showing a second editor.
-		 */
+		The panel edits appearance itself, so sections that replace the built-in appearance
+		controls are left out instead of showing a second editor.
+		*/
 		ownsAppearance?: boolean
 	}
 

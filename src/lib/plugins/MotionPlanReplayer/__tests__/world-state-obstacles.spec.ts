@@ -20,7 +20,9 @@ type WorldStateObstacles = {
 const worldState = parsePlan(pirouettePlan).worldState as WorldStateObstacles
 const group = worldState.obstacles[0]!
 
-/** Go-marshal twin of the capture's world_state. */
+/**
+Go-marshal twin of the capture's world_state.
+*/
 const asObstaclesInWorldFrame = {
 	frame: group.referenceFrame,
 	geometries: group.geometries.map((g) => ({

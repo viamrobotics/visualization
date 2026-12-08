@@ -1,9 +1,9 @@
 import { expect, type Page } from '@playwright/test'
 
 /**
- * Closes the toast showing `message` and waits until it is gone. Scoped to the toast region,
- * because prime-ui banners label their close buttons `Dismiss` too.
- */
+Closes the toast showing `message` and waits until it is gone. Scoped to the toast region,
+because prime-ui banners label their close buttons `Dismiss` too.
+*/
 export const dismissToast = async (page: Page, message: string) => {
 	const toast = page
 		.getByRole('region', { name: /^Notifications/ })

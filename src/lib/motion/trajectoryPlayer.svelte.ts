@@ -1,20 +1,22 @@
 /**
- * Playback state for anything indexed by a discrete trajectory step. The consumer keeps the steps
- * themselves; this decides which index is current and when it advances, then reports it.
- */
+Playback state for anything indexed by a discrete trajectory step. The consumer keeps the steps
+themselves; this decides which index is current and when it advances, then reports it.
+*/
 
 export interface TrajectoryPlayerOptions {
-	/** Read live rather than passed by value: the step count changes as plans load and unload. */
+	/**
+	Read live rather than passed by value: the step count changes as plans load and unload.
+	*/
 	totalSteps: () => number
 	/**
-	 * Called with every index this player moves to, playback's included. Return `false` to refuse:
-	 * `currentStep` stays put, and playback parks rather than retrying the same index forever.
-	 */
+	Called with every index this player moves to, playback's included. Return `false` to refuse:
+	`currentStep` stays put, and playback parks rather than retrying the same index forever.
+	*/
 	onStep: (step: number) => boolean | void
 	/**
-	 * Milliseconds per frame, read live so a caller can hold playback to a fixed wall-clock duration
-	 * as its frame count changes. Trajectory steps carry no duration of their own.
-	 */
+	Milliseconds per frame, read live so a caller can hold playback to a fixed wall-clock duration
+	as its frame count changes. Trajectory steps carry no duration of their own.
+	*/
 	intervalMs?: () => number
 }
 
@@ -26,25 +28,31 @@ export interface TrajectoryPlayer {
 	readonly atEnd: boolean
 	play: () => void
 	pause: () => void
-	/** Play, rewinding first when parked at the end so the button never looks inert. */
+	/**
+	Play, rewinding first when parked at the end so the button never looks inert.
+	*/
 	toggle: () => void
-	/** Pause, then move to `step` clamped into range. */
+	/**
+	Pause, then move to `step` clamped into range.
+	*/
 	seek: (step: number) => void
-	/** Pause, then move by `delta` steps clamped into range. */
+	/**
+	Pause, then move by `delta` steps clamped into range.
+	*/
 	stepBy: (delta: number) => void
 	/**
-	 * Pause and return to step 0 without calling `onStep`, for a consumer that is loading new steps
-	 * and will render index 0 itself as part of that load.
-	 */
+	Pause and return to step 0 without calling `onStep`, for a consumer that is loading new steps
+	and will render index 0 itself as part of that load.
+	*/
 	reset: () => void
 }
 
 const DEFAULT_INTERVAL_MS = 100
 
 /**
- * Must be called where `$effect` is legal, since the timer lives in one. From a click handler, from
- * module scope, or after an `await`, this throws `effect_orphan`.
- */
+Must be called where `$effect` is legal, since the timer lives in one. From a click handler, from
+module scope, or after an `await`, this throws `effect_orphan`.
+*/
 export const createTrajectoryPlayer = ({
 	totalSteps,
 	onStep,
@@ -55,9 +63,11 @@ export const createTrajectoryPlayer = ({
 
 	const total = $derived(totalSteps())
 	const lastStep = $derived(Math.max(0, total - 1))
-	const atEnd = $derived(currentStep >= lastStep)
+	const isAtEnd = $derived(currentStep >= lastStep)
 
-	/** Reports whether the move happened, which is what tells playback to stop. */
+	/**
+	Reports whether the move happened, which is what tells playback to stop.
+	*/
 	const moveTo = (step: number): boolean => {
 		if (total <= 0) return false
 		// The clamp below does not catch this: `Math.min`/`Math.max` pass NaN straight through, since
@@ -127,7 +137,7 @@ export const createTrajectoryPlayer = ({
 			return isPlaying
 		},
 		get atEnd() {
-			return atEnd
+			return isAtEnd
 		},
 		play,
 		pause,
@@ -136,7 +146,7 @@ export const createTrajectoryPlayer = ({
 				pause()
 				return
 			}
-			if (atEnd) moveTo(0)
+			if (isAtEnd) moveTo(0)
 			play()
 		},
 		seek: (step: number) => {

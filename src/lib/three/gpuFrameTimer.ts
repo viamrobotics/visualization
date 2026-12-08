@@ -1,26 +1,30 @@
 import { TimestampQuery, type WebGPURenderer } from 'three/webgpu'
 
-/** Not in `@types/three`: the switch the backend checks before writing timestamp queries. */
+/**
+Not in `@types/three`: the switch the backend checks before writing timestamp queries.
+*/
 interface TimestampBackend {
 	trackTimestamp: boolean
 }
 
 export interface GpuFrameTimer {
 	dispose: () => void
-	/** Milliseconds the GPU spent per frame, averaged over the most recently resolved frames. */
+	/**
+	Milliseconds the GPU spent per frame, averaged over the most recently resolved frames.
+	*/
 	readonly elapsedMs: number
 	end: () => void
 }
 
 /**
- * Measures how long the GPU spends rendering each frame. Call `end` once per rendered frame.
- *
- * Returns `undefined` where the device has no `timestamp-query` feature, which on the
- * WebGL2 backend means no `EXT_disjoint_timer_query_webgl2`: Safari and a stock Firefox.
- *
- * Turns the renderer's timestamp tracking on for as long as the timer lives. Queries
- * resolve some frames after they are issued, so `elapsedMs` trails the frame on screen.
- */
+Measures how long the GPU spends rendering each frame. Call `end` once per rendered frame.
+
+Returns `undefined` where the device has no `timestamp-query` feature, which on the
+WebGL2 backend means no `EXT_disjoint_timer_query_webgl2`: Safari and a stock Firefox.
+
+Turns the renderer's timestamp tracking on for as long as the timer lives. Queries
+resolve some frames after they are issued, so `elapsedMs` trails the frame on screen.
+*/
 export const createGpuFrameTimer = (renderer: WebGPURenderer): GpuFrameTimer | undefined => {
 	if (!renderer.hasFeature('timestamp-query')) {
 		return undefined

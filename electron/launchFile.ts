@@ -14,7 +14,9 @@ const failure = (error: string): LaunchConfigPayload => {
 	return { config: null, error }
 }
 
-/** The path given as `--launch-file <path>` or `--launch-file=<path>`, as written. */
+/**
+The path given as `--launch-file <path>` or `--launch-file=<path>`, as written.
+*/
 export const findLaunchFile = (argv: readonly string[]): string | undefined => {
 	const inlinePrefix = `${LAUNCH_FILE_FLAG}=`
 	for (const [index, argument] of argv.entries()) {
@@ -25,20 +27,20 @@ export const findLaunchFile = (argv: readonly string[]): string | undefined => {
 }
 
 /**
- * The absolute launch file path named in `argv`. A relative path resolves against `cwd`, the
- * directory the launch ran from.
- */
+The absolute launch file path named in `argv`. A relative path resolves against `cwd`, the
+directory the launch ran from.
+*/
 export const resolveLaunchFile = (argv: readonly string[], cwd: string): string | undefined => {
 	const launchFile = findLaunchFile(argv)
 	return launchFile === undefined ? undefined : path.resolve(cwd, launchFile)
 }
 
 /**
- * Reads and parses the launch file at `file`. Deletes it once it parses as a JSON object with a
- * `version` key, supported or not, so the token does not outlive the read. Anything else stays on
- * disk, since the path may name a file that was never a launch file. Errors name the path, never
- * the contents, and are also written to stderr.
- */
+Reads and parses the launch file at `file`. Deletes it once it parses as a JSON object with a
+`version` key, supported or not, so the token does not outlive the read. Anything else stays on
+disk, since the path may name a file that was never a launch file. Errors name the path, never
+the contents, and are also written to stderr.
+*/
 export const readLaunchFile = (file: string): LaunchConfigPayload => {
 	let contents: string
 	try {

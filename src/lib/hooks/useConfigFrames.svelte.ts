@@ -16,36 +16,36 @@ const key = Symbol('config-frames-context')
 
 interface ConfigFramesContext {
 	/**
-	 * Frames the part config itself declares: a component's own `frame`, and a
-	 * `fragment_mods` `$set` of a whole frame. Every frame edit writes one of
-	 * those two, so these carry the user's unsaved edits.
-	 */
+	Frames the part config itself declares: a component's own `frame`, and a
+	`fragment_mods` `$set` of a whole frame. Every frame edit writes one of
+	those two, so these carry the user's unsaved edits.
+	*/
 	current: Record<string, Transform>
 	/**
-	 * Frames the fragments supply, rebuilt from each fragment's own frame and the
-	 * part's `fragment_mods` patches beneath it. Resolution happens here rather
-	 * than on the server, so a rebuilt pose can differ from the one the machine
-	 * resolved. Use these for a component the machine reports no frame for.
-	 */
+	Frames the fragments supply, rebuilt from each fragment's own frame and the
+	part's `fragment_mods` patches beneath it. Resolution happens here rather
+	than on the server, so a rebuilt pose can differ from the one the machine
+	resolved. Use these for a component the machine reports no frame for.
+	*/
 	fragmentFrames: Record<string, Transform>
 	/**
-	 * The frame each component resolves to once the part's `fragment_mods` apply,
-	 * which is what a variable lock compares against the fragment's own frame.
-	 */
+	The frame each component resolves to once the part's `fragment_mods` apply,
+	which is what a variable lock compares against the fragment's own frame.
+	*/
 	effectiveFrames: Map<string, Frame>
 	unsetFrames: string[]
 	/**
-	 * Components the part's `fragment_mods` patch a frame field on, without the
-	 * app ever seeing the frame being patched, which is what a fragment that
-	 * failed to resolve leaves behind. The component is framed, so it is not
-	 * frameless, but its pose has to come from the machine.
-	 */
+	Components the part's `fragment_mods` patch a frame field on, without the
+	app ever seeing the frame being patched, which is what a fragment that
+	failed to resolve leaves behind. The component is framed, so it is not
+	frameless, but its pose has to come from the machine.
+	*/
 	unresolvedFrames: ReadonlySet<string>
 	/**
-	 * The `<name>:<label>` frames each part-owned obstacle component declares in
-	 * `attributes.geometries`, keyed by component. An obstacle with no geometries maps
-	 * to an empty list, which still claims the component from the machine's links.
-	 */
+	The `<name>:<label>` frames each part-owned obstacle component declares in
+	`attributes.geometries`, keyed by component. An obstacle with no geometries maps
+	to an empty list, which still claims the component from the machine's links.
+	*/
 	obstacleFrames: Record<string, DerivedTransform[]>
 }
 

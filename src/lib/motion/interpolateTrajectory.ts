@@ -4,38 +4,44 @@ import type { TrajectoryStep } from './jointPose'
 const RAD_TO_DEG = 180 / Math.PI
 
 /**
- * Joint degrees per frame. At the preview's frame interval this works out to a plausible arm speed,
- * which is the only claim being made — the real duration is unknowable from a trajectory.
- */
+Joint degrees per frame. At the preview's frame interval this works out to a plausible arm speed,
+which is the only claim being made — the real duration is unknowable from a trajectory.
+*/
 export const DEFAULT_DEGREES_PER_FRAME = 1.5
 
 /**
- * Millimetres per frame: the arc {@link DEFAULT_DEGREES_PER_FRAME} sweeps at a 191 mm mid-link
- * radius. Erring short only over-samples a prismatic axis; erring long under-samples it into a jump.
- */
+Millimetres per frame: the arc {@link DEFAULT_DEGREES_PER_FRAME} sweeps at a 191 mm mid-link
+radius. Erring short only over-samples a prismatic axis; erring long under-samples it into a jump.
+*/
 export const DEFAULT_MILLIMETRES_PER_FRAME = 5
 
-/** How a joint's values are measured — the same two kinds a `JointFrameDescriptor` distinguishes. */
+/**
+How a joint's values are measured — the same two kinds a `JointFrameDescriptor` distinguishes.
+*/
 export type JointMotion = 'rotational' | 'translational'
 
 /**
- * Which joints are prismatic, indexed the way a trajectory step is: `motions.get('gantry')[0]`.
- * Anything absent reads as rotational, which is what every joint in the captured plans is.
- */
+Which joints are prismatic, indexed the way a trajectory step is: `motions.get('gantry')[0]`.
+Anything absent reads as rotational, which is what every joint in the captured plans is.
+*/
 export type JointMotions = ReadonlyMap<string, readonly JointMotion[]>
 
 export interface FrameBudget {
-	/** Degrees of revolute travel one frame represents. */
+	/**
+	Degrees of revolute travel one frame represents.
+	*/
 	degrees?: number
-	/** Millimetres of prismatic travel one frame represents. */
+	/**
+	Millimetres of prismatic travel one frame represents.
+	*/
 	millimetres?: number
 	motions?: JointMotions
 }
 
 /**
- * The joint kinds a plan's descriptors describe, in the shape {@link FrameBudget} wants. Mimics are
- * skipped: a mimic's `jointIndex` addresses its source's column, so its motion would mislabel it.
- */
+The joint kinds a plan's descriptors describe, in the shape {@link FrameBudget} wants. Mimics are
+skipped: a mimic's `jointIndex` addresses its source's column, so its motion would mislabel it.
+*/
 export const jointMotionsOf = (descriptors: readonly FrameDescriptor[]): JointMotions => {
 	const motions = new Map<string, JointMotion[]>()
 
@@ -51,30 +57,32 @@ export const jointMotionsOf = (descriptors: readonly FrameDescriptor[]): JointMo
 }
 
 /**
- * Backstop for a plan beyond anything observed; the worst real plan came to 236 frames. It bounds
- * interpolation only, since every planned waypoint keeps its own frame whatever this is set to.
- */
+Backstop for a plan beyond anything observed; the worst real plan came to 236 frames. It bounds
+interpolation only, since every planned waypoint keeps its own frame whatever this is set to.
+*/
 export const MAX_INTERPOLATED_FRAMES = 2000
 
 export interface PreviewFrames {
-	/** What to render, in order. Contains every planned waypoint, plus any frames added between. */
+	/**
+	What to render, in order. Contains every planned waypoint, plus any frames added between.
+	*/
 	steps: TrajectoryStep[]
 	/**
-	 * Where each planned waypoint landed in `steps`. Always starts at 0 and ends at the last index,
-	 * so a scrubber can mark which frames are real data and which are drawn between them.
-	 */
+	Where each planned waypoint landed in `steps`. Always starts at 0 and ends at the last index,
+	so a scrubber can mark which frames are real data and which are drawn between them.
+	*/
 	waypoints: number[]
 	/**
-	 * How much the cap stretched each frame: 1 when the requested budget was met, higher when a plan
-	 * long enough to exceed {@link MAX_INTERPOLATED_FRAMES} had to be coarsened to fit.
-	 */
+	How much the cap stretched each frame: 1 when the requested budget was met, higher when a plan
+	long enough to exceed {@link MAX_INTERPOLATED_FRAMES} had to be coarsened to fit.
+	*/
 	coarsening: number
 }
 
 /**
- * The largest single-joint change between two steps, with no production caller: the spec
- * measures captured plans against it, while {@link segmentFrameCost} budgets the frames.
- */
+The largest single-joint change between two steps, with no production caller: the spec
+measures captured plans against it, while {@link segmentFrameCost} budgets the frames.
+*/
 export const largestJointDelta = (from: TrajectoryStep, to: TrajectoryStep): number => {
 	let worst = 0
 
@@ -93,11 +101,11 @@ export const largestJointDelta = (from: TrajectoryStep, to: TrajectoryStep): num
 }
 
 /**
- * `from` and `to` blended at `alpha`, over the union of both steps' components. Not angle-aware:
- * mirrors RDK's `interpolateInputs` in `referenceframe/input.go`, which computes
- * `j1+((to[i]-j1)*by)` per joint, the same expression as line 128, so wrapping would draw a path
- * it never validated.
- */
+`from` and `to` blended at `alpha`, over the union of both steps' components. Not angle-aware:
+mirrors RDK's `interpolateInputs` in `referenceframe/input.go`, which computes
+`j1+((to[i]-j1)*by)` per joint, the same expression as line 128, so wrapping would draw a path
+it never validated.
+*/
 export const lerpTrajectoryStep = (
 	from: TrajectoryStep,
 	to: TrajectoryStep,
@@ -133,18 +141,18 @@ export const lerpTrajectoryStep = (
 }
 
 /**
- * A budget figure that can be divided by, or the default. `?? fallback` only catches null and
- * undefined: a zero pins every plan to the frame cap, and a `NaN` collapses every segment to one
- * frame.
- */
+A budget figure that can be divided by, or the default. `?? fallback` only catches null and
+undefined: a zero pins every plan to the frame cap, and a `NaN` collapses every segment to one
+frame.
+*/
 const perFrame = (value: number | undefined, fallback: number): number =>
 	value !== undefined && Number.isFinite(value) && value > 0 ? value : fallback
 
 /**
- * What a segment costs in frames: each joint's change over the budget for its own kind, largest
- * quotient wins. Normalizing before the max is the point: a raw max lets a millimetre outweigh a
- * radian 57×.
- */
+What a segment costs in frames: each joint's change over the budget for its own kind, largest
+quotient wins. Normalizing before the max is the point: a raw max lets a millimetre outweigh a
+radian 57×.
+*/
 export const segmentFrameCost = (
 	from: TrajectoryStep,
 	to: TrajectoryStep,
@@ -174,7 +182,9 @@ export const segmentFrameCost = (
 	return worst
 }
 
-/** One frame per planned waypoint — the trajectory exactly as the planner returned it. */
+/**
+One frame per planned waypoint — the trajectory exactly as the planner returned it.
+*/
 export const waypointFrames = (trajectory: TrajectoryStep[]): PreviewFrames => ({
 	steps: trajectory,
 	waypoints: trajectory.map((_, index) => index),
@@ -182,11 +192,11 @@ export const waypointFrames = (trajectory: TrajectoryStep[]): PreviewFrames => (
 })
 
 /**
- * Frames spread across `trajectory` at roughly one budget's worth of joint travel each, so
- * playback reads at a constant speed whether the planner returned 2 waypoints or 225. A segment
- * shorter than that, a zero-length one included, still gets its frame from `steps.push(to)`
- * below.
- */
+Frames spread across `trajectory` at roughly one budget's worth of joint travel each, so
+playback reads at a constant speed whether the planner returned 2 waypoints or 225. A segment
+shorter than that, a zero-length one included, still gets its frame from `steps.push(to)`
+below.
+*/
 export const interpolatedFrames = (
 	trajectory: TrajectoryStep[],
 	budget: FrameBudget = {}

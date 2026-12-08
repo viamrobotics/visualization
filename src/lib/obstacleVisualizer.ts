@@ -8,7 +8,9 @@ import {
 } from '#lib/obstacleAttributes.js'
 import { withFrameAppearancesCopied, withFrameAppearancesMoved } from '#lib/resourceAppearance.js'
 
-/** Every key an obstacle editor hint can set, so a new hint replaces all of the old one. */
+/**
+Every key an obstacle editor hint can set, so a new hint replaces all of the old one.
+*/
 const OBSTACLE_HINT_KEYS: ReadonlySet<string> = new Set([
 	'type',
 	'x_mm',
@@ -19,9 +21,9 @@ const OBSTACLE_HINT_KEYS: ReadonlySet<string> = new Set([
 ])
 
 /**
- * The component's `visualizer` config with its obstacle editor hint replaced by `hint`. Keys the
- * hint does not own, such as appearance, are kept.
- */
+The component's `visualizer` config with its obstacle editor hint replaced by `hint`. Keys the
+hint does not own, such as appearance, are kept.
+*/
 export const withObstacleHint = (
 	component: PartComponent,
 	hint: ObstacleEditorHint
@@ -32,13 +34,19 @@ export const withObstacleHint = (
 	...hint,
 })
 
-/** Where the shape at `oldIndex` went after an edit, or undefined when the edit removed it. */
+/**
+Where the shape at `oldIndex` went after an edit, or undefined when the edit removed it.
+*/
 export type ShapeIndexMove = (oldIndex: number) => number | undefined
 
-/** Every shape stays where it was, as after an add, a relabel or a shape change. */
+/**
+Every shape stays where it was, as after an add, a relabel or a shape change.
+*/
 export const SHAPES_IN_PLACE: ShapeIndexMove = (oldIndex) => oldIndex
 
-/** The shape at `removedIndex` is gone, and the ones after it move up one. */
+/**
+The shape at `removedIndex` is gone, and the ones after it move up one.
+*/
 export const afterRemovingShape =
 	(removedIndex: number): ShapeIndexMove =>
 	(oldIndex) => {
@@ -46,7 +54,9 @@ export const afterRemovingShape =
 		return oldIndex < removedIndex ? oldIndex : oldIndex - 1
 	}
 
-/** The shapes at `removedIndices` are gone, and each one after them moves up past every removal. */
+/**
+The shapes at `removedIndices` are gone, and each one after them moves up past every removal.
+*/
 export const afterRemovingShapes =
 	(removedIndices: ReadonlySet<number>): ShapeIndexMove =>
 	(oldIndex) => {
@@ -57,13 +67,13 @@ export const afterRemovingShapes =
 	}
 
 /**
- * The visualizer config a Complex obstacle edit writes: the Complex hint, with each shape's saved
- * appearance following the shape to its new frame id. A relabel renames the id, and a removal
- * renumbers the unlabeled shapes after it.
- *
- * @param copies Labels of shapes the edit duplicated, each keyed to its source's label, so a copy
- *   keeps the look of what it copies.
- */
+The visualizer config a Complex obstacle edit writes: the Complex hint, with each shape's saved
+appearance following the shape to its new frame id. A relabel renames the id, and a removal
+renumbers the unlabeled shapes after it.
+
+@param copies Labels of shapes the edit duplicated, each keyed to its source's label, so a copy
+  keeps the look of what it copies.
+*/
 export const complexObstacleVisualizer = (
 	component: PartComponent,
 	next: ObstacleGeometryConfig[],

@@ -14,7 +14,9 @@
 	} from '#lib/obstacleAttributes.js'
 
 	interface Props {
-		/** A component that `obstacleEditorType` classed as simple. */
+		/**
+		A component that `obstacleEditorType` classed as simple.
+		*/
 		component: PartComponent
 	}
 

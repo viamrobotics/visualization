@@ -1,26 +1,28 @@
 /**
- * Deterministic slot assignment via priority-ordered conflict-graph local search.
- *
- * Warm-started from each node's previously committed slot (set by the engine
- * before this runs), it repeatedly moves the worst-conflict node to its lowest
- * cost slot, re-scoring only the affected neighbourhood, until no node has a
- * conflict or the move budget is spent. A best-total snapshot is restored at the
- * end so a re-solve can never regress below where it started.
- */
+Deterministic slot assignment via priority-ordered conflict-graph local search.
+
+Warm-started from each node's previously committed slot (set by the engine
+before this runs), it repeatedly moves the worst-conflict node to its lowest
+cost slot, re-scoring only the affected neighbourhood, until no node has a
+conflict or the move budget is spent. A best-total snapshot is restored at the
+end so a re-solve can never regress below where it started.
+*/
 import type { LabelNode, SolverConfig } from './types'
 
 import { evalConflict, placementBias, W } from './cost'
 
-/** Conflicts below this are treated as resolved (floating-point slack). */
+/**
+Conflicts below this are treated as resolved (floating-point slack).
+*/
 const RESOLVED = 0.5
 
 /**
- * The slot that minimizes conflict (crossings/overlaps), breaking ties by the
- * tidiness bias. Selection and the caller's acceptance gate share the conflict
- * objective, so a node is never locked at a placement another slot would
- * improve. The baseCost early-out applies only once conflict is already
- * resolved — while a node still conflicts, every slot is considered.
- */
+The slot that minimizes conflict (crossings/overlaps), breaking ties by the
+tidiness bias. Selection and the caller's acceptance gate share the conflict
+objective, so a node is never locked at a placement another slot would
+improve. The baseCost early-out applies only once conflict is already
+resolved — while a node still conflicts, every slot is considered.
+*/
 const bestSlot = (node: LabelNode, config: SolverConfig): { index: number; conflict: number } => {
 	const neighbors = node.neighbors
 	let index = node.slotIndex
@@ -34,11 +36,13 @@ const bestSlot = (node: LabelNode, config: SolverConfig): { index: number; confl
 		if (conflict <= RESOLVED && node.slots[s].baseCost - W.stick >= bias) break
 		const c = evalConflict(node, s, neighbors, config)
 		const b = placementBias(node, s)
-		if (c < conflict - 1e-6 || (c <= conflict + 1e-6 && b < bias)) {
-			index = s
-			conflict = c
-			bias = b
+		if (!(c < conflict - 1e-6 || (c <= conflict + 1e-6 && b < bias))) {
+			continue;
 		}
+
+		index = s
+		conflict = c
+		bias = b
 	}
 
 	return { index, conflict }
@@ -71,10 +75,12 @@ export const solve = (nodes: LabelNode[], config: SolverConfig, bestSnap: Int16A
 		let worstConflict = RESOLVED
 		for (let i = 0; i < n; i++) {
 			const node = order[i]
-			if (!node.locked && node.conflict > worstConflict) {
-				worstConflict = node.conflict
-				worst = node
+			if (node.locked || !(node.conflict > worstConflict)) {
+				continue;
 			}
+
+			worstConflict = node.conflict
+			worst = node
 		}
 		if (!worst) break
 

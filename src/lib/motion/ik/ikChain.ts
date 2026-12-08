@@ -17,23 +17,29 @@ import { jointComponentsAbove } from './drivingComponent.js'
 import { IK_ROTATION_TOLERANCE_DEG, IK_TRANSLATION_TOLERANCE_MM } from './ikTolerances.js'
 
 /**
- * The seam's opaque `IkChain`, backed by a closed-chain-ik frame tree. This module is the only
- * importer of `./closed-chain-ik/`. Joint values cross it in the units `applyInputs` takes:
- * radians for a revolute joint, mm for a prismatic one, positional by `jointIndex`.
- */
+The seam's opaque `IkChain`, backed by a closed-chain-ik frame tree. This module is the only
+importer of `./closed-chain-ik/`. Joint values cross it in the units `applyInputs` takes:
+radians for a revolute joint, mm for a prismatic one, positional by `jointIndex`.
+*/
 export interface ClosedChainIk extends IkChain {
 	/**
-	 * Name of the frame `solveFromSeed` drives to the goal and reports as achieved: the descriptor
-	 * marked `terminalOf` for this component, the frame children of the model attach to.
-	 */
+	Name of the frame `solveFromSeed` drives to the goal and reports as achieved: the descriptor
+	marked `terminalOf` for this component, the frame children of the model attach to.
+	*/
 	readonly terminalFrame: string
 }
 
-/** One single-seed solve: the joints it settled on, and where they put the terminal frame. */
+/**
+One single-seed solve: the joints it settled on, and where they put the terminal frame.
+*/
 export interface SeedSolve {
-	/** One value per solver joint, positional by `jointIndex`. Mimic joints are not listed. */
+	/**
+	One value per solver joint, positional by `jointIndex`. Mimic joints are not listed.
+	*/
 	joints: number[]
-	/** The terminal frame's world matrix at `joints`, in meters. A fresh instance. */
+	/**
+	The terminal frame's world matrix at `joints`, in meters. A fresh instance.
+	*/
 	achieved: Matrix4
 }
 
@@ -45,31 +51,37 @@ const MM_TO_M = 0.001
 const M_TO_MM = 1000
 
 /**
- * Most solver passes one `solveFromSeed` runs. closed-chain-ik has no mimic joints, so each pass
- * holds every mimic at a fixed value, and the values are refreshed between passes.
- */
+Most solver passes one `solveFromSeed` runs. closed-chain-ik has no mimic joints, so each pass
+holds every mimic at a fixed value, and the values are refreshed between passes.
+*/
 const MAX_SOLVE_ROUNDS = 60
-/** Solver iterations within one pass. */
+/**
+Solver iterations within one pass.
+*/
 const SOLVER_ITERATIONS_PER_ROUND = 20
 /**
- * The solver stops on its own once the closure error is under these, in meters and radians. Set
- * well under `ikTolerances.ts` so a converged solve does not sit at the edge of the residual gate.
- */
+The solver stops on its own once the closure error is under these, in meters and radians. Set
+well under `ikTolerances.ts` so a converged solve does not sit at the edge of the residual gate.
+*/
 const SOLVER_TRANSLATION_CONVERGE_M = 1e-6
 const SOLVER_ROTATION_CONVERGE_RAD = 1e-6
 /**
- * A mimic held within this of its source's value, in radians or mm, counts as following it. Above
- * the solver's `Float32Array` rounding.
- */
+A mimic held within this of its source's value, in radians or mm, counts as following it. Above
+the solver's `Float32Array` rounding.
+*/
 const MIMIC_FOLLOW_TOLERANCE = 1e-6
-/** Two mimic mismatches closer than this give no usable secant slope, in radians or mm. */
+/**
+Two mimic mismatches closer than this give no usable secant slope, in radians or mm.
+*/
 const MIN_SECANT_SPAN = 1e-12
-/** A round that does not cut the closure error by this fraction of its best so far made no progress. */
+/**
+A round that does not cut the closure error by this fraction of its best so far made no progress.
+*/
 const MIN_ROUND_IMPROVEMENT = 0.01
 /**
- * Rounds in a row without progress before a solve stops. An unreachable goal times out every round,
- * so without this it would run all `MAX_SOLVE_ROUNDS`.
- */
+Rounds in a row without progress before a solve stops. An unreachable goal times out every round,
+so without this it would run all `MAX_SOLVE_ROUNDS`.
+*/
 const MAX_STALLED_ROUNDS = 1
 
 const TRANSLATION_TOLERANCE_M = IK_TRANSLATION_TOLERANCE_MM * MM_TO_M
@@ -92,29 +104,41 @@ const scratchTerminalRotation = new Quaternion()
 
 const ZERO_INPUTS: TrajectoryStep = {}
 
-/** A descriptor joint the solver drives, and the closed-chain-ik joint carrying its one DoF. */
+/**
+A descriptor joint the solver drives, and the closed-chain-ik joint carrying its one DoF.
+*/
 interface SolverJoint {
 	descriptor: JointFrameDescriptor
 	joint: Joint
 }
 
-/** A mimic descriptor joint, and the zero-DoF joint whose fixed transform follows its source. */
+/**
+A mimic descriptor joint, and the zero-DoF joint whose fixed transform follows its source.
+*/
 interface MimicJoint {
 	descriptor: JointFrameDescriptor
 	joint: Joint
 }
 
-/** Everything behind a `ClosedChainIk` that callers never see. */
+/**
+Everything behind a `ClosedChainIk` that callers never see.
+*/
 interface ChainState {
 	root: Link
-	/** Sorted by `jointIndex`, so position in this array is the solver joint's column. */
+	/**
+	Sorted by `jointIndex`, so position in this array is the solver joint's column.
+	*/
 	solverJoints: SolverJoint[]
 	mimicJoints: MimicJoint[]
-	/** The link whose world matrix is each descriptor frame's, keyed by descriptor name. */
+	/**
+	The link whose world matrix is each descriptor frame's, keyed by descriptor name.
+	*/
 	frames: Map<string, Link>
 }
 
-/** A built chain's state, plus the goal closed onto its terminal link and the solver over both. */
+/**
+A built chain's state, plus the goal closed onto its terminal link and the solver over both.
+*/
 interface SolvableChainState extends ChainState {
 	terminal: Link
 	goal: Goal
@@ -140,26 +164,34 @@ const isSolverJoint = (descriptor: FrameDescriptor): descriptor is JointFrameDes
 const isMetric = (descriptor: JointFrameDescriptor): boolean =>
 	descriptor.motion === 'translational'
 
-/** Converts a value from `applyInputs` units (radians or mm) to the solver's (radians or meters). */
+/**
+Converts a value from `applyInputs` units (radians or mm) to the solver's (radians or meters).
+*/
 const toSolverUnits = (descriptor: JointFrameDescriptor, value: number): number =>
 	isMetric(descriptor) ? value * MM_TO_M : value
 
-/** Converts a value from the solver's units (radians or meters) to `applyInputs` units. */
+/**
+Converts a value from the solver's units (radians or meters) to `applyInputs` units.
+*/
 const fromSolverUnits = (descriptor: JointFrameDescriptor, value: number): number =>
 	isMetric(descriptor) ? value * M_TO_MM : value
 
-/** Converts a model limit from RDK units (degrees or mm) to `applyInputs` units. */
+/**
+Converts a model limit from RDK units (degrees or mm) to `applyInputs` units.
+*/
 const limitToInputUnits = (descriptor: JointFrameDescriptor, limit: number): number =>
 	isMetric(descriptor) ? limit : MathUtils.degToRad(limit)
 
-/** Converts a model limit from RDK units (degrees or mm) to the solver's. Infinities pass through. */
+/**
+Converts a model limit from RDK units (degrees or mm) to the solver's. Infinities pass through.
+*/
 const limitToSolverUnits = (descriptor: JointFrameDescriptor, limit: number): number =>
 	isMetric(descriptor) ? limit * MM_TO_M : MathUtils.degToRad(limit)
 
 /**
- * Writes the frame's local position and rotation, then flags it dirty. Bypasses `setPosition` and
- * `setQuaternion`, which ignore a change under 1e-5 and would leave a small mimic step unapplied.
- */
+Writes the frame's local position and rotation, then flags it dirty. Bypasses `setPosition` and
+`setQuaternion`, which ignore a change under 1e-5 and would leave a small mimic step unapplied.
+*/
 const setLocalTransform = (frame: Frame, position: Vector3, quaternion: Quaternion): void => {
 	frame.position.set([position.x, position.y, position.z])
 	frame.quaternion.set([quaternion.x, quaternion.y, quaternion.z, quaternion.w])
@@ -172,9 +204,9 @@ const setLocalMatrix = (frame: Frame, matrix: Matrix4): void => {
 }
 
 /**
- * The rotation `R` with `R · ẑ` along the joint's axis. `setFromUnitVectors` picks a fixed
- * perpendicular for an axis along −Z, so that case is an exact half turn rather than a degenerate cross product.
- */
+The rotation `R` with `R · ẑ` along the joint's axis. `setFromUnitVectors` picks a fixed
+perpendicular for an axis along −Z, so that case is an exact half turn rather than a degenerate cross product.
+*/
 const axisRotation = (descriptor: JointFrameDescriptor): Quaternion => {
 	const { axis } = descriptor
 	if (!axis || !Number.isFinite(axis.X) || !Number.isFinite(axis.Y) || !Number.isFinite(axis.Z)) {
@@ -188,7 +220,9 @@ const axisRotation = (descriptor: JointFrameDescriptor): Quaternion => {
 	return new Quaternion().setFromUnitVectors(Z_AXIS, scratchAxis.normalize())
 }
 
-/** A zero-DoF joint under `parent` holding one link: the fixed pair every non-solver frame becomes. */
+/**
+A zero-DoF joint under `parent` holding one link: the fixed pair every non-solver frame becomes.
+*/
 const attachFixedPair = (parent: Link): { joint: Joint; link: Link } => {
 	const joint = new Joint()
 	joint.clearDoF()
@@ -200,9 +234,9 @@ const attachFixedPair = (parent: Link): { joint: Joint; link: Link } => {
 }
 
 /**
- * A solver joint becomes a joint rotated by `R`, with one `EZ` or `Z` DoF, holding a link rotated by
- * `R⁻¹`. `R · Rz(θ) · R⁻¹` is the rotation about the axis, so the link lands on the descriptor frame.
- */
+A solver joint becomes a joint rotated by `R`, with one `EZ` or `Z` DoF, holding a link rotated by
+`R⁻¹`. `R · Rz(θ) · R⁻¹` is the rotation about the axis, so the link lands on the descriptor frame.
+*/
 const attachSolverJoint = (
 	parent: Link,
 	descriptor: JointFrameDescriptor
@@ -228,7 +262,9 @@ const attachSolverJoint = (
 	return { descriptor, joint, link }
 }
 
-/** The owned frames plus every ancestor of theirs up to `world`, by name. */
+/**
+The owned frames plus every ancestor of theirs up to `world`, by name.
+*/
 const chainFrameNames = (
 	owned: readonly FrameDescriptor[],
 	byName: ReadonlyMap<string, FrameDescriptor>
@@ -244,7 +280,9 @@ const chainFrameNames = (
 	return names
 }
 
-/** Attaches `descriptor` under `parent`, recording component joints in `state`. Returns its link. */
+/**
+Attaches `descriptor` under `parent`, recording component joints in `state`. Returns its link.
+*/
 const attachFrame = (
 	state: ChainState,
 	componentName: string,
@@ -265,9 +303,9 @@ const attachFrame = (
 }
 
 /**
- * Builds the alternating link/joint tree. Frames outside the component, including another
- * component's joints, are fixed at their zero-input pose. A parent with no descriptor is the root.
- */
+Builds the alternating link/joint tree. Frames outside the component, including another
+component's joints, are fixed at their zero-input pose. A parent with no descriptor is the root.
+*/
 const buildFrameTree = (
 	chainDescriptors: readonly FrameDescriptor[],
 	componentName: string
@@ -302,7 +340,9 @@ const buildFrameTree = (
 	return state
 }
 
-/** Each mimic joint's value when it follows its source at `joints`, as `jointValueAt` gives it. */
+/**
+Each mimic joint's value when it follows its source at `joints`, as `jointValueAt` gives it.
+*/
 const followedMimicValues = (
 	state: ChainState,
 	componentName: string,
@@ -312,7 +352,9 @@ const followedMimicValues = (
 	return state.mimicJoints.map(({ descriptor }) => jointValueAt(descriptor, step))
 }
 
-/** Holds each mimic joint at its value in `mimicValues`, positional with `state.mimicJoints`. */
+/**
+Holds each mimic joint at its value in `mimicValues`, positional with `state.mimicJoints`.
+*/
 const poseMimicJoints = (state: ChainState, mimicValues: readonly number[]): void => {
 	for (const [index, { descriptor, joint }] of state.mimicJoints.entries()) {
 		const pose = computeJointPose(descriptor, mimicValues[index] ?? 0)
@@ -320,7 +362,9 @@ const poseMimicJoints = (state: ChainState, mimicValues: readonly number[]): voi
 	}
 }
 
-/** Poses solver joints at `joints` and each mimic joint from its source, as `jointValueAt` does. */
+/**
+Poses solver joints at `joints` and each mimic joint from its source, as `jointValueAt` does.
+*/
 const poseChain = (state: ChainState, componentName: string, joints: readonly number[]): void => {
 	for (const { descriptor, joint } of state.solverJoints) {
 		joint.setDoFValues(toSolverUnits(descriptor, joints[descriptor.jointIndex] ?? 0))
@@ -328,45 +372,48 @@ const poseChain = (state: ChainState, componentName: string, joints: readonly nu
 	poseMimicJoints(state, followedMimicValues(state, componentName, joints))
 }
 
-/** The link's world matrix as a fresh three.js matrix, in meters. */
+/**
+The link's world matrix as a fresh three.js matrix, in meters.
+*/
 const worldMatrixOf = (link: Link): Matrix4 => {
 	link.updateMatrixWorld()
 	return new Matrix4().fromArray(link.matrixWorld)
 }
 
 /**
- * The solver joint's value in `applyInputs` units, clamped to the model limits in double precision.
- * The solver stores values and limits as `Float32Array`, so its own clamp can sit a rounding step
- * past a limit.
- */
+The solver joint's value in `applyInputs` units, clamped to the model limits in double precision.
+The solver stores values and limits as `Float32Array`, so its own clamp can sit a rounding step
+past a limit.
+*/
 const solverJointValue = ({ descriptor, joint }: SolverJoint): number => {
 	const value = fromSolverUnits(
 		descriptor,
 		Number(joint.getDoFValue(isMetric(descriptor) ? DOF.Z : DOF.EZ))
 	)
 	const { limits } = descriptor
-	if (!limits) return value
-	return MathUtils.clamp(
+	return limits ? MathUtils.clamp(
 		value,
 		limitToInputUnits(descriptor, limits.min),
 		limitToInputUnits(descriptor, limits.max)
-	)
+	) : value;
 }
 
 const solverJointValues = (state: ChainState): number[] =>
 	state.solverJoints.map((solverJoint) => solverJointValue(solverJoint))
 
-/** A mimic joint's held values, and how far each sits from its source's, after one solver pass. */
+/**
+A mimic joint's held values, and how far each sits from its source's, after one solver pass.
+*/
 interface MimicRound {
 	held: number[]
 	mismatch: number[]
 }
 
 /**
- * The mimic values to hold next. A secant step on each mimic's mismatch, falling back to its
- * source's value. Holding a mimic at its source's value alone can oscillate without settling, as
- * on a mimic mid-chain with multiplier −1.
- */
+The mimic values to hold next. A secant step on each mimic's mismatch, falling back to its
+source's value. Holding a mimic at its source's value alone can oscillate without settling, as
+on a mimic mid-chain with multiplier −1.
+*/
 const nextMimicValues = (current: MimicRound, previous: MimicRound | undefined): number[] =>
 	current.held.map((held, index) => {
 		const mismatch = current.mismatch[index] ?? 0
@@ -375,14 +422,15 @@ const nextMimicValues = (current: MimicRound, previous: MimicRound | undefined):
 		if (previousHeld === undefined || previousMismatch === undefined) return held - mismatch
 
 		const span = mismatch - previousMismatch
-		if (Math.abs(span) < MIN_SECANT_SPAN) return held - mismatch
-		return held - (mismatch * (held - previousHeld)) / span
+		return Math.abs(span) < MIN_SECANT_SPAN ? held - mismatch : held - (mismatch * (held - previousHeld)) / span;
 	})
 
 const isFollowing = ({ mismatch }: MimicRound): boolean =>
 	mismatch.every((value) => Math.abs(value) <= MIMIC_FOLLOW_TOLERANCE)
 
-/** A goal closed onto `terminal`, and a solver over the chain configured for this module's units. */
+/**
+A goal closed onto `terminal`, and a solver over the chain configured for this module's units.
+*/
 const attachSolver = (root: Link, terminal: Link): { goal: Goal; solver: Solver } => {
 	const goal = new Goal()
 	goal.makeClosure(terminal)
@@ -395,28 +443,26 @@ const attachSolver = (root: Link, terminal: Link): { goal: Goal; solver: Solver 
 }
 
 /**
- * Build the frame tree for `componentName` from the world root, through every frame the component
- * owns, in meters and radians. The chain ends at `endFrame` when given, such as a camera mounted on
- * the arm, and otherwise at the descriptor with `terminalOf === componentName`. Returns `undefined`
- * when the component has no non-mimic joint, when that end frame is missing, or when `endFrame` is
- * not moved by the component's joints. There is no fallback terminal.
- *
- * A component owns its joints by `componentName` and its static frames by the `${componentName}:`
- * name prefix. Their ancestors are included as fixed frames. Joint limits are applied from
- * `descriptor.limits`, and a side without one stays unbounded.
- */
+Build the frame tree for `componentName` from the world root, through every frame the component
+owns, in meters and radians. The chain ends at `endFrame` when given, such as a camera mounted on
+the arm, and otherwise at the descriptor with `terminalOf === componentName`. Returns `undefined`
+when the component has no non-mimic joint, when that end frame is missing, or when `endFrame` is
+not moved by the component's joints. There is no fallback terminal.
+
+A component owns its joints by `componentName` and its static frames by the `${componentName}:`
+name prefix. Their ancestors are included as fixed frames. Joint limits are applied from
+`descriptor.limits`, and a side without one stays unbounded.
+*/
 export const createClosedChainIk = (
 	descriptors: readonly FrameDescriptor[],
 	componentName: string,
 	endFrame?: string
 ): ClosedChainIk | undefined => {
 	const owned = descriptors.filter((descriptor) => isOwnedBy(descriptor, componentName))
-	if (!owned.some((descriptor) => isSolverJoint(descriptor))) return undefined
+	if (owned.every((descriptor) => !isSolverJoint(descriptor))) return undefined
 
 	const terminal =
-		endFrame === undefined
-			? descriptors.find((descriptor) => descriptor.terminalOf === componentName)
-			: descriptors.find((descriptor) => descriptor.name === endFrame)
+		descriptors.find(endFrame === undefined ? (descriptor) => descriptor.terminalOf === componentName : (descriptor) => descriptor.name === endFrame)
 	if (!terminal) return undefined
 	if (
 		endFrame !== undefined &&
@@ -452,11 +498,11 @@ export const createClosedChainIk = (
 }
 
 /**
- * Pose the chain at `joints`, mimic joints set from their sources, and return the world matrix of
- * every frame in the chain, keyed by descriptor name, in meters. Fresh instances.
- *
- * A value outside its joint's limits is clamped to the limit, as the solver would hold it.
- */
+Pose the chain at `joints`, mimic joints set from their sources, and return the world matrix of
+every frame in the chain, keyed by descriptor name, in meters. Fresh instances.
+
+A value outside its joint's limits is clamped to the limit, as the solver would hold it.
+*/
 export const frameMatricesAt = (
 	chain: ClosedChainIk,
 	joints: readonly number[]
@@ -470,9 +516,9 @@ export const frameMatricesAt = (
 }
 
 /**
- * How far the terminal sits from the goal in `scratchGoalPosition` and `scratchGoalRotation`, each
- * part in multiples of its `ikTolerances.ts` tolerance, summed.
- */
+How far the terminal sits from the goal in `scratchGoalPosition` and `scratchGoalRotation`, each
+part in multiples of its `ikTolerances.ts` tolerance, summed.
+*/
 const closureScore = (state: SolvableChainState): number => {
 	state.terminal.updateMatrixWorld()
 	scratchMatrix
@@ -488,17 +534,17 @@ const isImprovement = (value: number, best: number): boolean =>
 	value < best * (1 - MIN_ROUND_IMPROVEMENT)
 
 /**
- * Runs the solver in bounded rounds until the closure error stops improving: `MAX_STALLED_ROUNDS`
- * rounds in a row without a `MIN_ROUND_IMPROVEMENT` gain, or the rounds run out. For a chain with
- * no mimic joints, where every round only continues the same descent.
- */
+Runs the solver in bounded rounds until the closure error stops improving: `MAX_STALLED_ROUNDS`
+rounds in a row without a `MIN_ROUND_IMPROVEMENT` gain, or the rounds run out. For a chain with
+no mimic joints, where every round only continues the same descent.
+*/
 const solveUntilStalled = (state: SolvableChainState): void => {
-	let bestClosure = Number.POSITIVE_INFINITY
+	let bestClosure = Infinity
 	let stalledRounds = 0
 
 	for (let round = 0; round < MAX_SOLVE_ROUNDS; round++) {
 		const statuses = state.solver.solve()
-		if (!statuses.some((status) => Number(status) === SOLVE_STATUS.TIMEOUT)) return
+		if (statuses.every((status) => Number(status) !== SOLVE_STATUS.TIMEOUT)) return
 
 		const closure = closureScore(state)
 		stalledRounds = isImprovement(closure, bestClosure) ? 0 : stalledRounds + 1
@@ -508,10 +554,10 @@ const solveUntilStalled = (state: SolvableChainState): void => {
 }
 
 /**
- * Runs the solver in bounded rounds, holding mimic joints fixed within a round and moving them
- * toward their sources between rounds, until they follow or the rounds run out. The secant step can
- * go several rounds without a gain and still settle, so this has no stall stop.
- */
+Runs the solver in bounded rounds, holding mimic joints fixed within a round and moving them
+toward their sources between rounds, until they follow or the rounds run out. The secant step can
+go several rounds without a gain and still settle, so this has no stall stop.
+*/
 const settleMimicJoints = (state: SolvableChainState, componentName: string): void => {
 	let held = followedMimicValues(state, componentName, solverJointValues(state))
 	let previous: MimicRound | undefined
@@ -532,9 +578,9 @@ const settleMimicJoints = (state: SolvableChainState, componentName: string): vo
 }
 
 /**
- * One solve from one seed toward `goal`, a world matrix in meters for the terminal frame. Returned
- * joints respect each joint's limits. Never throws on an unreachable goal.
- */
+One solve from one seed toward `goal`, a world matrix in meters for the terminal frame. Returned
+joints respect each joint's limits. Never throws on an unreachable goal.
+*/
 export const solveFromSeed = (
 	chain: ClosedChainIk,
 	goal: Matrix4,

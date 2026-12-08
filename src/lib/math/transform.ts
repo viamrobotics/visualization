@@ -7,14 +7,14 @@ const euler = new Euler()
 const matA = new Matrix4()
 
 /**
- * Write `pose`'s orientation into `out` with the given ZYX Euler angles
- * (degrees) substituted in.
- *
- * Each angle is an absolute replacement, not a rotation composed onto what's
- * there: the base orientation only survives in the channels `angles` leaves
- * out, which is what lets a control edit one axis without disturbing the other
- * two. `out` may be `pose`.
- */
+Write `pose`'s orientation into `out` with the given ZYX Euler angles
+(degrees) substituted in.
+
+Each angle is an absolute replacement, not a rotation composed onto what's
+there: the base orientation only survives in the channels `angles` leaves
+out, which is what lets a control edit one axis without disturbing the other
+two. `out` may be `pose`.
+*/
 export const setOrientationFromEuler = (
 	pose: Pose,
 	angles: { roll?: number; pitch?: number; yaw?: number },
@@ -43,11 +43,11 @@ export const composeLocalMatrix = (
 }
 
 /**
- * Inverse of `composeLocalMatrix` for the transform controls path:
- * writes `baseline × live⁻¹ × target` into `out`. Solves for the
- * `EditedMatrix` that, blended through `composeLocalMatrix`, renders
- * to `target`.
- */
+Inverse of `composeLocalMatrix` for the transform controls path:
+writes `baseline × live⁻¹ × target` into `out`. Solves for the
+`EditedMatrix` that, blended through `composeLocalMatrix`, renders
+to `target`.
+*/
 export const solveEditedMatrix = (
 	baseline: Matrix4,
 	live: Matrix4,

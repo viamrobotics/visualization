@@ -70,7 +70,7 @@ describe('computeJointPose', () => {
 
 	it.each([
 		['an absent axis', undefined],
-		['a non-numeric axis', { X: Number.NaN, Y: 0, Z: 1 }],
+		['a non-numeric axis', { X: NaN, Y: 0, Z: 1 }],
 		['a zero-length axis', { X: 0, Y: 0, Z: 0 }],
 	] as const)('throws a named error for %s', (_label, axis) => {
 		expect(() => computeJointPose(joint({ motion: 'rotational', axis }), 1)).toThrow(/axis/)

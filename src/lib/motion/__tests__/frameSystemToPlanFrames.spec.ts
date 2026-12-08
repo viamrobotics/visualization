@@ -15,9 +15,9 @@ import { frameSystemToPlanFrames } from '../frameSystemToPlanFrames'
 const dump = parsePlan(planJson)
 
 /**
- * The dump's `model` frame holds the exact `ModelConfigJSON` `kinematics` carries, which is what
- * makes the comparisons below equivalence tests rather than restatements.
- */
+The dump's `model` frame holds the exact `ModelConfigJSON` `kinematics` carries, which is what
+makes the comparisons below equivalence tests rather than restatements.
+*/
 const kinematicsFromDump = (partName: string): Struct => {
 	const entry = dump.frames[partName]
 	if (!entry || entry.frame_type !== 'model') {
@@ -253,9 +253,9 @@ describe('a jointless model whose part configured a geometry', () => {
 })
 
 /**
- * Compares the synthesis only: both sides run through `buildFrameDescriptors`, so a deterministic
- * mistake there cancels out. Reversing the joint walk's sibling sort passes every assertion here.
- */
+Compares the synthesis only: both sides run through `buildFrameDescriptors`, so a deterministic
+mistake there cancels out. Reversing the joint walk's sibling sort passes every assertion here.
+*/
 describe('equivalence with a real plan dump', () => {
 	const dumpDescriptors = byName(buildFrameDescriptors(dump))
 	const synthesized = byName(
@@ -333,9 +333,9 @@ describe('equivalence with a real plan dump', () => {
 })
 
 /**
- * The same claim with the descriptor builder taken out of it: the frame system this file synthesizes
- * is compared to the one RDK dumped, directly. Nothing downstream can cancel a mistake here.
- */
+The same claim with the descriptor builder taken out of it: the frame system this file synthesizes
+is compared to the one RDK dumped, directly. Nothing downstream can cancel a mistake here.
+*/
 describe('the synthesized frame system itself', () => {
 	const armParentsIn = (parents: Record<string, string>) =>
 		Object.fromEntries(Object.entries(parents).filter(([child]) => child.startsWith('left-arm')))
@@ -359,9 +359,9 @@ describe('the synthesized frame system itself', () => {
 })
 
 /**
- * Named so the orderings disagree: declaration and a reversed sibling sort give `[zeta, alpha]`,
- * RDK's alphabetical walk gives `[alpha, zeta]`. Every other fixture is a serial chain.
- */
+Named so the orderings disagree: declaration and a reversed sibling sort give `[zeta, alpha]`,
+RDK's alphabetical walk gives `[alpha, zeta]`. Every other fixture is a serial chain.
+*/
 describe('a model that branches', () => {
 	const branched = Struct.fromJson({
 		name: 'grip',
@@ -438,9 +438,9 @@ describe('a model that branches', () => {
 	})
 
 	/**
-	 * Pins current behavior, it does not endorse it. `grip` branches, so `soleLeafOf` declines and
-	 * the fallback takes the last joint's only child. `alpha_finger` is just as legitimate a guess.
-	 */
+	Pins current behavior, it does not endorse it. `grip` branches, so `soleLeafOf` declines and
+	the fallback takes the last joint's only child. `alpha_finger` is just as legitimate a guess.
+	*/
 	it("remaps a child of the bare part name onto the last joint's child in the walk order", () => {
 		const descriptors = byName(
 			buildFrameDescriptors(
@@ -495,9 +495,9 @@ describe('trajectory column order', () => {
 	})
 
 	/**
-	 * Defensive, not observed: nothing on this route emits a numeric id, but a `Struct` can carry one
-	 * and `0` is falsy. The fixture feeds a number through a parameter typed `string | undefined`.
-	 */
+	Defensive, not observed: nothing on this route emits a numeric id, but a `Struct` can carry one
+	and `0` is falsy. The fixture feeds a number through a parameter typed `string | undefined`.
+	*/
 	it('treats a numeric joint id as a name rather than as absent', () => {
 		const columns = columnsOf(
 			Struct.fromJson({
@@ -559,9 +559,9 @@ describe('node emission', () => {
 })
 
 /**
- * A mesh is the one shape where the two generated `Geometry` classes actually differ, so it is the
- * only fixture a straight cast would fail on. Every other fixture here is a sphere.
- */
+A mesh is the one shape where the two generated `Geometry` classes actually differ, so it is the
+only fixture a straight cast would fail on. Every other fixture here is a sphere.
+*/
 describe('geometry crossing between the two generated protos', () => {
 	it('re-decodes a mesh rather than casting it', () => {
 		const bytes = new Uint8Array([112, 108, 121, 10, 0, 255, 7])
@@ -585,7 +585,9 @@ describe('geometry crossing between the two generated protos', () => {
 })
 
 describe('the typed kinematic model', () => {
-	/** What rdk sends for a DH arm: the DH config in `kinematics`, and `model` with it expanded. */
+	/**
+	What rdk sends for a DH arm: the DH config in `kinematics`, and `model` with it expanded.
+	*/
 	const dhArm = () =>
 		part({
 			name: 'dh-arm',
@@ -632,9 +634,9 @@ describe('the typed kinematic model', () => {
 
 describe('unsupported kinematics', () => {
 	/**
-	 * `dhParams` with no `links` or `joints` is what makes the guard's position testable: a fixture
-	 * that also declared a link would pass with the check on either side of the emptiness test.
-	 */
+	`dhParams` with no `links` or `joints` is what makes the guard's position testable: a fixture
+	that also declared a link would pass with the check on either side of the emptiness test.
+	*/
 	it('warns and drops a DH model rather than drawing an armless chain', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 

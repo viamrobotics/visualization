@@ -24,7 +24,9 @@
 
 	interface Props {
 		partID: string
-		/** The vision service whose objects this draws. */
+		/**
+		The vision service whose objects this draws.
+		*/
 		name: string
 	}
 
@@ -52,23 +54,23 @@
 
 	const interval = $derived(refreshRates[RefreshRates.vision])
 
-	const enabled = $derived(
-		properties.isPending === false &&
+	const isEnabled = $derived(
+		!properties.isPending &&
 			interval !== RefetchRates.OFF &&
 			disabledVisionServices[name] !== true
 	)
 
 	const query = createResourceQuery(client, 'getObjectPointClouds', [''], () => ({
-		enabled,
+		enabled: isEnabled,
 		// The chosen refresh rate should be the only thing that fetches.
 		refetchOnWindowFocus: false,
 		refetchInterval: (interval === RefetchRates.MANUAL ? false : interval) as number | false,
 	}))
 
 	/**
-	 * A service that cannot serve pointcloud objects is disabled once, and a user
-	 * can still turn it back on by hand.
-	 */
+	A service that cannot serve pointcloud objects is disabled once, and a user
+	can still turn it back on by hand.
+	*/
 	$effect(() => {
 		if (
 			properties.data?.objectPointCloudsSupported === false &&
@@ -117,10 +119,12 @@
 
 	const destroyEntity = (label: string) => {
 		const entity = entities.get(label)
-		if (entity) {
-			if (world.has(entity)) entity.destroy()
-			entities.delete(label)
+		if (!entity) {
+			return;
 		}
+
+		if (world.has(entity)) entity.destroy()
+		entities.delete(label)
 	}
 
 	const destroyAll = () => {
@@ -133,7 +137,7 @@
 
 	$effect(() => {
 		const { data } = query
-		let disposed = false
+		let isDisposed = false
 		const nextKeys = new Set<string>()
 
 		const reconcileRemovedKeys = () => {
@@ -146,7 +150,7 @@
 			drawnKeys = new Set(nextKeys)
 		}
 
-		if (!enabled) {
+		if (!isEnabled) {
 			destroyAll()
 			return
 		}
@@ -171,7 +175,7 @@
 
 				parsePcdInWorker(pointCloud, settings.current.pointBudget)
 					.then(({ boundsTree, positions, colors, bounds, shuffled }) => {
-						if (disposed || !nextKeys.has(pointcloudLabel)) {
+						if (isDisposed || !nextKeys.has(pointcloudLabel)) {
 							return
 						}
 
@@ -212,7 +216,7 @@
 						}
 					})
 					.catch((error) => {
-						if (disposed) {
+						if (isDisposed) {
 							return
 						}
 
@@ -271,7 +275,7 @@
 		reconcileRemovedKeys()
 
 		return () => {
-			disposed = true
+			isDisposed = true
 		}
 	})
 

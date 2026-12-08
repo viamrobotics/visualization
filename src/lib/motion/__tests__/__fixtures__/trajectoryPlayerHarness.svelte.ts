@@ -1,7 +1,7 @@
 /**
- * Runes only compile in a `.svelte.ts` file, so the reactive scaffolding lives here and the
- * assertions stay in the spec.
- */
+Runes only compile in a `.svelte.ts` file, so the reactive scaffolding lives here and the
+assertions stay in the spec.
+*/
 
 import { flushSync } from 'svelte'
 
@@ -11,18 +11,26 @@ import { createTrajectoryPlayer } from '../../trajectoryPlayer.svelte'
 
 export interface TrajectoryPlayerHarness {
 	player: TrajectoryPlayer
-	/** Every index the player reported through `onStep`, in order, refused ones included. */
+	/**
+	Every index the player reported through `onStep`, in order, refused ones included.
+	*/
 	steps: number[]
-	/** Change the step count the player reads, as loading or unloading a plan would. */
+	/**
+	Change the step count the player reads, as loading or unloading a plan would.
+	*/
 	setTotalSteps: (total: number) => void
-	/** Re-pace playback, as a caller would on switching to a differently-paced frame source. */
+	/**
+	Re-pace playback, as a caller would on switching to a differently-paced frame source.
+	*/
 	setIntervalMs: (ms: number) => void
 	/**
-	 * Decide which steps `onStep` accepts, standing in for a consumer whose snapshots or kinematics
-	 * are missing for some of them. Everything is accepted until this is called.
-	 */
+	Decide which steps `onStep` accepts, standing in for a consumer whose snapshots or kinematics
+	are missing for some of them. Everything is accepted until this is called.
+	*/
 	setRenderable: (predicate: (step: number) => boolean) => void
-	/** Flush pending effects, so a timer started or stopped this tick is actually running. */
+	/**
+	Flush pending effects, so a timer started or stopped this tick is actually running.
+	*/
 	flush: () => void
 	dispose: () => void
 }

@@ -49,7 +49,9 @@ export interface ComponentFrameInfo {
 	frame: {
 		parent: Frame['parent']
 		translation: Frame['translation']
-		/** Euler degrees, not `Frame['orientation']`. Stored frames use OV or quaternion, and the callback receives the Euler-degrees projection of that orientation. */
+		/**
+		Euler degrees, not `Frame['orientation']`. Stored frames use OV or quaternion, and the callback receives the Euler-degrees projection of that orientation.
+		*/
 		orientation: FrameEulerDegrees
 		geometry?: Frame['geometry']
 	}
@@ -61,9 +63,9 @@ export type InferCallback = (
 ) => Promise<{ updates: FrameDelta[]; explanation?: string; refusal?: string }>
 
 /**
- * The geometry without its hand-authored offset. The scene builder never writes an offset,
- * so it is not shown one to reason about or echo back.
- */
+The geometry without its hand-authored offset. The scene builder never writes an offset,
+so it is not shown one to reason about or echo back.
+*/
 const withoutGeometryOffset = (geometry: Frame['geometry']): Frame['geometry'] => {
 	if (!geometry || geometry.type === 'none') {
 		return geometry

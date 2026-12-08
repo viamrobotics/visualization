@@ -14,15 +14,17 @@ const scale = new Vector3()
 const euler = new Euler()
 
 /**
- * A `Pose` is always in millimetres with `theta` in degrees — the units the
- * Viam APIs and the machine config speak. Three.js scene graph objects
- * (`Matrix4`, `Vector3`, `Object3D`) are always in metres, so every method
- * that crosses that boundary converts. Callers never scale by hand.
- */
+A `Pose` is always in millimetres with `theta` in degrees — the units the
+Viam APIs and the machine config speak. Three.js scene graph objects
+(`Matrix4`, `Vector3`, `Object3D`) are always in metres, so every method
+that crosses that boundary converts. Callers never scale by hand.
+*/
 const MM_TO_M = 0.001
 const M_TO_MM = 1000
 
-/** Every field optional — the shape of a partial or wire-decoded pose. */
+/**
+Every field optional — the shape of a partial or wire-decoded pose.
+*/
 export interface PosePatch {
 	x?: number
 	y?: number
@@ -75,12 +77,12 @@ export class Pose implements ViamPose {
 	}
 
 	/**
-	 * Overwrite every field from `pose`, defaulting the ones it omits. Passing
-	 * `undefined` resets to the identity pose rather than leaving the previous
-	 * values in place — call sites copy from optional wire fields
-	 * (`poseInObserverFrame?.pose`) into reused scratch poses, and a no-op would
-	 * silently carry the last entity's pose forward. Use `merge` to patch.
-	 */
+	Overwrite every field from `pose`, defaulting the ones it omits. Passing
+	`undefined` resets to the identity pose rather than leaving the previous
+	values in place — call sites copy from optional wire fields
+	(`poseInObserverFrame?.pose`) into reused scratch poses, and a no-op would
+	silently carry the last entity's pose forward. Use `merge` to patch.
+	*/
 	copy(pose?: PosePatch) {
 		this.x = pose?.x ?? 0
 		this.y = pose?.y ?? 0
@@ -97,7 +99,9 @@ export class Pose implements ViamPose {
 		return this
 	}
 
-	/** Overwrite only the fields `patch` defines, leaving the rest untouched. */
+	/**
+	Overwrite only the fields `patch` defines, leaving the rest untouched.
+	*/
 	merge(patch: PosePatch) {
 		if (patch.x !== undefined) this.x = patch.x
 		if (patch.y !== undefined) this.y = patch.y
@@ -163,7 +167,9 @@ export class Pose implements ViamPose {
 		return this
 	}
 
-	/** Read a position from a `Vector3` (m), storing it as millimetres. */
+	/**
+	Read a position from a `Vector3` (m), storing it as millimetres.
+	*/
 	setFromVector3(vector3: Vector3) {
 		this.x = vector3.x * M_TO_MM
 		this.y = vector3.y * M_TO_MM
@@ -179,7 +185,9 @@ export class Pose implements ViamPose {
 		return this
 	}
 
-	/** Decompose a `Matrix4` (m) into this pose (mm). */
+	/**
+	Decompose a `Matrix4` (m) into this pose (mm).
+	*/
 	setFromMatrix4(matrix4: Matrix4) {
 		matrix4.decompose(translation, quaternion, scale)
 		this.x = translation.x * M_TO_MM
@@ -195,7 +203,9 @@ export class Pose implements ViamPose {
 		return this
 	}
 
-	/** Build a TR `Matrix4` (m) from this pose (mm). */
+	/**
+	Build a TR `Matrix4` (m) from this pose (mm).
+	*/
 	toMatrix4(matrix4 = new Matrix4()) {
 		ov.set(this.oX, this.oY, this.oZ, MathUtils.degToRad(this.theta))
 		ov.toQuaternion(quaternion)
@@ -220,7 +230,9 @@ export class Pose implements ViamPose {
 		}
 	}
 
-	/** Write this pose's position (mm) into a `Vector3` (m). */
+	/**
+	Write this pose's position (mm) into a `Vector3` (m).
+	*/
 	toVector3(vector3 = new Vector3()) {
 		vector3.set(this.x * MM_TO_M, this.y * MM_TO_M, this.z * MM_TO_M)
 		return vector3

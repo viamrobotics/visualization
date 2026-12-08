@@ -11,14 +11,22 @@ import { SubEntityLinkType } from '#lib/ecs/relations.js'
 import type { WorldStateClient } from '../../worldStateSync'
 
 interface StoredTransformOptions {
-	/** Defaults to the uuid. */
+	/**
+	Defaults to the uuid.
+	*/
 	name?: string
 	xMillimeters?: number
-	/** A `physicalObject.geometryType`. Omit for a pose-only frame. */
+	/**
+	A `physicalObject.geometryType`. Omit for a pose-only frame.
+	*/
 	geometryType?: unknown
-	/** A uuid this transform holds a relationship to. Both must be real uuids. */
+	/**
+	A uuid this transform holds a relationship to. Both must be real uuids.
+	*/
 	linkTo?: string
-	/** One RGB color for the whole transform, sent as `colors` metadata. */
+	/**
+	One RGB color for the whole transform, sent as `colors` metadata.
+	*/
 	color?: [number, number, number]
 }
 
@@ -38,7 +46,9 @@ const UUID_PATTERN = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/
 
 const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
 
-/** A transform under `uuid`, `xMillimeters` along x from the world origin. */
+/**
+A transform under `uuid`, `xMillimeters` along x from the world origin.
+*/
 export const storedTransform = (
 	uuid: string,
 	{ name = uuid, xMillimeters = 0, geometryType, ...metadataOptions }: StoredTransformOptions = {}
@@ -75,7 +85,9 @@ const asciiPcd = (points: number) => {
 	return new TextEncoder().encode([...header, ...rows, ''].join('\n'))
 }
 
-/** A point cloud under `uuid` whose inline PCD holds `points` points. */
+/**
+A point cloud under `uuid` whose inline PCD holds `points` points.
+*/
 export const storedPointCloud = (uuid: string, points: number, name = uuid) =>
 	storedTransform(uuid, {
 		name,
@@ -83,9 +95,9 @@ export const storedPointCloud = (uuid: string, points: number, name = uuid) =>
 	})
 
 /**
- * A chunked point cloud under `uuid`. Its inline PCD is the first chunk of
- * `firstChunkPoints` points, and the store serves the rest of `total` on request.
- */
+A chunked point cloud under `uuid`. Its inline PCD is the first chunk of
+`firstChunkPoints` points, and the store serves the rest of `total` on request.
+*/
 export const storedChunkedCloud = (uuid: string, firstChunkPoints: number, total: number) => ({
 	...storedPointCloud(uuid, firstChunkPoints),
 	metadata: Struct.fromJson({
@@ -96,14 +108,18 @@ export const storedChunkedCloud = (uuid: string, firstChunkPoints: number, total
 const base64Positions = (points: number) =>
 	toBase64(new Uint8Array(new Float32Array(points * 3).buffer))
 
-/** A change event that adds `transform`. */
+/**
+A change event that adds `transform`.
+*/
 export const addition = (transform: TransformWithUUID) =>
 	({
 		changeType: TransformChangeType.ADDED,
 		transform,
 	}) as unknown as TransformChangeEvent
 
-/** A change event that reports `transform`'s geometry as changed, as a server sends new points. */
+/**
+A change event that reports `transform`'s geometry as changed, as a server sends new points.
+*/
 export const pointsUpdate = (transform: TransformWithUUID) =>
 	({
 		changeType: TransformChangeType.UPDATED,
@@ -111,14 +127,18 @@ export const pointsUpdate = (transform: TransformWithUUID) =>
 		updatedFields: { paths: ['physical_object'] },
 	}) as unknown as TransformChangeEvent
 
-/** A change event that removes the transform `uuid`. */
+/**
+A change event that removes the transform `uuid`.
+*/
 export const removal = (uuid: string) =>
 	({
 		changeType: TransformChangeType.REMOVED,
 		transform: storedTransform(uuid),
 	}) as unknown as TransformChangeEvent
 
-/** A change event that moves `uuid` to `xMillimeters` and reports only the pose as changed. */
+/**
+A change event that moves `uuid` to `xMillimeters` and reports only the pose as changed.
+*/
 export const poseUpdate = (uuid: string, xMillimeters: number) =>
 	({
 		changeType: TransformChangeType.UPDATED,
@@ -126,12 +146,12 @@ export const poseUpdate = (uuid: string, xMillimeters: number) =>
 		updatedFields: { paths: ['pose_in_observer_frame'] },
 	}) as unknown as TransformChangeEvent
 
-const letStreamEndLand = () => new Promise((resolve) => setTimeout(resolve))
+const letStreamEndLand = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 /**
- * Stands in for one `world_state_store`. Each stream it opens replays `events`
- * and stays open until aborted or ended, as a live stream does.
- */
+Stands in for one `world_state_store`. Each stream it opens replays `events`
+and stays open until aborted or ended, as a live stream does.
+*/
 export const createFakeWorldStateStore = () => {
 	let transforms: TransformWithUUID[] = []
 	let events: TransformChangeEvent[] = []
@@ -183,8 +203,7 @@ export const createFakeWorldStateStore = () => {
 				const { uuid, start } = command.toJson() as { uuid: string; start: number }
 				const transform = transforms.find((stored) => stored.uuidString === uuid)
 				const chunks = (transform?.metadata as Struct | undefined)?.toJson() as
-					| { chunks?: { total: number } }
-					| undefined
+					{ chunks?: { total: number } } | undefined
 				const total = chunks?.chunks?.total ?? start
 
 				return {
@@ -246,35 +265,51 @@ export const createFakeWorldStateStore = () => {
 	}
 
 	return {
-		/** The client to read the store through. */
+		/**
+		The client to read the store through.
+		*/
 		client: () => client,
-		/** A fresh client for the same store, as a dropped and restored connection hands over. */
+		/**
+		A fresh client for the same store, as a dropped and restored connection hands over.
+		*/
 		reconnect: () => {
 			client = createClient()
 			return client
 		},
-		/** Sets what the store holds, and what the next stream it opens reports. */
+		/**
+		Sets what the store holds, and what the next stream it opens reports.
+		*/
 		hold: (next: TransformWithUUID[], nextEvents: TransformChangeEvent[] = []) => {
 			transforms = next
 			events = nextEvents
 		},
-		/** Ends the open stream the way a replaced instance does, without waiting for it to land. */
+		/**
+		Ends the open stream the way a replaced instance does, without waiting for it to land.
+		*/
 		replaceInstance: closeOpenStreams,
-		/** Ends the open stream cleanly, as the server can on its own, and lets the end land. */
+		/**
+		Ends the open stream cleanly, as the server can on its own, and lets the end land.
+		*/
 		closeStream: async () => {
 			closeOpenStreams()
 			await letStreamEndLand()
 		},
-		/** Ends the open stream with `error`, and lets the end land. */
+		/**
+		Ends the open stream with `error`, and lets the end land.
+		*/
 		failStream: async (error = new Error('resource closed')) => {
 			for (const { fail } of openStreams) fail(error)
 			await letStreamEndLand()
 		},
-		/** Sends `event` down the open stream. */
+		/**
+		Sends `event` down the open stream.
+		*/
 		emit: (event: TransformChangeEvent) => {
 			for (const { push } of openStreams) push(event)
 		},
-		/** Holds every `getTransform` until the returned function is called. */
+		/**
+		Holds every `getTransform` until the returned function is called.
+		*/
 		gateTransforms: () => {
 			let release = () => {}
 			transformGate = new Promise((resolve) => {
@@ -285,7 +320,9 @@ export const createFakeWorldStateStore = () => {
 			})
 			return release
 		},
-		/** Holds `getTransform` for `uuid` alone until the returned function is called. */
+		/**
+		Holds `getTransform` for `uuid` alone until the returned function is called.
+		*/
 		gateTransform: (uuid: string) => {
 			let release = () => {}
 			gatesByUUID.set(
@@ -299,29 +336,45 @@ export const createFakeWorldStateStore = () => {
 			)
 			return release
 		},
-		/** Leaves `uuid` out of `listUUIDs` while still serving it from `getTransform`. */
+		/**
+		Leaves `uuid` out of `listUUIDs` while still serving it from `getTransform`.
+		*/
 		hideFromList: (uuid: string) => {
 			hiddenUUIDs.add(uuid)
 		},
-		/** Makes the next `times` calls to `getTransform` for `uuid` reject. */
+		/**
+		Makes the next `times` calls to `getTransform` for `uuid` reject.
+		*/
 		failNextFetch: (uuid: string, times = 1) => {
 			failingFetches.set(uuid, times)
 		},
-		/** Makes the next `listUUIDs` reject, failing that snapshot. */
+		/**
+		Makes the next `listUUIDs` reject, failing that snapshot.
+		*/
 		failNextSnapshot: () => {
 			isNextListFailing = true
 		},
-		/** Resolves once the stream opened since the instance was last replaced has handed over every event. */
+		/**
+		Resolves once the stream opened since the instance was last replaced has handed over every event.
+		*/
 		eventsDelivered: () => drained.promise,
-		/** Clears the record `fetchedUUIDs` reads. */
+		/**
+		Clears the record `fetchedUUIDs` reads.
+		*/
 		forgetFetches: () => {
 			fetched = []
 		},
-		/** Every uuid `getTransform` was asked for since the last `forgetFetches`. */
+		/**
+		Every uuid `getTransform` was asked for since the last `forgetFetches`.
+		*/
 		fetchedUUIDs: () => [...fetched].toSorted(),
-		/** How many times the scene has listed what the store holds. */
+		/**
+		How many times the scene has listed what the store holds.
+		*/
 		snapshotsTaken: () => snapshotsTaken,
-		/** How many times the scene has opened a change stream. */
+		/**
+		How many times the scene has opened a change stream.
+		*/
 		streamsOpened: () => streamsOpened,
 	}
 }

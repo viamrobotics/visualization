@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
 /**
- * Duplicates `frameDescriptors.ts`'s `RawFrame` rather than importing it: this file decodes
- * untrusted JSON, that one reads a trusted shape. Narrow this and `buildFrameDescriptors` stops
- * compiling.
- */
+Duplicates `frameDescriptors.ts`'s `RawFrame` rather than importing it: this file decodes
+untrusted JSON, that one reads a trusted shape. Narrow this and `buildFrameDescriptors` stops
+compiling.
+*/
 const RawFrameSchema = z.object({
 	frame_type: z.string(),
 	frame: z.unknown(),
@@ -16,10 +16,10 @@ const FrameSystemSchema = z.object({
 })
 
 /**
- * Go `referenceframe.GeometriesInFrame`, which is not a proto, so no language generates a decoder
- * for it and the wrapper is checked here. Its geometries stay opaque for `parseGeometry`, which
- * already reads that same `GeometryConfig` encoding off `frame_system` frames.
- */
+Go `referenceframe.GeometriesInFrame`, which is not a proto, so no language generates a decoder
+for it and the wrapper is checked here. Its geometries stay opaque for `parseGeometry`, which
+already reads that same `GeometryConfig` encoding off `frame_system` frames.
+*/
 const ObstaclesInWorldFrameSchema = z.object({
 	frame: z
 		.string()
@@ -62,34 +62,36 @@ const readJSONObject = (text: string, start: number): { raw: string; end: number
 	let i = skipWhitespace(text, start)
 	if (i >= text.length || text[i] !== '{') return null
 	let depth = 0
-	let inString = false
-	let escaped = false
+	let isInString = false
+	let isEscaped = false
 	for (; i < text.length; i++) {
 		const ch = text[i]!
-		if (inString) {
-			if (escaped) {
-				escaped = false
+		if (isInString) {
+			if (isEscaped) {
+				isEscaped = false
 				continue
 			}
 			if (ch === '\\') {
-				escaped = true
+				isEscaped = true
 				continue
 			}
-			if (ch === '"') inString = false
+			if (ch === '"') isInString = false
 			continue
 		}
 		if (ch === '"') {
-			inString = true
+			isInString = true
 			continue
 		}
 		if (ch === '{') {
 			depth++
 			continue
 		}
-		if (ch === '}') {
-			depth--
-			if (depth === 0) return { raw: text.slice(start, i + 1), end: i + 1 }
+		if (ch !== '}') {
+			continue;
 		}
+
+		depth--
+		if (depth === 0) return { raw: text.slice(start, i + 1), end: i + 1 }
 	}
 	return null
 }
@@ -130,7 +132,7 @@ const PlanSchema = z
 		let goals: unknown[] = []
 		let worldState: unknown
 		let obstaclesInWorldFrame: ObstaclesInWorldFrame | undefined
-		let foundFrameSystem = false
+		let isFoundFrameSystem = false
 
 		for (const chunk of chunks) {
 			if (chunk.frame_system) {
@@ -141,7 +143,7 @@ const PlanSchema = z
 				// and no capture writes both, so neither needs to win.
 				worldState = chunk.world_state
 				obstaclesInWorldFrame = chunk.obstacles_in_world_frame
-				foundFrameSystem = true
+				isFoundFrameSystem = true
 			}
 
 			if (chunk.trajectory) {
@@ -149,7 +151,7 @@ const PlanSchema = z
 			}
 		}
 
-		if (!foundFrameSystem) {
+		if (!isFoundFrameSystem) {
 			ctx.addIssue({ code: 'custom', message: 'plan is missing frame_system' })
 			return z.NEVER
 		}
@@ -160,13 +162,13 @@ const PlanSchema = z
 export type ParsedPlan = z.infer<typeof PlanSchema>
 
 /**
- * Parses RDK's JSON plan output into a `ParsedPlan`, reconstructing the frame system from that
- * JSON rather than sharing code with RDK. Runs only when the host's `resolvePlanSnapshots`
- * returns `undefined`, so coverage is partial by construction and falls behind as RDK gains
- * frame, orientation, and geometry types.
- *
- * @throws `PlanParseError` when the content does not match the expected shape.
- */
+Parses RDK's JSON plan output into a `ParsedPlan`, reconstructing the frame system from that
+JSON rather than sharing code with RDK. Runs only when the host's `resolvePlanSnapshots`
+returns `undefined`, so coverage is partial by construction and falls behind as RDK gains
+frame, orientation, and geometry types.
+
+@throws `PlanParseError` when the content does not match the expected shape.
+*/
 export const parsePlan = (content: string): ParsedPlan => {
 	const result = PlanSchema.safeParse(content)
 	if (result.success) return result.data

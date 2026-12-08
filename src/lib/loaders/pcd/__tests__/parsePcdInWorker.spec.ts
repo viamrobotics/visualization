@@ -6,14 +6,16 @@ import { parsePcdInWorker } from '../index'
 
 const POINT_COUNT = 4096
 
-/** Channels are spread across the byte range so no color-space conversion can merge two groups. */
+/**
+Channels are spread across the byte range so no color-space conversion can merge two groups.
+*/
 const GROUP_COUNT = 8
 const groupOf = (index: number) => index % GROUP_COUNT
 
 /**
- * Point `i` sits at `[i, i, i]` and carries a color derived only from `i`, so a parsed point
- * still reveals which input it came from — and whether its color travelled with it.
- */
+Point `i` sits at `[i, i, i]` and carries a color derived only from `i`, so a parsed point
+still reveals which input it came from — and whether its color travelled with it.
+*/
 const indexedPcd = async () => {
 	const positions = new Float32Array(POINT_COUNT * 3)
 	const colors = new Uint8Array(POINT_COUNT * 3)

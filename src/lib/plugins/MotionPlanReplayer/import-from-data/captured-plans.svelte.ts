@@ -7,15 +7,17 @@ export interface CapturedPlans {
 	readonly isLoading: boolean
 	readonly error: string | undefined
 	readonly hasMore: boolean
-	/** Drops every loaded page and fetches the first again. */
+	/**
+	Drops every loaded page and fetches the first again.
+	*/
 	reload: () => void
 	loadMore: () => void
 }
 
 /**
- * The captured plan list behind "Load more". `createDataQuery` has no infinite mode, so this pages
- * the data client directly.
- */
+The captured plan list behind "Load more". `createDataQuery` has no infinite mode, so this pages
+the data client directly.
+*/
 export const createCapturedPlans = (
 	dataClient: () => DataClient | undefined,
 	partId: () => string

@@ -23,7 +23,9 @@
 	// with what a sensor at this frame would see.
 	const VIAM_TO_THREE_CAMERA = new Matrix4().makeRotationX(Math.PI)
 
-	/** Used for any frame that is not a camera reporting usable intrinsics. */
+	/**
+	Used for any frame that is not a camera reporting usable intrinsics.
+	*/
 	const APPROXIMATE_FOV_DEG = 60
 
 	const fov = $derived(intrinsics ? verticalFovDegrees(intrinsics) : APPROXIMATE_FOV_DEG)
@@ -45,9 +47,7 @@
 		() => {
 			if (!viewEl) return
 			const worldMat = entity.get(traits.WorldMatrix)
-			if (!worldMat) return
-
-			if (viewEl.clientWidth <= 0 || viewEl.clientHeight <= 0) return
+			if (!worldMat || viewEl.clientWidth <= 0 || viewEl.clientHeight <= 0) return
 
 			composed.multiplyMatrices(worldMat, VIAM_TO_THREE_CAMERA)
 			composed.decompose(camera.position, camera.quaternion, camera.scale)

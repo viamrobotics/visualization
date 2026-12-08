@@ -15,14 +15,16 @@ const decompose = (matrix: Matrix4) => {
 	return { position, quaternion, scale }
 }
 
-/** Transform a local point by a matrix, returning a fresh vector. */
+/**
+Transform a local point by a matrix, returning a fresh vector.
+*/
 const apply = (matrix: Matrix4, x: number, y: number, z: number) =>
 	new Vector3(x, y, z).applyMatrix4(matrix)
 
 /**
- * Length of the matrix's z basis vector, i.e. its z-scale. Read directly
- * because `decompose()` is unreliable for a singular matrix (zero scale).
- */
+Length of the matrix's z basis vector, i.e. its z-scale. Read directly
+because `decompose()` is unreliable for a singular matrix (zero scale).
+*/
 const zScale = (matrix: Matrix4) => new Vector3().setFromMatrixColumn(matrix, 2).length()
 
 describe('composeCapsuleMatrices', () => {

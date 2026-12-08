@@ -16,7 +16,9 @@ type BatchedAxesHelpersOptions = {
 	linewidth?: number
 	worldUnits?: boolean
 	frustumCulled?: boolean
-	/** Set `false` to draw the axes over occluding geometry. */
+	/**
+	Set `false` to draw the axes over occluding geometry.
+	*/
 	depthTest?: boolean
 	depthWrite?: boolean
 	transparent?: boolean
@@ -35,12 +37,12 @@ const start = new Vector3()
 const end = new Vector3()
 
 /**
- * Draws many axes helpers as one `LineSegments2`.
- *
- * Callers hold a stable handle per helper, while the helper's segments move
- * between buffer slots. Visible helpers stay packed in `[0, visibleCount)` and
- * hidden ones in `[visibleCount, liveCount)`, so only visible helpers are drawn.
- */
+Draws many axes helpers as one `LineSegments2`.
+
+Callers hold a stable handle per helper, while the helper's segments move
+between buffer slots. Visible helpers stay packed in `[0, visibleCount)` and
+hidden ones in `[visibleCount, liveCount)`, so only visible helpers are drawn.
+*/
 export class BatchedAxesHelpers extends LineSegments2 {
 	private capacity: number
 	private axisLength: number
@@ -49,10 +51,14 @@ export class BatchedAxesHelpers extends LineSegments2 {
 	private visibleCount = 0
 	private liveCount = 0
 
-	/** Segment positions, by slot. */
+	/**
+	Segment positions, by slot.
+	*/
 	private positions: Float32Array
 
-	/** Per-helper state, by handle, so a slot swap only moves positions. */
+	/**
+	Per-helper state, by handle, so a slot swap only moves positions.
+	*/
 	private matrices: Float32Array
 	private lengths: Float32Array
 	private visibles: Uint8Array
@@ -180,7 +186,9 @@ export class BatchedAxesHelpers extends LineSegments2 {
 		this.handleToSlot[handleB] = a
 	}
 
-	/** Doubles every buffer, keeping slots and handles where they are. */
+	/**
+	Doubles every buffer, keeping slots and handles where they are.
+	*/
 	private grow(): void {
 		const capacity = this.capacity * 2
 
@@ -209,7 +217,9 @@ export class BatchedAxesHelpers extends LineSegments2 {
 		this.rebuildGeometry()
 	}
 
-	/** Builds a geometry over the current buffers, which `LineSegmentsGeometry` can't resize in place. */
+	/**
+	Builds a geometry over the current buffers, which `LineSegmentsGeometry` can't resize in place.
+	*/
 	private rebuildGeometry(): void {
 		const colors = new Float32Array(this.capacity * FLOATS_PER_AXES)
 

@@ -8,18 +8,22 @@ import {
 } from '#lib/obstacleAttributes.js'
 import { obstacleEditorType } from '#lib/obstacleEditorType.js'
 
-/** Where a shape frame's geometry lives: its obstacle, and its place in `attributes.geometries`. */
+/**
+Where a shape frame's geometry lives: its obstacle, and its place in `attributes.geometries`.
+*/
 export interface ObstacleShapeEntry {
 	owner: string
 	index: number
-	/** A Complex obstacle's shapes are edited one at a time. Any other obstacle moves as a whole. */
+	/**
+	A Complex obstacle's shapes are edited one at a time. Any other obstacle moves as a whole.
+	*/
 	isComplex: boolean
 }
 
 /**
- * Every part-owned obstacle's shapes, keyed by the `<name>:<label>` frame each one is drawn
- * as. A label repeated within one obstacle keeps its first entry, as the derivation does.
- */
+Every part-owned obstacle's shapes, keyed by the `<name>:<label>` frame each one is drawn
+as. A label repeated within one obstacle keeps its first entry, as the derivation does.
+*/
 export const obstacleShapeEntries = (
 	components: PartComponent[] | undefined
 ): Map<string, ObstacleShapeEntry> => {

@@ -13,7 +13,9 @@ The offsets of several selected Complex obstacle shapes from their obstacles. A 
 	import { useObstacleShapeWrites } from './useObstacleShapeWrites'
 
 	interface Props {
-		/** The selected shapes. Never empty. */
+		/**
+		The selected shapes. Never empty.
+		*/
 		shapes: readonly SelectedObstacleShape[]
 	}
 

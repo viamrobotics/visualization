@@ -5,9 +5,9 @@ const HEIGHT_SEGMENTS = 1
 const IS_OPEN_ENDED = true
 
 /**
- * An open-ended cylinder as a triangle mesh, since neither URDF nor MJCF has an uncapped primitive.
- * three builds cylinders along Y, and Viam's lie along Z.
- */
+An open-ended cylinder as a triangle mesh, since neither URDF nor MJCF has an uncapped primitive.
+three builds cylinders along Y, and Viam's lie along Z.
+*/
 export const tubeMesh = (radius: number, length: number): BufferGeometry =>
 	new CylinderGeometry(
 		radius,

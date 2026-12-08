@@ -1,10 +1,10 @@
 import { Color } from 'three'
 
 /**
- * The color each resource subtype draws in. The values are Tailwind's default palette at shade
- * 600, and at shade 400 for the lighter entries, written out so no host needs Tailwind at runtime.
- * They belong in `@viamrobotics/tailwind-config` once it ships a resource palette.
- */
+The color each resource subtype draws in. The values are Tailwind's default palette at shade
+600, and at shade 400 for the lighter entries, written out so no host needs Tailwind at runtime.
+They belong in `@viamrobotics/tailwind-config` once it ships a resource palette.
+*/
 export const resourceColors = {
 	// components
 	arm: '#e17100',
@@ -39,10 +39,11 @@ export const resourceColors = {
 	world_state_store: '#ffb900',
 } as const
 
-/** The color `subtype` draws in, or `undefined` for a subtype with no assigned color. */
+/**
+The color `subtype` draws in, or `undefined` for a subtype with no assigned color.
+*/
 export const subtypeToColor = (subtype?: string) => {
 	if (!subtype) return undefined
 	const colorValue = resourceColors[subtype as keyof typeof resourceColors]
-	if (!colorValue) return undefined
-	return new Color(colorValue)
+	return colorValue ? new Color(colorValue) : undefined;
 }

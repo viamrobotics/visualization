@@ -42,7 +42,7 @@
 		...entityNames.map((entityName) => ({ value: entityName, label: entityName })),
 	])
 
-	let showRelationshipOptions = $state(false)
+	let isShowRelationshipOptions = $state(false)
 	let selectedRelationshipType = $state<string>('')
 	let selectedRelationshipEntity = $state<string>('')
 	let relationshipFormula = $state('index')
@@ -72,28 +72,28 @@
 				type: linkType,
 			})
 		)
-		showRelationshipOptions = false
+		isShowRelationshipOptions = false
 		resetForm()
 	}
 </script>
 
 <button
 	type="button"
-	class={['button button-compact mt-2 w-full', showRelationshipOptions && 'button-dark']}
+	class={['button button-compact mt-2 w-full', isShowRelationshipOptions && 'button-dark']}
 	onclick={() => {
-		if (showRelationshipOptions) {
+		if (isShowRelationshipOptions) {
 			resetForm()
 		}
-		showRelationshipOptions = !showRelationshipOptions
+		isShowRelationshipOptions = !isShowRelationshipOptions
 	}}
 >
-	{#if !showRelationshipOptions}
+	{#if !isShowRelationshipOptions}
 		<Icon icon={mdiPlus} />
 	{/if}
-	{showRelationshipOptions ? 'Cancel' : 'Add Relationship'}
+	{isShowRelationshipOptions ? 'Cancel' : 'Add Relationship'}
 </button>
 
-{#if showRelationshipOptions}
+{#if isShowRelationshipOptions}
 	<div class="mt-2 flex flex-col gap-2">
 		<div>
 			<span class="text-subtle-2 mb-1 block text-xs">Relationship type</span>
@@ -114,8 +114,10 @@
 		<div>
 			<label
 				for="relationship-formula-input"
-				class="text-subtle-2 mb-1 block text-xs">Index mapping</label
+				class="text-subtle-2 mb-1 block text-xs"
 			>
+				Index mapping
+			</label>
 			<TextField
 				onkeydown={(event) => event.stopPropagation()}
 				id="relationship-formula-input"

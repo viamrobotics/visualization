@@ -27,16 +27,16 @@
 
 		<div class="flex flex-wrap items-center gap-1">
 			{#each ORDER as status (status)}
-				{@const active = ctx.statusFilter.has(status)}
+				{@const isActive = ctx.statusFilter.has(status)}
 				<Tooltip openDelay={0}>
 					<Tooltip.Trigger>
 						<button
 							type="button"
-							aria-pressed={active}
+							aria-pressed={isActive}
 							class={[
 								'flex items-center gap-1 rounded border px-1.5 py-0.5 tabular-nums',
 								'hover:bg-ghost-light focus-visible:ring-info-dark focus-visible:ring-1 focus-visible:outline-none',
-								active ? 'border-medium bg-light' : 'border-light text-subtle-2',
+								isActive ? 'border-medium bg-light' : 'border-light text-subtle-2',
 							]}
 							onclick={() => ctx.toggleStatusFilter(status)}
 						>

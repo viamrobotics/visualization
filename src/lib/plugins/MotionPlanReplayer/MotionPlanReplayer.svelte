@@ -17,20 +17,24 @@
 	import { type PlanEntry, provideMotionPlanReplayer } from './useMotionPlanReplayer.svelte'
 
 	interface Props {
-		/** Seed the list on mount (e.g. app DB fetch). */
+		/**
+		Seed the list on mount (e.g. app DB fetch).
+		*/
 		plans?: PlanEntry[]
 		children?: Snippet
-		/** Host hook to resolve uploaded plans server-side. Unset keeps client parsing. */
+		/**
+		Host hook to resolve uploaded plans server-side. Unset keeps client parsing.
+		*/
 		resolvePlanSnapshots?: ResolvePlanSnapshots
 		/**
-		 * Host hook to run server-side IK. Required: there is no client-side IK, and a fallback here
-		 * would mean a host that forgot to wire it silently showed fixture data as real results.
-		 */
+		Host hook to run server-side IK. Required: there is no client-side IK, and a fallback here
+		would mean a host that forgot to wire it silently showed fixture data as real results.
+		*/
 		resolveIKSolutions: ResolveIKSolutions
 		/**
-		 * The connected part. With a `ViamAppProvider` above, it enables importing the plans this
-		 * part captured to Viam data. Unset leaves upload as the only source.
-		 */
+		The connected part. With a `ViamAppProvider` above, it enables importing the plans this
+		part captured to Viam data. Unset leaves upload as the only source.
+		*/
 		partID?: string
 	}
 

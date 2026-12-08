@@ -35,13 +35,17 @@ import {
 	updateTransform,
 } from '../draw'
 
-/** Packs a flat list of float32 pose components into the proto's little-endian byte layout. */
+/**
+Packs a flat list of float32 pose components into the proto's little-endian byte layout.
+*/
 const packPoses = (...values: number[]): Uint8Array<ArrayBuffer> => {
 	const floats = new Float32Array(values)
 	return new Uint8Array(floats.buffer as ArrayBuffer)
 }
 
-/** Builds an arrows Drawing carrying the given packed poses under a stable UUID. */
+/**
+Builds an arrows Drawing carrying the given packed poses under a stable UUID.
+*/
 const arrowsDrawing = (poses: number[], uuid = 1) =>
 	new Drawing({
 		referenceFrame: 'arrows-update',
@@ -469,7 +473,7 @@ describe('updateTransform', () => {
 		await vi.waitFor(() => expect(entity.has(traits.BufferGeometry)).toBe(true))
 
 		updateTransform(entity, pointCloudTransform([0, 255, 255]))
-		await new Promise((resolve) => setTimeout(resolve))
+		await new Promise((resolve) => setTimeout(resolve, 0))
 
 		const color = entity.get(traits.BufferGeometry)?.getAttribute('color')
 		expect([...(color?.array ?? [])]).toStrictEqual([0, 255, 255, 0, 255, 255])
@@ -483,14 +487,16 @@ describe('updateTransform', () => {
 		await vi.waitFor(() => expect(entity.has(traits.BufferGeometry)).toBe(true))
 
 		updateTransform(entity, pointCloudTransform([]))
-		await new Promise((resolve) => setTimeout(resolve))
+		await new Promise((resolve) => setTimeout(resolve, 0))
 
 		const color = entity.get(traits.BufferGeometry)?.getAttribute('color')
 		expect([...(color?.array ?? [])]).toStrictEqual([0, 0, 50, 0, 0, 97])
 	})
 })
 
-/** A two-point parse result carrying the cloud's own dark blue colors, as a colored PCD has. */
+/**
+A two-point parse result carrying the cloud's own dark blue colors, as a colored PCD has.
+*/
 const parsedWithNativeColors = () =>
 	Promise.resolve({
 		id: 0,
@@ -501,7 +507,9 @@ const parsedWithNativeColors = () =>
 		shuffled: 0,
 	})
 
-/** Builds a point cloud transform under a stable name, carrying a single color. */
+/**
+Builds a point cloud transform under a stable name, carrying a single color.
+*/
 const pointCloudTransform = (colors: number[]) =>
 	new Transform({
 		referenceFrame: 'recolored-cloud',

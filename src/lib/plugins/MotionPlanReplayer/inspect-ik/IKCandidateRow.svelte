@@ -9,7 +9,9 @@
 	interface Props {
 		candidate: IKCandidate
 		selected: boolean
-		/** Cost-sorted mode has no seed headers, so the row has to carry its own. */
+		/**
+		Cost-sorted mode has no seed headers, so the row has to carry its own.
+		*/
 		showSeed?: boolean
 		onselect: () => void
 	}

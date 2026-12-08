@@ -33,11 +33,11 @@ const NON_NUMERIC_VALUE_CASE = 'ov_degrees with a non-numeric value, from the fi
 const UNSET_VECTOR_CASE = 'ov_radians left entirely unset, from TestQuatDefault'
 
 /**
- * RDK clamps an infinite norm to MaxFloat64 and still returns a unit quaternion. Three.js divides
- * by the length it measured, and `1 / Infinity` is zero, so every component collapses. Left as a
- * divergence rather than guarded: the input is a config carrying 1.8e308, which no machine writes,
- * so a guard would sit on a path no test could reach through `quatFromJson`.
- */
+RDK clamps an infinite norm to MaxFloat64 and still returns a unit quaternion. Three.js divides
+by the length it measured, and `1 / Infinity` is zero, so every component collapses. Left as a
+divergence rather than guarded: the input is a config carrying 1.8e308, which no machine writes,
+so a guard would sit on a path no test could reach through `quatFromJson`.
+*/
 const NORM_OVERFLOW_CASE = 'quaternion long enough to overflow its own norm, from TestQuatNormalize'
 
 describe('quatFromJson, against the rotations RDK derived in orientation_json_golden.json', () => {

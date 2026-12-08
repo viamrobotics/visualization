@@ -7,7 +7,9 @@ import { ownerOfInternalFrame } from '#lib/kinematicsFrames.js'
 import { setOrAddTrait } from './setOrAddTrait'
 import * as traits from './traits'
 
-/** The part of a resource's appearance that reaches one of its frames. */
+/**
+The part of a resource's appearance that reaches one of its frames.
+*/
 interface FrameAppearance {
 	opacity?: number
 	invisible?: boolean
@@ -15,11 +17,11 @@ interface FrameAppearance {
 }
 
 /**
- * The appearance `entity` takes from its resource. A frame inside the resource, such as an arm's
- * link or an obstacle's shape, takes the resource's opacity and axes helper unless it sets its
- * own. Hiding is not inherited as a value: hiding the resource already hides what is inside.
- * Color is not here: `useFrames` resolves it with the resource's default color.
- */
+The appearance `entity` takes from its resource. A frame inside the resource, such as an arm's
+link or an obstacle's shape, takes the resource's opacity and axes helper unless it sets its
+own. Hiding is not inherited as a value: hiding the resource already hides what is inside.
+Color is not here: `useFrames` resolves it with the resource's default color.
+*/
 const appearanceForFrame = (
 	name: string,
 	appearanceByComponent: ReadonlyMap<string, SavedAppearance>
@@ -43,13 +45,13 @@ const parseApplied = (key: string | undefined): FrameAppearance =>
 	key ? (JSON.parse(key) as FrameAppearance) : {}
 
 /**
- * Writes its resource's appearance onto a frame entity, once per change to that appearance. An
- * edit made in the scene since, such as hiding the frame from the world tree, stays until the
- * appearance changes again. A key the appearance drops puts the frame back to its default.
- *
- * @param appearanceByComponent What each resource looks like, by component name, such as
- *   `resolvedAppearanceByComponent` returns.
- */
+Writes its resource's appearance onto a frame entity, once per change to that appearance. An
+edit made in the scene since, such as hiding the frame from the world tree, stays until the
+appearance changes again. A key the appearance drops puts the frame back to its default.
+
+@param appearanceByComponent What each resource looks like, by component name, such as
+  `resolvedAppearanceByComponent` returns.
+*/
 export const applyFrameAppearance = (
 	entity: Entity,
 	appearanceByComponent: ReadonlyMap<string, SavedAppearance>

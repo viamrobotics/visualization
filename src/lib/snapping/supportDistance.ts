@@ -8,20 +8,22 @@ const axisZ = new Vector3()
 const localCenter = new Vector3()
 const halfSize = new Vector3()
 
-/** Reads the basis that `supportDistance` extracted into `axisX`, `axisY`, `axisZ`. */
+/**
+Reads the basis that `supportDistance` extracted into `axisX`, `axisY`, `axisZ`.
+*/
 const boxSupport = (half: Vector3, direction: Vector3): number =>
 	half.x * Math.abs(axisX.dot(direction)) +
 	half.y * Math.abs(axisY.dot(direction)) +
 	half.z * Math.abs(axisZ.dot(direction))
 
 /**
- * How far a geometry reaches from its origin in `direction`: the largest `(p − origin) · direction`
- * over every point `p` of the shape. Setting a shape down on a plane with normal `n` puts its
- * origin `supportDistance(shape, matrix, −n)` above that plane.
- *
- * @param matrix The geometry's local-to-world transform, without scale.
- * @param direction A unit vector in world space.
- */
+How far a geometry reaches from its origin in `direction`: the largest `(p − origin) · direction`
+over every point `p` of the shape. Setting a shape down on a plane with normal `n` puts its
+origin `supportDistance(shape, matrix, −n)` above that plane.
+
+@param matrix The geometry's local-to-world transform, without scale.
+@param direction A unit vector in world space.
+*/
 export const supportDistance = (shape: SnapShape, matrix: Matrix4, direction: Vector3): number => {
 	matrix.extractBasis(axisX, axisY, axisZ)
 

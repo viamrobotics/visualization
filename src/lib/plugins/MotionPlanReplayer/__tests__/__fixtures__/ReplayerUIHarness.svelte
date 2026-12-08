@@ -1,8 +1,8 @@
 <script lang="ts">
 	/**
-	 * `provideMotionPlanReplayer` publishes to a module-level singleton rather than to Svelte
-	 * context, so it only has to run before `MotionPlanReplayerUI` mounts, not be its ancestor.
-	 */
+	`provideMotionPlanReplayer` publishes to a module-level singleton rather than to Svelte
+	context, so it only has to run before `MotionPlanReplayerUI` mounts, not be its ancestor.
+	*/
 
 	import type { World } from 'koota'
 
@@ -23,9 +23,13 @@
 
 	interface Props {
 		plans?: PlanEntry[]
-		/** Stands in for leaving and re-entering replay mode, which unmounts only the UI. */
+		/**
+		Stands in for leaving and re-entering replay mode, which unmounts only the UI.
+		*/
 		showUI?: boolean
-		/** Handed the live context and the world it draws into, once, during init. */
+		/**
+		Handed the live context and the world it draws into, once, during init.
+		*/
 		onReady?: (ctx: MotionPlanReplayerContext, world: World) => void
 	}
 
