@@ -30,7 +30,13 @@
 
 	// Derived from the live plan list, so removing an imported plan frees its row again.
 	const loadedIds = $derived(
-		new Set(ctx.plans.flatMap((plan) => (plan.binaryDataId ? [plan.binaryDataId] : [])))
+		new Set(
+			ctx.plans
+				.filter((plan): plan is (typeof ctx.plans)[number] & { binaryDataId: string } =>
+					Boolean(plan.binaryDataId)
+				)
+				.map((plan) => plan.binaryDataId)
+		)
 	)
 	const isAtCap = $derived(selectedIds.size >= MAX_PLANS_PER_IMPORT)
 

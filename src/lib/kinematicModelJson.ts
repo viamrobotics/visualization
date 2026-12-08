@@ -120,7 +120,7 @@ const geometryJson = (geometry: commonApi.Geometry): RawKinematicsGeometry | und
 /** A hand port of rdk's `linkConfigFromProto` and `LinkConfig.setGeometryConfigs`. */
 const linkJson = (link: commonApi.KinematicLink): RawKinematicsLink => {
 	// `parent,omitempty` on rdk's `LinkConfig`.
-	const json: RawKinematicsLink = { id: link.id, ...(link.parent && { parent: link.parent }) }
+	const json: RawKinematicsLink = { id: link.id, ...(link.parent ? { parent: link.parent } : {}) }
 
 	if (link.pose) {
 		const translation = link.pose.translation
@@ -196,7 +196,7 @@ export const kinematicModelToJson = (model: commonApi.KinematicModel): RawKinema
 	kinematic_param_type: 'SVA',
 	links: model.links.map((link) => linkJson(link)),
 	joints: model.joints.map((joint) => jointJson(joint)),
-	...(model.outputFrames.length > 0 && { output_frames: model.outputFrames }),
+	...(model.outputFrames.length > 0 ? { output_frames: model.outputFrames } : {}),
 })
 
 /**

@@ -58,9 +58,9 @@ export const withSimpleObstacleShape = (
 		geometries: [
 			{
 				...shape,
-				...(label !== undefined && { label }),
-				...(translation !== undefined && { translation }),
-				...(orientation !== undefined && { orientation }),
+				...(label === undefined ? {} : { label }),
+				...(translation === undefined ? {} : { translation }),
+				...(orientation === undefined ? {} : { orientation }),
 			},
 		],
 	}

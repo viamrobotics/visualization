@@ -251,16 +251,16 @@
 	$effect(() => {
 		if (!enabled) return
 
-		globalThis.addEventListener('keydown', onkeydown)
-		globalThis.addEventListener('keyup', onkeyup)
+		addEventListener('keydown', onkeydown)
+		addEventListener('keyup', onkeyup)
 		dom.addEventListener('pointerdown', onpointerdown)
 		dom.addEventListener('pointermove', onpointermove)
 		dom.addEventListener('pointerup', onpointerup)
 		dom.addEventListener('pointerleave', onpointerleave)
 
 		return () => {
-			globalThis.removeEventListener('keydown', onkeydown)
-			globalThis.removeEventListener('keyup', onkeyup)
+			removeEventListener('keydown', onkeydown)
+			removeEventListener('keyup', onkeyup)
 			dom.removeEventListener('pointerdown', onpointerdown)
 			dom.removeEventListener('pointermove', onpointermove)
 			dom.removeEventListener('pointerup', onpointerup)

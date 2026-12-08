@@ -364,13 +364,13 @@ export const provideFrames = (partID: () => string) => {
 					if (isConfigObstacle) {
 						for (const trait of [traits.Matrix, traits.LiveMatrix]) {
 							const matrix = existing.get(trait)
-							if (matrix) {
-								const next = pose.toMatrix4()
-								if (!matrix.equals(next)) {
-									matrix.copy(next)
-									existing.changed(trait)
-								}
-							}
+							if (!matrix) continue
+
+							const next = pose.toMatrix4()
+							if (matrix.equals(next)) continue
+
+							matrix.copy(next)
+							existing.changed(trait)
 						}
 					}
 

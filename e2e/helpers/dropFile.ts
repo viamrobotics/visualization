@@ -32,9 +32,7 @@ export const dropFileOnPage = async (page: Page, dropped: DroppedFile): Promise<
 			const dataTransfer = new DataTransfer()
 			dataTransfer.items.add(file)
 
-			globalThis.dispatchEvent(
-				new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer })
-			)
+			dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }))
 
 			const dropZone = document.querySelector('[aria-label="File drop zone"]')
 			if (!dropZone) {

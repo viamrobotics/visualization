@@ -203,7 +203,7 @@ describe('solveIk agrees with one deterministic RDK SolveOnce per case, not with
 			const isAtGoal =
 				residual.translationMm <= IK_TRANSLATION_TOLERANCE_MM &&
 				residual.rotationDeg <= IK_ROTATION_TOLERANCE_DEG
-			return isAtGoal ? [] : [{ id: testCase.id, ...residual }]
+			return isAtGoal ? [] : { id: testCase.id, ...residual }
 		})
 
 		expect(slips).toEqual([])
@@ -226,7 +226,7 @@ describe('solveIk agrees with one deterministic RDK SolveOnce per case, not with
 				measurement.category !== recorded.category ||
 				entry.reached !== recorded.reached ||
 				!isDistanceRecorded(recorded.distance, measurement.distance)
-			return isStale ? [{ recorded, measured: entry }] : []
+			return isStale ? { recorded, measured: entry } : []
 		})
 
 		expect(drifted).toEqual([])

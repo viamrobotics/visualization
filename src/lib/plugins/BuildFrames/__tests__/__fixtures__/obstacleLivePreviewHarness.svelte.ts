@@ -13,6 +13,8 @@ import { OBSTACLE_MODEL } from '#lib/obstacleAttributes.js'
 
 import { useObstacleLivePreview } from '../../useObstacleLivePreview.svelte'
 
+type Mode = 'build' | 'monitor'
+
 const obstacle = (name: string, geometries: ObstacleGeometryConfig[]): PartComponent =>
 	({ name, model: OBSTACLE_MODEL, attributes: { geometries } }) as PartComponent
 
@@ -23,7 +25,6 @@ const obstacle = (name: string, geometries: ObstacleGeometryConfig[]): PartCompo
  * Expects the hooks it replaces to be `vi.mock`ed by the spec.
  */
 export const createObstacleLivePreviewHarness = (name: string, saved: ObstacleGeometryConfig[]) => {
-	type Mode = 'build' | 'monitor'
 	let mode = $state<Mode>('build')
 	let geometries = $state.raw(saved)
 	let isDirty = $state(false)

@@ -20,6 +20,7 @@ const tmpOv = new OrientationVector()
  * frame editor writes `{ w, x, y, z }`, and Go's unmarshal accepts both.
  */
 type QuatJson = Partial<Record<'W' | 'X' | 'Y' | 'Z' | 'w' | 'x' | 'y' | 'z', number>>
+type EulerJson = Partial<Record<'roll' | 'pitch' | 'yaw', number>>
 type OvJson = { x: number; y: number; z: number; th: number }
 
 /**
@@ -46,7 +47,6 @@ export const quatFromJson = (orientation: RawOrientation | undefined, out: Quate
 				return true
 			}
 			case 'euler_angles': {
-				type EulerJson = Partial<Record<'roll' | 'pitch' | 'yaw', number>>
 				const v = value as EulerJson
 				// Note: if it's at all possible for the input here to be a json with omitted values
 				// this will break, because it will set the elements to NaNs.

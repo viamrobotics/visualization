@@ -222,18 +222,16 @@ export const importsOf = (config: FragmentConfig): FragmentImport[] => {
 
 	return fragments.flatMap((entry) => {
 		if (typeof entry === 'string') {
-			return [{ id: entry }]
+			return { id: entry }
 		}
 
 		if (isJsonObject(entry) && typeof entry['id'] === 'string') {
-			return [
-				{
-					id: entry['id'],
-					variables: isJsonObject(entry['variables']) ? entry['variables'] : undefined,
-					prefix: typeof entry['prefix'] === 'string' ? entry['prefix'] : undefined,
-					disabled: entry['disabled'] === true,
-				},
-			]
+			return {
+				id: entry['id'],
+				variables: isJsonObject(entry['variables']) ? entry['variables'] : undefined,
+				prefix: typeof entry['prefix'] === 'string' ? entry['prefix'] : undefined,
+				disabled: entry['disabled'] === true,
+			}
 		}
 
 		return []

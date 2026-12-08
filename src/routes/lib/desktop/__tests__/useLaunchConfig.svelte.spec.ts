@@ -38,12 +38,11 @@ const installBridge = () => {
 
 const deferredLaunchConfig = () => {
 	let resolve: ((payload: LaunchConfigPayload | null) => void) | undefined
-	launchConfig.mockImplementation(
-		() =>
-			new Promise((settle) => {
-				resolve = settle
-			})
-	)
+	launchConfig.mockImplementation(() => {
+		const deferred = Promise.withResolvers<LaunchConfigPayload | null>()
+		resolve = deferred.resolve
+		return deferred.promise
+	})
 	return { resolve: (payload: LaunchConfigPayload | null) => resolve?.(payload) }
 }
 

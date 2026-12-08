@@ -143,7 +143,7 @@ const missedCases = (
 			reached &&
 			residual.translationMm <= IK_TRANSLATION_TOLERANCE_MM &&
 			residual.rotationDeg <= IK_ROTATION_TOLERANCE_DEG
-		return isWithin ? [] : [`[${target}] missed by ${JSON.stringify(residual)}`]
+		return isWithin ? [] : `[${target}] missed by ${JSON.stringify(residual)}`
 	})
 
 const SERIAL_CASES = [

@@ -87,13 +87,15 @@
 		}
 
 		const newHeight = HEADER_HEIGHT + jointData.length * ROW_HEIGHT
-		if (canvas.height !== newHeight) {
-			canvas.height = newHeight
-
-			const aspect = CANVAS_WIDTH / newHeight
-			geometry?.dispose()
-			geometry = new PlaneGeometry(1.2, 1.2 / aspect)
+		if (canvas.height === newHeight) {
+			return
 		}
+
+		canvas.height = newHeight
+
+		const aspect = CANVAS_WIDTH / newHeight
+		geometry?.dispose()
+		geometry = new PlaneGeometry(1.2, 1.2 / aspect)
 	})
 
 	function renderHeader(ctx: CanvasRenderingContext2D, width: number) {

@@ -27,13 +27,12 @@ export const provideFramelessComponents = () => {
 		const fragmentComponentsWithNoFrame = new Set(partComponentsWithNoFrame)
 
 		for (const fragmentComponentName of Object.keys(fragmentInfo.current)) {
-			if (frames.current.some((frame) => frame.referenceFrame === fragmentComponentName)) {
-				continue
-			}
-
-			// The frame exists, we just can't place it. Offering to create one would
+			// When the frame exists but can't be placed, offering to create one would
 			// write a second frame over the one the fragment already gives it.
-			if (configFrames.unresolvedFrames.has(fragmentComponentName)) {
+			if (
+				frames.current.some((frame) => frame.referenceFrame === fragmentComponentName) ||
+				configFrames.unresolvedFrames.has(fragmentComponentName)
+			) {
 				continue
 			}
 

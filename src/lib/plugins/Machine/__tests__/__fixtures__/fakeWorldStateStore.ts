@@ -93,8 +93,10 @@ export const storedChunkedCloud = (uuid: string, firstChunkPoints: number, total
 	}),
 })
 
-const base64Positions = (points: number) =>
-	toBase64(new Uint8Array(new Float32Array(points * 3).buffer))
+const base64Positions = (points: number) => {
+	const positions = new Float32Array(points * 3)
+	return toBase64(new Uint8Array(positions.buffer, positions.byteOffset, positions.byteLength))
+}
 
 /** A change event that adds `transform`. */
 export const addition = (transform: TransformWithUUID) =>

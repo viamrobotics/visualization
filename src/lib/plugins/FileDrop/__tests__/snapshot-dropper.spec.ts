@@ -24,12 +24,12 @@ describe('snapshotDropper', () => {
 			})
 
 			expect(result.success).toBe(true)
-			if (result.success && result.type === 'snapshot') {
-				const snapshotResult = result as SnapshotFileDropSuccess
-				expect(snapshotResult.type).toBe('snapshot')
-				expect(snapshotResult.name).toBe('visualization_snapshot_test.json')
-				expect(snapshotResult.snapshot).toBe(emptySnapshot)
-			}
+			if (!result.success || result.type !== 'snapshot') return
+
+			const snapshotResult = result as SnapshotFileDropSuccess
+			expect(snapshotResult.type).toBe('snapshot')
+			expect(snapshotResult.name).toBe('visualization_snapshot_test.json')
+			expect(snapshotResult.snapshot).toBe(emptySnapshot)
 		})
 
 		it('returns error when JSON content is not a string', async () => {

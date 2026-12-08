@@ -308,12 +308,12 @@
 	useTask(
 		() => {
 			const p = rightHand.current?.targetRay.position
-			if (p && rotating) {
-				origin.toZUpPos(rightPinchCurrent, p)
-				const deltaX = rightPinchCurrent.x - startRightPinchTranslation.x
-				origin.set(origin.position, startRightPinchRotation + deltaX)
-				commit()
-			}
+			if (!p || !rotating) return
+
+			origin.toZUpPos(rightPinchCurrent, p)
+			const deltaX = rightPinchCurrent.x - startRightPinchTranslation.x
+			origin.set(origin.position, startRightPinchRotation + deltaX)
+			commit()
 		},
 		{
 			running: () => rotating,

@@ -234,8 +234,12 @@ describe('syncMoveGhosts', () => {
 	it('notifies the renderers when a ghost appears and when it moves', () => {
 		const added: Entity[] = []
 		const changed: Entity[] = []
-		world.onAdd(traits.Box, (entity) => added.push(entity))
-		world.onChange(traits.WorldMatrix, (entity) => changed.push(entity))
+		world.onAdd(traits.Box, (entity) => {
+			added.push(entity)
+		})
+		world.onChange(traits.WorldMatrix, (entity) => {
+			changed.push(entity)
+		})
 
 		const child = spawnFrame(root, 1)
 		syncMoveGhosts(world, root, delta, ghosts)

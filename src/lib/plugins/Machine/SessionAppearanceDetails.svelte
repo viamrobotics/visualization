@@ -67,8 +67,9 @@
 			values: levelOf(editedOf(componentName), frameId),
 			// A key left unset shows what the config saves at this level, then what a frame inside follows.
 			fallback: {
-				...(frameId !== undefined &&
-					inheritedAppearance(resourceAppearance.current.get(componentName)?.own ?? {})),
+				...(frameId === undefined
+					? {}
+					: inheritedAppearance(resourceAppearance.current.get(componentName)?.own ?? {})),
 				...levelOf(savedOf(componentName), frameId),
 			},
 		}))

@@ -247,21 +247,21 @@ export function provideDrawService() {
 		serverRelationships.apply(spawned.entity, uuid, spawned.relationships)
 		drawingEntities.set(uuid, spawned.entity)
 
-		if (isChunkedDrawing(drawing) && activeClient && activeSignal) {
-			const chunk = getChunkInfo(drawing)
-			if (chunk) {
-				const uuidBytes = drawing.uuid ?? new Uint8Array()
-				void pullChunks(
-					activeClient,
-					uuid,
-					uuidBytes,
-					spawned.entity,
-					chunk.total,
-					chunk.firstEnd,
-					activeSignal
-				)
-			}
-		}
+		if (!isChunkedDrawing(drawing) || !activeClient || !activeSignal) return
+
+		const chunk = getChunkInfo(drawing)
+		if (!chunk) return
+
+		const uuidBytes = drawing.uuid ?? new Uint8Array()
+		void pullChunks(
+			activeClient,
+			uuid,
+			uuidBytes,
+			spawned.entity,
+			chunk.total,
+			chunk.firstEnd,
+			activeSignal
+		)
 	}
 
 	/** ADDED and UPDATED are both upserts. See `processTransformEvent`. */
@@ -426,18 +426,22 @@ export function provideDrawService() {
 		for await (const response of client.streamSceneChanges({}, { signal })) {
 			onData()
 			const { sceneMetadata } = response
-			if (!sceneMetadata) continue
-
-			if (sceneMetadata.sceneCamera?.position && sceneMetadata.sceneCamera?.lookAt) {
-				const { position, lookAt, animated } = sceneMetadata.sceneCamera
-				cameraControls.setPose(
-					{
-						position: [position.x * 0.001, position.y * 0.001, position.z * 0.001],
-						lookAt: [lookAt.x * 0.001, lookAt.y * 0.001, lookAt.z * 0.001],
-					},
-					animated ?? false
-				)
+			if (
+				!sceneMetadata ||
+				!sceneMetadata.sceneCamera?.position ||
+				!sceneMetadata.sceneCamera.lookAt
+			) {
+				continue
 			}
+
+			const { position, lookAt, animated } = sceneMetadata.sceneCamera
+			cameraControls.setPose(
+				{
+					position: [position.x * 0.001, position.y * 0.001, position.z * 0.001],
+					lookAt: [lookAt.x * 0.001, lookAt.y * 0.001, lookAt.z * 0.001],
+				},
+				animated ?? false
+			)
 		}
 	}
 

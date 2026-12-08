@@ -11,7 +11,10 @@ const binaryPly = (): Uint8Array => {
 	const headerBytes = new TextEncoder().encode(header)
 	const out = new Uint8Array(headerBytes.length + VERTICES.byteLength)
 	out.set(headerBytes, 0)
-	out.set(new Uint8Array(VERTICES.buffer), headerBytes.length)
+	out.set(
+		new Uint8Array(VERTICES.buffer, VERTICES.byteOffset, VERTICES.byteLength),
+		headerBytes.length
+	)
 	return out
 }
 

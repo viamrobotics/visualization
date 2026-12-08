@@ -16,15 +16,15 @@ export type Relationship = PlainMessage<RelationshipProto>
 
 /** Type guard that checks whether a string is a recognised metadata wire key. */
 export const isMetadataField = (key: string): boolean => {
-	return (
-		key === 'colors' ||
-		key === 'color_format' ||
-		key === 'opacities' ||
-		key === 'show_axes_helper' ||
-		key === 'invisible' ||
-		key === 'chunks' ||
-		key === 'relationships'
-	)
+	return [
+		'colors',
+		'color_format',
+		'opacities',
+		'show_axes_helper',
+		'invisible',
+		'chunks',
+		'relationships',
+	].includes(key)
 }
 
 /**

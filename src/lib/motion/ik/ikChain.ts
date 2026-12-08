@@ -39,6 +39,7 @@ export interface SeedSolve {
 
 // Restated from the vendored `Joint.js`: its `.d.ts` declares `DOF` as an ambient `const enum`,
 // which `verbatimModuleSyntax` refuses to read (TS2748).
+// eslint-disable-next-line unicorn/no-unused-properties -- index map documents the vendored enum's full layout
 const DOF = { X: 0, Y: 1, Z: 2, EX: 3, EY: 4, EZ: 5 } as const
 
 const MM_TO_M = 0.001
@@ -76,6 +77,7 @@ const TRANSLATION_TOLERANCE_M = IK_TRANSLATION_TOLERANCE_MM * MM_TO_M
 const ROTATION_TOLERANCE_RAD = MathUtils.degToRad(IK_ROTATION_TOLERANCE_DEG)
 
 // Restated from the vendored `ChainSolver.js`, for the same `const enum` reason as `DOF`.
+// eslint-disable-next-line unicorn/no-unused-properties -- index map documents the vendored enum's full layout
 const SOLVE_STATUS = { CONVERGED: 0, STALLED: 1, DIVERGED: 2, TIMEOUT: 3 } as const
 
 const Z_AXIS = new Vector3(0, 0, 1)

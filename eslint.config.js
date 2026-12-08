@@ -194,6 +194,9 @@ export default defineConfig(
 			'unicorn/prefer-private-class-fields': 'off',
 			'unicorn/prefer-split-limit': 'off',
 			'unicorn/require-css-escape': 'off',
+			'unicorn/consistent-conditional-object-spread': 'off',
+			'unicorn/prefer-smaller-scope': 'off',
+			'unicorn/require-array-sort-compare': 'off',
 
 			// TODO
 			// 'unicorn/filename-case': [

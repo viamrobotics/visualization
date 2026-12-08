@@ -60,7 +60,7 @@ const resolveGeometry = (entity: Entity, geometry: Partial<Geometry>): Geometry 
 			r: geometry.r ?? cur?.r ?? 0,
 			l: geometry.l ?? cur?.l ?? 0,
 			// rdk writes `capped` only to mark an open tube.
-			...(!capped && { capped }),
+			...(capped ? {} : { capped }),
 		}
 	}
 	return

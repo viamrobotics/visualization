@@ -141,7 +141,7 @@ const bodyElement = (writer: MjcfWriter, body: SimBody): string => {
 	const children: string[] = []
 	const geoms = body.geoms.flatMap((geom) => {
 		const role = mujocoRole(geom, body.name, writer.notes)
-		return role ? [{ ...geom, role }] : []
+		return role ? { ...geom, role } : []
 	})
 
 	if (geoms.every((geom) => geom.role === 'visual')) {

@@ -13,6 +13,8 @@ import { mergedComponentFrames, resolveComponentFrames } from '#lib/resolveCompo
 
 import { applyGeometryTrait, type EditableFrameGeometry } from './FrameEditor'
 
+type JsonObject = Record<string, unknown>
+
 interface ConfigLike {
 	toJson?: () => unknown
 }
@@ -26,7 +28,6 @@ const toJsonValue = (value: unknown): unknown => {
 	}
 
 	if (value && typeof value === 'object') {
-		type JsonObject = Record<string, unknown>
 		const sorted: JsonObject = {}
 		for (const key of Object.keys(value as JsonObject).toSorted()) {
 			sorted[key] = toJsonValue((value as JsonObject)[key])

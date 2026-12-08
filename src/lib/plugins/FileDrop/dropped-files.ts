@@ -40,10 +40,10 @@ const walkEntry = async (
 		return
 	}
 
-	if (isDirectoryEntry(entry)) {
-		const children = await readDirectory(entry)
-		await Promise.all(children.map((child) => walkEntry(child, true, out)))
-	}
+	if (!isDirectoryEntry(entry)) return
+
+	const children = await readDirectory(entry)
+	await Promise.all(children.map((child) => walkEntry(child, true, out)))
 }
 
 /**

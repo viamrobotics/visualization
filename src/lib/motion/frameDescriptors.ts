@@ -117,6 +117,9 @@ export type FrameDescriptor = StaticFrameDescriptor | JointFrameDescriptor
 
 const tmpQ = new Quaternion()
 
+// `mesh_data` values that mean the field was never set, as opposed to set to something unreadable.
+const ABSENT_MESH_DATA: ReadonlySet<unknown> = new Set([undefined, null, ''])
+
 /**
  * RDK's `ParseConfig` infers an empty `type` from whichever dimensions are set: box, then capsule,
  * then sphere. The predicates below are that chain, in that order.
@@ -150,7 +153,7 @@ type MeshDataProblem = 'absent' | 'unreadable' | 'empty'
  * route rather than by the data. Both shapes are read here.
  */
 const meshBytes = (raw: unknown): Uint8Array<ArrayBuffer> | MeshDataProblem => {
-	if (raw === undefined || raw === null || raw === '') return 'absent'
+	if (ABSENT_MESH_DATA.has(raw)) return 'absent'
 
 	let bytes: Uint8Array<ArrayBuffer>
 

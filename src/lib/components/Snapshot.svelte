@@ -88,23 +88,23 @@ Renders a Snapshot protobuf by spawning its transforms and drawings as entities 
 	$effect(() => {
 		const { sceneCamera } = snapshot.sceneMetadata ?? {}
 
-		if (sceneCamera) {
-			const { x = 0, y = 0, z = 0 } = sceneCamera.position ?? {}
-			const { x: lx = 0, y: ly = 0, z: lz = 0 } = sceneCamera.lookAt ?? {}
+		if (!sceneCamera) return
 
-			cameraControls.setPose({
-				position: [x * 0.001, y * 0.001, z * 0.001],
-				lookAt: [lx * 0.001, ly * 0.001, lz * 0.001],
-			})
+		const { x = 0, y = 0, z = 0 } = sceneCamera.position ?? {}
+		const { x: lx = 0, y: ly = 0, z: lz = 0 } = sceneCamera.lookAt ?? {}
 
-			if (sceneCamera.cameraType.case === 'orthographicCamera') {
-				const orthographicCamera = sceneCamera.cameraType.value as { zoom?: number }
-				const zoom = orthographicCamera.zoom
-				if (zoom !== undefined) {
-					cameraControls.setZoom(zoom)
-				}
-			}
-		}
+		cameraControls.setPose({
+			position: [x * 0.001, y * 0.001, z * 0.001],
+			lookAt: [lx * 0.001, ly * 0.001, lz * 0.001],
+		})
+
+		if (sceneCamera.cameraType.case !== 'orthographicCamera') return
+
+		const orthographicCamera = sceneCamera.cameraType.value as { zoom?: number }
+		const zoom = orthographicCamera.zoom
+		if (zoom === undefined) return
+
+		cameraControls.setZoom(zoom)
 	})
 
 	onDestroy(() => {

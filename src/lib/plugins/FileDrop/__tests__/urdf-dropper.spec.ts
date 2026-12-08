@@ -115,8 +115,7 @@ describe('urdfDropper', () => {
 	it('keeps the parts that loaded and reports the mesh that did not', async () => {
 		const urdf = entry(
 			'mixed.urdf',
-			MESH_URDF.replace(
-				'</robot>',
+			MESH_URDF.replace('</robot>', () =>
 				[
 					'<link name="cap"><visual><geometry><sphere radius="1"/></geometry></visual></link>',
 					'<joint name="cap_joint" type="fixed"><parent link="base"/><child link="cap"/></joint>',

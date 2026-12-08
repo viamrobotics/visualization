@@ -34,16 +34,16 @@ DATA binary
 		view.setFloat32(offset + 4, positions[pi + 1], true)
 		view.setFloat32(offset + 8, positions[pi + 2], true)
 
-		if (hasColor) {
-			const r = colors![pi + 0]
-			const g = colors![pi + 1]
-			const b = colors![pi + 2]
+		if (!hasColor) continue
 
-			const packed = (r << 16) | (g << 8) | b
+		const r = colors![pi + 0]
+		const g = colors![pi + 1]
+		const b = colors![pi + 2]
 
-			// The PCD rgb field is declared TYPE F, so the packed integer goes in as raw bytes.
-			view.setUint32(offset + 12, packed, true)
-		}
+		const packed = (r << 16) | (g << 8) | b
+
+		// The PCD rgb field is declared TYPE F, so the packed integer goes in as raw bytes.
+		view.setUint32(offset + 12, packed, true)
 	}
 
 	return new Blob([headerBytes, bodyBuffer], {

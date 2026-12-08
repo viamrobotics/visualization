@@ -19,7 +19,7 @@ const staticFrame = (name: string, parent: string, terminalOf?: string): FrameDe
 	localPose: new Pose(0, 0, 0),
 	geometry: null,
 	uuid: zeroUuid(),
-	...(terminalOf !== undefined && { terminalOf }),
+	...(terminalOf === undefined ? {} : { terminalOf }),
 })
 
 const joint = (name: string, parent: string, componentName: string): FrameDescriptor => ({

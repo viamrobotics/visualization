@@ -7,7 +7,7 @@ const segmentsOf = (path: string): string[] =>
 		.replace(/^file:\/\//, '')
 		.toLowerCase()
 		.split('/')
-		.filter((segment) => segment !== '' && segment !== '.' && segment !== '..')
+		.filter((segment) => !['', '.', '..'].includes(segment))
 
 const endsWithSegments = (path: string[], suffix: string[]): boolean =>
 	suffix.length <= path.length &&

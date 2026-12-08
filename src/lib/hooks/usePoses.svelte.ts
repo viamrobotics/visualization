@@ -32,6 +32,8 @@ const FRESHNESS_TICK_MS = 500
 
 const tempPose = new Pose()
 
+type ExplainedPosing = Extract<FramePairPosing, { kind: 'explained' }>
+
 const key = Symbol('use-poses-context')
 
 export interface Context {
@@ -68,7 +70,6 @@ export interface Context {
  * removing one frame never tears down the other frames' queries.
  */
 export const providePoses = (partID: () => string) => {
-	type ExplainedPosing = Extract<FramePairPosing, { kind: 'explained' }>
 	const bus = useEventBus()
 	const robotClient = useRobotClient(partID)
 	const frames = useFrames()
@@ -387,7 +388,7 @@ export const providePoses = (partID: () => string) => {
 
 	/** When each read that poses a frame last returned: `getPose` fallbacks and input reads. */
 	const pollUpdatedAts = $derived([
-		...entries.flatMap(({ computed, query }) => (computed ? [] : [query.dataUpdatedAt])),
+		...entries.flatMap(({ computed, query }) => (computed ? [] : query.dataUpdatedAt)),
 		...[...usedComponents].map(
 			(component) => componentInputs.readings.get(component)?.dataUpdatedAt ?? 0
 		),

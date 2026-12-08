@@ -15,17 +15,17 @@
 
 	$effect(() => {
 		const entity = selectionCtx.current.at(-1)
-		if (entity) {
-			entity.set(traits.Color, { r: 0, g: 1, b: 0 })
-			const selectInstance = entity.targetFor(PointsCapturedBy)
-			if (!selectInstance) return
-			const selectionEntities = world.query(PointsCapturedBy(selectInstance))
-			for (const selectionEntity of selectionEntities) {
-				const name = selectionEntity.get(traits.Name)
-				const sourceEntity = selectionEntity.targetFor(SelectedFrom)
-				const selectedFrom = sourceEntity?.get(traits.Name)
-				selectionEntity.set(traits.Name, `${name} (selected from ${selectedFrom})`)
-			}
+		if (!entity) return
+
+		entity.set(traits.Color, { r: 0, g: 1, b: 0 })
+		const selectInstance = entity.targetFor(PointsCapturedBy)
+		if (!selectInstance) return
+		const selectionEntities = world.query(PointsCapturedBy(selectInstance))
+		for (const selectionEntity of selectionEntities) {
+			const name = selectionEntity.get(traits.Name)
+			const sourceEntity = selectionEntity.targetFor(SelectedFrom)
+			const selectedFrom = sourceEntity?.get(traits.Name)
+			selectionEntity.set(traits.Name, `${name} (selected from ${selectedFrom})`)
 		}
 	})
 </script>

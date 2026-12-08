@@ -13,9 +13,9 @@ export const narrowFloat64Attributes = (geometry: BufferGeometry): BufferGeometr
 	for (const [name, attribute] of Object.entries(geometry.attributes)) {
 		// An interleaved attribute shares its buffer with its neighbours, so it cannot be
 		// replaced one attribute at a time. No loader here produces a 64-bit one.
-		if (!(attribute instanceof BufferAttribute)) continue
-
-		if (!(attribute.array instanceof Float64Array)) continue
+		if (!(attribute instanceof BufferAttribute) || !(attribute.array instanceof Float64Array)) {
+			continue
+		}
 
 		geometry.setAttribute(
 			name,

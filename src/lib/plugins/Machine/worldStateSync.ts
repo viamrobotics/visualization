@@ -334,15 +334,15 @@ export const createWorldStateSync = ({
 			}
 		}
 
-		if (metadataDirty) {
-			metadataFingerprints.delete(uuid)
-			metadataFields.set(uuid, metadataFieldNames(transform))
-			const parsedMetadata = metadataFromStruct(transform.metadata?.fields)
-			updateMetadata(entity, parsedMetadata, {
-				pointCloud: isPointCloud(transform.physicalObject?.geometryType),
-			})
-			relationships.apply(entity, parsedMetadata.relationships)
-		}
+		if (!metadataDirty) return
+
+		metadataFingerprints.delete(uuid)
+		metadataFields.set(uuid, metadataFieldNames(transform))
+		const parsedMetadata = metadataFromStruct(transform.metadata?.fields)
+		updateMetadata(entity, parsedMetadata, {
+			pointCloud: isPointCloud(transform.physicalObject?.geometryType),
+		})
+		relationships.apply(entity, parsedMetadata.relationships)
 	}
 
 	/**

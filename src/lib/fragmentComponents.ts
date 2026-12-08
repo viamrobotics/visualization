@@ -43,11 +43,9 @@ const componentsOf = (config: FragmentConfig): { name: string; frame?: Frame }[]
 			return []
 		}
 
-		return [
-			frame !== null && typeof frame === 'object'
-				? { name, frame: normalizeFrame(frame as Record<string, unknown>) }
-				: { name },
-		]
+		return frame !== null && typeof frame === 'object'
+			? { name, frame: normalizeFrame(frame as Record<string, unknown>) }
+			: { name }
 	})
 }
 
@@ -98,7 +96,7 @@ export const resolveFragmentComponents = (
 				id: fragmentImport.id,
 				variables,
 				variablePaths: resolved.variablePathsByComponent[name] ?? {},
-				...(frame && { frame }),
+				...(frame ? { frame } : {}),
 			}
 		}
 	}

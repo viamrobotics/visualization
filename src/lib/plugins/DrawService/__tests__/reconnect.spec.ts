@@ -16,7 +16,9 @@ const advance = async (ms: number) => {
 const attemptDelays = () => {
 	const stamps: number[] = []
 	return {
-		record: () => stamps.push(Date.now()),
+		record: () => {
+			stamps.push(Date.now())
+		},
 		gaps: () => stamps.map((stamp, i) => (i === 0 ? 0 : stamp - stamps[i - 1])),
 	}
 }

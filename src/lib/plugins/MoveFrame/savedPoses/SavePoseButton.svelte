@@ -149,8 +149,7 @@ adds the vmodutils module when the machine has nothing to load that model from.
 		saving = false
 
 		// The dialog may have closed, or the name been taken, while the machine was answering.
-		if (!open) return
-		if (takenNames.includes(saverName)) return
+		if (!open || takenNames.includes(saverName)) return
 
 		// Unknown is not "absent": a fragment may already load the module, and a second entry beside
 		// it would fight its pinned version.
