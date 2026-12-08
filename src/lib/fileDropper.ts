@@ -1,4 +1,5 @@
 import type { BufferGeometry } from 'three'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
 import type { SuccessMessage } from '#lib/loaders/pcd/messages.js'
@@ -22,6 +23,16 @@ export interface PointcloudFileDropSuccess extends FileDropSuccess {
 export interface PlyFileDropSuccess extends FileDropSuccess {
 	type: 'ply'
 	ply: BufferGeometry
+}
+
+export interface StlFileDropSuccess extends FileDropSuccess {
+	type: 'stl'
+	stl: BufferGeometry
+}
+
+export interface GltfFileDropSuccess extends FileDropSuccess {
+	type: 'gltf'
+	gltf: GLTF
 }
 
 export interface UrdfFileDropSuccess extends FileDropSuccess {
@@ -53,7 +64,12 @@ export const parseFailure = (name: string, cause: unknown): FileDropperFailure =
 }
 
 export type FileDropperSuccess =
-	SnapshotFileDropSuccess | PointcloudFileDropSuccess | PlyFileDropSuccess | UrdfFileDropSuccess
+	| SnapshotFileDropSuccess
+	| PointcloudFileDropSuccess
+	| PlyFileDropSuccess
+	| StlFileDropSuccess
+	| GltfFileDropSuccess
+	| UrdfFileDropSuccess
 
 export interface FileDropperFailure {
 	success: false

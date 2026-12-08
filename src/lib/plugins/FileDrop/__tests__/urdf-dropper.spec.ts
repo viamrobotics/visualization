@@ -2,15 +2,13 @@ import { ImageLoader } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { UrdfFileDropSuccess } from '#lib/fileDropper.js'
-
-import type { DroppedFileEntry } from '../dropped-files'
+import type { ImportFileEntry } from '#lib/files/import-file-entry.js'
 
 import { urdfDropper } from '../urdf-dropper'
 
-const entry = (path: string, content: string): DroppedFileEntry => ({
+const entry = (path: string, content: string): ImportFileEntry => ({
 	path,
 	file: new File([content], path.split('/').at(-1) ?? path),
-	fromDirectory: true,
 })
 
 const TRIANGLE_STL = `solid triangle

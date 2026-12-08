@@ -1,0 +1,76 @@
+---
+title: <FileMenu />
+description: A File button that opens files and folders and runs scene exports.
+---
+
+`<FileMenu />` adds a **File** button to the workspace toolbar. Its popover has two sections:
+
+- **Import** has **Open file…** and **Open folder…** buttons and lists every supported format with its extensions. A picked file or folder loads the same way it would if dropped on the scene.
+- **Export** has one row per exporter, each with an **Export** button that disables while it runs.
+
+The menu lists what other plugins register. It loads and exports nothing on its own. [`<FileDrop />`](../file-drop/) registers the PCD, PLY, STL, glTF, and URDF importers, and [`<SceneExport />`](#sceneexport) registers the URDF + MJCF exporter. A section with nothing registered is hidden.
+
+## Usage
+
+```svelte
+<script lang="ts">
+	import { Visualizer } from '@viamrobotics/visualization'
+	import { FileDrop } from '@viamrobotics/visualization/plugins/file-drop'
+	import { FileMenu } from '@viamrobotics/visualization/plugins/file-menu'
+	import { SceneExport } from '@viamrobotics/visualization/plugins/scene-export'
+</script>
+
+<div class="h-screen w-screen">
+	<Visualizer>
+		<FileMenu />
+		<FileDrop />
+		<SceneExport />
+	</Visualizer>
+</div>
+```
+
+## `<SceneExport />`
+
+`<SceneExport />` registers a **URDF + MJCF** exporter. It renders nothing itself, so mount `<FileMenu />` to reach it. The export downloads `scene-urdf-mjcf.zip` and reports the body and note counts, or the failure, as a diagnostic.
+
+## Registering importers and exporters
+
+`useFileHandlers` returns the registry the menu and file drops read. Each register call returns the function that unregisters, so return it from an `$effect`:
+
+```svelte
+<script lang="ts">
+	import { useFileHandlers } from '@viamrobotics/visualization'
+
+	const fileHandlers = useFileHandlers('<MyPlugin>')
+
+	$effect(() =>
+		fileHandlers.registerImporter({
+			label: 'Trajectory',
+			extensions: ['csv'],
+			load: async ({ file }) => {
+				const text = await file.text()
+				// Parse and spawn into the scene.
+				return { success: true }
+			},
+		})
+	)
+
+	$effect(() =>
+		fileHandlers.registerExporter({
+			label: 'Trajectory',
+			description: 'The current trajectory as CSV',
+			run: async () => {
+				// Build and download the file, reporting the outcome yourself.
+			},
+		})
+	)
+</script>
+```
+
+An importer matches a file by the end of its name, ignoring case. `pb.gz` matches `scan.pb.gz`. With `prefix` set, the name must also start with it. A `hidden` importer still loads dropped and picked files, but stays out of the supported list and the file picker's filter.
+
+`load` returns `{ success: true }`, `{ success: true, warning }`, or `{ success: false, message }`, and each becomes a toast. A rejected `load` reports `<name> failed to load.`
+
+An importer with `assetExtensions` lists the files its own files reference, such as `['bin', 'png']` for glTF. When one of its files is in a drop, files with those extensions reach its `load` through the second argument and are not reported as skipped.
+
+An importer with `claimsDrop: true` takes the whole drop when one of its files is in it. Every other file in the drop is passed to `load` as its second argument, and none of them load on their own. The URDF importer works this way, so its meshes resolve from the same folder.

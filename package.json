@@ -798,6 +798,10 @@
 			"types": "./dist/plugins/FileDrop/index.d.ts",
 			"svelte": "./dist/plugins/FileDrop/index.js"
 		},
+		"./plugins/file-menu": {
+			"types": "./dist/plugins/FileMenu/index.d.ts",
+			"svelte": "./dist/plugins/FileMenu/index.js"
+		},
 		"./plugins/isolate": {
 			"types": "./dist/plugins/Isolate/index.d.ts",
 			"svelte": "./dist/plugins/Isolate/index.js"

@@ -4,6 +4,7 @@
 		BuildFrames,
 		DrawService,
 		FileDrop,
+		FileMenu,
 		Isolate,
 		Logs,
 		Machine,
@@ -58,6 +59,7 @@
 />
 <WorldTree />
 <Logs />
+<FileMenu />
 <SceneExport />
 <Settings />
 <RenderStats />
