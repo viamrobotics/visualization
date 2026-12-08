@@ -2,7 +2,7 @@ import { createSubscriber } from 'svelte/reactivity'
 
 import { relations, traits, useWorld } from '#lib/ecs/index.js'
 
-import type { FallbackFolders, Tree, TreeNode } from './buildTree'
+import type { Tree, TreeNode } from './buildTree'
 
 import { buildTree } from './buildTree'
 
@@ -14,9 +14,7 @@ import { buildTree } from './buildTree'
  * Rebuild notifications are throttled to at most one per 100ms, so bursts of
  * world-state churn stay off the frame budget.
  */
-export const useTree = (
-	fallback: FallbackFolders
-): {
+export const useTree = (): {
 	readonly current: TreeNode[]
 	readonly parents: Map<string, string>
 } => {
@@ -36,10 +34,12 @@ export const useTree = (
 			update()
 			timer = setTimeout(() => {
 				timer = undefined
-				if (trailing) {
-					trailing = false
-					flush()
+				if (!trailing) {
+					return
 				}
+
+				trailing = false
+				flush()
 			}, 100)
 		}
 
@@ -79,7 +79,7 @@ export const useTree = (
 		subscribe()
 
 		if (dirty || !cached) {
-			cached = buildTree(world, fallback)
+			cached = buildTree(world)
 			dirty = false
 		}
 

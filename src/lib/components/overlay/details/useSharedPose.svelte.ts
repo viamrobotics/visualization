@@ -58,7 +58,7 @@ export const useSharedPose = (
 
 	// A parent's own rename changes what shows, so parents are read on their own.
 	const parentEntities = $derived([
-		...new Set(reads.current.flatMap((read) => (read.parent ? [read.parent] : []))),
+		...new Set(reads.current.map((read) => read.parent).filter((parent) => parent !== undefined)),
 	])
 	const parentEntityNames = useMappedEntitiesTraits(
 		() => parentEntities,

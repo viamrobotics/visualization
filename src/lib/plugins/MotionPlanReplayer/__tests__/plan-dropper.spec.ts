@@ -93,10 +93,10 @@ describe('planDropper', () => {
 
 		expect(resolvePlanSnapshots).toHaveBeenCalled()
 		expect(result.success).toBe(true)
-		if (result.success) {
-			const frames = result.snapshots.flatMap((s) => s.transforms.map((t) => t.referenceFrame))
-			expect(frames).not.toContain('server-frame')
-		}
+		if (!result.success) return
+
+		const frames = result.snapshots.flatMap((s) => s.transforms.map((t) => t.referenceFrame))
+		expect(frames).not.toContain('server-frame')
 	})
 
 	it('falls back to the client parse when the resolver throws', async () => {

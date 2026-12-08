@@ -14,7 +14,7 @@ export const useCameraTraits = (): void => {
 
 	const cameraNames = $derived(
 		Object.values(resourceByName.current).flatMap((resource) =>
-			resource?.subtype === 'camera' ? [resource.name] : []
+			resource?.subtype === 'camera' ? resource.name : []
 		)
 	)
 

@@ -10,7 +10,7 @@ describe('settleWithConcurrency', () => {
 		await settleWithConcurrency([1, 2, 3, 4, 5, 6, 7], 3, async () => {
 			inFlight++
 			mostInFlight = Math.max(mostInFlight, inFlight)
-			await new Promise((resolve) => setTimeout(resolve))
+			await new Promise((resolve) => setTimeout(resolve, 0))
 			inFlight--
 		})
 
@@ -24,7 +24,7 @@ describe('settleWithConcurrency', () => {
 		await settleWithConcurrency([1, 2, 3, 4, 5], Infinity, async () => {
 			inFlight++
 			mostInFlight = Math.max(mostInFlight, inFlight)
-			await new Promise((resolve) => setTimeout(resolve))
+			await new Promise((resolve) => setTimeout(resolve, 0))
 			inFlight--
 		})
 

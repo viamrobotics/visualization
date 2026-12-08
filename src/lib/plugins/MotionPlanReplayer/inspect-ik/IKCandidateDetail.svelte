@@ -119,8 +119,10 @@
 				<label
 					id={stepsLabelID}
 					class="text-subtle-1"
-					for={stepsInputID}>Interpolate</label
+					for={stepsInputID}
 				>
+					Interpolate
+				</label>
 				<NumberField
 					id={stepsInputID}
 					aria-labelledby={stepsLabelID}

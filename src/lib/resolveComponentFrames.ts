@@ -219,10 +219,12 @@ export const resolveComponentFrames = (
 			continue
 		}
 
-		if (isUnresolved) {
-			unsetFrameNames.delete(componentName)
-			unresolvedFrameNames.add(componentName)
+		if (!isUnresolved) {
+			continue
 		}
+
+		unsetFrameNames.delete(componentName)
+		unresolvedFrameNames.add(componentName)
 	}
 
 	return { frames, fragmentFrames, unsetFrameNames, unresolvedFrameNames }

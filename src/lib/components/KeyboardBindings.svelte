@@ -12,10 +12,9 @@ Dispatches the shortcuts contributed through `useHotkey`. Features declare bindi
 	const keybindings = useKeybindings()
 
 	const onkeydown = (event: KeyboardEvent) => {
-		if (!environment.current.inputBindingsEnabled) return
 		// Repeats would re-fire a toggle while the key is held. Option is never part of a
 		// shortcut, because macOS rewrites the character it reports.
-		if (event.repeat || event.altKey) return
+		if (!environment.current.inputBindingsEnabled || event.repeat || event.altKey) return
 
 		const mod = event.metaKey || event.ctrlKey
 

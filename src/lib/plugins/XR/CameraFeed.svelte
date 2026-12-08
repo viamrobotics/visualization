@@ -190,10 +190,12 @@
 	}
 
 	function stopFrameProfiling() {
-		if (videoFrameCallbackId !== null) {
-			video.cancelVideoFrameCallback(videoFrameCallbackId)
-			videoFrameCallbackId = null
+		if (videoFrameCallbackId === null) {
+			return
 		}
+
+		video.cancelVideoFrameCallback(videoFrameCallbackId)
+		videoFrameCallbackId = null
 	}
 </script>
 

@@ -161,6 +161,7 @@ export class InstancedArrows extends Group {
 			shaftRadius?: number
 			headLength?: number
 			headWidth?: number
+			// eslint-disable-next-line unicorn/no-unused-properties -- kept on the public constructor options for API compatibility
 			alpha?: boolean
 			uniformColor?: ColorRepresentation
 		} = {}
@@ -232,6 +233,7 @@ export class InstancedArrows extends Group {
 	 * synchronously, taking the whole draw-service flush down with it and
 	 * stranding the entity the flush was spawning.
 	 */
+	// eslint-disable-next-line unicorn/no-unused-properties -- kept on the public update parameter for API compatibility
 	update(arrows: { poses?: Float32Array; colors?: Uint8Array; headAtPose?: boolean }) {
 		if (arrows.poses) {
 			const poses = this.poses.array
@@ -239,24 +241,24 @@ export class InstancedArrows extends Group {
 			this.poses.needsUpdate = true
 		}
 
-		if (arrows.colors && this.attributes.instanceColor) {
-			const colors = this.attributes.instanceColor.array
-			const source = arrows.colors
-			const count = Math.min(
-				Math.floor(source.length / STRIDE.COLORS_RGB),
-				colors.length / COLORS_RGBA
-			)
+		if (!arrows.colors || !this.attributes.instanceColor) return
 
-			for (let index = 0; index < count; index += 1) {
-				const from = index * STRIDE.COLORS_RGB
-				const to = index * COLORS_RGBA
-				colors[to] = source[from]
-				colors[to + 1] = source[from + 1]
-				colors[to + 2] = source[from + 2]
-			}
+		const colors = this.attributes.instanceColor.array
+		const source = arrows.colors
+		const count = Math.min(
+			Math.floor(source.length / STRIDE.COLORS_RGB),
+			colors.length / COLORS_RGBA
+		)
 
-			this.attributes.instanceColor.needsUpdate = true
+		for (let index = 0; index < count; index += 1) {
+			const from = index * STRIDE.COLORS_RGB
+			const to = index * COLORS_RGBA
+			colors[to] = source[from]
+			colors[to + 1] = source[from + 1]
+			colors[to + 2] = source[from + 2]
 		}
+
+		this.attributes.instanceColor.needsUpdate = true
 	}
 
 	getBoundingBoxAt(instanceId: number, target: Box3): Box3 {

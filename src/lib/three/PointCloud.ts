@@ -286,11 +286,13 @@ export class PointCloud extends Sprite {
 
 		// Padded RGB and RGBA both read as `vec4`, so swapping between them keeps the shader.
 		const colorItemSize = this.colorCopy?.instanced.itemSize
-		if (colorItemSize !== this.colorItemSize) {
-			this.colorItemSize = colorItemSize
-			this.material.colorNode = this.colorNodeFor(colorItemSize)
-			this.material.needsUpdate = true
+		if (colorItemSize === this.colorItemSize) {
+			return
 		}
+
+		this.colorItemSize = colorItemSize
+		this.material.colorNode = this.colorNodeFor(colorItemSize)
+		this.material.needsUpdate = true
 	}
 
 	private colorNodeFor(itemSize: number | undefined) {

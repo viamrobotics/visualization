@@ -67,9 +67,7 @@
 
 		let ellipse = world.query(selectionTraits.Ellipse).at(-1)
 
-		if (!ellipse) return
-
-		if (frameScheduled) return
+		if (!ellipse || frameScheduled) return
 
 		frameScheduled = true
 
@@ -201,14 +199,18 @@
 						max.set(maxX, maxY, Number.POSITIVE_INFINITY)
 						triangleBox.set(min, max)
 
-						if (triangleBox.containsPoint(point)) {
-							getTriangleFromIndex(i, indices, positions, triangle)
-
-							if (triangle.containsPoint(point)) {
-								if (!enclosedPoints.has(pointsEntity)) enclosedPoints.set(pointsEntity, [])
-								enclosedPoints.get(pointsEntity)!.push(point.x, point.y, point.z)
-							}
+						if (!triangleBox.containsPoint(point)) {
+							continue
 						}
+
+						getTriangleFromIndex(i, indices, positions, triangle)
+
+						if (!triangle.containsPoint(point)) {
+							continue
+						}
+
+						if (!enclosedPoints.has(pointsEntity)) enclosedPoints.set(pointsEntity, [])
+						enclosedPoints.get(pointsEntity)!.push(point.x, point.y, point.z)
 					}
 				},
 				// `ShapecastCallbacks` has no `intersectsPoint`. `PointsBVH.shapecast` declares one,
@@ -249,16 +251,16 @@
 	$effect(() => {
 		if (!enabled) return
 
-		globalThis.addEventListener('keydown', onkeydown)
-		globalThis.addEventListener('keyup', onkeyup)
+		addEventListener('keydown', onkeydown)
+		addEventListener('keyup', onkeyup)
 		dom.addEventListener('pointerdown', onpointerdown)
 		dom.addEventListener('pointermove', onpointermove)
 		dom.addEventListener('pointerup', onpointerup)
 		dom.addEventListener('pointerleave', onpointerleave)
 
 		return () => {
-			globalThis.removeEventListener('keydown', onkeydown)
-			globalThis.removeEventListener('keyup', onkeyup)
+			removeEventListener('keydown', onkeydown)
+			removeEventListener('keyup', onkeyup)
 			dom.removeEventListener('pointerdown', onpointerdown)
 			dom.removeEventListener('pointermove', onpointermove)
 			dom.removeEventListener('pointerup', onpointerup)

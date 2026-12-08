@@ -200,9 +200,9 @@ export const readSceneNames = (page: Page): Promise<string[]> =>
 		if (!koota) throw new Error('__koota__ is not on the page yet')
 
 		const { world, traits } = koota
-		const names: string[] = []
-		for (const entity of world.query(traits.Name, traits.DrawAPI)) {
-			names.push(entity.get(traits.Name) as string)
-		}
+		const names: string[] = Array.from(
+			world.query(traits.Name, traits.DrawAPI),
+			(entity) => entity.get(traits.Name) as string
+		)
 		return names.toSorted()
 	})

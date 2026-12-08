@@ -18,6 +18,8 @@ export interface GoldenProbe {
 	inputs: TrajectoryStep
 	frames: Record<string, GoldenPose>
 	geometries: Record<string, GoldenPose>
+	/** Each frame's pose in its first non-model parent and in every part mount above it. */
+	relative: Record<string, Record<string, GoldenPose>>
 }
 
 /**
@@ -208,4 +210,30 @@ export const geometryPosesAgainstGolden = (
 	})
 
 	return { names: rows.map(([name]) => name), ...actualAndExpected(rows) }
+}
+
+/**
+ * Each frame's pose in every ancestor RDK recorded for it, from `relativeMatrix`, beside what
+ * `FrameSystem.Transform` returned for the same pair.
+ */
+export const relativePosesAgainstGolden = (
+	relativeMatrix: (name: string, ancestor: string) => Matrix4,
+	{ probe, nearPole }: Pick<FrameSystemGoldenCase, 'nearPole'> & { probe: GoldenProbe }
+) => {
+	const tolerance = toleranceFor(nearPole)
+	const rows = Object.entries(probe.relative).flatMap(([name, byAncestor]) =>
+		Object.entries(byAncestor).map(([ancestor, golden]): PoseRow => [
+			`${name} in ${ancestor}`,
+			poseAgainstGolden(relativeMatrix(name, ancestor), golden, tolerance),
+		])
+	)
+
+	return actualAndExpected(rows)
+}
+
+/** `inverse(ancestor) × frame` over the descriptors' world matrices at `step`. */
+export const relativeMatricesOf = (descriptors: FrameDescriptor[], step: TrajectoryStep) => {
+	const matrices = worldMatrices(descriptors, step)
+	return (name: string, ancestor: string): Matrix4 =>
+		matrices.get(ancestor)!.clone().invert().multiply(matrices.get(name)!)
 }

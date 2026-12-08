@@ -397,7 +397,7 @@ export const providePartConfig = (
 		newConfig.components = [...components, ...fresh]
 
 		const modules = newConfig.modules ?? []
-		if (module && !modules.some(({ module_id }) => module_id === module.module_id)) {
+		if (module && modules.every(({ module_id }) => module_id !== module.module_id)) {
 			newConfig.modules = [...modules, module]
 		}
 

@@ -48,10 +48,12 @@
 	})
 
 	$effect(() => {
-		if (pointCloud && geometry.current) {
-			pointCloud.cloud = geometry.current
-			invalidate()
+		if (!(pointCloud && geometry.current)) {
+			return
 		}
+
+		pointCloud.cloud = geometry.current
+		invalidate()
 	})
 
 	// The cloud geometry used to be a `<T>`, which Threlte disposed on unmount. `PointCloud`
@@ -70,10 +72,12 @@
 	// Orthographic size is driven per frame by the task below, which reads a zoom that isn't
 	// reactive. Writing it here too would clobber that between frames.
 	$effect(() => {
-		if (pointCloud && !orthographic) {
-			pointCloud.size.value = pointSize
-			invalidate()
+		if (!pointCloud || orthographic) {
+			return
 		}
+
+		pointCloud.size.value = pointSize
+		invalidate()
 	})
 
 	$effect(() => {
@@ -118,9 +122,8 @@
 
 		const vertexColors = geometry.current?.getAttribute('color')
 		const positions = geometry.current?.getAttribute('position')
-		if (!vertexColors || !positions) return false
-
-		if (positions.array.length / vertexColors.array.length !== 0.75) return false
+		if (!vertexColors || !positions || positions.array.length / vertexColors.array.length !== 0.75)
+			return false
 
 		for (let index = 3, length = vertexColors.array.length; index < length; index += 4) {
 			if (vertexColors.array[index] < 1) return true
@@ -166,11 +169,13 @@
 	})
 
 	$effect(() => {
-		if (pointCloud && worldMatrix.current) {
-			pointCloud.matrix.copy(worldMatrix.current)
-			pointCloud.updateMatrixWorld()
-			invalidate()
+		if (!(pointCloud && worldMatrix.current)) {
+			return
 		}
+
+		pointCloud.matrix.copy(worldMatrix.current)
+		pointCloud.updateMatrixWorld()
+		invalidate()
 	})
 
 	const events = useEntityEvents(() => entity)

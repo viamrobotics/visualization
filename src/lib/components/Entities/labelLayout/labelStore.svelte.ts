@@ -17,10 +17,12 @@ export class LabelStore {
 
 	remove(element: HTMLElement) {
 		const index = this.current.indexOf(element)
-		if (index !== -1) {
-			this.current.splice(index, 1)
-			this.version += 1
+		if (index === -1) {
+			return
 		}
+
+		this.current.splice(index, 1)
+		this.version += 1
 	}
 
 	/** Signal that a label's text (and therefore its measured size) may have changed. */

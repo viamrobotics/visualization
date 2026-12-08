@@ -139,11 +139,12 @@
 				aria-disabled={atStart}
 				aria-label="Jump to start of {label}"
 				title="Jump to start"
-				><ChevronsLeft
+			>
+				<ChevronsLeft
 					size={12}
 					aria-hidden="true"
-				/></button
-			>
+				/>
+			</button>
 
 			<button
 				type="button"
@@ -152,11 +153,12 @@
 				aria-disabled={atStart}
 				aria-label="Previous {label} step"
 				title="Previous step"
-				><ChevronLeft
+			>
+				<ChevronLeft
 					size={12}
 					aria-hidden="true"
-				/></button
-			>
+				/>
+			</button>
 
 			<button
 				type="button"
@@ -164,14 +166,15 @@
 				onclick={() => player.toggle()}
 				aria-label={player.isPlaying ? `Pause ${label}` : `Play ${label}`}
 				title={player.isPlaying ? 'Pause' : 'Play'}
-				>{#if player.isPlaying}<Pause
+			>
+				{#if player.isPlaying}<Pause
 						size={12}
 						aria-hidden="true"
 					/>{:else}<Play
 						size={12}
 						aria-hidden="true"
-					/>{/if}</button
-			>
+					/>{/if}
+			</button>
 
 			<button
 				type="button"
@@ -180,11 +183,12 @@
 				aria-disabled={player.atEnd}
 				aria-label="Next {label} step"
 				title="Next step"
-				><ChevronRight
+			>
+				<ChevronRight
 					size={12}
 					aria-hidden="true"
-				/></button
-			>
+				/>
+			</button>
 
 			<button
 				type="button"
@@ -193,11 +197,12 @@
 				aria-disabled={player.atEnd}
 				aria-label="Jump to end of {label}"
 				title="Jump to end"
-				><ChevronsRight
+			>
+				<ChevronsRight
 					size={12}
 					aria-hidden="true"
-				/></button
-			>
+				/>
+			</button>
 
 			<span class="text-subtle-1 font-roboto-mono ml-auto whitespace-nowrap tabular-nums">
 				{#if highlight && player.currentStep === highlight.step}

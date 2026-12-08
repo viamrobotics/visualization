@@ -63,10 +63,12 @@ Renders an entity's `Model`
 	const tempPose = new Pose()
 
 	$effect(() => {
-		if (model && center.current) {
-			tempPose.copy(center.current).toObject3D(model)
-			invalidate()
+		if (!(model && center.current)) {
+			return
 		}
+
+		tempPose.copy(center.current).toObject3D(model)
+		invalidate()
 	})
 
 	$effect(() => {

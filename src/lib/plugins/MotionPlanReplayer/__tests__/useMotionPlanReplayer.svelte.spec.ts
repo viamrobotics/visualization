@@ -1,15 +1,18 @@
 import { render } from '@testing-library/svelte'
-import { type Entity, type World } from 'koota'
+import { type Entity, type Trait, type World } from 'koota'
 import { flushSync } from 'svelte'
 import { UuidTool } from 'uuid-tool'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { Geometry, PoseInFrame, Sphere, Transform } from '#lib/buf/common/v1/common_pb.js'
 import { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
-import { traits } from '#lib/ecs/index.js'
+import { createFolderResolver, worldFolders } from '#lib/ecs/folderMembership.js'
+import { resolveOrphans } from '#lib/ecs/hierarchy.js'
+import { relations, traits } from '#lib/ecs/index.js'
 
 import type { MotionPlanReplayerContext } from '../useMotionPlanReplayer.svelte'
 
+import { MOTION_PLAN_FOLDER } from '../motion-plan-folder'
 import gantryPlan from './__fixtures__/gantry-plan.json?raw'
 import ReplayerHarness from './__fixtures__/ReplayerHarness.svelte'
 
@@ -74,7 +77,10 @@ const drawnFrames = (world: World): string[] =>
 		.query(traits.Name)
 		.map((entity: Entity) => entity.get(traits.Name))
 		.filter((name): name is string => typeof name === 'string' && name.endsWith('-frame'))
+		.map((name) => withoutPlanPrefix(name))
 		.toSorted()
+
+const withoutPlanPrefix = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
 
 const drawnEntity = (world: World): Entity =>
 	world.query(traits.Name).find((entity) => entity.get(traits.Name)?.endsWith('-frame'))!
@@ -314,5 +320,131 @@ describe('playback', () => {
 
 		ctx.setStep(2)
 		expect(ctx.currentStep).toBe(2)
+	})
+})
+
+describe('addPlan options', () => {
+	it('leaves the active plan alone when told not to select', () => {
+		const { ctx } = mount()
+		addPlans(ctx, [2])
+
+		ctx.addPlan('imported', 'content', planSnapshots('imported', 3), { select: false })
+
+		expect(ctx.activePlanIndex).toBe(0)
+		expect(ctx.totalSteps).toBe(2)
+	})
+
+	it('records the binary data ID on the plan', () => {
+		const { ctx } = mount()
+
+		ctx.addPlan('imported', 'content', planSnapshots('imported', 3), { binaryDataId: 'id-1' })
+
+		expect(ctx.plans.map((plan) => plan.binaryDataId)).toEqual(['id-1'])
+	})
+})
+
+describe('setPlanHidden', () => {
+	it('keeps the active plan and its step while hidden', () => {
+		const { ctx } = mount()
+		addPlans(ctx, [6])
+		ctx.setStep(3)
+
+		ctx.setPlanHidden(true)
+
+		expect(ctx.activePlanIndex).toBe(0)
+		expect(ctx.currentStep).toBe(3)
+	})
+
+	it('pauses playback', () => {
+		const { ctx } = mount()
+		addPlans(ctx, [6])
+		ctx.player.play()
+
+		ctx.setPlanHidden(true)
+
+		expect(ctx.player.isPlaying).toBe(false)
+	})
+
+	it('leaves a frame the user hid hidden once the plan shows again', () => {
+		const { ctx, world } = mount()
+		addPlans(ctx, [2])
+		drawnEntity(world).add(traits.Invisible)
+		ctx.setPlanHidden(true)
+
+		ctx.setPlanHidden(false)
+
+		expect(
+			drawnEntity(world).has(traits.Invisible),
+			'showing would reveal a user-hidden frame'
+		).toBe(true)
+	})
+})
+
+describe('plan frames beside a live machine with the same frame names', () => {
+	const chainSnapshot = (): Snapshot[] => [
+		new Snapshot({
+			transforms: [
+				new Transform({
+					referenceFrame: 'arm:base',
+					poseInObserverFrame: new PoseInFrame({ referenceFrame: 'world' }),
+					uuid: Uint8Array.from(UuidTool.toBytes('00000000-0000-4000-8000-00000000000a')),
+				}),
+				new Transform({
+					referenceFrame: 'arm:link',
+					poseInObserverFrame: new PoseInFrame({ referenceFrame: 'arm:base' }),
+					uuid: Uint8Array.from(UuidTool.toBytes('00000000-0000-4000-8000-00000000000b')),
+				}),
+			],
+		}),
+	]
+
+	it('parents each plan link onto the plan’s own frame, never the live one', () => {
+		const { ctx, world } = mount()
+		world.spawn(traits.Name('arm:base'), traits.FramesAPI)
+		ctx.addPlan('plan.json', 'content', chainSnapshot())
+
+		resolveOrphans(world.query(traits.Name), world.query(traits.Orphan))
+
+		const link = world
+			.query(traits.Name)
+			.find((entity) => entity.get(traits.Name) === 'plan.json/arm:link')
+		expect(link?.targetFor(relations.ChildOf)?.get(traits.Name)).toBe('plan.json/arm:base')
+	})
+})
+
+describe('world tree folder', () => {
+	const spawnFolder = (world: World, spec: { id: string; order: number; sources: Trait[] }) =>
+		world.spawn(
+			traits.Folder({
+				...spec,
+				name: spec.id,
+				claims: 'sources',
+				placeholder: undefined,
+				pinned: false,
+				collapsed: false,
+				sceneless: false,
+				hasSettings: false,
+			})
+		)
+
+	it('puts plan frames in Motion plan, not Drawn', () => {
+		const { ctx, world } = mount()
+		spawnFolder(world, { id: 'drawn', order: 700, sources: [traits.SnapshotAPI] })
+		const plansFolder = spawnFolder(world, MOTION_PLAN_FOLDER)
+		addPlans(ctx, [2])
+
+		const folderFor = createFolderResolver(worldFolders(world))
+
+		expect(folderFor(drawnEntity(world))).toBe(plansFolder)
+	})
+
+	it('keeps the plan itself out of the world tree, which lists only named entities', () => {
+		const { ctx, world } = mount()
+
+		addPlans(ctx, [2])
+
+		expect(world.query(traits.Name).map((entity) => entity.get(traits.Name))).toEqual([
+			'plan-0/plan-0-frame',
+		])
 	})
 })

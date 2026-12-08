@@ -2,8 +2,10 @@ package rdkmotion
 
 import (
 	"encoding/json"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/golang/geo/r3"
@@ -20,10 +22,12 @@ import (
 const frameDescriptorsGoldenName = "frame_descriptors_golden.json"
 
 // frameDescriptorsGoldenProbe records where RDK puts every frame and geometry at one set of inputs.
+// Relative holds each frame's pose in the ancestors a live `getPose` could name as its parent.
 type frameDescriptorsGoldenProbe struct {
-	Inputs     map[string][]float64  `json:"inputs"`
-	Frames     map[string]goldenPose `json:"frames"`
-	Geometries map[string]goldenPose `json:"geometries"`
+	Inputs     map[string][]float64             `json:"inputs"`
+	Frames     map[string]goldenPose            `json:"frames"`
+	Geometries map[string]goldenPose            `json:"geometries"`
+	Relative   map[string]map[string]goldenPose `json:"relative"`
 }
 
 // frameDescriptorsGoldenCase carries the scene twice: as FrameSystem.MarshalJSON writes it, the JSON
@@ -76,9 +80,7 @@ func TestFrameDescriptorsGolden(t *testing.T) {
 			marshaled, err := json.Marshal(fs)
 			test.That(t, err, test.ShouldBeNil)
 
-			var names struct {
-				Frames map[string]json.RawMessage `json:"frames"`
-			}
+			var names marshaledFrameSystem
 			test.That(t, json.Unmarshal(marshaled, &names), test.ShouldBeNil)
 
 			probes := []frameDescriptorsGoldenProbe{}
@@ -87,6 +89,7 @@ func TestFrameDescriptorsGolden(t *testing.T) {
 					Inputs:     inputs,
 					Frames:     framePoses(t, fs, names.Frames, inputs),
 					Geometries: geometryPoses(t, fs, inputs),
+					Relative:   relativePoses(t, fs, names, inputs),
 				})
 			}
 
@@ -103,37 +106,124 @@ func TestFrameDescriptorsGolden(t *testing.T) {
 	goldenfile.Write(t, frameDescriptorsGoldenName, golden)
 }
 
-// sceneInputs is every joint at zero, then two configurations that move every joint at once, so a
-// frame composed through the wrong parent lands somewhere measurably different.
+// marshaledFrameSystem is the part of FrameSystem.MarshalJSON the generator walks.
+type marshaledFrameSystem struct {
+	Frames  map[string]json.RawMessage `json:"frames"`
+	Parents map[string]string          `json:"parents"`
+}
+
+// The limit probes sit this far between a joint's min and max, near each end of travel without
+// touching a bound RDK might clamp.
+const (
+	nearMinFraction = 0.05
+	nearMaxFraction = 0.95
+)
+
+// randomProbeCount configurations are drawn uniformly within each joint's limits, from a fixed
+// seed so the golden is reproducible.
+const (
+	randomProbeCount = 3
+	randomProbeSeed  = 20261201
+)
+
+// sceneInputs is every joint at zero, near both ends of its travel, and at seeded random points
+// within its limits. Every non-zero probe moves every joint at once, so a frame composed through
+// the wrong parent lands somewhere measurably different. The limit probes take a revolute joint
+// past π/2 and, where its limits allow, past π.
 func sceneInputs(fs *referenceframe.FrameSystem) []map[string][]float64 {
-	patterns := []func(index int) float64{
-		func(int) float64 { return 0 },
-		func(index int) float64 { return probeStep * float64(index+1) },
-		func(index int) float64 {
-			if index%2 == 0 {
-				return 0.35
-			}
-			return -0.6
-		},
+	random := rand.New(rand.NewPCG(randomProbeSeed, randomProbeSeed))
+	patterns := []func(limit referenceframe.Limit) float64{
+		func(referenceframe.Limit) float64 { return 0 },
+		func(limit referenceframe.Limit) float64 { return lerpLimit(limit, nearMinFraction) },
+		func(limit referenceframe.Limit) float64 { return lerpLimit(limit, nearMaxFraction) },
+	}
+	for range randomProbeCount {
+		patterns = append(patterns, func(limit referenceframe.Limit) float64 {
+			return lerpLimit(limit, random.Float64())
+		})
 	}
 
 	probes := make([]map[string][]float64, 0, len(patterns))
 	for _, pattern := range patterns {
 		inputs := map[string][]float64{}
 		for _, name := range fs.FrameNames() {
-			dof := len(fs.Frame(name).DoF())
-			if dof == 0 {
+			limits := fs.Frame(name).DoF()
+			if len(limits) == 0 {
 				continue
 			}
-			values := make([]float64, dof)
-			for index := range values {
-				values[index] = pattern(index)
+			values := make([]float64, len(limits))
+			for index, limit := range limits {
+				values[index] = pattern(limit)
 			}
 			inputs[name] = values
 		}
 		probes = append(probes, inputs)
 	}
 	return probes
+}
+
+func lerpLimit(limit referenceframe.Limit, fraction float64) float64 {
+	return limit.Min + (limit.Max-limit.Min)*fraction
+}
+
+// relativePoses records each non-model frame's pose in its immediate parent and in every part
+// mount (`<part>_origin`) above it, read with FrameSystem.Transform the way a live `getPose` is.
+// Model frames are walked through but never recorded, since the visualizer draws none.
+func relativePoses(
+	t *testing.T, fs *referenceframe.FrameSystem, marshaled marshaledFrameSystem, inputs map[string][]float64,
+) map[string]map[string]goldenPose {
+	t.Helper()
+
+	models := modelFrames(t, marshaled)
+	linear := referenceframe.FrameSystemInputs(inputs).ToLinearInputs()
+
+	relative := map[string]map[string]goldenPose{}
+	for name := range marshaled.Frames {
+		if models[name] {
+			continue
+		}
+		poses := map[string]goldenPose{}
+		for _, ancestor := range queryableAncestors(name, marshaled.Parents, models) {
+			inAncestor, err := fs.Transform(linear, referenceframe.NewZeroPoseInFrame(name), ancestor)
+			test.That(t, err, test.ShouldBeNil)
+			poses[ancestor] = poseOf(inAncestor.(*referenceframe.PoseInFrame).Pose())
+		}
+		if len(poses) > 0 {
+			relative[name] = poses
+		}
+	}
+	return relative
+}
+
+func modelFrames(t *testing.T, marshaled marshaledFrameSystem) map[string]bool {
+	t.Helper()
+
+	models := map[string]bool{}
+	for name, raw := range marshaled.Frames {
+		var frame struct {
+			FrameType string `json:"frame_type"`
+		}
+		test.That(t, json.Unmarshal(raw, &frame), test.ShouldBeNil)
+		models[name] = frame.FrameType == "model"
+	}
+	return models
+}
+
+// queryableAncestors is the frame's first non-model parent plus every `_origin` frame above it,
+// stopping short of the world, whose poses `frames` already holds.
+func queryableAncestors(name string, parents map[string]string, models map[string]bool) []string {
+	ancestors := []string{}
+	isImmediate := true
+	for parent := parents[name]; parent != "" && parent != referenceframe.World; parent = parents[parent] {
+		if models[parent] {
+			continue
+		}
+		if isImmediate || strings.HasSuffix(parent, "_origin") {
+			ancestors = append(ancestors, parent)
+		}
+		isImmediate = false
+	}
+	return ancestors
 }
 
 func partsJSON(t *testing.T, parts []*referenceframe.FrameSystemPart) []json.RawMessage {
@@ -339,6 +429,75 @@ func sceneCases() []sceneCase {
 							nil,
 						),
 						ModelFrame: loadModel(t, "multi_collider_gantry.json", "gantry"),
+					},
+				}
+			},
+		},
+		{
+			// Two prismatic joints, so a reader that maps a gantry's lengths onto the wrong axis puts
+			// the carriage somewhere else. The lens is static under a static camera under a moving
+			// carriage, so its pose depends on joints two parts up.
+			name: "an XY gantry carrying a camera with a lens",
+			parts: func(t *testing.T) []*referenceframe.FrameSystemPart {
+				return []*referenceframe.FrameSystemPart{
+					{
+						FrameConfig: referenceframe.NewLinkInFrame(
+							referenceframe.World,
+							poseAt(-300, 100, 1500, &spatialmath.OrientationVectorDegrees{OZ: -1, Theta: 25}),
+							"xy",
+							nil,
+						),
+						ModelFrame: loadModel(t, "xy_gantry.json", "xy"),
+					},
+					{
+						FrameConfig: referenceframe.NewLinkInFrame(
+							"xy",
+							poseAt(10, -15, 40, &spatialmath.OrientationVectorDegrees{OX: 1, Theta: 10}),
+							"overhead-cam",
+							box(t, poseAt(0, 0, 15, nil), r3.Vector{X: 40, Y: 40, Z: 30}, ""),
+						),
+					},
+					{
+						FrameConfig: referenceframe.NewLinkInFrame(
+							"overhead-cam",
+							poseAt(0, 0, 35, &spatialmath.OrientationVectorDegrees{OY: 1, Theta: 5}),
+							"lens",
+							sphere(t, poseAt(0, 0, 4, nil), 6, ""),
+						),
+					},
+				}
+			},
+		},
+		{
+			// A remote part's frames arrive prefixed with its remote's name, so model nodes carry two
+			// colons. The probe mounts on a named link inside the arm instead of on its end effector.
+			name: "a UR5e from a remote part, with a probe on one of its links and a camera on its end effector",
+			parts: func(t *testing.T) []*referenceframe.FrameSystemPart {
+				return []*referenceframe.FrameSystemPart{
+					{
+						FrameConfig: referenceframe.NewLinkInFrame(
+							referenceframe.World,
+							poseAt(-400, 300, 0, &spatialmath.OrientationVectorDegrees{OZ: 1, Theta: -45}),
+							"rover:ur",
+							nil,
+						),
+						ModelFrame: loadModel(t, "ur5e.json", "rover:ur"),
+					},
+					{
+						FrameConfig: referenceframe.NewLinkInFrame(
+							"rover:ur",
+							poseAt(0, 40, 20, nil),
+							"rover:cam",
+							box(t, poseAt(0, 0, 10, nil), r3.Vector{X: 25, Y: 25, Z: 20}, ""),
+						),
+					},
+					{
+						FrameConfig: referenceframe.NewLinkInFrame(
+							"rover:ur:forearm_link",
+							poseAt(120, 0, 60, &spatialmath.OrientationVectorDegrees{OY: -1, Theta: 30}),
+							"probe",
+							sphere(t, poseAt(0, 0, 0, nil), 10, ""),
+						),
 					},
 				}
 			},

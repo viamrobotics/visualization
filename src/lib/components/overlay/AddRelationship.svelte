@@ -114,8 +114,10 @@
 		<div>
 			<label
 				for="relationship-formula-input"
-				class="text-subtle-2 mb-1 block text-xs">Index mapping</label
+				class="text-subtle-2 mb-1 block text-xs"
 			>
+				Index mapping
+			</label>
 			<TextField
 				onkeydown={(event) => event.stopPropagation()}
 				id="relationship-formula-input"

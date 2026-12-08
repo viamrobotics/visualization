@@ -7,7 +7,9 @@
 
 	import TrajectoryScrubber from '#lib/components/motion/TrajectoryScrubber.svelte'
 	import FloatingPanel from '#lib/components/overlay/FloatingPanel.svelte'
+	import { hasViamAppClient } from '#lib/hooks/hasViamAppClient.js'
 
+	import ImportFromData from './import-from-data/ImportFromData.svelte'
 	import IKInspectionView from './inspect-ik/IKInspectionView.svelte'
 	import { useIKInspection } from './inspect-ik/useIKInspection.svelte'
 	import { planDropper, type ResolvePlanSnapshots } from './plan-dropper'
@@ -16,9 +18,10 @@
 	interface Props {
 		children?: Snippet
 		resolvePlanSnapshots?: ResolvePlanSnapshots
+		partID?: string
 	}
 
-	const { children, resolvePlanSnapshots }: Props = $props()
+	const { children, resolvePlanSnapshots, partID }: Props = $props()
 
 	const truncate = (s: string, max = 40): string => (s.length > max ? `${s.slice(0, max - 1)}…` : s)
 
@@ -30,11 +33,16 @@
 	const ctx = useMotionPlanReplayer()
 	const ik = useIKInspection()
 	const toast = useToast()
+	const isAppClientMounted = hasViamAppClient()
 
-	// Unmounting means leaving replay mode. Geometry left behind would have no controls to remove it.
-	$effect(() => () => {
-		ctx.clearActivePlan()
-		ik.exit()
+	// Mounted only in replay mode. Leaving hides the active plan rather than clearing it, so coming
+	// back resumes at the same plan and step.
+	$effect(() => {
+		ctx.setPlanHidden(false)
+		return () => {
+			ctx.setPlanHidden(true)
+			ik.exit()
+		}
 	})
 
 	let fileInput: HTMLInputElement | undefined = $state()
@@ -42,11 +50,6 @@
 	let uploadsInFlight = $state(0)
 
 	const handlePlanFile = async (name: string, content: string) => {
-		if (ctx.plans.some((p) => p.name === name)) {
-			toast.warning(`"${truncate(name, 24)}" already loaded.`)
-			return
-		}
-
 		uploadsInFlight += 1
 		try {
 			const result = await planDropper({ name, content, resolvePlanSnapshots })
@@ -166,8 +169,10 @@
 							ctx.removePlan(i)
 						}}
 						aria-label="Remove plan"
-						title="Remove plan">×</button
+						title="Remove plan"
 					>
+						×
+					</button>
 				</div>
 
 				{#if plan.status === 'error'}
@@ -191,14 +196,22 @@
 					class="hidden"
 					onchange={onFileChange}
 				/>
-				<button
-					type="button"
-					class="border-light text-subtle-1 hover:bg-light w-full rounded border px-2 py-1 aria-disabled:opacity-50"
-					aria-disabled={uploadsInFlight > 0}
-					onclick={() => uploadsInFlight === 0 && fileInput?.click()}
-				>
-					{uploadsInFlight > 0 ? 'Uploading…' : 'Upload plan JSON'}
-				</button>
+				<div class="flex gap-2">
+					<button
+						type="button"
+						class="border-light text-subtle-1 hover:bg-light w-full rounded border px-2 py-1 aria-disabled:opacity-50"
+						aria-disabled={uploadsInFlight > 0}
+						onclick={() => uploadsInFlight === 0 && fileInput?.click()}
+					>
+						{uploadsInFlight > 0 ? 'Uploading…' : 'Upload plan JSON'}
+					</button>
+					{#if partID && isAppClientMounted}
+						<ImportFromData
+							{partID}
+							{resolvePlanSnapshots}
+						/>
+					{/if}
+				</div>
 			</div>
 		</div>
 	{/if}

@@ -49,7 +49,7 @@
 
 	const commit = (next: BoundsHint) => {
 		if (
-			![next.x_mm, next.y_mm, next.z_mm, next.wall_thickness_mm].every((value) => isPositive(value))
+			[next.x_mm, next.y_mm, next.z_mm, next.wall_thickness_mm].some((value) => !isPositive(value))
 		) {
 			return
 		}

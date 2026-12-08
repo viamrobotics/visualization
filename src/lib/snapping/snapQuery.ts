@@ -47,8 +47,7 @@ export interface SnapQuery {
 
 /** What the scene draws to show where a snap landed. */
 export type SnapIndicator =
-	| { kind: 'point'; point: Vector3 }
-	| { kind: 'surface'; point: Vector3; normal: Vector3 }
+	{ kind: 'point'; point: Vector3 } | { kind: 'surface'; point: Vector3; normal: Vector3 }
 
 /** A snapped anchor pose. */
 export interface SnapResult {

@@ -469,7 +469,7 @@ describe('updateTransform', () => {
 		await vi.waitFor(() => expect(entity.has(traits.BufferGeometry)).toBe(true))
 
 		updateTransform(entity, pointCloudTransform([0, 255, 255]))
-		await new Promise((resolve) => setTimeout(resolve))
+		await new Promise((resolve) => setTimeout(resolve, 0))
 
 		const color = entity.get(traits.BufferGeometry)?.getAttribute('color')
 		expect([...(color?.array ?? [])]).toStrictEqual([0, 255, 255, 0, 255, 255])
@@ -483,7 +483,7 @@ describe('updateTransform', () => {
 		await vi.waitFor(() => expect(entity.has(traits.BufferGeometry)).toBe(true))
 
 		updateTransform(entity, pointCloudTransform([]))
-		await new Promise((resolve) => setTimeout(resolve))
+		await new Promise((resolve) => setTimeout(resolve, 0))
 
 		const color = entity.get(traits.BufferGeometry)?.getAttribute('color')
 		expect([...(color?.array ?? [])]).toStrictEqual([0, 0, 50, 0, 0, 97])

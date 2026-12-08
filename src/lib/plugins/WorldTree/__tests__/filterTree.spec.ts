@@ -19,7 +19,7 @@ const node = (name: string, children?: TreeNode[]): TreeNode => ({
 
 const folder = (name: string, children: TreeNode[], itemCount: number): TreeNode => ({
 	...node(name, children),
-	folder: { id: 'frames', name, collapsed: false, hasSettings: false, itemCount },
+	folder: { id: 'frames', name, collapsed: false, hasSettings: false, sceneless: false, itemCount },
 })
 
 const namesIn = (nodes: TreeNode[]): string[] =>

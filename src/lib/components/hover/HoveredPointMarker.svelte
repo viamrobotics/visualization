@@ -59,10 +59,12 @@
 	// Orthographic size is driven per frame by the task below, which reads a zoom that isn't
 	// reactive. Writing it here too would clobber that between frames.
 	$effect(() => {
-		if (!orthographic) {
-			marker.size.value = pointSize
-			invalidate()
+		if (orthographic) {
+			return
 		}
+
+		marker.size.value = pointSize
+		invalidate()
 	})
 
 	$effect(() => {

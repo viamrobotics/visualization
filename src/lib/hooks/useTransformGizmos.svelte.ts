@@ -74,10 +74,12 @@ export const provideTransformGizmos = () => {
 			return () => {
 				gizmos.delete(gizmo)
 
-				if (gizmos.size === 0) {
-					releaseShortcuts?.()
-					releaseShortcuts = undefined
+				if (gizmos.size > 0) {
+					return
 				}
+
+				releaseShortcuts?.()
+				releaseShortcuts = undefined
 			}
 		},
 	})

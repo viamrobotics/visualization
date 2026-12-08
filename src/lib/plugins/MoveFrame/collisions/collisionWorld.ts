@@ -121,8 +121,7 @@ export const createCollisionWorld = (rapier: typeof RAPIER, world: RAPIER.World)
 				if (!entity.isAlive()) continue
 
 				const shape = colliderShapeFor(entity)
-				if (!shape) continue
-				if (!composeColliderPose(entity, shape, position, quaternion)) continue
+				if (!shape || !composeColliderPose(entity, shape, position, quaternion)) continue
 
 				seen.add(entity)
 				const existing = tracked.get(entity)

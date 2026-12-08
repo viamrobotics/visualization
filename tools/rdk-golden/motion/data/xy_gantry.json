@@ -1,0 +1,42 @@
+{
+  "name": "xy_gantry",
+  "kinematic_param_type": "SVA",
+  "links": [
+    {
+      "id": "rail",
+      "parent": "world",
+      "translation": { "x": 0, "y": 0, "z": 0 },
+      "geometry": { "x": 700, "y": 40, "z": 40, "translation": { "x": 300, "y": 0, "z": -20 } }
+    },
+    {
+      "id": "bridge",
+      "parent": "x",
+      "translation": { "x": 0, "y": 0, "z": 50 },
+      "geometry": { "x": 40, "y": 500, "z": 40, "translation": { "x": 0, "y": 200, "z": 0 } }
+    },
+    {
+      "id": "carriage",
+      "parent": "y",
+      "translation": { "x": 0, "y": 0, "z": 30 },
+      "geometry": { "x": 60, "y": 60, "z": 20, "translation": { "x": 0, "y": 0, "z": 10 } }
+    }
+  ],
+  "joints": [
+    {
+      "id": "x",
+      "type": "prismatic",
+      "parent": "rail",
+      "axis": { "x": 1, "y": 0, "z": 0 },
+      "max": 600,
+      "min": 0
+    },
+    {
+      "id": "y",
+      "type": "prismatic",
+      "parent": "bridge",
+      "axis": { "x": 0, "y": 1, "z": 0 },
+      "max": 400,
+      "min": 0
+    }
+  ]
+}

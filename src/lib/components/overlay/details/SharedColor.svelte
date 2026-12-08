@@ -41,8 +41,10 @@
 		{#if value === MIXED}
 			<span
 				class="text-subtle-1"
-				aria-hidden="true">{MIXED_TEXT}</span
+				aria-hidden="true"
 			>
+				{MIXED_TEXT}
+			</span>
 		{:else}
 			<span class="text-subtle-2 font-roboto-mono">{value}</span>
 		{/if}

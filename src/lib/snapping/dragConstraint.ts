@@ -5,9 +5,7 @@ import { type Quaternion, Vector3 } from 'three'
  * Directions are unit vectors in world space.
  */
 export type DragConstraint =
-	| { kind: 'free' }
-	| { kind: 'axis'; direction: Vector3 }
-	| { kind: 'plane'; normal: Vector3 }
+	{ kind: 'free' } | { kind: 'axis'; direction: Vector3 } | { kind: 'plane'; normal: Vector3 }
 
 const AXIS_LETTERS = ['X', 'Y', 'Z'] as const
 

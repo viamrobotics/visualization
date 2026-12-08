@@ -59,10 +59,14 @@ export const createTrajectoryPlayer = ({
 
 	/** Reports whether the move happened, which is what tells playback to stop. */
 	const moveTo = (step: number): boolean => {
-		if (total <= 0) return false
-		// The clamp below does not catch this: `Math.min`/`Math.max` pass NaN straight through, since
-		// every comparison against it is false. `seek` is public API, so NaN can reach here.
-		if (!Number.isFinite(step)) return false
+		if (
+			total <= 0 ||
+			// The clamp below does not catch this: `Math.min`/`Math.max` pass NaN straight through, since
+			// every comparison against it is false. `seek` is public API, so NaN can reach here.
+			!Number.isFinite(step)
+		) {
+			return false
+		}
 		const next = Math.max(0, Math.min(lastStep, Math.trunc(step)))
 
 		// Committed after the render, not before: the index answers "what is on screen", so a consumer

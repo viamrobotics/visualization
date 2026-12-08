@@ -50,9 +50,7 @@
 	const interval = $derived(refreshRates[RefreshRates.vision])
 
 	const enabled = $derived(
-		properties.isPending === false &&
-			interval !== RefetchRates.OFF &&
-			disabledVisionServices[name] !== true
+		!properties.isPending && interval !== RefetchRates.OFF && disabledVisionServices[name] !== true
 	)
 
 	const query = createResourceQuery(client, 'getObjectPointClouds', [''], () => ({
@@ -114,10 +112,12 @@
 
 	const destroyEntity = (label: string) => {
 		const entity = entities.get(label)
-		if (entity) {
-			if (world.has(entity)) entity.destroy()
-			entities.delete(label)
+		if (!entity) {
+			return
 		}
+
+		if (world.has(entity)) entity.destroy()
+		entities.delete(label)
 	}
 
 	const destroyAll = () => {

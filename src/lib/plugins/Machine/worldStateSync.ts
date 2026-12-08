@@ -334,15 +334,15 @@ export const createWorldStateSync = ({
 			}
 		}
 
-		if (metadataDirty) {
-			metadataFingerprints.delete(uuid)
-			metadataFields.set(uuid, metadataFieldNames(transform))
-			const parsedMetadata = metadataFromStruct(transform.metadata?.fields)
-			updateMetadata(entity, parsedMetadata, {
-				pointCloud: isPointCloud(transform.physicalObject?.geometryType),
-			})
-			relationships.apply(entity, parsedMetadata.relationships)
-		}
+		if (!metadataDirty) return
+
+		metadataFingerprints.delete(uuid)
+		metadataFields.set(uuid, metadataFieldNames(transform))
+		const parsedMetadata = metadataFromStruct(transform.metadata?.fields)
+		updateMetadata(entity, parsedMetadata, {
+			pointCloud: isPointCloud(transform.physicalObject?.geometryType),
+		})
+		relationships.apply(entity, parsedMetadata.relationships)
 	}
 
 	/**
@@ -392,8 +392,11 @@ export const createWorldStateSync = ({
 	const mustRespawn = (entity: Entity, transform: TransformWithUUID, isRebuild: boolean) => {
 		const uuid = transform.uuidString
 		if (isRebuild && isPointCloud(transform.physicalObject?.geometryType)) return true
-		if (geometryKinds.get(uuid) !== transform.physicalObject?.geometryType?.case) return true
-		if (entity.get(traits.Name) !== transform.referenceFrame) return true
+		if (
+			geometryKinds.get(uuid) !== transform.physicalObject?.geometryType?.case ||
+			entity.get(traits.Name) !== transform.referenceFrame
+		)
+			return true
 
 		const drawnFields = metadataFields.get(uuid) ?? new Set<string>()
 		const nextFields = metadataFieldNames(transform)

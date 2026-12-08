@@ -63,6 +63,7 @@ Some plugins need more than a mounted `<Visualizer />`:
 | `<TestWidgets />`, `<LLMSceneBuilder />`, `<MoveFrame />`, `<SensorCoverage />`, `<XRMachine />` | to be inside `<Machine />`                                                          |
 | `<BuildFrames />`                                                                                | to be inside `<Machine />`, with edit permissions on its part                       |
 | `<Arm />`                                                                                        | `<ViamProvider>` from `@viamrobotics/svelte-sdk`, with a dial config for its part   |
+| `<MotionPlanReplayer />` import from data                                                        | a `partID` prop, below a `ViamAppProvider` from `@viamrobotics/svelte-sdk`          |
 | `<XR />`                                                                                         | a WebXR-capable device to enter a session                                           |
 | `<Isolate />`                                                                                    | an active selection. Click an entity first                                          |
 | `<DrawService />`                                                                                | a running draw server (see its [page](../draw-service/))                            |

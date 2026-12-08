@@ -155,18 +155,17 @@
 		(delta) => {
 			const dt = delta * 1000
 
-			// No keyboard navigation while meta, control, or shift is held. Each turns a camera letter
-			// into a hotkey, such as Shift+D.
 			if (
+				// No keyboard navigation while meta, control, or shift is held. Each turns a camera letter
+				// into a hotkey, such as Shift+D.
 				keyboard.key('meta').pressed ||
 				keyboard.key('control').pressed ||
-				keyboard.key('shift').pressed
+				keyboard.key('shift').pressed ||
+				// The keys are read off `window`, so without this typing `wasd` into any field flies the camera.
+				isEditableTarget(document.activeElement)
 			) {
 				return
 			}
-
-			// The keys are read off `window`, so without this typing `wasd` into any field flies the camera.
-			if (isEditableTarget(document.activeElement)) return
 
 			const moveSpeed = getMovementScale() * dt
 			const rotateSpeed = 0.1 * MathUtils.DEG2RAD * dt

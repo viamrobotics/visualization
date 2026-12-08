@@ -74,10 +74,12 @@ export const providePointBudget = (budget: () => number) => {
 					? count
 					: Math.min(count, shuffled, Math.max(MIN_CLOUD_POINTS, Math.round(count * ratio)))
 
-			if (geometry.drawRange.count !== target) {
-				geometry.setDrawRange(0, target)
-				changed = true
+			if (geometry.drawRange.count === target) {
+				continue
 			}
+
+			geometry.setDrawRange(0, target)
+			changed = true
 		}
 
 		// Nothing else marks the frame dirty when the camera comes to rest, so the restored

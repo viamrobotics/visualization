@@ -1,5 +1,6 @@
 import type { Entity, World } from 'koota'
 
+import { createFolderResolver, worldFolders } from '#lib/ecs/folderMembership.js'
 import { relations, traits } from '#lib/ecs/index.js'
 
 export interface TreeFolderRow {
@@ -11,6 +12,8 @@ export interface TreeFolderRow {
 	collapsed: boolean
 	/** Shows a settings button. See `traits.Folder`. */
 	hasSettings: boolean
+	/** Its rows have no scene object, so it gets no visibility toggle. See `traits.Folder`. */
+	sceneless: boolean
 	/** Entities in the folder at any depth, not just the rows directly under it. */
 	itemCount: number
 	/** Shown in place of rows while the folder is empty. */
@@ -43,14 +46,6 @@ export interface Tree {
 	nodes: TreeNode[]
 	/** Child value to parent value, following drawn edges rather than `ChildOf`. */
 	parents: Map<string, string>
-}
-
-/** The folders the tree itself owns, which claim by rule rather than by source. */
-export interface FallbackFolders {
-	/** Every `Orphan`, whatever produced it, so it never passes for a root. */
-	missingParent: Entity
-	/** Whatever no folder claims. */
-	other: Entity
 }
 
 const collator = new Intl.Collator()
@@ -100,68 +95,22 @@ export const rollupOfChildren = (children: readonly TreeNode[]): IssueRollup | u
 	return rollup
 }
 
-const sourceFoldersOf = (world: World, fallback: FallbackFolders): Entity[] =>
-	world
-		.query(traits.Folder)
-		.filter((entity) => entity !== fallback.missingParent && entity !== fallback.other)
-		.toSorted((a, b) => (a.get(traits.Folder)?.order ?? 0) - (b.get(traits.Folder)?.order ?? 0))
-
 /**
- * Named entities grouped into the world's `Folder` entities, in `order`. A folder that
- * claims nothing is left out unless it is pinned or has a placeholder. Orphans sit in
- * `fallback.missingParent` until the resolver places them, and anything unclaimed
- * lands in `fallback.other`.
+ * Named entities grouped into the world's `Folder` entities, in `order`, with the orphans and
+ * unclaimed folders last. A folder that claims nothing is left out unless it is pinned or has a
+ * placeholder. An entity no folder claims is left out, which happens only in a world with no
+ * unclaimed folder.
  */
-export const buildTree = (world: World, fallback: FallbackFolders): Tree => {
+export const buildTree = (world: World): Tree => {
 	const parents = new Map<string, string>()
 	const entities = world.query(traits.Name)
 	const rows = new Set<Entity>(entities)
 
-	const sourceFolders = sourceFoldersOf(world, fallback)
-	const folders = [...sourceFolders, fallback.missingParent, fallback.other]
-
-	const ownFolder = (entity: Entity): Entity | undefined => {
-		// Checked ahead of the sources, since a frame or a point cloud with no parent
-		// in the scene would otherwise sit among its siblings looking like a root.
-		if (entity.has(traits.Orphan)) return fallback.missingParent
-
-		for (const folder of sourceFolders) {
-			for (const source of folder.get(traits.Folder)?.sources ?? []) {
-				if (entity.has(source)) return folder
-			}
-		}
-
-		return undefined
-	}
-
-	const folderOf = new Map<Entity, Entity>()
-
-	/**
-	 * An entity with no source trait takes its parent's folder, so untagged
-	 * sub-entities (model assets, geometry children) stay with what they belong to.
-	 */
-	const folderFor = (entity: Entity): Entity => {
-		const chain: Entity[] = []
-		let cursor: Entity | undefined = entity
-		let resolved: Entity | undefined
-
-		while (cursor) {
-			resolved = folderOf.get(cursor) ?? ownFolder(cursor)
-			if (resolved !== undefined) break
-
-			chain.push(cursor)
-			const parent: Entity | undefined = cursor.targetFor(relations.ChildOf)
-			// A `ChildOf` cycle is pathological (`recomputeWorldMatrix` warns on one)
-			// but would spin this walk forever.
-			cursor = parent?.isAlive() && !chain.includes(parent) ? parent : undefined
-		}
-
-		resolved ??= fallback.other
-		if (cursor) folderOf.set(cursor, resolved)
-		for (const link of chain) folderOf.set(link, resolved)
-
-		return resolved
-	}
+	const grouped = worldFolders(world)
+	const folders = [grouped.sourceFolders, grouped.orphans, grouped.unclaimed]
+		.flat()
+		.filter((folder): folder is Entity => folder !== undefined)
+	const folderFor = createFolderResolver(grouped)
 
 	const childrenOf = new Map<Entity, Entity[]>()
 	const folderRoots = new Map<Entity, Entity[]>(folders.map((folder) => [folder, []]))
@@ -169,6 +118,7 @@ export const buildTree = (world: World, fallback: FallbackFolders): Tree => {
 
 	for (const entity of entities) {
 		const folder = folderFor(entity)
+		if (!folder) continue
 		const parent = entity.targetFor(relations.ChildOf)
 
 		folderCounts.set(folder, (folderCounts.get(folder) ?? 0) + 1)
@@ -231,6 +181,7 @@ export const buildTree = (world: World, fallback: FallbackFolders): Tree => {
 				name: spec?.name ?? '',
 				collapsed: spec?.collapsed ?? false,
 				hasSettings: spec?.hasSettings ?? false,
+				sceneless: spec?.sceneless ?? false,
 				itemCount: folderCounts.get(folder) ?? 0,
 				placeholder: isEmpty ? spec?.placeholder : undefined,
 			},

@@ -9,8 +9,8 @@ const CLAMP = 'gl_PointSize = min( gl_PointSize, maxPointSize );'
  */
 export const patchPointSizeClamp = (vertexShader: string): string =>
 	vertexShader
-		.replace('void main() {', `${UNIFORM}\nvoid main() {`)
-		.replace('#include <logdepthbuf_vertex>', `${CLAMP}\n\t#include <logdepthbuf_vertex>`)
+		.replace('void main() {', () => `${UNIFORM}\nvoid main() {`)
+		.replace('#include <logdepthbuf_vertex>', () => `${CLAMP}\n\t#include <logdepthbuf_vertex>`)
 
 /**
  * A point's screen size grows without limit as the camera nears it — metres away it covers a few

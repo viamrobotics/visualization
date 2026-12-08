@@ -226,12 +226,12 @@ export const decodeDrawnSnapshotPointClouds = (snapshot: Snapshot): SnapshotPoin
 	for (const drawing of snapshot.drawings) {
 		const name = drawing.referenceFrame
 		const geometryType = drawing.physicalObject?.geometryType
-		if (geometryType?.case === 'points') {
-			const positions = asFloat32Array(geometryType.value.positions, inMeters)
-			const rawColors = drawing.metadata?.colors
-			const colors = isVertexColors(rawColors) ? rawColors : undefined
-			snapshotPointClouds.push({ name, positions, colors })
-		}
+		if (geometryType?.case !== 'points') continue
+
+		const positions = asFloat32Array(geometryType.value.positions, inMeters)
+		const rawColors = drawing.metadata?.colors
+		const colors = isVertexColors(rawColors) ? rawColors : undefined
+		snapshotPointClouds.push({ name, positions, colors })
 	}
 
 	return snapshotPointClouds

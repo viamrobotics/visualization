@@ -45,9 +45,7 @@
 		() => {
 			if (!viewEl) return
 			const worldMat = entity.get(traits.WorldMatrix)
-			if (!worldMat) return
-
-			if (viewEl.clientWidth <= 0 || viewEl.clientHeight <= 0) return
+			if (!worldMat || viewEl.clientWidth <= 0 || viewEl.clientHeight <= 0) return
 
 			composed.multiplyMatrices(worldMat, VIAM_TO_THREE_CAMERA)
 			composed.decompose(camera.position, camera.quaternion, camera.scale)

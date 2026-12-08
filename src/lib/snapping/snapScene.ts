@@ -62,5 +62,5 @@ export const snapSceneFor = (world: World, dragged: Entity, anchor: Matrix4): Sn
 export const posedTargets = (targets: SnapTargetEntity[]): SnapTarget[] =>
 	targets.flatMap(({ entity, shape }) => {
 		const matrix = new Matrix4()
-		return composeMeshMatrix(entity, matrix) ? [{ shape, matrix }] : []
+		return composeMeshMatrix(entity, matrix) ? { shape, matrix } : []
 	})

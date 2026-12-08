@@ -1,6 +1,6 @@
 import type { Entity, Trait, World } from 'koota'
 
-import { Folder } from './traits'
+import { Folder, type FolderClaim } from './traits'
 import { useWorld } from './useWorld'
 
 /** The `DomPortal` id a folder's settings panel content moves to, for a folder with `hasSettings`. */
@@ -12,6 +12,8 @@ export interface FolderSpec {
 	name: string
 	order: number
 	sources: Trait[]
+	/** Defaults to `sources`. */
+	claims?: FolderClaim
 	collapsed?: boolean
 	sceneless?: boolean
 	hasSettings?: boolean
@@ -95,6 +97,7 @@ export const useFolder = (spec: FolderSpec, state: FolderState = {}): Entity => 
 					id: spec.id,
 					name: spec.name,
 					order: spec.order,
+					claims: spec.claims ?? 'sources',
 					sources: [],
 					placeholder: undefined,
 					pinned: false,

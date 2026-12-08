@@ -128,8 +128,7 @@ drives its arm there through the saver's "go to" switch position.
 
 	const moveToPose = async () => {
 		const client = saver.current
-		if (!client || disabledReason !== undefined) return
-		if (!moveExecutionOwner.claim(arm)) return
+		if (!client || disabledReason !== undefined || !moveExecutionOwner.claim(arm)) return
 
 		try {
 			await client.setPosition(GO_TO_POSITION)
@@ -182,8 +181,10 @@ drives its arm there through the saver's "go to" switch position.
 			<div>
 				<strong
 					id={motionLabelId}
-					class="font-semibold">motion service</strong
+					class="font-semibold"
 				>
+					motion service
+				</strong>
 				<Select
 					aria-labelledby={motionLabelId}
 					items={motionItems}

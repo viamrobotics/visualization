@@ -25,10 +25,12 @@
 	const removeInstance = (entity: Entity) => {
 		const instance = instances.get(entity)
 
-		if (instance !== undefined) {
-			axesHelpers.removeHelper(instance)
-			instances.delete(entity)
+		if (instance === undefined) {
+			return
 		}
+
+		axesHelpers.removeHelper(instance)
+		instances.delete(entity)
 	}
 
 	const flush = () => {
