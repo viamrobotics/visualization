@@ -251,7 +251,7 @@
 				{#each children as node, index (node.entity)}
 					<Self
 						{node}
-						indexPath={[...indexPath, index]}
+						indexPath={[...indexPath, Number(index)]}
 						{api}
 					/>
 				{/each}

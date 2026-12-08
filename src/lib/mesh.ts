@@ -13,7 +13,7 @@ export type MeshContentType = 'ply' | 'stl'
  * `ply` or `stl`, so the folding and trimming are defense on a proto this repo does not own.
  */
 export const meshContentType = (raw: string | undefined): MeshContentType | undefined => {
-	const value = (raw ?? '').toLowerCase().split(';', 1)[0]?.trim().split('/').at(-1)
+	const value = (raw ?? '').toLowerCase().split(';')[0]?.trim().split('/').at(-1)
 	return value === 'ply' || value === 'stl' ? value : undefined
 }
 

@@ -189,6 +189,11 @@ export default defineConfig(
 			'unicorn/prefer-simple-condition-first': 'off',
 			'unicorn/prefer-ternary': 'off',
 			'unicorn/prefer-then-catch': 'off',
+			'unicorn/no-subtraction-comparison': 'off',
+			'unicorn/no-useless-coercion': 'off',
+			'unicorn/prefer-private-class-fields': 'off',
+			'unicorn/prefer-split-limit': 'off',
+			'unicorn/require-css-escape': 'off',
 
 			// TODO
 			// 'unicorn/filename-case': [

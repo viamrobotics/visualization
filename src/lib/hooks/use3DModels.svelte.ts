@@ -39,7 +39,7 @@ interface Context {
  */
 export const matchModel = (name: string | undefined, models: Models): Group | undefined => {
 	if (!name) return undefined
-	const [componentName, id] = name.split(':', 2)
+	const [componentName, id] = name.split(':')
 	if (!componentName || !id) return undefined
 	return models[componentName]?.[id]
 }

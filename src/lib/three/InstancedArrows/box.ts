@@ -15,9 +15,9 @@ export function computeBoundingBox(this: InstancedArrows, geometry: BufferGeomet
 
 	const r = Math.max(this.shaftRadius, this.headWidth)
 
-	let minX = Infinity
-	let minY = Infinity
-	let minZ = Infinity
+	let minX = +Infinity
+	let minY = +Infinity
+	let minZ = +Infinity
 	let maxX = -Infinity
 	let maxY = -Infinity
 	let maxZ = -Infinity

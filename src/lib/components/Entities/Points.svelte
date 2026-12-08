@@ -33,7 +33,7 @@
 	const materialProps = useTrait(() => entity, traits.Material)
 
 	const pointSize = $derived(
-		entityPointSize.current ? entityPointSize.current * 0.001 : settings.current.pointSize
+		entityPointSize.current ? entityPointSize.current * 0.001 : Number(settings.current.pointSize)
 	)
 	const orthographic = $derived(settings.current.cameraMode === 'orthographic')
 
@@ -90,7 +90,7 @@
 	$effect(() => {
 		if (!pointCloud) return
 
-		pointCloud.maxSize.value = settings.current.maxPointSize
+		pointCloud.maxSize.value = Number(settings.current.maxPointSize)
 		invalidate()
 	})
 

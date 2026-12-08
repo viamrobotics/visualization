@@ -3,7 +3,7 @@ import { Euler, MathUtils, Quaternion, Vector3 } from 'three'
 export const EPSILON = 0.0001
 
 const xAxis = new Quaternion(-1, 0, 0, 0)
-const zAxis = new Quaternion(0, 0, 1, 0)
+const zAxis = new Quaternion(0, 0, +1, 0)
 
 const quatA = new Quaternion()
 const quatB = new Quaternion()
@@ -150,7 +150,7 @@ export class OrientationVector {
 		this.th = value
 	}
 
-	#onChange(callback: () => void) {
+	_onChange(callback: () => void) {
 		this.#onChangeCallback = callback
 		return this
 	}
