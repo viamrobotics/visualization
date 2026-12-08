@@ -12,16 +12,17 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import URDFLoader, { type URDFRobot, type URDFVisual } from 'urdf-loader'
 
+import type { ImportFileEntry } from '#lib/files/import-file-entry.js'
+
 import { FileDropperError, type FileDropperResult, parseFailure } from '#lib/fileDropper.js'
 
-import type { DroppedFileEntry } from './dropped-files'
 import type { UrdfPart, UrdfPartShape } from './urdf-part'
 
-import { createUrdfAssetLookup } from './urdf-asset-lookup'
+import { createTrailingPathLookup } from './trailing-path-lookup'
 
 const MM_PER_METER = 1000
 
-type AssetLookup = (reference: string) => DroppedFileEntry | undefined
+type AssetLookup = (reference: string) => ImportFileEntry | undefined
 
 const isVisual = (object: Object3D): object is URDFVisual =>
 	(object as Partial<URDFVisual>).isURDFVisual === true
@@ -224,8 +225,8 @@ const collectParts = (robot: URDFRobot, robotElement: Element): UrdfPart[] => {
  * Meshes resolve against `assets`, the other files of the same drop.
  */
 export const urdfDropper = async (
-	urdf: DroppedFileEntry,
-	assets: DroppedFileEntry[]
+	urdf: ImportFileEntry,
+	assets: ImportFileEntry[]
 ): Promise<FileDropperResult> => {
 	const { name } = urdf.file
 
@@ -240,7 +241,7 @@ export const urdfDropper = async (
 		}
 
 		const warnings: string[] = []
-		const robot = await loadRobot(document, createUrdfAssetLookup(assets), warnings)
+		const robot = await loadRobot(document, createTrailingPathLookup(assets), warnings)
 		const parts = collectParts(robot, robotElement)
 		if (parts.length === 0) {
 			const missing = warnings.length > 0 ? ` ${warnings.length} mesh(es) failed to load.` : ''
