@@ -19,6 +19,19 @@ const skippedNotice = (skipped: ImportFileEntry[], nothingLoads: boolean): Impor
 			: `Skipped ${skipped.length} files whose types are not supported.`,
 })
 
+const crowdedOutNotice = (crowdedOut: ImportFileEntry[], claimer: ImportJob): ImportNotice => ({
+	level: 'warning',
+	message:
+		crowdedOut.length === 1
+			? `Skipped ${crowdedOut[0].file.name} because ${claimer.importer.label} files take the whole drop. Load it separately.`
+			: `Skipped ${crowdedOut.length} files because ${claimer.importer.label} files take the whole drop. Load them separately.`,
+})
+
+const NOTHING_TO_LOAD_NOTICE: ImportNotice = {
+	level: 'danger',
+	message: 'Nothing to load. Files and folders whose names start with "." are ignored.',
+}
+
 const runJob = async ({ importer, entry, drop }: ImportJob, notify: Notify): Promise<void> => {
 	const { name } = entry.file
 	try {
@@ -38,7 +51,12 @@ export const importFiles = async (
 	importers: readonly FileImporter[],
 	notify: Notify
 ): Promise<void> => {
-	const { jobs, skipped } = planImport(entries, importers)
+	const { jobs, skipped, crowdedOut } = planImport(entries, importers)
+	if (entries.length > 0 && jobs.length === 0 && skipped.length === 0) {
+		notify(NOTHING_TO_LOAD_NOTICE)
+		return
+	}
 	if (skipped.length > 0) notify(skippedNotice(skipped, jobs.length === 0))
+	if (crowdedOut.length > 0) notify(crowdedOutNotice(crowdedOut, jobs[0]))
 	await Promise.all(jobs.map((job) => runJob(job, notify)))
 }

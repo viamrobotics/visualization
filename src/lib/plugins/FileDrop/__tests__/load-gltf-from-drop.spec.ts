@@ -24,12 +24,14 @@ const buildEntry = (path: string, content: BlobPart): ImportFileEntry => ({
 })
 
 /** A `.gltf` whose one buffer lives in a sibling `scene.bin`, the way exporters write a folder. */
-const buildSplitGltf = async (): Promise<{ gltf: ImportFileEntry; bin: ImportFileEntry }> => {
+const buildSplitGltf = async (
+	binUri = 'scene.bin'
+): Promise<{ gltf: ImportFileEntry; bin: ImportFileEntry }> => {
 	const json = (await new GLTFExporter().parseAsync(buildScene())) as unknown as GltfJson
 	const dataUri = json.buffers[0].uri
 	const response = await fetch(dataUri)
 	const bytes = await response.arrayBuffer()
-	json.buffers[0].uri = 'scene.bin'
+	json.buffers[0].uri = binUri
 
 	return {
 		gltf: buildEntry('model/scene.gltf', JSON.stringify(json)),
@@ -68,6 +70,17 @@ describe('loadGltfFromDrop', () => {
 		if (result.success) throw new Error('expected a failure')
 		expect(result.error.message).toBe(
 			"scene.gltf failed to load: scene.bin not found. Open the model's folder to include it."
+		)
+	})
+
+	it('names a buffer whose URI is malformed percent-encoding', async () => {
+		const { gltf } = await buildSplitGltf('mesh%ZZ.bin')
+
+		const { result } = await loadGltfFromDrop(gltf, [gltf])
+
+		if (result.success) throw new Error('expected a failure')
+		expect(result.error.message).toBe(
+			"scene.gltf failed to load: mesh%ZZ.bin not found. Open the model's folder to include it."
 		)
 	})
 

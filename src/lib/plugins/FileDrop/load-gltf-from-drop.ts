@@ -10,6 +10,21 @@ import { createTrailingPathLookup } from './trailing-path-lookup'
 /** URIs the browser can already fetch. Only relative URIs point into the drop. */
 const FETCHABLE_URI = /^(?:data|blob|https?):/i
 
+/**
+ * Stands in for a file the drop lacks. Returning the relative URI would fetch it from the app's own
+ * origin, and a server that answers unknown paths with `index.html` would hand back HTML as a buffer.
+ */
+const MISSING_FILE_URL = 'data:,'
+
+/** A malformed escape such as `%ZZ` makes `decodeURIComponent` throw, so the raw URI is looked up instead. */
+const decodeUri = (uri: string): string => {
+	try {
+		return decodeURIComponent(uri)
+	} catch {
+		return uri
+	}
+}
+
 interface GltfDropLoad {
 	result: FileDropperResult
 	/** URIs the model referenced that the drop does not hold. */
@@ -34,10 +49,10 @@ export const loadGltfFromDrop = async (
 	manager.setURLModifier((uri) => {
 		if (FETCHABLE_URI.test(uri)) return uri
 
-		const asset = lookup(decodeURIComponent(uri))
+		const asset = lookup(decodeUri(uri))
 		if (asset === undefined) {
 			missing.push(uri)
-			return uri
+			return MISSING_FILE_URL
 		}
 
 		const objectUrl = URL.createObjectURL(asset.file)

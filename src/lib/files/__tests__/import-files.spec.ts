@@ -83,6 +83,29 @@ describe('planImport', () => {
 		expect(plan.skipped).toEqual([])
 	})
 
+	it('ignores every file inside a hidden folder', () => {
+		const plan = planImport(
+			[
+				buildEntry('repo/.git/objects/ab'),
+				buildEntry('repo/.cache/a.pcd'),
+				buildEntry('repo/a.pcd'),
+			],
+			importers
+		)
+
+		expect(collectLoadedPaths(plan)).toEqual(['repo/a.pcd'])
+		expect(plan.skipped).toEqual([])
+	})
+
+	it('reports supported files a claiming file crowds out, but not its assets', () => {
+		const plan = planImport(
+			[buildEntry('robot/robot.urdf'), buildEntry('robot/base.stl'), buildEntry('scans/room.pcd')],
+			importers
+		)
+
+		expect(plan.crowdedOut.map(({ path }) => path)).toEqual(['scans/room.pcd'])
+	})
+
 	it('matches hidden importers, multi-part extensions, and prefixes', () => {
 		const plan = planImport(
 			[buildEntry('visualization_snapshot_1.pb.gz'), buildEntry('other.json')],
@@ -155,6 +178,38 @@ describe('importFiles', () => {
 		expect(notices).toEqual([
 			{ level: 'warning', message: 'Skipped 2 files whose types are not supported.' },
 			{ level: 'success', message: 'a.pcd loaded.' },
+		])
+	})
+
+	it('names a crowded-out file and the format that took the drop', async () => {
+		const urdf = buildImporter({ label: 'URDF', extensions: ['urdf'], claimsDrop: true })
+		const pcd = buildImporter({ extensions: ['pcd'] })
+
+		const notices = await collectNotices(
+			[buildEntry('robot/robot.urdf'), buildEntry('scans/room.pcd')],
+			[urdf, pcd]
+		)
+
+		expect(notices).toEqual([
+			{
+				level: 'warning',
+				message: 'Skipped room.pcd because URDF files take the whole drop. Load it separately.',
+			},
+			{ level: 'success', message: 'robot.urdf loaded.' },
+		])
+	})
+
+	it('reports a drop of only hidden files as nothing to load', async () => {
+		const notices = await collectNotices(
+			[buildEntry('.env')],
+			[buildImporter({ extensions: ['pcd'] })]
+		)
+
+		expect(notices).toEqual([
+			{
+				level: 'danger',
+				message: 'Nothing to load. Files and folders whose names start with "." are ignored.',
+			},
 		])
 	})
 })

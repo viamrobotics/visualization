@@ -28,7 +28,7 @@ The URDF parser and the Collada loader are loaded on the first URDF drop, so the
 
 ## Folders
 
-A folder holding a `.urdf` loads as a robot description, and its other files are only mesh sources. Any other folder loads each supported file in it on its own. Files whose names start with `.`, such as `.DS_Store`, are ignored. Other unsupported files are skipped, and one toast counts them.
+A folder holding a `.urdf` loads as a robot description, and its other files are only mesh sources. Other supported files in that drop, such as a `.pcd`, are skipped, and a toast says to load them separately. Any other folder loads each supported file in it on its own. Files whose names start with `.`, such as `.DS_Store`, are ignored, along with everything inside a folder whose name does, such as `.git`. Other unsupported files are skipped, and one toast counts them.
 
 A `.gltf` resolves its external `.bin` buffers and textures from the other files in the same drop, matched by trailing path like a URDF mesh. Those files do not load or count as skipped on their own. A missing buffer fails the load, and a missing texture loads the model without it, with a warning toast naming what was not found. Opening a `.gltf` by itself only works when it embeds its buffers, and the toast says to open its folder.
 

@@ -125,14 +125,14 @@ renderer, and the portal targets plugins render into. From there, you can:
 
 It also shows a details panel for whatever you select. Everything else is a plugin you opt into — including the workspace modes: with no mode plugin mounted the mode is `none`, with no toggle and no live-query pausing. The visualizer's own chrome ships as plugins:
 
-| Plugin                                           | Adds                                             |
-| ------------------------------------------------ | ------------------------------------------------ |
-| [`<Machine />`](../../plugins/machine/)          | A machine part, and monitor mode for watching it |
-| [`<WorldTree />`](../../plugins/world-tree/)     | The scene hierarchy panel                        |
-| [`<Settings />`](../../plugins/settings/)        | The settings cog and its tabbed popover          |
-| [`<BuildFrames />`](../../plugins/build-frames/) | Build mode: gizmos, snapping, frame editing      |
-| [`<FileDrop />`](../../plugins/file-drop/)       | Drag-and-drop loading of snapshots, PCD and PLY  |
-| [`<FileMenu />`](../../plugins/file-menu/)       | The File button for opening files and exporting  |
+| Plugin                                           | Adds                                                             |
+| ------------------------------------------------ | ---------------------------------------------------------------- |
+| [`<Machine />`](../../plugins/machine/)          | A machine part, and monitor mode for watching it                 |
+| [`<WorldTree />`](../../plugins/world-tree/)     | The scene hierarchy panel                                        |
+| [`<Settings />`](../../plugins/settings/)        | The settings cog and its tabbed popover                          |
+| [`<BuildFrames />`](../../plugins/build-frames/) | Build mode: gizmos, snapping, frame editing                      |
+| [`<FileDrop />`](../../plugins/file-drop/)       | Drag-and-drop loading of snapshots, PCD, PLY, STL, glTF and URDF |
+| [`<FileMenu />`](../../plugins/file-menu/)       | The File button for opening files and exporting                  |
 
 To reproduce the standalone app, mount all of these plus the feature plugins you want, keeping
 `BuildFrames` before `MoveFrame` inside `Machine`. Monitor mode comes first because `Machine`
