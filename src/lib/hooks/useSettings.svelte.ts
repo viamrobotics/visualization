@@ -179,7 +179,7 @@ const defaults = (): Settings => ({
 	renderArmModels: 'colliders+model',
 	renderMode: 'realistic',
 	ambientOcclusion: true,
-	ambientOcclusionIntensity: 2,
+	ambientOcclusionIntensity: 4,
 	geometryOpacity: 0.5,
 
 	enableXR: false,

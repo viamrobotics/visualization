@@ -25,8 +25,7 @@
 
 	const GEOMETRY_OPACITY_STEP = 0.01
 
-	/** Past 4, contact shadows saturate to black well before the radius runs out. */
-	const MAX_OCCLUSION_INTENSITY = 4
+	const MAX_OCCLUSION_INTENSITY = 6
 	const OCCLUSION_INTENSITY_STEP = 0.1
 
 	const setOcclusionIntensity = (value: number): void => {
