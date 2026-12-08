@@ -23,7 +23,7 @@ export type ObstacleGeometryConfig = ObstacleShape & {
  * Which editor wrote the geometries, so it can re-open them. It lives in the component's
  * `visualizer` config, which rdk does not read.
  */
-export type ObstacleEditorHint = { type: 'simple' } | { type: 'complex' } | BoundsHint
+export type ObstacleEditorHint = BoundsHint | { type: 'simple' } | { type: 'complex' }
 
 export const BOUNDS_FACES = ['x_max', 'x_min', 'y_max', 'y_min', 'floor', 'ceiling'] as const
 

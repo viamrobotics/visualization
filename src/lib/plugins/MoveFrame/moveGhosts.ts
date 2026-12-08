@@ -252,12 +252,9 @@ export const syncMoveGhosts = (
 
 	for (const source of collectMoved(world, root, [])) {
 		// An invisible source ghosts as nothing at all, rather than as a shape
-		// with no visible original.
-		if (source.has(traits.InheritedInvisible)) continue
-
-		// `spawnGhost` copies geometry but not `Points`, so a ghosted point cloud
-		// would land in the mesh renderer as a solid mesh.
-		if (source.has(traits.Points)) continue
+		// with no visible original. `spawnGhost` copies geometry but not `Points`,
+		// so a ghosted point cloud would land in the mesh renderer as a solid mesh.
+		if (source.has(traits.InheritedInvisible) || source.has(traits.Points)) continue
 
 		const sourceMatrix = source.get(traits.WorldMatrix)
 		if (!sourceMatrix) continue

@@ -43,8 +43,8 @@ export const scaleHandles = (
 		({ orientation }) => orientation.angleTo(gizmoOrientation) <= AXIS_ALIGNMENT_TOLERANCE
 	)
 
-	if (!first || !isOneKind || !isAligned) return { showY: false, showZ: false, isUniform: true }
-	if (first.type === 'sphere') return { showY: false, showZ: false, isUniform: true }
+	if (!first || !isOneKind || !isAligned || first.type === 'sphere')
+		return { showY: false, showZ: false, isUniform: true }
 	if (first.type === 'capsule' || first.type === 'cylinder') {
 		return { showY: true, showZ: false, isUniform: false }
 	}

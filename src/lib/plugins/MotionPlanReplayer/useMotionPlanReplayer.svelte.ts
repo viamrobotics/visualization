@@ -289,7 +289,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		snapshotStore.delete(removed.id)
 		plans = plans.filter((_, i) => i !== index)
 		if (activePlanIndex !== null && activePlanIndex > index) {
-			activePlanIndex = activePlanIndex - 1
+			activePlanIndex -= 1
 		}
 	}
 

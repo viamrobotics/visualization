@@ -195,7 +195,7 @@ describe('TrajectoryScrubber', () => {
 
 			const lefts = screen
 				.getAllByTestId('waypoint-tick')
-				.map((tick) => globalThis.getComputedStyle(tick).left)
+				.map((tick) => getComputedStyle(tick).left)
 
 			// The browser's own reduction of the `.tick` formula. Drop the thumb correction and these
 			// become a bare 0% / 50% / 100%.

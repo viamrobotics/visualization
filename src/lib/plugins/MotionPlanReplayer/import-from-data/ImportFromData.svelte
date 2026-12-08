@@ -30,7 +30,13 @@
 
 	// Derived from the live plan list, so removing an imported plan frees its row again.
 	const loadedIds = $derived(
-		new Set(ctx.plans.flatMap((plan) => (plan.binaryDataId ? [plan.binaryDataId] : [])))
+		new Set(
+			ctx.plans
+				.filter((plan): plan is (typeof ctx.plans)[number] & { binaryDataId: string } =>
+					Boolean(plan.binaryDataId)
+				)
+				.map((plan) => plan.binaryDataId)
+		)
 	)
 	const isAtCap = $derived(selectedIds.size >= MAX_PLANS_PER_IMPORT)
 
@@ -95,8 +101,9 @@
 			<p class="text-subtle-1 text-xs">Loading plans…</p>
 		{:else if captured.plans.length === 0}
 			<p class="text-subtle-1 text-xs">
-				No plans tagged motion-plan or motion-plan-err for this part. Set <code>plan_file_path</code
-				>
+				No plans tagged motion-plan or motion-plan-err for this part. Set <code>
+					plan_file_path
+				</code>
 				on the motion service and sync it.
 			</p>
 		{:else}
@@ -106,16 +113,22 @@
 						<tr>
 							<th
 								scope="col"
-								class="w-8 px-2 py-1"><span class="sr-only">Select</span></th
+								class="w-8 px-2 py-1"
 							>
+								<span class="sr-only">Select</span>
+							</th>
 							<th
 								scope="col"
-								class="px-2 py-1 font-medium">Time received</th
+								class="px-2 py-1 font-medium"
 							>
+								Time received
+							</th>
 							<th
 								scope="col"
-								class="px-2 py-1 font-medium">File name</th
+								class="px-2 py-1 font-medium"
 							>
+								File name
+							</th>
 						</tr>
 					</thead>
 					<tbody>

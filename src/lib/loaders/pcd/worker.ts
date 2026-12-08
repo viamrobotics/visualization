@@ -51,11 +51,11 @@ const shufflePoints = (positions: Float32Array, colors: Uint8Array | undefined, 
 			positions[a + k] = positions[b + k]
 			positions[b + k] = position
 
-			if (hasColors) {
-				const color = colors[a + k]
-				colors[a + k] = colors[b + k]
-				colors[b + k] = color
-			}
+			if (!hasColors) continue
+
+			const color = colors[a + k]
+			colors[a + k] = colors[b + k]
+			colors[b + k] = color
 		}
 	}
 

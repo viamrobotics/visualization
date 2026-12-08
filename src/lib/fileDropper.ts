@@ -53,10 +53,7 @@ export const parseFailure = (name: string, cause: unknown): FileDropperFailure =
 }
 
 export type FileDropperSuccess =
-	| SnapshotFileDropSuccess
-	| PointcloudFileDropSuccess
-	| PlyFileDropSuccess
-	| UrdfFileDropSuccess
+	SnapshotFileDropSuccess | PointcloudFileDropSuccess | PlyFileDropSuccess | UrdfFileDropSuccess
 
 export interface FileDropperFailure {
 	success: false

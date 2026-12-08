@@ -81,8 +81,9 @@ describe('quatFromJson, on the configs RDK builds no orientation from', () => {
 
 	it('propagates a non-numeric value as NaN, having no types on the wire to reject it by', () => {
 		const { out } = readQuaternion(orientationOf(NON_NUMERIC_VALUE_CASE))
+		const components = out.toArray()
 
-		expect(out.toArray().every((component) => Number.isNaN(component))).toBe(true)
+		expect(components.every((component) => Number.isNaN(component))).toBe(true)
 	})
 
 	it('reads an unset orientation vector as +Z, which RDK refuses for a zero normal', () => {

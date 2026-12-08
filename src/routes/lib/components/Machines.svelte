@@ -262,8 +262,10 @@
 												<label
 													id="{config.host}-partId-label"
 													for="{config.host}-partId"
-													class="text-xs">Part ID</label
+													class="text-xs"
 												>
+													Part ID
+												</label>
 												<TextField
 													id="{config.host}-partId"
 													aria-labelledby="{config.host}-partId-label"
@@ -278,8 +280,10 @@
 												<label
 													id="{config.host}-apiKeyId-label"
 													for="{config.host}-apiKeyId"
-													class="text-xs">API key ID</label
+													class="text-xs"
 												>
+													API key ID
+												</label>
 												<TextField
 													id="{config.host}-apiKeyId"
 													aria-labelledby="{config.host}-apiKeyId-label"
@@ -294,8 +298,10 @@
 												<label
 													id="{config.host}-apiKeyValue-label"
 													for="{config.host}-apiKeyValue"
-													class="text-xs">API key value</label
+													class="text-xs"
 												>
+													API key value
+												</label>
 												<TextField
 													id="{config.host}-apiKeyValue"
 													aria-labelledby="{config.host}-apiKeyValue-label"
@@ -310,8 +316,10 @@
 												<label
 													id="{config.host}-address-label"
 													for="{config.host}-address"
-													class="text-xs">Signaling address</label
+													class="text-xs"
 												>
+													Signaling address
+												</label>
 												<TextField
 													id="{config.host}-address"
 													aria-labelledby="{config.host}-address-label"

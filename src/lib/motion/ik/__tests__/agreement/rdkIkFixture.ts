@@ -33,8 +33,7 @@ export interface RdkIkGoal {
 
 /** What one `SolveOnce` call returned for a case. A failed solve stays in the fixture. */
 export type RdkIkOutcome =
-	| { status: 'solved'; joints: number[]; cost: number }
-	| { status: 'failed'; error: string }
+	{ status: 'solved'; joints: number[]; cost: number } | { status: 'failed'; error: string }
 
 export interface RdkIkCase {
 	/** Stable across regenerations: `<model name>/<category>/<goal index>/<seed kind>`. */

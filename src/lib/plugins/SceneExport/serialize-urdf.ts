@@ -209,7 +209,7 @@ const yamlString = (text: string): string =>
  */
 const initialPositionsYaml = (bodies: readonly SimBody[]): string | undefined => {
 	const lines = bodies.flatMap((body) =>
-		body.joint ? [`  ${yamlString(jointName(body))}: ${xmlNumbers(body.joint.value)}`] : []
+		body.joint ? `  ${yamlString(jointName(body))}: ${xmlNumbers(body.joint.value)}` : []
 	)
 	if (lines.length === 0) return undefined
 	return [

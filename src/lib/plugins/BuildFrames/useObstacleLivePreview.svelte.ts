@@ -59,8 +59,8 @@ export const useObstacleLivePreview = (): ObstaclePreviewToggle => {
 		const byName: Record<string, ObstacleGeometryConfig[]> = {}
 
 		for (const component of partConfig.current.components ?? []) {
-			if (!isObstacleComponent(component)) continue
-			if (!frames.kinematicsComponents.has(component.name)) continue
+			if (!isObstacleComponent(component) || !frames.kinematicsComponents.has(component.name))
+				continue
 			byName[component.name] = obstacleGeometriesOf(component)
 		}
 

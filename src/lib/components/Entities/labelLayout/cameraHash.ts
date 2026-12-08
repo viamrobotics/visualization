@@ -8,7 +8,11 @@
 import type { Camera } from 'three'
 
 const f32 = new Float32Array(1)
-const i32 = new Int32Array(f32.buffer)
+const i32 = new Int32Array(
+	f32.buffer,
+	f32.byteOffset,
+	f32.byteLength / Int32Array.BYTES_PER_ELEMENT
+)
 
 function bits(value: number): number {
 	f32[0] = value

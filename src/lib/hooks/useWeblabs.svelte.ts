@@ -76,7 +76,7 @@ export const createWeblabs = (): Context => {
 }
 
 export const provideWeblabs = () => {
-	const urlExperiment = new URLSearchParams(globalThis.location.search).get('experiment')
+	const urlExperiment = new URLSearchParams(location.search).get('experiment')
 
 	if (urlExperiment) {
 		const experimentSet = new Set([...getCookieExperiments(), urlExperiment])

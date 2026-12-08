@@ -75,7 +75,7 @@ export const buildLiveFrameModel = (parts: robotApi.FrameSystemConfig[]): LiveFr
 /** The frame and each ancestor up to the world, exclusive, or `undefined` if any is missing. */
 const ancestry = (model: LiveFrameModel, name: string): string[] | undefined => {
 	const chain: string[] = []
-	for (let current = name; current !== WORLD; ) {
+	for (let current = name; current !== WORLD;) {
 		const descriptor = model.byName.get(current)
 		// A parent cycle would never reach the world. No chain is longer than the frame count.
 		if (!descriptor || chain.length > model.byName.size) return undefined

@@ -86,11 +86,7 @@ describe('buildSimScene', () => {
 		expect(scene.bodies.map((body) => body.name)).not.toContain('cloud')
 		expect(scene.notes).toContainEqual({ reason: 'point-cloud-skipped', subject: 'cloud' })
 		expect(marker.parent).toBe('base')
-		expect(
-			translationOf(marker.origin)
-				.toArray()
-				.map((n) => +n.toFixed(6))
-		).toEqual([0, 0.1, 0.1])
+		expect(Array.from(translationOf(marker.origin), (n) => +n.toFixed(6))).toEqual([0, 0.1, 0.1])
 	})
 
 	const TWO_LINK_ARM: RawKinematicsModel = {
@@ -168,11 +164,7 @@ describe('buildSimScene', () => {
 		assertExists(gripper, 'no body for the gripper')
 
 		expect(gripper.parent).toBe('arm:upper')
-		expect(
-			translationOf(gripper.origin)
-				.toArray()
-				.map((n) => +n.toFixed(6))
-		).toEqual([0, 0, 0.05])
+		expect(Array.from(translationOf(gripper.origin), (n) => +n.toFixed(6))).toEqual([0, 0, 0.05])
 	})
 
 	const ARM_ENDING_IN_A_WRIST_JOINT: RawKinematicsModel = {

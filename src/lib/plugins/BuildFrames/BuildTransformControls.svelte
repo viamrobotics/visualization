@@ -205,7 +205,7 @@
 	const isEveryScalable = $derived(targets.current.every((target) => target.geometry))
 
 	const activeMode = $derived.by<'translate' | 'rotate' | 'scale' | undefined>(() => {
-		if (mode === 'none' || !targets.current.every((target) => target.isMovable)) return
+		if (mode === 'none' || targets.current.some((target) => !target.isMovable)) return
 
 		// Scale only does anything for primitive geometries the gizmo can size.
 		if (mode === 'scale' && !isEveryScalable) return
@@ -238,12 +238,10 @@
 			targets.current.flatMap((target, index) => {
 				const world = gizmoWorlds.current[index]
 				return target.geometry && world
-					? [
-							{
-								geometry: target.geometry,
-								orientation: new Quaternion().setFromRotationMatrix(world),
-							},
-						]
+					? {
+							geometry: target.geometry,
+							orientation: new Quaternion().setFromRotationMatrix(world),
+						}
 					: []
 			}),
 			gizmoOrientation
@@ -258,7 +256,7 @@
 			movers.length > 0 &&
 			activeMode &&
 			partConfig.hasEditPermissions &&
-			!targets.current.some((target) => target.isFragmentLocked || target.isInvisible)
+			targets.current.every((target) => !(target.isFragmentLocked || target.isInvisible))
 	)
 
 	// Aligning several objects to one surface is ill-defined, so object snap is for one at a time.
@@ -366,7 +364,7 @@
 		tempGizmoStart.compose(ref.position, ref.quaternion, UNIT_SCALE)
 		dragStarts = targets.current.flatMap((target, index) => {
 			const world = gizmoWorlds.current[index]
-			return world ? [{ target, world: world.clone() }] : []
+			return world ? { target, world: world.clone() } : []
 		})
 
 		beginFrameHistoryEntry()

@@ -137,11 +137,13 @@ const setSafeIndex = (geometry: BufferGeometry, vertexCount: number): void => {
 	}
 
 	for (let corner = 0; corner + 2 < source.count; corner += 3) {
-		if (rebuilt[corner] > last || rebuilt[corner + 1] > last || rebuilt[corner + 2] > last) {
-			rebuilt[corner] = 0
-			rebuilt[corner + 1] = 0
-			rebuilt[corner + 2] = 0
+		if (!(rebuilt[corner] > last || rebuilt[corner + 1] > last || rebuilt[corner + 2] > last)) {
+			continue
 		}
+
+		rebuilt[corner] = 0
+		rebuilt[corner + 1] = 0
+		rebuilt[corner + 2] = 0
 	}
 
 	// A tail too short to form a triangle draws nothing, but still has to be in

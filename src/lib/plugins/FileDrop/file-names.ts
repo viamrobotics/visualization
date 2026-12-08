@@ -13,6 +13,12 @@ export const Prefixes = {
 	Snapshot: 'visualization_snapshot',
 } as const
 
+const SNAPSHOT_EXTENSIONS: ReadonlySet<ValueOf<typeof Extensions>> = new Set([
+	Extensions.JSON,
+	Extensions.PB,
+	Extensions.PB_GZ,
+])
+
 class FileNameError extends Error {
 	constructor(message: string, options?: ErrorOptions) {
 		super(message, options)
@@ -51,11 +57,7 @@ const validatePrefix = (
 ): FileNameError | undefined => {
 	switch (prefix) {
 		case Prefixes.Snapshot: {
-			if (
-				extension !== Extensions.JSON &&
-				extension !== Extensions.PB &&
-				extension !== Extensions.PB_GZ
-			) {
+			if (!SNAPSHOT_EXTENSIONS.has(extension)) {
 				return new FileNameError(
 					`Only ${Extensions.JSON}, ${Extensions.PB} and ${Extensions.PB_GZ} snapshot files are supported.`
 				)

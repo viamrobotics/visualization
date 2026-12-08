@@ -128,11 +128,17 @@ export const usePreviewMove = ({
 		const motion = client()
 		const serviceName = service()
 		const goal = destination()
-		// A release fired while the panel unmounts must not plan, or its twins outlive their owner.
-		if (isDestroyed) return
-		// Leaves `status` where it was rather than routing through `fail()`: nothing failed, the caller
-		// is missing a client, a service or a goal, and is relied on to gate the action on all three.
-		if (!motion || !serviceName || !goal) return
+		if (
+			// A release fired while the panel unmounts must not plan, or its twins outlive their owner.
+			isDestroyed ||
+			// Leaves `status` where it was rather than routing through `fail()`: nothing failed, the caller
+			// is missing a client, a service or a goal, and is relied on to gate the action on all three.
+			!motion ||
+			!serviceName ||
+			!goal
+		) {
+			return
+		}
 
 		// The reply lands in `trajectory`, so drop the old preview up front rather than leaving a stale
 		// plan on screen if this throws.

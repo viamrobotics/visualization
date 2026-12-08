@@ -60,7 +60,7 @@ export const provideAccountMachines = (getAccessToken: () => string | undefined)
 				client = nextClient
 				organizations = nextOrganizations
 				error = undefined
-				if (!nextOrganizations.some(({ id }) => id === organizationId.current)) {
+				if (nextOrganizations.every(({ id }) => id !== organizationId.current)) {
 					organizationId.current = nextOrganizations[0]?.id ?? ''
 				}
 			} catch (listError) {

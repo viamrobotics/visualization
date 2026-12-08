@@ -37,12 +37,12 @@ describe('plyDropper', () => {
 		})
 
 		expect(result.success).toBe(true)
-		if (result.success && result.type === 'ply') {
-			const plyResult = result as PlyFileDropSuccess
-			expect(plyResult.type).toBe('ply')
-			expect(plyResult.name).toBe('model.ply')
-			expect(plyResult.ply).toBe(mockGeometry)
-		}
+		if (!result.success || result.type !== 'ply') return
+
+		const plyResult = result as PlyFileDropSuccess
+		expect(plyResult.type).toBe('ply')
+		expect(plyResult.name).toBe('model.ply')
+		expect(plyResult.ply).toBe(mockGeometry)
 	})
 
 	it('returns error when content is not an ArrayBuffer', async () => {
@@ -54,10 +54,12 @@ describe('plyDropper', () => {
 		})
 
 		expect(result.success).toBe(false)
-		if (!result.success) {
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('failed to load')
+		if (result.success) {
+			return
 		}
+
+		expect(result.error).toBeInstanceOf(FileDropperError)
+		expect(result.error.message).toContain('failed to load')
 	})
 
 	it('returns error when parsing fails', async () => {
@@ -77,9 +79,11 @@ describe('plyDropper', () => {
 		})
 
 		expect(result.success).toBe(false)
-		if (!result.success) {
-			expect(result.error).toBeInstanceOf(FileDropperError)
-			expect(result.error.message).toContain('failed to parse')
+		if (result.success) {
+			return
 		}
+
+		expect(result.error).toBeInstanceOf(FileDropperError)
+		expect(result.error.message).toContain('failed to parse')
 	})
 })

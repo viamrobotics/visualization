@@ -11,8 +11,9 @@ const REQUIRED_STRING_FIELDS = [
 	'serviceHost',
 ] as const
 
-export interface LaunchConfig
-	extends Required<Pick<DialWebRTCConf, 'host' | 'signalingAddress' | 'serviceHost'>> {
+export interface LaunchConfig extends Required<
+	Pick<DialWebRTCConf, 'host' | 'signalingAddress' | 'serviceHost'>
+> {
 	version: typeof LAUNCH_CONFIG_VERSION
 	partId: string
 	partName: string
@@ -96,6 +97,7 @@ const parseCredentials = (value: unknown): Credentials => {
 
 const parseExpiresAt = (value: unknown): string | undefined => {
 	if (value === undefined) return undefined
-	if (typeof value !== 'string') throw new Error('Launch file field "expiresAt" must be a string')
+	if (typeof value !== 'string')
+		throw new TypeError('Launch file field "expiresAt" must be a string')
 	return value
 }

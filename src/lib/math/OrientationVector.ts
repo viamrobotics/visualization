@@ -270,7 +270,7 @@ export class OrientationVector {
 
 			if (theta > EPSILON) {
 				const newZImagUnit = vecF.copy(newZimag).normalize()
-				const rotQuatUnit = quatD.setFromAxisAngle(newZImagUnit, -1 * theta)
+				const rotQuatUnit = quatD.setFromAxisAngle(newZImagUnit, -theta)
 				const conj2 = quatE.copy(rotQuatUnit).conjugate()
 				const testZ = rotQuatUnit.multiplyQuaternions(rotQuatUnit.multiply(zAxis), conj2)
 				const normal3 = vecG.copy(newZimag).cross(vecH.set(testZ.x, testZ.y, testZ.z))

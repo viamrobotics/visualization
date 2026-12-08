@@ -8,11 +8,13 @@ const withOverlaysHidden = async <T>(page: Page, fn: () => Promise<T>): Promise<
 		let el: Element | null = node
 		while (el && el.parentElement) {
 			for (const sibling of el.parentElement.children) {
-				if (sibling !== el && sibling instanceof HTMLElement) {
-					hidden.push(sibling)
-					sibling.dataset.screenshotPrevDisplay = sibling.style.display
-					sibling.style.display = 'none'
+				if (sibling === el || !(sibling instanceof HTMLElement)) {
+					continue
 				}
+
+				hidden.push(sibling)
+				sibling.dataset.screenshotPrevDisplay = sibling.style.display
+				sibling.style.display = 'none'
 			}
 			el = el.parentElement
 		}

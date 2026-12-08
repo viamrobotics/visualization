@@ -158,9 +158,9 @@
 
 {#snippet machineName(name: string, locationName: string, isPicked: boolean)}
 	<span class="flex min-w-0 flex-col">
-		<span class={['truncate text-sm leading-5', isPicked && 'text-heading font-medium']}
-			>{name}</span
-		>
+		<span class={['truncate text-sm leading-5', isPicked && 'text-heading font-medium']}>
+			{name}
+		</span>
 		<span class="text-subtle-2 truncate text-xs leading-4">{locationName}</span>
 	</span>
 {/snippet}
@@ -311,8 +311,9 @@
 			<span class="text-heading font-medium">Finish logging in in your browser</span>
 			<div class="flex items-center justify-between">
 				<span class="text-default">Confirm this code matches</span>
-				<span class="font-roboto-mono text-heading text-sm tracking-widest">{pending.userCode}</span
-				>
+				<span class="font-roboto-mono text-heading text-sm tracking-widest">
+					{pending.userCode}
+				</span>
 			</div>
 			<div class="text-subtle-1 flex items-center gap-2">
 				<span
@@ -450,14 +451,15 @@
 								<span
 									class="border-light ml-1 flex h-full min-w-0 items-center gap-1.5 self-stretch border-l pl-3"
 								>
-									<span class={['truncate text-sm', isPicked && 'text-heading font-medium']}
-										>{item.part.partName}</span
-									>
+									<span class={['truncate text-sm', isPicked && 'text-heading font-medium']}>
+										{item.part.partName}
+									</span>
 									{#if item.part.isMainPart}
 										<span
 											class="border-light bg-light text-subtle-1 rounded border px-1.5 py-0.5 font-mono text-[11px] tracking-wider uppercase"
-											>Main</span
 										>
+											Main
+										</span>
 									{/if}
 								</span>
 							{/snippet}

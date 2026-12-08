@@ -107,8 +107,10 @@ that differs across the selection shows as a dash, and an edit reports only the 
 						<Tooltip.Trigger>
 							<Tabs.Trigger
 								value={option}
-								disabled>{TYPE_LABELS[option]}</Tabs.Trigger
+								disabled
 							>
+								{TYPE_LABELS[option]}
+							</Tabs.Trigger>
 						</Tooltip.Trigger>
 						<Tooltip.Content side="top">{CYLINDER_UNAVAILABLE_MESSAGE}</Tooltip.Content>
 					</Tooltip>

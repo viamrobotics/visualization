@@ -119,7 +119,7 @@ export const replaceFrameMods = (
 ): JsonObject[] => {
 	const framePath = `components.${componentName}.frame`
 
-	const kept = mods.flatMap((mod) => {
+	const kept = mods.flatMap<JsonObject>((mod) => {
 		const pruned: JsonObject = {}
 		let hasArguments = false
 
@@ -139,7 +139,7 @@ export const replaceFrameMods = (
 			hasArguments = true
 		}
 
-		return hasArguments ? [pruned] : []
+		return hasArguments ? pruned : []
 	})
 
 	return [...kept, ...operations]

@@ -55,7 +55,7 @@ for (const metadata of UPDATE_METADATA) {
 	let text = readFileSync(source, 'utf8')
 	for (const [from, to] of longestFirst) {
 		if (!text.includes(from)) continue
-		text = text.replaceAll(from, to)
+		text = text.replaceAll(from, () => to)
 		const blockmap = path.join(INPUT_DIR, `${from}.blockmap`)
 		if (existsSync(blockmap)) copyFileSync(blockmap, path.join(OUTPUT_DIR, `${to}.blockmap`))
 	}

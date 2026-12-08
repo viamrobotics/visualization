@@ -1,0 +1,4 @@
+# Phase worktrees made by `.claude/scripts/phase-worktree.mjs`, one per running phase.
+# Each is a full source copy, removed once its patch is applied, never committed.
+*
+!.gitignore

@@ -93,8 +93,10 @@ export const storedChunkedCloud = (uuid: string, firstChunkPoints: number, total
 	}),
 })
 
-const base64Positions = (points: number) =>
-	toBase64(new Uint8Array(new Float32Array(points * 3).buffer))
+const base64Positions = (points: number) => {
+	const positions = new Float32Array(points * 3)
+	return toBase64(new Uint8Array(positions.buffer, positions.byteOffset, positions.byteLength))
+}
 
 /** A change event that adds `transform`. */
 export const addition = (transform: TransformWithUUID) =>
@@ -126,7 +128,7 @@ export const poseUpdate = (uuid: string, xMillimeters: number) =>
 		updatedFields: { paths: ['pose_in_observer_frame'] },
 	}) as unknown as TransformChangeEvent
 
-const letStreamEndLand = () => new Promise((resolve) => setTimeout(resolve))
+const letStreamEndLand = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 /**
  * Stands in for one `world_state_store`. Each stream it opens replays `events`
@@ -183,8 +185,7 @@ export const createFakeWorldStateStore = () => {
 				const { uuid, start } = command.toJson() as { uuid: string; start: number }
 				const transform = transforms.find((stored) => stored.uuidString === uuid)
 				const chunks = (transform?.metadata as Struct | undefined)?.toJson() as
-					| { chunks?: { total: number } }
-					| undefined
+					{ chunks?: { total: number } } | undefined
 				const total = chunks?.chunks?.total ?? start
 
 				return {

@@ -14,8 +14,7 @@ import { parsePlan } from '../plugins/MotionPlanReplayer/parse-plan'
  */
 const modelFromCapture = (raw: string, componentName: string): RawKinematicsModel => {
 	const frame = parsePlan(raw).frames[componentName]?.frame as
-		| { model?: RawKinematicsModel }
-		| undefined
+		{ model?: RawKinematicsModel } | undefined
 	const model = frame?.model
 	if (!model) throw new Error(`no model frame for "${componentName}" in capture`)
 	return model

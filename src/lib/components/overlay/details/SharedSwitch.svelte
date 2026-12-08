@@ -23,8 +23,10 @@
 		{#if isMixed}
 			<span
 				class="text-subtle-2"
-				aria-hidden="true">{MIXED_TEXT}</span
+				aria-hidden="true"
 			>
+				{MIXED_TEXT}
+			</span>
 		{/if}
 
 		<Switch

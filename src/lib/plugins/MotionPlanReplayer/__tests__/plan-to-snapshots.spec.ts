@@ -248,7 +248,7 @@ const worldPointOf = (transforms: Transform[], frame: string): Vector3 => {
 	}
 
 	const chain: PoseInFrame[] = []
-	for (let name = frame; byName.has(name); ) {
+	for (let name = frame; byName.has(name);) {
 		const parented = byName.get(name)!.poseInObserverFrame!
 		chain.unshift(parented)
 		name = parented.referenceFrame

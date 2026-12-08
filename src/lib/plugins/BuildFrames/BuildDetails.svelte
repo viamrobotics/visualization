@@ -146,7 +146,7 @@
 	)
 	const canDuplicateSome = $derived(!canDuplicate && hasObstacleEditor)
 	const selectedNames = $derived(
-		reads.current.flatMap(({ name }) => (name === undefined ? [] : [name]))
+		reads.current.flatMap(({ name }) => (name === undefined ? [] : name))
 	)
 	const selectedShapes = $derived(
 		reads.current.flatMap(({ entity, shapeOwner, complexShape }): SelectedObstacleShape[] =>

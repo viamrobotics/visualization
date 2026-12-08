@@ -43,9 +43,7 @@
 	const interval = $derived(refreshRates[RefreshRates.pointclouds])
 
 	const enabled = $derived(
-		properties.isPending === false &&
-			interval !== RefetchRates.OFF &&
-			disabledCameras[name] !== true
+		!properties.isPending && interval !== RefetchRates.OFF && disabledCameras[name] !== true
 	)
 
 	const query = createResourceQuery(client, 'getPointCloud', () => ({

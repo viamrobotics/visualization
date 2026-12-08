@@ -34,11 +34,13 @@ const bestSlot = (node: LabelNode, config: SolverConfig): { index: number; confl
 		if (conflict <= RESOLVED && node.slots[s].baseCost - W.stick >= bias) break
 		const c = evalConflict(node, s, neighbors, config)
 		const b = placementBias(node, s)
-		if (c < conflict - 1e-6 || (c <= conflict + 1e-6 && b < bias)) {
-			index = s
-			conflict = c
-			bias = b
+		if (!(c < conflict - 1e-6 || (c <= conflict + 1e-6 && b < bias))) {
+			continue
 		}
+
+		index = s
+		conflict = c
+		bias = b
 	}
 
 	return { index, conflict }
@@ -71,10 +73,12 @@ export const solve = (nodes: LabelNode[], config: SolverConfig, bestSnap: Int16A
 		let worstConflict = RESOLVED
 		for (let i = 0; i < n; i++) {
 			const node = order[i]
-			if (!node.locked && node.conflict > worstConflict) {
-				worstConflict = node.conflict
-				worst = node
+			if (node.locked || !(node.conflict > worstConflict)) {
+				continue
 			}
+
+			worstConflict = node.conflict
+			worst = node
 		}
 		if (!worst) break
 

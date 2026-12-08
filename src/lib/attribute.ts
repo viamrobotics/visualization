@@ -82,14 +82,14 @@ export const updateBufferGeometryColors = (geometry: BufferGeometry, metadata: M
 		}
 	}
 
-	if (metadata.opacities) {
-		const opacityAttr = geometry.getAttribute('opacity') as BufferAttribute | null
-		if (opacityAttr && opacityAttr.array.length >= metadata.opacities.length) {
-			opacityAttr.array.set(metadata.opacities, 0)
-			setUpdateRange(opacityAttr, metadata.opacities.length)
-		} else {
-			geometry.setAttribute('opacity', new BufferAttribute(metadata.opacities, 1, true))
-		}
+	if (!metadata.opacities) return
+
+	const opacityAttr = geometry.getAttribute('opacity') as BufferAttribute | null
+	if (opacityAttr && opacityAttr.array.length >= metadata.opacities.length) {
+		opacityAttr.array.set(metadata.opacities, 0)
+		setUpdateRange(opacityAttr, metadata.opacities.length)
+	} else {
+		geometry.setAttribute('opacity', new BufferAttribute(metadata.opacities, 1, true))
 	}
 }
 

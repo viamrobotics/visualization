@@ -34,10 +34,12 @@ export const useTree = (): {
 			update()
 			timer = setTimeout(() => {
 				timer = undefined
-				if (trailing) {
-					trailing = false
-					flush()
+				if (!trailing) {
+					return
 				}
+
+				trailing = false
+				flush()
 			}, 100)
 		}
 

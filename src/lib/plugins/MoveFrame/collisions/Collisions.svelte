@@ -24,8 +24,10 @@ worth acting on before pressing Execute.
 				<span class="text-default">{report.a}</span>
 				<span
 					class="text-subtle-2"
-					aria-hidden="true">↔</span
+					aria-hidden="true"
 				>
+					↔
+				</span>
 				<span class="text-default">{report.b}</span>
 			</li>
 		{/each}

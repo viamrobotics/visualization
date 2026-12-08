@@ -6,7 +6,7 @@ import { asColor, asFloat32Array, asOpacity, isVertexColors } from '../buffer'
 describe('asFloat32Array', () => {
 	it('handles unaligned bytes by copying', () => {
 		const original = new Float32Array([1, 2])
-		const originalBytes = new Uint8Array(original.buffer)
+		const originalBytes = new Uint8Array(original.buffer, original.byteOffset, original.byteLength)
 		const misalignedBuffer = new ArrayBuffer(originalBytes.length + 4)
 		const misalignedView = new Uint8Array(misalignedBuffer, 1, originalBytes.length)
 		misalignedView.set(originalBytes)
@@ -20,7 +20,7 @@ describe('asFloat32Array', () => {
 
 	it('applies a transform to each element (aligned path)', () => {
 		const original = new Float32Array([1000, 2000, 3000])
-		const bytes = new Uint8Array(original.buffer)
+		const bytes = new Uint8Array(original.buffer, original.byteOffset, original.byteLength)
 		const result = asFloat32Array(bytes, (v) => v * 0.001)
 
 		expect(result[0]).toBeCloseTo(1)
@@ -30,7 +30,7 @@ describe('asFloat32Array', () => {
 
 	it('applies a transform to each element (unaligned path)', () => {
 		const original = new Float32Array([1000, 2000])
-		const originalBytes = new Uint8Array(original.buffer)
+		const originalBytes = new Uint8Array(original.buffer, original.byteOffset, original.byteLength)
 
 		const misalignedBuffer = new ArrayBuffer(originalBytes.length + 4)
 		const misalignedView = new Uint8Array(misalignedBuffer, 1, originalBytes.length)
@@ -44,7 +44,7 @@ describe('asFloat32Array', () => {
 
 	it('leaves the source bytes untouched when transforming', () => {
 		const original = new Float32Array([1000, 2000, 3000])
-		const bytes = new Uint8Array(original.buffer)
+		const bytes = new Uint8Array(original.buffer, original.byteOffset, original.byteLength)
 
 		asFloat32Array(bytes, (v) => v * 0.001)
 
@@ -53,7 +53,7 @@ describe('asFloat32Array', () => {
 
 	it('still returns a zero-copy view when no transform is given', () => {
 		const original = new Float32Array([1, 2, 3])
-		const bytes = new Uint8Array(original.buffer)
+		const bytes = new Uint8Array(original.buffer, original.byteOffset, original.byteLength)
 
 		const result = asFloat32Array(bytes)
 

@@ -272,29 +272,33 @@
 		}
 		renderer.xr.getHand(0).addEventListener('pinchstart', () => {
 			const p = leftHand.current?.targetRay.position
-			if (p) {
-				translating = true
-				// Pinch start position in zUp. The delta is cumulative from here.
-				origin.toZUpPos(startLeftPinchTranslation, p)
+			if (!p) {
+				return
 			}
+
+			translating = true
+			// Pinch start position in zUp. The delta is cumulative from here.
+			origin.toZUpPos(startLeftPinchTranslation, p)
 		})
 	})
 
 	useTask(
 		() => {
 			const p = leftHand.current?.targetRay.position
-			if (p && translating) {
-				origin.toZUpPos(leftPinchTranslation, p)
-				origin.set(
-					[
-						leftPinchTranslation.x - startLeftPinchTranslation.x,
-						leftPinchTranslation.y - startLeftPinchTranslation.y,
-						leftPinchTranslation.z - startLeftPinchTranslation.z,
-					],
-					origin.rotation
-				)
-				commit()
+			if (!(p && translating)) {
+				return
 			}
+
+			origin.toZUpPos(leftPinchTranslation, p)
+			origin.set(
+				[
+					leftPinchTranslation.x - startLeftPinchTranslation.x,
+					leftPinchTranslation.y - startLeftPinchTranslation.y,
+					leftPinchTranslation.z - startLeftPinchTranslation.z,
+				],
+				origin.rotation
+			)
+			commit()
 		},
 		{
 			running: () => translating,
@@ -304,12 +308,12 @@
 	useTask(
 		() => {
 			const p = rightHand.current?.targetRay.position
-			if (p && rotating) {
-				origin.toZUpPos(rightPinchCurrent, p)
-				const deltaX = rightPinchCurrent.x - startRightPinchTranslation.x
-				origin.set(origin.position, startRightPinchRotation + deltaX)
-				commit()
-			}
+			if (!p || !rotating) return
+
+			origin.toZUpPos(rightPinchCurrent, p)
+			const deltaX = rightPinchCurrent.x - startRightPinchTranslation.x
+			origin.set(origin.position, startRightPinchRotation + deltaX)
+			commit()
 		},
 		{
 			running: () => rotating,
@@ -321,10 +325,12 @@
 	left
 	onpinchstart={() => {
 		const p = leftHand.current?.targetRay.position
-		if (p) {
-			translating = true
-			origin.toZUpPos(startLeftPinchTranslation, p)
+		if (!p) {
+			return
 		}
+
+		translating = true
+		origin.toZUpPos(startLeftPinchTranslation, p)
 	}}
 	onpinchend={() => (translating = false)}
 />
@@ -333,11 +339,13 @@
 	right
 	onpinchstart={() => {
 		const p = rightHand.current?.targetRay.position
-		if (p) {
-			rotating = true
-			origin.toZUpPos(startRightPinchTranslation, p)
-			startRightPinchRotation = origin.rotation
+		if (!p) {
+			return
 		}
+
+		rotating = true
+		origin.toZUpPos(startRightPinchTranslation, p)
+		startRightPinchRotation = origin.rotation
 	}}
 	onpinchend={() => (rotating = false)}
 />

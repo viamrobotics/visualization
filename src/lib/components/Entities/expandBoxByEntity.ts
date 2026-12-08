@@ -49,8 +49,10 @@ export const expandBoxByEntity = (box: Box3, entity: Entity, scene: Object3D): v
 	}
 
 	const world = entity.get(traits.WorldMatrix)
-	if (world) {
-		matrix4.copy(world).scale(referenceFrameScale)
-		expandBoxByTransformedBox(box, unitBox, matrix4)
+	if (!world) {
+		return
 	}
+
+	matrix4.copy(world).scale(referenceFrameScale)
+	expandBoxByTransformedBox(box, unitBox, matrix4)
 }

@@ -52,11 +52,13 @@
 	let ref = $state<Group>()
 
 	$effect(() => {
-		if (matrix.current && ref) {
-			ref.matrix.copy(matrix.current)
-			ref.updateMatrixWorld()
-			invalidate()
+		if (!(matrix.current && ref)) {
+			return
 		}
+
+		ref.matrix.copy(matrix.current)
+		ref.updateMatrixWorld()
+		invalidate()
 	})
 </script>
 

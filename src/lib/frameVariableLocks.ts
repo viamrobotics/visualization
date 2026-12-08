@@ -10,9 +10,7 @@ const FRAME_PATH_PREFIX = 'frame.'
  * one of them. See `FragmentInfo.variablePaths`.
  */
 export type FrameVariableLock =
-	| { kind: 'none' }
-	| { kind: 'unknown' }
-	| { kind: 'fields'; paths: string[] }
+	{ kind: 'none' } | { kind: 'unknown' } | { kind: 'fields'; paths: string[] }
 
 const valueAtPath = (value: unknown, path: string[]): unknown => {
 	let cursor = value

@@ -222,12 +222,10 @@ export const relativePosesAgainstGolden = (
 ) => {
 	const tolerance = toleranceFor(nearPole)
 	const rows = Object.entries(probe.relative).flatMap(([name, byAncestor]) =>
-		Object.entries(byAncestor).map(
-			([ancestor, golden]): PoseRow => [
-				`${name} in ${ancestor}`,
-				poseAgainstGolden(relativeMatrix(name, ancestor), golden, tolerance),
-			]
-		)
+		Object.entries(byAncestor).map(([ancestor, golden]): PoseRow => [
+			`${name} in ${ancestor}`,
+			poseAgainstGolden(relativeMatrix(name, ancestor), golden, tolerance),
+		])
 	)
 
 	return actualAndExpected(rows)

@@ -388,7 +388,7 @@ export const providePoses = (partID: () => string) => {
 
 	/** When each read that poses a frame last returned: `getPose` fallbacks and input reads. */
 	const pollUpdatedAts = $derived([
-		...entries.flatMap(({ computed, query }) => (computed ? [] : [query.dataUpdatedAt])),
+		...entries.flatMap(({ computed, query }) => (computed ? [] : query.dataUpdatedAt)),
 		...[...usedComponents].map(
 			(component) => componentInputs.readings.get(component)?.dataUpdatedAt ?? 0
 		),

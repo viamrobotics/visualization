@@ -81,13 +81,13 @@ export const useMouseRaycaster = (getOptions?: () => MouseRaycasterOptions) => {
 		const leaveIntersections = []
 
 		for (const a of currentIntersections) {
-			if (!intersections.some((b) => b.object.uuid === a.object.uuid)) {
+			if (intersections.every((b) => b.object.uuid !== a.object.uuid)) {
 				enterIntersections.push(a)
 			}
 		}
 
 		for (const a of intersections) {
-			if (!currentIntersections.some((b) => b.object.uuid === a.object.uuid)) {
+			if (currentIntersections.every((b) => b.object.uuid !== a.object.uuid)) {
 				leaveIntersections.push(a)
 			}
 		}

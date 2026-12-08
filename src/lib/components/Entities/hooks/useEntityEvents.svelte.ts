@@ -207,17 +207,19 @@ export const useEntityEvents = (entity: () => Entity | undefined) => {
 		}
 
 	$effect(() => {
-		if (invisible.current) {
-			cursor.onPointerLeave()
+		if (!invisible.current) {
+			return
+		}
 
-			const currentEntity = entity()
-			if (currentEntity?.has(traits.Hovered)) {
-				currentEntity.remove(traits.Hovered)
-			}
+		cursor.onPointerLeave()
 
-			if (currentEntity?.has(traits.InstancedMatrix)) {
-				currentEntity.remove(traits.InstancedMatrix)
-			}
+		const currentEntity = entity()
+		if (currentEntity?.has(traits.Hovered)) {
+			currentEntity.remove(traits.Hovered)
+		}
+
+		if (currentEntity?.has(traits.InstancedMatrix)) {
+			currentEntity.remove(traits.InstancedMatrix)
 		}
 	})
 

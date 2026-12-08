@@ -75,7 +75,7 @@ export const parseBoundsHint = (value: unknown): BoundsHint | undefined => {
 		!isPositiveFinite(z_mm) ||
 		!isPositiveFinite(wall_thickness_mm) ||
 		!Array.isArray(exclude) ||
-		!exclude.every((face) => isBoundsFace(face))
+		exclude.some((face) => !isBoundsFace(face))
 	) {
 		return undefined
 	}

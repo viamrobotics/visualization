@@ -80,10 +80,12 @@ const applyModelAppearance = (object: Object3D) => {
 
 	const { material } = object
 
-	if (isInstanceOf(material, 'MeshStandardMaterial')) {
-		material.roughness = 0.3
-		material.metalness = 0.1
+	if (!isInstanceOf(material, 'MeshStandardMaterial')) {
+		return
 	}
+
+	material.roughness = 0.3
+	material.metalness = 0.1
 }
 
 /**

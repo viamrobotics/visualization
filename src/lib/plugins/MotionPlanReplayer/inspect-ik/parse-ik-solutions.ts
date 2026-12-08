@@ -48,8 +48,8 @@ const SeedGroupSchema = z.object({
 export type IKSeedGroup = z.infer<typeof SeedGroupSchema>
 
 export class IKSolutionsParseError extends Error {
-	constructor(message: string) {
-		super(message)
+	constructor(message: string, options?: ErrorOptions) {
+		super(message, options)
 		this.name = 'IKSolutionsParseError'
 	}
 }
