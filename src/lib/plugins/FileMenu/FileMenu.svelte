@@ -147,13 +147,8 @@
 							>
 								{#each listedImporters as importer (importer)}
 									<li class="flex items-baseline justify-between gap-3">
-										<span class="flex flex-col">
-											<span class="text-default">{importer.label}</span>
-											{#if importer.description}
-												<span class="text-subtle-2">{importer.description}</span>
-											{/if}
-										</span>
-										<span class="text-subtle-1 font-roboto-mono">
+										<span class="text-default min-w-0">{importer.label}</span>
+										<span class="text-subtle-1 font-roboto-mono shrink-0 whitespace-nowrap">
 											{formatExtensions(importer).join(' ')}
 										</span>
 									</li>

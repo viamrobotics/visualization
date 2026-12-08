@@ -66,7 +66,9 @@ describe('loadGltfFromDrop', () => {
 		const { result } = await loadGltfFromDrop(gltf, [gltf])
 
 		if (result.success) throw new Error('expected a failure')
-		expect(result.error.message).toBe('scene.gltf failed to load: scene.bin not found.')
+		expect(result.error.message).toBe(
+			"scene.gltf failed to load: scene.bin not found. Open the model's folder to include it."
+		)
 	})
 
 	it('fails bytes that are not glTF', async () => {

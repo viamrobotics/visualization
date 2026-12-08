@@ -38,7 +38,6 @@ const createLooseImporter = ({ dropper, ...format }: LooseFormat, spawn: Spawn):
 
 const createUrdfImporter = (spawn: Spawn): FileImporter => ({
 	label: 'URDF',
-	description: 'Open its folder to include meshes',
 	extensions: [Extensions.URDF],
 	claimsDrop: true,
 	load: async (entry, drop) => {
@@ -50,7 +49,6 @@ const createUrdfImporter = (spawn: Spawn): FileImporter => ({
 
 const createGltfImporter = (spawn: Spawn): FileImporter => ({
 	label: 'glTF model',
-	description: 'Open its folder to include external files',
 	extensions: [Extensions.GLB, Extensions.GLTF],
 	assetExtensions: GLTF_ASSET_EXTENSIONS,
 	load: async (entry, drop) => {
@@ -60,7 +58,7 @@ const createGltfImporter = (spawn: Spawn): FileImporter => ({
 
 		return {
 			success: true,
-			warning: `${entry.file.name} loaded without ${missing.join(', ')}, which were not found.`,
+			warning: `${entry.file.name} loaded without ${missing.join(', ')}, which were not found. Open the model's folder to include them.`,
 		}
 	},
 })

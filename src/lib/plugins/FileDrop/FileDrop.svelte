@@ -120,7 +120,7 @@
 					for (const warning of result.warnings) console.warn(`[urdf] ${warning}`)
 					return {
 						success: true,
-						warning: `${result.name} loaded, but ${result.warnings.length} mesh(es) failed to load. See the console.`,
+						warning: `${result.name} loaded, but ${result.warnings.length} mesh(es) failed to load. Open the robot's folder to include its meshes, or see the console.`,
 					}
 				}
 				break

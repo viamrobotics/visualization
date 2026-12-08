@@ -52,7 +52,7 @@ export const loadGltfFromDrop = async (
 	} catch (error) {
 		if (missing.length === 0) return { result: parseFailure(name, error), missing }
 
-		const message = `${name} failed to load: ${missing.join(', ')} not found.`
+		const message = `${name} failed to load: ${missing.join(', ')} not found. Open the model's folder to include it.`
 		return {
 			result: { success: false, error: new FileDropperError(message, { cause: error }) },
 			missing,

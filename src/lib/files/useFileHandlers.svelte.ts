@@ -7,8 +7,6 @@ export type ImportResult = { success: true; warning?: string } | { success: fals
 export interface FileImporter {
 	/** Names the format in the File menu's supported list, such as "Point cloud". */
 	label: string
-	/** A line under the label in the supported list. */
-	description?: string
 	/** Matched against the end of a file name, without the leading dot. `pb.gz` matches `a.pb.gz`. */
 	extensions: readonly string[]
 	/** When set, a file name must also start with this to match. */

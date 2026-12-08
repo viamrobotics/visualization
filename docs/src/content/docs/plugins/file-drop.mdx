@@ -22,15 +22,15 @@ A dropped URDF displays its `<visual>` geometry with every joint at zero. It is 
 
 Box, sphere, and cylinder primitives keep their exact dimensions. `.stl` and `.dae` meshes load from the other files in the same drop, so drop or open the whole robot description folder. A `package://` reference matches the dropped file whose path ends with the same segments, ignoring case. Mesh textures and materials are dropped, and a visual's `<material>` color applies instead.
 
-A mesh that cannot be found or parsed is skipped, and a warning toast counts what failed. The console lists each one.
+A mesh that cannot be found or parsed is skipped, and a warning toast counts what failed and suggests opening the robot's folder. The console lists each one.
 
 The URDF parser and the Collada loader are loaded on the first URDF drop, so they cost nothing until then.
 
 ## Folders
 
-A folder holding a `.urdf` loads as a robot description, and its other files are only mesh sources. Any other folder loads each supported file in it on its own.
+A folder holding a `.urdf` loads as a robot description, and its other files are only mesh sources. Any other folder loads each supported file in it on its own. Files whose names start with `.`, such as `.DS_Store`, are ignored. Other unsupported files are skipped, and one toast counts them.
 
-A `.gltf` resolves its external `.bin` buffers and textures from the other files in the same drop, matched by trailing path like a URDF mesh. Those files do not load or count as skipped on their own. A missing buffer fails the load, and a missing texture loads the model without it, with a warning toast naming what was not found. Opening a `.gltf` by itself only works when it embeds its buffers. Files whose names start with `.`, such as `.DS_Store`, are ignored. Other unsupported files are skipped, and one toast counts them.
+A `.gltf` resolves its external `.bin` buffers and textures from the other files in the same drop, matched by trailing path like a URDF mesh. Those files do not load or count as skipped on their own. A missing buffer fails the load, and a missing texture loads the model without it, with a warning toast naming what was not found. Opening a `.gltf` by itself only works when it embeds its buffers, and the toast says to open its folder.
 
 Successes and failures are reported through the visualizer's toast container.
 
