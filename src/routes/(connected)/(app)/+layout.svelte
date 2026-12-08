@@ -52,7 +52,10 @@
 {/if}
 <Isolate />
 <MeasureTool />
-<MotionPlanReplayer {resolveIKSolutions} />
+<MotionPlanReplayer
+	{resolveIKSolutions}
+	partID={machineConnection.partID}
+/>
 <WorldTree />
 <Logs />
 <SceneExport />

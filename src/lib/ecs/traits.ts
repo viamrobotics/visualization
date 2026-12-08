@@ -269,6 +269,9 @@ export const DrawAPI = trait(() => true)
 export const WorldStateStoreAPI = trait(() => true)
 export const SnapshotAPI = trait(() => true)
 
+/** Drawn by the motion plan replayer: a replayed plan's root and every frame under it. */
+export const MotionPlan = trait()
+
 /** A cloud from a camera's `GetPointCloud`. */
 export const PointCloudAPI = trait(() => true)
 
@@ -305,10 +308,18 @@ export const SavedPose = trait(() => ({
 }))
 
 /**
- * A world tree folder. It claims every entity carrying one of `sources`, and an
- * untagged descendant takes its parent's folder. An entity matching two folders goes
- * to the lower `order`. The entity carries no `Name`, so it never shows up as a row
- * of its own. Spawn it with `useFolder`, which shares one entity per `id`.
+ * How a folder claims entities. `sources` takes every entity carrying one of its `sources`.
+ * `orphans` takes every entity still waiting on its parent. `unclaimed` takes whatever no
+ * other folder took. See `createFolderResolver` for the order they are tried in.
+ */
+export type FolderClaim = 'sources' | 'orphans' | 'unclaimed'
+
+/**
+ * A world tree folder. It claims entities by its `claims` rule, and an untagged
+ * descendant takes its parent's folder. An entity matching two folders goes to the
+ * lower `order`. The entity carries no `Name`, so it never shows up as a row of its
+ * own. `Invisible` on it hides every entity it claims. Spawn it with `useFolder`,
+ * which shares one entity per `id`.
  */
 export const Folder = trait(() => ({
 	/** Stable key for log targets and persisted expansion, independent of `name`. */
@@ -316,6 +327,7 @@ export const Folder = trait(() => ({
 	name: '',
 	/** Display position. Lower comes first. */
 	order: 0,
+	claims: 'sources' as FolderClaim,
 	sources: [] as Trait[],
 	/** Shown in place of rows while empty. */
 	placeholder: undefined as string | undefined,

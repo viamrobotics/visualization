@@ -17,15 +17,16 @@
 
 	const worldEntity = world.spawn(IsExcluded, traits.Name('World'))
 
-	// Claimed by rule in `buildTree`, not by source, so neither lists any.
+	// Claimed by rule, not by source, so neither lists any.
 	const missingParent = useFolder({
 		id: 'missing-parent',
 		name: 'Missing parent',
 		order: Infinity,
 		sources: [],
+		claims: 'orphans',
 		collapsed: true,
 	})
-	const other = useFolder({ id: 'other', name: 'Other', order: Infinity, sources: [] })
+	useFolder({ id: 'other', name: 'Other', order: Infinity, sources: [], claims: 'unclaimed' })
 
 	// The folder is only in the tree while it holds an orphan, so its warning can stand unconditionally.
 	setIssues(missingParent, 'missing-parent', [
@@ -36,7 +37,7 @@
 		},
 	])
 
-	const tree = useTree({ missingParent, other })
+	const tree = useTree()
 
 	/** Issues on the folders in view, read out as they change, since a folder badge is easy to miss. */
 	const folderAnnouncement = $derived(

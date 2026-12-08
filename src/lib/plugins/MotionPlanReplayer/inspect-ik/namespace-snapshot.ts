@@ -17,9 +17,14 @@ export const namespacedFrameName = (prefix: string, frame: string): string =>
  *
  * World-parented frames are re-parented onto `prefix` itself, which the caller spawns as the pose
  * set's root: `parentTraits` yields no parent for 'world', so they would otherwise become a dozen
- * separate tree roots rather than one group that can be hidden with a single `Invisible`.
+ * separate tree roots rather than one group that can be hidden with a single `Invisible`. Pass
+ * `worldParent: 'world'` to keep them at world level instead.
  */
-export const namespaceSnapshot = (snapshot: Snapshot, prefix: string): Snapshot => {
+export const namespaceSnapshot = (
+	snapshot: Snapshot,
+	prefix: string,
+	worldParent = prefix
+): Snapshot => {
 	const transforms = snapshot.transforms.map((transform) => {
 		const parent = transform.poseInObserverFrame?.referenceFrame ?? ''
 
@@ -27,7 +32,7 @@ export const namespaceSnapshot = (snapshot: Snapshot, prefix: string): Snapshot 
 			referenceFrame: namespacedFrameName(prefix, transform.referenceFrame),
 			poseInObserverFrame: new PoseInFrame({
 				referenceFrame:
-					parent === '' || parent === 'world' ? prefix : namespacedFrameName(prefix, parent),
+					parent === '' || parent === 'world' ? worldParent : namespacedFrameName(prefix, parent),
 				pose: transform.poseInObserverFrame?.pose,
 			}),
 			physicalObject: transform.physicalObject,

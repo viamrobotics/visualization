@@ -36,6 +36,12 @@ To read the selection yourself, query it like any other trait:
 </script>
 ```
 
+## Visibility
+
+Every row with a scene object has an eye that hides or shows it, and hiding a frame hides everything parented under it. Folders have an eye too. Hiding a folder hides every entity in it, such as all frames or all point clouds at once. Showing the folder again restores each entity as it was, so an entity you hid on its own stays hidden. An entity that joins a hidden folder, such as a point cloud that arrives later, starts hidden.
+
+Folders that hold rows with no scene object, such as **Frameless components**, have no eye.
+
 ## When to leave it out
 
 The tree earns its space when a scene has a frame system worth navigating. For a single-purpose viewer — one point cloud, one mesh — it is a 240×400 panel over a scene with nothing to browse. Leave it unmounted and the space goes back to the scene.

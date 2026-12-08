@@ -60,7 +60,7 @@
 	const rowClass = $derived([
 		nodeState.selected && !node.folder ? 'bg-medium' : 'bg-white hover:bg-light',
 		node.folder && 'text-subtle-2 font-medium',
-		inheritedInvisible.current && 'text-disabled',
+		(inheritedInvisible.current || (node.folder && invisible.current)) && 'text-disabled',
 	])
 
 	/**
@@ -110,33 +110,7 @@
 	{/if}
 {/snippet}
 
-{#snippet folderActions()}
-	{@render alertIndicators()}
-
-	{#if node.folder?.hasSettings}
-		<FolderSettingsButton
-			folderId={node.folder.id}
-			label={name}
-		/>
-	{/if}
-{/snippet}
-
-{#snippet itemActions()}
-	{@render alertIndicators()}
-
-	{#if loading}
-		<span
-			role="progressbar"
-			aria-label="Loading {Math.round(progress * 100)}%"
-			aria-valuenow={Math.round(progress * 100)}
-			aria-valuemin={0}
-			aria-valuemax={100}
-			class="border-gray-6 size-3 rounded-full border"
-			style:background="conic-gradient(var(--color-gray-6, #9c9ca4) {progress * 100}%, transparent {progress *
-				100}%)"
-		></span>
-	{/if}
-
+{#snippet visibilityToggle()}
 	<button
 		type="button"
 		class={['text-gray-6', isHiddenByParent && 'opacity-50']}
@@ -164,6 +138,40 @@
 			/>
 		{/if}
 	</button>
+{/snippet}
+
+{#snippet folderActions()}
+	{@render alertIndicators()}
+
+	{#if node.folder?.hasSettings}
+		<FolderSettingsButton
+			folderId={node.folder.id}
+			label={name}
+		/>
+	{/if}
+
+	{#if !node.folder?.sceneless}
+		{@render visibilityToggle()}
+	{/if}
+{/snippet}
+
+{#snippet itemActions()}
+	{@render alertIndicators()}
+
+	{#if loading}
+		<span
+			role="progressbar"
+			aria-label="Loading {Math.round(progress * 100)}%"
+			aria-valuenow={Math.round(progress * 100)}
+			aria-valuemin={0}
+			aria-valuemax={100}
+			class="border-gray-6 size-3 rounded-full border"
+			style:background="conic-gradient(var(--color-gray-6, #9c9ca4) {progress * 100}%, transparent {progress *
+				100}%)"
+		></span>
+	{/if}
+
+	{@render visibilityToggle()}
 {/snippet}
 
 {#if nodeState.isBranch}
@@ -212,7 +220,7 @@
 
 			{#if !node.folder}
 				{@render actionColumn(itemActions)}
-			{:else if node.folder.hasSettings || hasAlert}
+			{:else if !node.folder.sceneless || node.folder.hasSettings || hasAlert}
 				{@render actionColumn(folderActions)}
 			{/if}
 		</div>
