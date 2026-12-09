@@ -1,5 +1,13 @@
 # visualization
 
+## 4.3.1
+
+### Patch Changes
+
+- 4fa1b3b: Fix the opaque rectangle drawn behind the camera gizmo when ambient occlusion is on.
+- 4cc9158: Render ambient occlusion pre-passes without multisampling.
+- 4cc9158: Speed up ambient occlusion by rendering its pre-passes at half resolution and drawing opaque surfaces only once.
+
 ## 4.3.0
 
 ### Minor Changes
