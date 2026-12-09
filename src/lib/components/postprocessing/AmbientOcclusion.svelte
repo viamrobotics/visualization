@@ -1,12 +1,13 @@
 <!--
 @component
-Ambient occlusion for the surfaces on `AMBIENT_OCCLUSION_LAYER`. Two pre-passes feed two
-SSAO passes at half resolution, each blurred within the frame, so neither needs
-accumulation across the on-demand renderer's sparse frames:
+Ambient occlusion for the surfaces on `AMBIENT_OCCLUSION_LAYER`. Two half-resolution
+pre-passes, one over opaque surfaces and one over translucent ones, feed two SSAO passes,
+each blurred within the frame, so neither needs accumulation across the on-demand
+renderer's sparse frames:
 
 - opaque surfaces only, which is what opaque surfaces are darkened by
-- every surface, with translucent ones written into depth, which is what translucent
-  surfaces are darkened by, on their nearest wall only
+- every surface, merging both pre-passes by depth, which is what translucent surfaces
+  are darkened by, on their nearest wall only
 
 The occlusion darkens only each material's indirect light, which in realistic mode is the
 environment map's fill, so a surface the key light hits keeps its color.
@@ -19,29 +20,30 @@ Mount inside `<Postprocessing>`.
 	import { useCameraControls } from '#lib/hooks/useControls.svelte.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { ambientOcclusionRadius } from '#lib/three/ambientOcclusionRadius.js'
-	import { createOcclusionPass } from '#lib/three/createOcclusionPass.js'
+	import { createOcclusionPasses } from '#lib/three/createOcclusionPasses.js'
 	import { surfaceOcclusionContext } from '#lib/three/surfaceOcclusionContext.js'
 
 	import { usePostprocessing } from './usePostprocessing.svelte.js'
 
-	const { scene, camera, invalidate } = useThrelte()
+	const { renderer, scene, camera, invalidate } = useThrelte()
 	const controls = useCameraControls()
 	const settings = useSettings()
 	const { scenePass } = usePostprocessing()
 
 	// SSAO captures the camera's projection, so a camera swap rebuilds both passes.
-	const occlusionPasses = $derived({
-		opaque: createOcclusionPass(scene, camera.current, { includeTranslucent: false }),
-		combined: createOcclusionPass(scene, camera.current, { includeTranslucent: true }),
-	})
+	const occlusionPasses = $derived(
+		createOcclusionPasses(scene, camera.current, {
+			reversedDepth: renderer.reversedDepthBuffer,
+		})
+	)
 
 	$effect(() => {
-		const { opaque, combined } = occlusionPasses
+		const passes = occlusionPasses
 
 		scenePass.contextNode = surfaceOcclusionContext({
-			opaque: opaque.occlusion,
-			combined: combined.occlusion,
-			combinedDepth: combined.depth,
+			opaque: passes.opaque.getTextureNode(),
+			combined: passes.combined.getTextureNode(),
+			combinedDepth: passes.combinedDepth,
 		})
 		scenePass.needsUpdate = true
 		invalidate()
@@ -49,8 +51,7 @@ Mount inside `<Postprocessing>`.
 		return () => {
 			scenePass.contextNode = null
 			scenePass.needsUpdate = true
-			opaque.dispose()
-			combined.dispose()
+			passes.dispose()
 			invalidate()
 		}
 	})
@@ -59,8 +60,8 @@ Mount inside `<Postprocessing>`.
 		const intensity = settings.current.ambientOcclusionIntensity
 		const { opaque, combined } = occlusionPasses
 
-		opaque.ssao.intensity.value = intensity
-		combined.ssao.intensity.value = intensity
+		opaque.intensity.value = intensity
+		combined.intensity.value = intensity
 		invalidate()
 	})
 
@@ -79,8 +80,8 @@ Mount inside `<Postprocessing>`.
 			const targetDistance = controls.current?.distance ?? current.position.length()
 			const radius = ambientOcclusionRadius(current, targetDistance)
 
-			occlusionPasses.opaque.ssao.radius.value = radius
-			occlusionPasses.combined.ssao.radius.value = radius
+			occlusionPasses.opaque.radius.value = radius
+			occlusionPasses.combined.radius.value = radius
 		},
 		{ autoInvalidate: false }
 	)

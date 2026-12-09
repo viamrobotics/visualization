@@ -11,6 +11,8 @@ import {
 	select,
 } from 'three/tsl'
 
+import type { SampledNode } from './createOcclusionPasses'
+
 /**
  * How far, as a share of its view distance, a translucent fragment may sit from the nearest
  * surface at its pixel and still count as that surface. Two shells 1 cm apart 5 m away
@@ -24,7 +26,7 @@ interface SurfaceOcclusion {
 	/** Occlusion among every surface, opaque and translucent, in `.r`. */
 	combined: TextureNode
 	/** The depth of the nearest surface of either kind at each pixel. */
-	combinedDepth: TextureNode
+	combinedDepth: SampledNode
 }
 
 /**
