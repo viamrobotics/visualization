@@ -9,6 +9,7 @@
 	import { traits, useOpacity, useTrait } from '#lib/ecs/index.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { gltfLoader } from '#lib/loaders/gltf.js'
+	import { AMBIENT_OCCLUSION_LAYER } from '#lib/three/renderLayers.js'
 
 	import { useEntityEvents } from './hooks/useEntityEvents.svelte'
 	import { setModelOpacity } from './setModelOpacity'
@@ -76,12 +77,13 @@
 		}
 	})
 
-	// `castShadow` is not inherited, so setting it on the group the scene mounts
-	// under would do nothing. Realistic mode is the only mode that renders shadows.
+	// Neither `castShadow` nor `layers` is inherited, so setting them on the group the scene
+	// mounts under would do nothing. Realistic mode is the only mode that renders either.
 	$effect.pre(() => {
 		$gltf?.scene.traverse((object) => {
 			object.castShadow = true
 			object.receiveShadow = true
+			object.layers.enable(AMBIENT_OCCLUSION_LAYER)
 		})
 	})
 

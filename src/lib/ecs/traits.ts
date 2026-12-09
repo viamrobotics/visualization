@@ -157,6 +157,14 @@ export const Opacity = trait(() => 1)
 export const OpacityOverride = trait(() => 1)
 
 /**
+ * Geometry drawn see-through so what it wraps stays visible, such as a collider around a
+ * CAD model or a box around a segmented object. Its `Opacity` is the scene's geometry
+ * opacity setting times `scale`, written by `useTranslucentGeometryOpacity`, so a spawner
+ * adds this instead of an `Opacity`.
+ */
+export const TranslucentGeometry = trait({ scale: 1 })
+
+/**
  * The color of an object
  * @default { r: 0, g: 0, b: 0 }
  */

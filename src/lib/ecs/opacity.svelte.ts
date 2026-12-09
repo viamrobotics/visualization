@@ -7,12 +7,6 @@ import { useTrait } from './useTrait.svelte'
 export const DEFAULT_OPACITY = 1
 
 /**
- * Alpha for geometry that wraps something the user still needs to see, such as
- * a collider around a CAD model or a box around a segmented object.
- */
-export const TRANSLUCENT_GEOMETRY_OPACITY = 0.5
-
-/**
  * The alpha a renderer should draw `entity` at. The user's edit outranks the
  * source's.
  *

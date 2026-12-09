@@ -32,7 +32,6 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 
 	import ArmModel from '#lib/components/ArmModel.svelte'
 	import { traits, useQuery, useWorld } from '#lib/ecs/index.js'
-	import { TRANSLUCENT_GEOMETRY_OPACITY } from '#lib/ecs/opacity.svelte.js'
 	import { provide3DModels } from '#lib/hooks/use3DModels.svelte.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { ownerOfInternalFrame } from '#lib/kinematicsFrames.js'
@@ -138,7 +137,7 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 			const entity = spawnPosedFrame(world, descriptor, descriptor.name, descriptor.parent, start, [
 				traits.ShowAxesHelper,
 				...geometryTraits,
-				...(geometryTraits.length > 0 ? [traits.Opacity(TRANSLUCENT_GEOMETRY_OPACITY)] : []),
+				...(geometryTraits.length > 0 ? [traits.TranslucentGeometry] : []),
 				...(isLink ? [traits.KinematicLink] : []),
 			])
 

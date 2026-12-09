@@ -12,7 +12,6 @@ import {
 	hierarchy,
 	setOrAddTrait,
 	traits,
-	TRANSLUCENT_GEOMETRY_OPACITY,
 	useFolder,
 	useWorld,
 } from '#lib/ecs/index.js'
@@ -423,10 +422,7 @@ export const provideFrames = (partID: () => string) => {
 				}
 
 				if (frame.physicalObject) {
-					entityTraits.push(
-						traits.Geometry(frame.physicalObject),
-						traits.Opacity(TRANSLUCENT_GEOMETRY_OPACITY)
-					)
+					entityTraits.push(traits.Geometry(frame.physicalObject), traits.TranslucentGeometry)
 				}
 
 				const entity = world.spawn(...entityTraits)
