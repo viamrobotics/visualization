@@ -12,10 +12,12 @@
 	import { NumberField, Slider, ToggleButtons } from '@viamrobotics/prime-controls'
 	import { Switch } from '@viamrobotics/prime-ui'
 
+	import { useEnvironmentMap } from '#lib/hooks/useEnvironmentMap.svelte.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { RENDER_MODES, type RenderMode } from '#lib/three/surfaceShading.js'
 
 	const settings = useSettings()
+	const environmentMap = useEnvironmentMap('<SceneSettings>')
 	const uid = $props.id()
 
 	const SIZE_STEP = 0.1
@@ -173,6 +175,28 @@
 	{/each}
 
 	<h3 class="border-gray-3 border-b py-1 text-sm"><strong>Environment</strong></h3>
+
+	<div class="flex items-center justify-between gap-2 py-1">
+		<span class="flex min-w-0 gap-1">
+			Map
+			<span
+				class="text-subtle-1 font-roboto-mono truncate"
+				title={environmentMap.current?.name}
+			>
+				{environmentMap.current?.name ?? 'Studio (default)'}
+			</span>
+		</span>
+
+		{#if environmentMap.current}
+			<button
+				type="button"
+				class="button button-compact button-outline shrink-0"
+				onclick={environmentMap.reset}
+			>
+				Reset
+			</button>
+		{/if}
+	</div>
 
 	<label class="flex items-center justify-between gap-2 py-1">
 		Lighting <Switch bind:checked={settings.current.environmentLighting} />

@@ -1,7 +1,7 @@
 import type { GLTF as ThreeGltf } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 import { type Entity, type Trait, trait } from 'koota'
-import { DataTexture, Group, Matrix4, BufferGeometry as ThreeBufferGeometry } from 'three'
+import { Group, Matrix4, BufferGeometry as ThreeBufferGeometry } from 'three'
 
 import type { Model as ModelMessage } from '#lib/buf/draw/v1/drawing_pb.js'
 import type { Intrinsics } from '#lib/cameraIntrinsics.js'
@@ -230,12 +230,6 @@ export const GLTF = trait(() => ({
 	source: { url: '' } as { url: string } | { gltf: ThreeGltf } | { glb: Uint8Array },
 	animationName: '',
 }))
-
-/**
- * An equirectangular environment map imported from an `.hdr` or `.exr`. It replaces the
- * default studio map, lighting the scene and, with the setting on, showing behind it.
- */
-export const EnvironmentMap = trait(() => new DataTexture())
 
 /**
  * The model a model drawing's root spawned its asset children from. An update carrying an equal

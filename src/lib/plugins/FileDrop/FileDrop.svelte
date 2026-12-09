@@ -14,6 +14,7 @@
 	import { useFileHandlers } from '#lib/files/useFileHandlers.svelte.js'
 	import { useImportFiles } from '#lib/files/useImportFiles.js'
 	import { useCameraControls } from '#lib/hooks/useControls.svelte.js'
+	import { useEnvironmentMap } from '#lib/hooks/useEnvironmentMap.svelte.js'
 	import { useRelationships } from '#lib/hooks/useRelationships.svelte.js'
 	import { spawnSnapshotEntities } from '#lib/snapshot.js'
 	import { attachPointsBvh } from '#lib/three/pointsBvh.js'
@@ -30,6 +31,7 @@
 	const relationships = useRelationships()
 	const fileHandlers = useFileHandlers('<FileDrop>')
 	const importFiles = useImportFiles('<FileDrop>')
+	const environmentMap = useEnvironmentMap('<FileDrop>')
 
 	// A dropped snapshot is a drawing, so it shares `Drawn` with the draw service.
 	useFolder({ id: 'drawn', name: 'Drawn', order: 700, sources: [traits.SnapshotAPI] })
@@ -115,14 +117,7 @@
 				break
 			}
 			case 'environment': {
-				// One environment map lights the scene, so a new import replaces the last.
-				for (const entity of world.query(traits.EnvironmentMap)) entity.destroy()
-				world.spawn(
-					traits.Name(result.name),
-					traits.EnvironmentMap(result.texture),
-					traits.DroppedFile,
-					traits.Removable
-				)
+				environmentMap.set({ name: result.name, texture: result.texture })
 				break
 			}
 			case 'urdf': {

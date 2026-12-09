@@ -20,16 +20,16 @@
 	import { Environment } from '@threlte/extras/webgpu'
 	import { MathUtils } from 'three'
 
-	import { traits, useQuery } from '#lib/ecs/index.js'
+	import { useEnvironmentMap } from '#lib/hooks/useEnvironmentMap.svelte.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 
 	const { scene, invalidate } = useThrelte()
 	const settings = useSettings()
-	const environmentMaps = useQuery(traits.EnvironmentMap)
+	const environmentMap = useEnvironmentMap('<SceneEnvironment>')
 
 	let skybox = $state.raw<GroundedSkybox>()
 
-	const importedTexture = $derived(environmentMaps.current[0]?.get(traits.EnvironmentMap))
+	const importedTexture = $derived(environmentMap.current?.texture)
 	const zRotation = $derived(MathUtils.degToRad(settings.current.environmentRotation))
 	const ground = $derived(
 		settings.current.environmentBackground && settings.current.environmentGround
@@ -57,12 +57,6 @@
 	// The dome surrounds the whole scene, so it would catch every pointer ray meant for an object.
 	$effect(() => {
 		if (skybox) skybox.raycast = () => {}
-	})
-
-	// The import owns its texture, so it is freed once the import is removed or replaced.
-	$effect(() => {
-		const texture = importedTexture
-		return () => texture?.dispose()
 	})
 </script>
 
