@@ -114,6 +114,17 @@
 				)
 				break
 			}
+			case 'environment': {
+				// One environment map lights the scene, so a new import replaces the last.
+				for (const entity of world.query(traits.EnvironmentMap)) entity.destroy()
+				world.spawn(
+					traits.Name(result.name),
+					traits.EnvironmentMap(result.texture),
+					traits.DroppedFile,
+					traits.Removable
+				)
+				break
+			}
 			case 'urdf': {
 				spawnUrdf(world, result.name, result.parts)
 				if (result.warnings.length > 0) {

@@ -88,6 +88,21 @@ export interface Settings {
 	 */
 	geometryOpacity: number
 
+	/** Lights physically based materials with the environment map. */
+	environmentLighting: boolean
+	/** Shows the environment map behind the scene. */
+	environmentBackground: boolean
+	/** Projects the background onto a ground plane, so objects stand on it. Applies with `environmentBackground`. */
+	environmentGround: boolean
+	/** Height the environment map was captured from, in metres. */
+	environmentGroundHeight: number
+	/** Radius of the projected ground, in metres. It must exceed the camera's reach. */
+	environmentGroundRadius: number
+	/** Scales the brightness of the environment's lighting and background. 1 leaves it as captured. */
+	environmentIntensity: number
+	/** Turn of the environment map about the world Z axis, in degrees. */
+	environmentRotation: number
+
 	enableXR: boolean
 	xrMode: 'frame-configure' | 'arm-teleop'
 	xrCameras: string[]
@@ -181,6 +196,14 @@ const defaults = (): Settings => ({
 	ambientOcclusion: true,
 	ambientOcclusionIntensity: 4,
 	geometryOpacity: 0.5,
+
+	environmentLighting: true,
+	environmentBackground: false,
+	environmentGround: false,
+	environmentGroundHeight: 15,
+	environmentGroundRadius: 100,
+	environmentIntensity: 1,
+	environmentRotation: 0,
 
 	enableXR: false,
 	xrMode: 'frame-configure',

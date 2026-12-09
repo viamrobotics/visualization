@@ -1,3 +1,13 @@
+<script
+	module
+	lang="ts"
+>
+	const MAX_ENVIRONMENT_INTENSITY = 3
+	const ENVIRONMENT_INTENSITY_STEP = 0.05
+	const FULL_TURN_DEGREES = 360
+	const ENVIRONMENT_ROTATION_STEP = 1
+</script>
+
 <script lang="ts">
 	import { NumberField, Slider, ToggleButtons } from '@viamrobotics/prime-controls'
 	import { Switch } from '@viamrobotics/prime-ui'
@@ -8,20 +18,40 @@
 	const settings = useSettings()
 	const uid = $props.id()
 
-	const GRID_SIZE_STEP = 0.1
+	const SIZE_STEP = 0.1
 
-	type GridSizeKey = 'gridCellSize' | 'gridSectionSize' | 'gridFadeDistance'
+	type SizeKey =
+		| 'gridCellSize'
+		| 'gridSectionSize'
+		| 'gridFadeDistance'
+		| 'environmentGroundHeight'
+		| 'environmentGroundRadius'
 
-	// A grid size of 0 collapses the grid, so only a positive size is written.
-	const setGridSize = (key: GridSizeKey, value: number | undefined): void => {
+	// A size of 0 collapses the grid or the projected ground, so only a positive size is written.
+	const setSize = (key: SizeKey, value: number | undefined): void => {
 		if (value !== undefined && value > 0) settings.current[key] = value
 	}
 
-	const gridSizeFields: { key: GridSizeKey; label: string }[] = [
+	const gridSizeFields: { key: SizeKey; label: string }[] = [
 		{ key: 'gridCellSize', label: 'Cell size (m)' },
 		{ key: 'gridSectionSize', label: 'Section size (m)' },
 		{ key: 'gridFadeDistance', label: 'Fade distance (m)' },
 	]
+
+	const groundSizeFields: { key: SizeKey; label: string }[] = [
+		{ key: 'environmentGroundHeight', label: 'Capture height (m)' },
+		{ key: 'environmentGroundRadius', label: 'Ground radius (m)' },
+	]
+
+	const setEnvironmentIntensity = (value: number): void => {
+		if (Number.isNaN(value)) return
+		settings.current.environmentIntensity = Math.min(MAX_ENVIRONMENT_INTENSITY, Math.max(0, value))
+	}
+
+	const setEnvironmentRotation = (value: number): void => {
+		if (Number.isNaN(value)) return
+		settings.current.environmentRotation = Math.min(FULL_TURN_DEGREES, Math.max(0, value))
+	}
 
 	const GEOMETRY_OPACITY_STEP = 0.01
 
@@ -139,24 +169,66 @@
 	</label>
 
 	{#each gridSizeFields as { key, label } (key)}
-		<div class="flex items-center justify-between gap-2">
-			<label
-				id="{uid}-{key}-label"
-				for="{uid}-{key}"
-			>
-				{label}
-			</label>
-
-			<div class="w-20">
-				<NumberField
-					id="{uid}-{key}"
-					aria-labelledby="{uid}-{key}-label"
-					min={GRID_SIZE_STEP}
-					step={GRID_SIZE_STEP}
-					bind:value={() => settings.current[key], (value) => setGridSize(key, value)}
-					onkeydown={(event) => event.stopImmediatePropagation()}
-				/>
-			</div>
-		</div>
+		{@render sizeField(key, label)}
 	{/each}
+
+	<h3 class="border-gray-3 border-b py-1 text-sm"><strong>Environment</strong></h3>
+
+	<label class="flex items-center justify-between gap-2 py-1">
+		Lighting <Switch bind:checked={settings.current.environmentLighting} />
+	</label>
+
+	<label class="flex items-center justify-between gap-2 py-1">
+		Background <Switch bind:checked={settings.current.environmentBackground} />
+	</label>
+
+	{#if settings.current.environmentBackground}
+		<label class="flex items-center justify-between gap-2 py-1">
+			Ground projection <Switch bind:checked={settings.current.environmentGround} />
+		</label>
+
+		{#if settings.current.environmentGround}
+			{#each groundSizeFields as { key, label } (key)}
+				{@render sizeField(key, label)}
+			{/each}
+		{/if}
+	{/if}
+
+	<Slider
+		label="Intensity"
+		min={0}
+		max={MAX_ENVIRONMENT_INTENSITY}
+		step={ENVIRONMENT_INTENSITY_STEP}
+		bind:value={() => settings.current.environmentIntensity, setEnvironmentIntensity}
+	/>
+
+	<Slider
+		label="Rotation (°)"
+		min={0}
+		max={FULL_TURN_DEGREES}
+		step={ENVIRONMENT_ROTATION_STEP}
+		bind:value={() => settings.current.environmentRotation, setEnvironmentRotation}
+	/>
 </div>
+
+{#snippet sizeField(key: SizeKey, label: string)}
+	<div class="flex items-center justify-between gap-2">
+		<label
+			id="{uid}-{key}-label"
+			for="{uid}-{key}"
+		>
+			{label}
+		</label>
+
+		<div class="w-20">
+			<NumberField
+				id="{uid}-{key}"
+				aria-labelledby="{uid}-{key}-label"
+				min={SIZE_STEP}
+				step={SIZE_STEP}
+				bind:value={() => settings.current[key], (value) => setSize(key, value)}
+				onkeydown={(event) => event.stopImmediatePropagation()}
+			/>
+		</div>
+	</div>
+{/snippet}
