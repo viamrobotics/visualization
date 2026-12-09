@@ -1,5 +1,33 @@
 # visualization
 
+## 4.3.0
+
+### Minor Changes
+
+- 6da91d8: World tree folders have a visibility toggle that hides every entity in the folder.
+- aedf8ed: Add useFileHandlers so plugins can register file importers and exporters.
+- aedf8ed: SceneExport now registers its URDF and MJCF export with FileMenu instead of rendering its own button.
+- ca47073: Pose live machine frames from arm and gantry readings instead of polling getPose for every frame.
+- 6da91d8: MotionPlanReplayer lists the replayed plan in a Motion plan folder in the world tree.
+- 6da91d8: MotionPlanReplayer imports captured motion plans from Viam data when given a partID.
+- 6f43bb1: Update dependencies to their latest compatible versions.
+- aedf8ed: Load standalone STL, GLB, and glTF files by dropping or opening them.
+- aedf8ed: Add a FileMenu plugin whose File button opens files and folders and runs scene exports.
+- 894cb20: Display a dropped URDF file or robot description folder in the scene, posed with every joint at zero.
+- 6da91d8: MotionPlanReplayer hides the live machine's world tree folders while a plan is showing.
+- 6da91d8: MotionPlanReplayer addPlan accepts options to skip selecting the plan and record its binary data ID.
+- 6da91d8: MotionPlanReplayer keeps the active plan and step when leaving replay mode.
+- 0f0f317: Add a geometry opacity setting for colliders and other see-through geometry.
+- aedf8ed: File importers can declare assetExtensions so referenced files ride along instead of being skipped.
+- 0f0f317: Add ambient occlusion on opaque and translucent geometry in realistic mode, with settings to toggle it and tune its strength.
+
+### Patch Changes
+
+- ca47073: Arm controls read joint positions at the Poses refresh rate instead of every 500 ms.
+- aedf8ed: Dropped folders without a URDF now load each supported file instead of failing.
+- 6da91d8: MotionPlanReplayer prefixes plan frame names so plan arms no longer attach to live machine frames.
+- 6da91d8: MotionPlanReplayer accepts uploaded plans that share a name with one already loaded.
+
 ## 4.2.0
 
 ### Minor Changes
