@@ -41,6 +41,12 @@ light itself forces covers the switch.
 	const SHADOW_INTENSITY = 0.8
 
 	/**
+	 * PCF filter spread, in shadow texels. The WebGPU filter takes only five samples per
+	 * fragment, so a much wider spread trades jagged edges for visible noise.
+	 */
+	const SHADOW_RADIUS = 3
+
+	/**
 	 * Offsetting along the surface normal keeps shadow acne off the curved colliders.
 	 * What the offset has to clear is one shadow texel's world footprint, which
 	 * `SHADOW_EXTENT` and `SHADOW_MAP_SIZE` between them set, so it is derived from
@@ -69,6 +75,7 @@ light itself forces covers the switch.
 	const configureShadow = ({ shadow }: DirectionalLight) => {
 		shadow.mapSize.setScalar(SHADOW_MAP_SIZE)
 		shadow.intensity = SHADOW_INTENSITY
+		shadow.radius = SHADOW_RADIUS
 		shadow.normalBias = NORMAL_BIAS_TEXELS * SHADOW_TEXEL_SIZE
 		shadow.camera.near = SHADOW_CAMERA_NEAR
 		shadow.camera.far = SHADOW_CAMERA_FAR

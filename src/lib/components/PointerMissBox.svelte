@@ -25,7 +25,10 @@
 		cameraDown.copy(camera.current.position)
 	}}
 	onclick={() => {
-		if (transformControls.active || cameraDown.distanceToSquared(camera.current.position) > 0.2) {
+		if (
+			transformControls.isClaimingClick ||
+			cameraDown.distanceToSquared(camera.current.position) > 0.2
+		) {
 			return
 		}
 

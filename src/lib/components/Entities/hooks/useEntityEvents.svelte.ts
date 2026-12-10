@@ -5,6 +5,7 @@ import { MathUtils, Matrix4, Quaternion, Vector2 } from 'three'
 
 import { clickSelectionTarget } from '#lib/ecs/clickSelectionTarget.js'
 import { setOrAddTrait, traits, useTrait, useWorld } from '#lib/ecs/index.js'
+import { useTransformControls } from '#lib/hooks/useControls.svelte.js'
 import { type HoverInfo, updateHoverInfo } from '#lib/HoverUpdater.svelte.js'
 import { OrientationVector } from '#lib/math/OrientationVector.js'
 
@@ -33,6 +34,7 @@ const createEntityEvents = (
 	const down = new Vector2()
 
 	const world = useWorld()
+	const transformControls = useTransformControls()
 
 	/**
 	 * A hit on a `NonSelectable` entity is treated as if the object weren't
@@ -140,7 +142,7 @@ const createEntityEvents = (
 
 		event.stopPropagation()
 
-		if (down.distanceToSquared(event.pointer) >= 0.1) {
+		if (transformControls.isClaimingClick || down.distanceToSquared(event.pointer) >= 0.1) {
 			return
 		}
 
