@@ -9,6 +9,7 @@ import { getContext, setContext, untrack } from 'svelte'
 import type { FragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
 
 import { useWorld } from '#lib/ecs/index.js'
+import { buildRobotPartUpdate } from '#lib/editing/buildRobotPartUpdate.js'
 import {
 	collectConfigPropertyChanges,
 	type ConfigPropertyChange,
@@ -807,19 +808,53 @@ const useDetachedPartConfig = (): LocalPartConfig => {
 
 const toPartConfig = (config: Struct): PartConfig => config.toJson() as unknown as PartConfig
 
-/**
- * `staged` with `fragments` taken from `server`. After a partial save the server may have
- * written fragment variables the staged copy never held, and leaving them stale would read
- * as a non-frame edit on the next save.
- */
-const withServerFragments = (staged: Struct, server: Struct): Struct => {
-	const serverFragments = (server.toJson() as { fragments?: JsonValue }).fragments
-	const stagedJson = omit(staged.toJson() as Record<string, JsonValue>, 'fragments')
+/** The component and module names `changes` creates, each sent whole at its resource path. */
+const collectCreatedNames = (changes: ConfigPropertyChange[]): Set<string> => {
+	const names = new Set<string>()
+	for (const { path } of changes) {
+		const match = /^(?:components|modules)\.([^.]+)$/.exec(path)
+		if (match) {
+			names.add(match[1])
+		}
+	}
+	return names
+}
 
-	return Struct.fromJson(
-		serverFragments === undefined ? stagedJson : { ...stagedJson, fragments: serverFragments }
+/**
+ * `staged` with what a partial save wrote taken from `server`: `fragments`, and the server's copy
+ * of each component and module `created` names. The server may add fields to what it creates or
+ * write fragment variables the staged copy never held. Left stale, either reads as an unsupported
+ * edit and fails every retry.
+ */
+const withServerWrites = (staged: Struct, server: Struct, created: ReadonlySet<string>): Struct => {
+	const serverJson = server.toJson() as unknown as { fragments?: JsonValue } & PartConfig
+	const stagedJson = omit(staged.toJson() as Record<string, JsonValue>, 'fragments')
+	const stagedConfig = stagedJson as unknown as PartConfig
+
+	const merged = {
+		...stagedJson,
+		components: withServerCopies(stagedConfig.components, serverJson.components, created),
+		modules: withServerCopies(stagedConfig.modules, serverJson.modules, created),
+		...(serverJson.fragments !== undefined && { fragments: serverJson.fragments }),
+	}
+
+	return Struct.fromJson(omitUndefined(merged) as unknown as JsonValue)
+}
+
+/** `staged` with each entry `created` names replaced by the server's, where the server holds one. */
+const withServerCopies = <TEntry extends { name: string }>(
+	staged: TEntry[] | undefined,
+	server: TEntry[] | undefined,
+	created: ReadonlySet<string>
+): TEntry[] | undefined => {
+	const serverByName = new Map((server ?? []).map((entry) => [entry.name, entry]))
+	return staged?.map((entry) =>
+		created.has(entry.name) ? (serverByName.get(entry.name) ?? entry) : entry
 	)
 }
+
+const omitUndefined = (record: Record<string, unknown>): Record<string, unknown> =>
+	Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined))
 
 const useStandalonePartConfig = (
 	partID: () => string,
@@ -911,23 +946,17 @@ const useStandalonePartConfig = (
 	}
 
 	/**
-	 * Deletes components, which `setConfigProperty` cannot. Sends the baseline minus them, never
-	 * the staged config, so the preview-only `fragment_mods` stay off the server.
+	 * Saves the edits `setConfigProperty` cannot carry with `updateRobotPart`. See
+	 * `buildRobotPartUpdate` for what is sent.
 	 *
 	 * @returns The config sent, which is the new baseline for the edits still staged.
 	 */
-	const removeComponents = async (baseline: Struct, names: string[], robotPartName: string) => {
-		const baselineJson = toPartConfig(baseline)
-		const removing = new Set(names)
-		const sent = Struct.fromJson({
-			...(baseline.toJson() as Record<string, JsonValue>),
-			components: (baselineJson.components ?? []).filter(
-				(component) => !removing.has(component.name)
-			) as unknown as JsonValue,
-		})
+	const saveRobotPartUpdate = async (baseline: Struct, staged: Struct, robotPartName: string) => {
+		const update = buildRobotPartUpdate(toPartConfig(baseline), toPartConfig(staged))
+		const sent = Struct.fromJson(update as unknown as JsonValue)
 		await updateRobotPartMutation.mutateAsync([partID(), robotPartName, sent])
-		// The query data still holds the deleted components until a refetch lands, and a failed
-		// reload or a discard would otherwise adopt it.
+		// The query data still holds the old config until a refetch lands, and a failed reload or
+		// a discard would otherwise adopt it.
 		networkPartConfig = sent
 		return sent
 	}
@@ -946,7 +975,7 @@ const useStandalonePartConfig = (
 		// against the new server copy, so a retry re-diffs and resends only what failed.
 		stagedBaseline = serverConfig
 		if (current && serverConfig) {
-			current = withServerFragments(current, serverConfig)
+			current = withServerWrites(current, serverConfig, collectCreatedNames(changes))
 		}
 		throw new Error(failures.map(({ path, error }) => `${path}: ${error}`).join(', '))
 	}
@@ -990,18 +1019,23 @@ const useStandalonePartConfig = (
 				throw new Error('The machine config has not loaded yet.')
 			}
 
-			const { changes, removedComponentNames, hasUnsupportedChanges } =
-				collectConfigPropertyChanges(toPartConfig(baseline), toPartConfig(current), fragmentInfo())
+			const diff = collectConfigPropertyChanges(
+				toPartConfig(baseline),
+				toPartConfig(current),
+				fragmentInfo()
+			)
+			const needsRobotPartUpdate =
+				diff.removedComponentNames.length > 0 || diff.hasUnsupportedChanges
 
-			if (hasUnsupportedChanges) {
-				throw new Error(
-					'These edits cannot be saved yet: a service, a removed or changed module, or a component api or model changed.'
-				)
-			}
-
-			if (removedComponentNames.length > 0) {
+			let { changes } = diff
+			if (needsRobotPartUpdate) {
 				// A failure here sends nothing else and leaves the edits staged.
-				stagedBaseline = await removeComponents(baseline, removedComponentNames, partName)
+				stagedBaseline = await saveRobotPartUpdate(baseline, current, partName)
+				;({ changes } = collectConfigPropertyChanges(
+					toPartConfig(stagedBaseline),
+					toPartConfig(current),
+					fragmentInfo()
+				))
 			}
 
 			if (changes.length > 0) {
@@ -1009,12 +1043,7 @@ const useStandalonePartConfig = (
 				return
 			}
 
-			if (removedComponentNames.length > 0) {
-				adoptSavedConfig(await reloadServerConfig())
-				return
-			}
-
-			adoptSavedConfig(networkPartConfig)
+			adoptSavedConfig(needsRobotPartUpdate ? await reloadServerConfig() : networkPartConfig)
 		},
 
 		discardChanges() {

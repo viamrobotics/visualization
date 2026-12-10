@@ -68,7 +68,7 @@ The difference has three parts:
 
 - `changes`: the `{ path, value }` list to send to `setConfigProperty`, such as `components.arm.frame.translation.x`.
 - `removedComponentNames`: components the staged config drops. `setConfigProperty` cannot delete a component, so save these removals some other way, such as `updateRobotPart`, before sending `changes`.
-- `hasUnsupportedChanges`: whether an edit falls outside both lists, such as a service, a module, or a component's `api` or `model`. Save those with the whole config.
+- `hasUnsupportedChanges`: whether an edit falls outside both lists, such as a service, a module, a component's `api` or `model`, or a frame removed from a part component. `setConfigProperty` can only store a `null` frame, never remove one. Save those with the whole config.
 
 ```svelte
 <script lang="ts">

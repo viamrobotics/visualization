@@ -134,14 +134,36 @@ describe('collectConfigPropertyChanges frames', () => {
 		expect(changes).toEqual([{ path: 'components.arm.frame', value: buildFrameAt(3) }])
 	})
 
-	it('sends a removed part frame as null', () => {
+	it('sends no change for a removed part frame, since the server would store a null', () => {
 		const { changes } = collectConfigPropertyChanges(
 			buildPartWith(buildFrameAt(3)),
 			buildPartWith(),
 			{}
 		)
 
-		expect(changes).toEqual([{ path: 'components.arm.frame', value: null }])
+		expect(changes).toEqual([])
+	})
+
+	it('sends a part frame whose geometry was removed whole, never a null leaf', () => {
+		const { changes } = collectConfigPropertyChanges(
+			buildPartWith({ ...buildFrameAt(0), geometry: { type: 'box', x: 10, y: 10, z: 10 } }),
+			buildPartWith(buildFrameAt(0)),
+			{}
+		)
+
+		expect(changes).toEqual([{ path: 'components.arm.frame', value: buildFrameAt(0) }])
+	})
+
+	it('sends a geometry removed from a fragment frame as a null leaf, which keeps its variables', () => {
+		const { changes } = collectConfigPropertyChanges(
+			buildFragmentModsOf({
+				$set: { 'components.frag-arm.frame.geometry': { type: 'sphere', r: 4 } },
+			}),
+			buildFragmentModsOf(),
+			fragmentInfo
+		)
+
+		expect(changes).toEqual([{ path: 'components.frag-arm.frame.geometry', value: null }])
 	})
 
 	it('sends a fragment frame an unset mod removed as null', () => {
@@ -224,6 +246,29 @@ describe('collectConfigPropertyChanges components, attributes, visualizer and mo
 		const { changes } = collectConfigPropertyChanges(baseline, staged, {})
 
 		expect(changes).toEqual([{ path: 'components.arm.attributes', value: { speed: 1 } }])
+	})
+
+	it('sends the attributes object whole when one of its keys holds a dot', () => {
+		const { changes } = collectConfigPropertyChanges(
+			buildPartOf({ name: 'arm', attributes: { 'a.b': 1, speed: 2 } }),
+			buildPartOf({ name: 'arm', attributes: { 'a.b': 5, speed: 2 } }),
+			{}
+		)
+
+		expect(changes).toEqual([{ path: 'components.arm.attributes', value: { 'a.b': 5, speed: 2 } }])
+	})
+
+	it('sends only the nested level whole when a dotted key sits below it', () => {
+		const { changes } = collectConfigPropertyChanges(
+			buildPartOf({ name: 'arm', attributes: { speed: 2, pins: { 'gpio.1': 'in' } } }),
+			buildPartOf({ name: 'arm', attributes: { speed: 3, pins: { 'gpio.1': 'out' } } }),
+			{}
+		)
+
+		expect(changes).toEqual([
+			{ path: 'components.arm.attributes.speed', value: 3 },
+			{ path: 'components.arm.attributes.pins', value: { 'gpio.1': 'out' } },
+		])
 	})
 
 	it('sends attributes added to a component that had none whole', () => {
@@ -335,6 +380,26 @@ describe('collectConfigPropertyChanges components, attributes, visualizer and mo
 })
 
 describe('collectConfigPropertyChanges hasUnsupportedChanges', () => {
+	it('is true when a part component lost its frame', () => {
+		const { hasUnsupportedChanges } = collectConfigPropertyChanges(
+			buildPartWith(buildFrameAt(3)),
+			buildPartWith(),
+			{}
+		)
+
+		expect(hasUnsupportedChanges).toBe(true)
+	})
+
+	it('is false when a fragment component lost its frame, which a null mod removes', () => {
+		const { hasUnsupportedChanges } = collectConfigPropertyChanges(
+			buildFragmentModsOf(),
+			buildFragmentModsOf({ $unset: { 'components.frag-arm.frame': '' } }),
+			fragmentInfo
+		)
+
+		expect(hasUnsupportedChanges).toBe(false)
+	})
+
 	it('is true when a service changed', () => {
 		const { hasUnsupportedChanges } = collectConfigPropertyChanges(
 			{ ...buildPartWith(), services: [{ name: 'motion' }] },
