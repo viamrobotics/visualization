@@ -1,6 +1,6 @@
 ---
-"@viamrobotics/visualization": patch
+"@viamrobotics/visualization": minor
 
 ---
 
-Frame edits in Build mode save through setConfigProperty instead of rewriting the whole part config.
+Build mode saves edits through setConfigProperty and can edit fragment-variable frame fields, including in hosts passing `localConfigProps.propertySaves`.
