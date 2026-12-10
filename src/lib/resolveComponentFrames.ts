@@ -135,7 +135,10 @@ const resolveFragmentFrame = (
 					continue
 				}
 
-				if (operator === '$set') {
+				// The server removes a frame by setting it to `null`, so that reads as an unset.
+				const isRemoval = operator === '$unset' || (operator === '$set' && value === null)
+
+				if (operator === '$set' && !isRemoval) {
 					if (path === framePath) {
 						frame = structuredClone(value) as Frame
 						isAuthored = true
@@ -145,7 +148,7 @@ const resolveFragmentFrame = (
 						patch(path, (target, segments) => setAtPath(target, segments, value))
 						isAuthored ||= frame !== undefined
 					}
-				} else if (operator === '$unset') {
+				} else if (isRemoval) {
 					if (path === framePath) {
 						frame = undefined
 						isAuthored = false

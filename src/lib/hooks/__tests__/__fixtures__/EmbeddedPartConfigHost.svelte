@@ -7,6 +7,7 @@
 	import { provideWorld } from '#lib/ecs/index.js'
 	import { provideFragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
 	import {
+		type EmbeddedPropertySaves,
 		type PartConfigContext,
 		providePartConfig,
 		usePartConfig,
@@ -14,6 +15,7 @@
 
 	interface Props {
 		current: Struct
+		propertySaves?: EmbeddedPropertySaves
 		setLocalPartConfig: (config: Struct) => void
 		onready: (partConfig: PartConfigContext) => void
 	}
@@ -29,7 +31,12 @@
 	)
 	providePartConfig(
 		() => 'part-id',
-		() => ({ current: props.current, isDirty: false, setLocalPartConfig: props.setLocalPartConfig })
+		() => ({
+			current: props.current,
+			isDirty: false,
+			propertySaves: props.propertySaves,
+			setLocalPartConfig: props.setLocalPartConfig,
+		})
 	)
 
 	const partConfig = usePartConfig()

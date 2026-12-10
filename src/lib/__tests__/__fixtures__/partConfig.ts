@@ -12,6 +12,7 @@ export const createPartConfigFixture = (
 	hasEditPermissions: true,
 	hasConfigSource: true,
 	canSave: true,
+	canSetAnyProperty: false,
 	createComponent: vi.fn(),
 	createComponents: vi.fn(),
 	updateComponent: vi.fn(),

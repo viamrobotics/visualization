@@ -74,6 +74,7 @@
 
 			const isFragmentComponentWithVariables =
 				name !== undefined &&
+				!partConfig.canSetAnyProperty &&
 				isFrameVariableLocked(fragmentInfo.current?.[name], configFrames.effectiveFrames.get(name))
 			const showEditFrameOptions =
 				isFrame &&

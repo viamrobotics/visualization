@@ -17,6 +17,8 @@ While build mode is active the live frame and pose queries are paused, so staged
 
 A frame or obstacle geometry can be a box, sphere, capsule, or cylinder. A new cylinder needs viam-server v1.18 or newer, since older servers accept one in the config and then fail to serve it. On an older server the **Cylinder** tab is disabled, and hovering it says why. A cylinder already in the config can always be resized.
 
+In the standalone app, frames whose fields come from fragment variables are editable, and a save writes the variable's value. In the app-embedded Visualizer they are editable when the host passes [`propertySaves`](../machine/#a-part-config-the-host-saves), and locked otherwise.
+
 ## Usage
 
 ```svelte

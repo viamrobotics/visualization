@@ -2,10 +2,18 @@ import type { JsonValue } from '@viamrobotics/sdk'
 
 import { Struct } from '@viamrobotics/sdk'
 import { createAppMutation, createAppQuery } from '@viamrobotics/svelte-sdk'
+import { omit } from 'lodash-es'
 import { StateHistory } from 'runed'
 import { getContext, setContext, untrack } from 'svelte'
 
+import type { FragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
+
 import { useWorld } from '#lib/ecs/index.js'
+import {
+	collectConfigPropertyChanges,
+	type ConfigPropertyChange,
+	type ConfigPropertyChanges,
+} from '#lib/editing/collectConfigPropertyChanges.js'
 import {
 	applyFrameHistorySnapshotToWorld,
 	parsePartConfigSnapshot,
@@ -81,6 +89,8 @@ interface LocalPartConfig {
 	hasEditPermissions: boolean
 	/** See `PartConfigContext.hasConfigSource`. */
 	readonly hasConfigSource: boolean
+	/** See `PartConfigContext.canSetAnyProperty`. */
+	readonly canSetAnyProperty: boolean
 	current: Struct
 	/**
 	 * Why the config is unavailable, when it is. Stays undefined while the config
@@ -111,6 +121,12 @@ export interface PartConfigContext {
 	 * staged in the host until the user saves it there.
 	 */
 	readonly canSave: boolean
+	/**
+	 * Whether `save` writes each changed value through `setConfigProperty`, which puts it
+	 * where it comes from: the part, a fragment mod, or a fragment variable. Only then can a
+	 * variable-backed field be edited without baking the variable's value into the config.
+	 */
+	readonly canSetAnyProperty: boolean
 	/** Why the config is unavailable — see `LocalPartConfig.error`. */
 	error?: string
 
@@ -188,12 +204,12 @@ export const providePartConfig = (
 ) => {
 	const props = $derived(params())
 	const hasAppClient = hasViamAppClient()
+	const fragmentInfo = useFragmentInfo()
 	const config = $derived.by(() => {
-		if (props) return useEmbeddedPartConfig(props)
-		if (hasAppClient) return useStandalonePartConfig(partID)
+		if (props) return useEmbeddedPartConfig(props, () => fragmentInfo.current)
+		if (hasAppClient) return useStandalonePartConfig(partID, () => fragmentInfo.current)
 		return useDetachedPartConfig()
 	})
-	const fragmentInfo = useFragmentInfo()
 	const world = useWorld()
 
 	const getCurrent = () => {
@@ -584,6 +600,9 @@ export const providePartConfig = (
 		get canSave() {
 			return config.save !== undefined
 		},
+		get canSetAnyProperty() {
+			return config.canSetAnyProperty
+		},
 		get error() {
 			return config.error
 		},
@@ -709,15 +728,40 @@ export const usePartConfig = (): PartConfigContext => {
 export interface AppEmbeddedPartConfigProps {
 	current: Struct
 	isDirty: boolean
+	/**
+	 * Opts the host into saving through `setConfigProperty`. Supply it and variable-backed
+	 * frame fields become editable. Omit it and the host saves the whole config it receives.
+	 */
+	propertySaves?: EmbeddedPropertySaves
 
 	setLocalPartConfig: (config: Struct) => void
 }
 
-const useEmbeddedPartConfig = (props: AppEmbeddedPartConfigProps): LocalPartConfig => {
+/** What a host that saves through `setConfigProperty` gives `<Machine localConfigProps>`. */
+export interface EmbeddedPropertySaves {
+	/** The part config as the server holds it. Every staged edit is diffed against it. */
+	readonly saved: Struct
+
+	/**
+	 * Receives, on every staged edit and after `setLocalPartConfig`, what carries `saved` to the
+	 * staged config. The host sends `changes` to `setConfigProperty`. `setConfigProperty`
+	 * cannot delete a component or save an edit `hasUnsupportedChanges` flags, so the host
+	 * saves those some other way, such as `updateRobotPart`.
+	 */
+	setConfigPropertyChanges: (changes: ConfigPropertyChanges) => void
+}
+
+const useEmbeddedPartConfig = (
+	props: AppEmbeddedPartConfigProps,
+	fragmentInfo: () => Record<string, FragmentInfo>
+): LocalPartConfig => {
 	return {
 		isReady: true,
 		hasEditPermissions: true,
 		hasConfigSource: true,
+		get canSetAnyProperty() {
+			return props.propertySaves !== undefined
+		},
 		get isDirty() {
 			return props.isDirty
 		},
@@ -727,8 +771,19 @@ const useEmbeddedPartConfig = (props: AppEmbeddedPartConfigProps): LocalPartConf
 		},
 
 		set(config: PartConfig): void {
-			const struct = Struct.fromJson(config as unknown as JsonValue)
-			return props.setLocalPartConfig(struct)
+			const staged = Struct.fromJson(config as unknown as JsonValue)
+			props.setLocalPartConfig(staged)
+
+			const { propertySaves } = props
+			if (!propertySaves) return
+
+			propertySaves.setConfigPropertyChanges(
+				collectConfigPropertyChanges(
+					toPartConfig(propertySaves.saved),
+					toPartConfig(staged),
+					fragmentInfo()
+				)
+			)
 		},
 	}
 }
@@ -744,12 +799,32 @@ const useDetachedPartConfig = (): LocalPartConfig => {
 		isDirty: false,
 		hasEditPermissions: false,
 		hasConfigSource: false,
+		canSetAnyProperty: false,
 		current: new Struct(),
 		set: () => {},
 	}
 }
 
-const useStandalonePartConfig = (partID: () => string): LocalPartConfig => {
+const toPartConfig = (config: Struct): PartConfig => config.toJson() as unknown as PartConfig
+
+/**
+ * `staged` with `fragments` taken from `server`. After a partial save the server may have
+ * written fragment variables the staged copy never held, and leaving them stale would read
+ * as a non-frame edit on the next save.
+ */
+const withServerFragments = (staged: Struct, server: Struct): Struct => {
+	const serverFragments = (server.toJson() as { fragments?: JsonValue }).fragments
+	const stagedJson = omit(staged.toJson() as Record<string, JsonValue>, 'fragments')
+
+	return Struct.fromJson(
+		serverFragments === undefined ? stagedJson : { ...stagedJson, fragments: serverFragments }
+	)
+}
+
+const useStandalonePartConfig = (
+	partID: () => string,
+	fragmentInfo: () => Record<string, FragmentInfo>
+): LocalPartConfig => {
 	const partQuery = createAppQuery('getRobotPart', () => [partID()] as const, {
 		refetchInterval: false,
 	})
@@ -761,6 +836,11 @@ const useStandalonePartConfig = (partID: () => string): LocalPartConfig => {
 	let networkPartConfig = $derived(partQuery.data?.part?.robotConfig)
 	let current = $state.raw<Struct>()
 	let isDirty = $state(false)
+	/**
+	 * The server copy the staged edits were made against. `networkPartConfig` moves when
+	 * the part query refetches mid-edit, so the save diffs against this instead.
+	 */
+	let stagedBaseline = $state.raw<Struct>()
 
 	const hasEditPermissions = $derived(networkPartConfig !== undefined)
 
@@ -795,6 +875,7 @@ const useStandalonePartConfig = (partID: () => string): LocalPartConfig => {
 			// leaving the old frames forever).
 			isDirty = false
 			current = undefined
+			stagedBaseline = undefined
 		}
 		lastPartID = id
 
@@ -806,9 +887,73 @@ const useStandalonePartConfig = (partID: () => string): LocalPartConfig => {
 	})
 
 	const updateRobotPartMutation = createAppMutation('updateRobotPart')
+	const setConfigPropertyMutation = createAppMutation('setConfigProperty')
+
+	/** Ends staging: `config` becomes the editor's copy and the edits are no longer dirty. */
+	const adoptSavedConfig = (config: Struct | undefined) => {
+		current = config
+		stagedBaseline = undefined
+		isDirty = false
+	}
+
+	/** Refetches the part, since the server may have written what the client never staged. */
+	const reloadServerConfig = async (): Promise<Struct | undefined> => {
+		const refetched = await partQuery.refetch()
+		if (refetched.error) {
+			// TanStack resolves a failed refetch with the stale data. Keep the edits staged on
+			// the old baseline: a retry resends every path, and a repeated write is harmless.
+			throw new Error(
+				`The changes were sent, but the config could not be reloaded: ${refetched.error.message}`,
+				{ cause: refetched.error }
+			)
+		}
+		return refetched.data?.part?.robotConfig ?? networkPartConfig
+	}
+
+	/**
+	 * Deletes components, which `setConfigProperty` cannot. Sends the baseline minus them, never
+	 * the staged config, so the preview-only `fragment_mods` stay off the server.
+	 *
+	 * @returns The config sent, which is the new baseline for the edits still staged.
+	 */
+	const removeComponents = async (baseline: Struct, names: string[], robotPartName: string) => {
+		const baselineJson = toPartConfig(baseline)
+		const removing = new Set(names)
+		const sent = Struct.fromJson({
+			...(baseline.toJson() as Record<string, JsonValue>),
+			components: (baselineJson.components ?? []).filter(
+				(component) => !removing.has(component.name)
+			) as unknown as JsonValue,
+		})
+		await updateRobotPartMutation.mutateAsync([partID(), robotPartName, sent])
+		// The query data still holds the deleted components until a refetch lands, and a failed
+		// reload or a discard would otherwise adopt it.
+		networkPartConfig = sent
+		return sent
+	}
+
+	const saveProperties = async (changes: ConfigPropertyChange[]) => {
+		const results = await setConfigPropertyMutation.mutateAsync([partID(), changes])
+		const serverConfig = await reloadServerConfig()
+		const failures = results.filter((result) => !result.success)
+
+		if (failures.length === 0) {
+			adoptSavedConfig(serverConfig)
+			return
+		}
+
+		// The RPC is not atomic: the changes that succeeded are saved. Keep the edits staged
+		// against the new server copy, so a retry re-diffs and resends only what failed.
+		stagedBaseline = serverConfig
+		if (current && serverConfig) {
+			current = withServerFragments(current, serverConfig)
+		}
+		throw new Error(failures.map(({ path, error }) => `${path}: ${error}`).join(', '))
+	}
 
 	return {
 		hasConfigSource: true,
+		canSetAnyProperty: true,
 		get isReady() {
 			return (
 				partID() !== '' &&
@@ -830,25 +975,50 @@ const useStandalonePartConfig = (partID: () => string): LocalPartConfig => {
 		},
 
 		set(config: PartConfig, options?: { dirty?: boolean }): void {
+			const nextIsDirty = options?.dirty ?? true
+			if (nextIsDirty && !isDirty) {
+				stagedBaseline = networkPartConfig
+			}
+
 			current = Struct.fromJson(config as unknown as JsonValue)
-			isDirty = options?.dirty ?? true
+			isDirty = nextIsDirty
 		},
 
 		async save() {
-			if (!current || !partName) {
+			const baseline = stagedBaseline ?? networkPartConfig
+			if (!current || !partName || !baseline) {
 				throw new Error('The machine config has not loaded yet.')
 			}
 
-			const saving = current
-			await updateRobotPartMutation.mutateAsync([partID(), partName, saving])
-			// Only after the write lands, so a failed save leaves Discard pointing at the server's copy.
-			networkPartConfig = saving
-			isDirty = false
+			const { changes, removedComponentNames, hasUnsupportedChanges } =
+				collectConfigPropertyChanges(toPartConfig(baseline), toPartConfig(current), fragmentInfo())
+
+			if (hasUnsupportedChanges) {
+				throw new Error(
+					'These edits cannot be saved yet: a service, a removed or changed module, or a component api or model changed.'
+				)
+			}
+
+			if (removedComponentNames.length > 0) {
+				// A failure here sends nothing else and leaves the edits staged.
+				stagedBaseline = await removeComponents(baseline, removedComponentNames, partName)
+			}
+
+			if (changes.length > 0) {
+				await saveProperties(changes)
+				return
+			}
+
+			if (removedComponentNames.length > 0) {
+				adoptSavedConfig(await reloadServerConfig())
+				return
+			}
+
+			adoptSavedConfig(networkPartConfig)
 		},
 
 		discardChanges() {
-			current = networkPartConfig
-			isDirty = false
+			adoptSavedConfig(networkPartConfig)
 		},
 	}
 }
