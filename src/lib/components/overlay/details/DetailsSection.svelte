@@ -64,6 +64,8 @@ with every selected entity the panel describes, and only while a panel shows it.
 
 {#if entities}
 	<DomPortal id={detailsSectionPortalId(id)}>
-		{@render children({ entities })}
+		<!-- Snippet args are read lazily, so a child's derived can re-run after the panel releases
+		     the section but before this block tears down: hand it an empty list, never undefined. -->
+		{@render children({ entities: entities ?? [] })}
 	</DomPortal>
 {/if}
