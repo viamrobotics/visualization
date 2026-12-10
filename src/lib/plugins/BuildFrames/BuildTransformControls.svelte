@@ -101,6 +101,7 @@
 				isInvisible: entity.has(traits.InheritedInvisible),
 				isFragmentLocked:
 					name !== undefined &&
+					!partConfig.canSetAnyProperty &&
 					isFrameVariableLocked(
 						fragmentInfo.current?.[name],
 						configFrames.effectiveFrames.get(name)
@@ -183,6 +184,9 @@
 	const anchor = new Group()
 
 	const isWorldSpace = $derived(settings.current.transformSpace === 'world')
+
+	// State, so the anchor re-derives from the selection once a drag ends.
+	let isGizmoDragging = $state(false)
 
 	$effect.pre(() => {
 		const firstWorld = firstGizmoWorld.current[0]
@@ -280,8 +284,6 @@
 
 	let dragStarts: DragStart[] = []
 	let frameHistoryEntryOpen = false
-	// State, so the anchor re-derives from the selection once a drag ends.
-	let isGizmoDragging = $state(false)
 	let controls = $state.raw<ThreeTransformControls>()
 
 	$effect(() => {

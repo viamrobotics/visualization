@@ -46,6 +46,86 @@ Plugins that need no machine, such as `<WorldTree />` or `<Settings />`, sit out
 | `componentNameToFragmentInfo` | `Record<string, FragmentInfo>` | Which fragment defines each component, when the host already knows. Omit it to compute it from the fragments. |
 | `children`                    | `Snippet`                      | Plugins that need the machine.                                                                                |
 
+## A part config the host saves
+
+`localConfigProps` hands the part config to the host. Every edit made in the Visualizer calls `setLocalPartConfig` with the whole staged config, and the host saves it.
+
+| Member               | Type                       | Description                                                                         |
+| -------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `current`            | `Struct`                   | The staged part config.                                                             |
+| `isDirty`            | `boolean`                  | Whether `current` holds edits the host has not saved.                               |
+| `setLocalPartConfig` | `(config: Struct) => void` | Receives the whole staged config after every edit.                                  |
+| `propertySaves`      | `EmbeddedPropertySaves`    | Optional. Opts the host into saving each changed value through `setConfigProperty`. |
+
+A frame field supplied by a fragment variable stays locked unless the host passes `propertySaves`. Writing the whole config would bake the variable's value into the part. `setConfigProperty` writes each value where it comes from, so with `propertySaves` the field can be edited, and the server updates the variable.
+
+`propertySaves` holds two members:
+
+- `saved`: the part config as the server holds it. Each edit is diffed against it.
+- `setConfigPropertyChanges`: called after `setLocalPartConfig` on every edit, with the difference between `saved` and the staged config.
+
+The difference has three parts:
+
+- `changes`: the `{ path, value }` list to send to `setConfigProperty`, such as `components.arm.frame.translation.x`.
+- `removedComponentNames`: components the staged config drops. `setConfigProperty` cannot delete a component, so save these removals some other way, such as `updateRobotPart`, before sending `changes`.
+- `hasUnsupportedChanges`: whether an edit falls outside both lists, such as a service, a module, a component's `api` or `model`, or a frame removed from a part component. `setConfigProperty` can only store a `null` frame, never remove one. Save those with the whole config.
+
+```svelte
+<script lang="ts">
+	import type { AppClient, Struct } from '@viamrobotics/sdk'
+	import type { ComponentProps } from 'svelte'
+
+	import { Machine } from '@viamrobotics/visualization/plugins/machine'
+
+	type PropertySaves = NonNullable<
+		ComponentProps<typeof Machine>['localConfigProps']
+	>['propertySaves']
+	type ConfigPropertyChanges = Parameters<NonNullable<PropertySaves>['setConfigPropertyChanges']>[0]
+
+	interface Props {
+		partID: string
+		appClient: AppClient
+		saved: Struct
+		reload: () => Promise<void>
+	}
+
+	const { partID, appClient, saved, reload }: Props = $props()
+
+	let current = $derived(saved)
+	let propertyChanges = $state<ConfigPropertyChanges>()
+	const isDirty = $derived(
+		propertyChanges !== undefined &&
+			(propertyChanges.changes.length > 0 ||
+				propertyChanges.removedComponentNames.length > 0 ||
+				propertyChanges.hasUnsupportedChanges)
+	)
+
+	async function save() {
+		if (!propertyChanges) return
+		await appClient.setConfigProperty(partID, propertyChanges.changes)
+		propertyChanges = undefined
+		await reload()
+	}
+</script>
+
+<Machine
+	{partID}
+	localConfigProps={{
+		current,
+		isDirty,
+		setLocalPartConfig: (config) => (current = config),
+		propertySaves: {
+			saved,
+			setConfigPropertyChanges: (next) => (propertyChanges = next),
+		},
+	}}
+/>
+```
+
+Dirty state comes from the difference, not from comparing `current` with `saved`. An undo back to the saved config hands over an empty difference. A reference check would still read dirty there, because every edit hands over a new `Struct`.
+
+After `save`, `reload` fetches the part so `saved`, and with it `current`, match the server. The difference is cleared, since the next edit sends a fresh one against the new `saved`. This host saves only `changes`. A host that lets users remove components or make unsupported edits saves those as the list above describes.
+
 ## How frames are posed
 
 Frames are posed on the client wherever the frame system explains them, and from `getPose` everywhere else. Everything polls at the **Poses** refresh rate.
