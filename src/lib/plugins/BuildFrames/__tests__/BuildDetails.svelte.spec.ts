@@ -84,6 +84,7 @@ describe('BuildDetails', () => {
 			hasEditPermissions: true,
 			hasConfigSource: true,
 			canSave: true,
+			canSetAnyProperty: false,
 			canUndoFrameEdit: false,
 			canRedoFrameEdit: false,
 			undoFrameEdit: vi.fn(),
@@ -156,6 +157,48 @@ describe('BuildDetails', () => {
 
 		expect(screen.getByRole('heading', { name: 'Actions' })).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Delete frame' })).toBeInTheDocument()
+	})
+
+	const useVariableBackedFragment = (canSetAnyProperty: boolean) => {
+		vi.mocked(useFragmentInfo.useFragmentInfo).mockReturnValue({
+			current: { [resource.name]: { id: 'fragment-1', variables: { x: '1' } } },
+		})
+		vi.mocked(usePartConfig.usePartConfig).mockReturnValue(
+			createPartConfigFixture({
+				current: { components: [{ ...resource, model: 'rdk:builtin:fake' }] },
+				canSetAnyProperty,
+			})
+		)
+	}
+
+	it('unlocks the frame editors of a variable-backed fragment component when any property can be set', async () => {
+		useVariableBackedFragment(true)
+
+		renderPanel()
+
+		expect(screen.queryByTestId('fragment-variables-warning')).not.toBeInTheDocument()
+		expect(screen.getByRole('group', { name: 'local position (mm)' })).toBeInTheDocument()
+		expect(screen.getByRole('tablist', { name: 'geometry type' })).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Delete frame' })).toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole('tab', { name: 'Appearance' }))
+
+		expect(screen.getByText("Saved to this resource's config.")).toBeInTheDocument()
+	})
+
+	it('keeps a variable-backed fragment component locked with the banner when any property cannot be set', async () => {
+		useVariableBackedFragment(false)
+
+		renderPanel()
+
+		expect(screen.getByTestId('fragment-variables-warning')).toBeInTheDocument()
+		expect(screen.queryByRole('group', { name: 'local position (mm)' })).not.toBeInTheDocument()
+		expect(screen.queryByRole('tablist', { name: 'geometry type' })).not.toBeInTheDocument()
+		expect(screen.queryByRole('button', { name: 'Delete frame' })).not.toBeInTheDocument()
+
+		await userEvent.click(screen.getByRole('tab', { name: 'Appearance' }))
+
+		expect(screen.queryByText("Saved to this resource's config.")).not.toBeInTheDocument()
 	})
 
 	it('offers Delete frame when embedded, not only in the standalone app', () => {

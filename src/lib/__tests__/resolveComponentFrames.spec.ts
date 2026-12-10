@@ -118,6 +118,19 @@ describe('resolveComponentFrames', () => {
 		expect(fragmentFrames.has('frag-arm')).toBe(false)
 	})
 
+	it('reads a staged whole-frame set mod over a variable-substituted fragment value', () => {
+		const { frames } = resolveComponentFrames(
+			withMods({ $set: { 'components.frag-arm.frame': frameAt(55) } }),
+			fragmentInfo({
+				frame: frameAt(30),
+				variables: { armX: '30' },
+				variablePaths: { 'frame.translation.x': 'armX' },
+			})
+		)
+
+		expect(frames.get('frag-arm')?.translation.x).toBe(55)
+	})
+
 	it('uses the last whole-frame set mod', () => {
 		const { frames } = resolveComponentFrames(
 			withMods(
@@ -154,6 +167,41 @@ describe('resolveComponentFrames', () => {
 		expect([...unsetFrameNames]).toEqual(['frag-arm'])
 		expect(frames.has('frag-arm')).toBe(false)
 		expect(fragmentFrames.has('frag-arm')).toBe(false)
+	})
+
+	it('reports a part component whose frame is null as unset', () => {
+		const { unsetFrameNames, frames } = resolveComponentFrames(
+			{ components: [{ name: 'arm', frame: null as unknown as Frame }] },
+			{}
+		)
+
+		expect([...unsetFrameNames]).toEqual(['arm'])
+		expect(frames.has('arm')).toBe(false)
+	})
+
+	it('reports a fragment component whose frame a set mod sets to null as unset', () => {
+		const { unsetFrameNames, frames, fragmentFrames } = resolveComponentFrames(
+			withMods({ $set: { 'components.frag-arm.frame': null } }),
+			fragmentInfo({ frame: frameAt(30) })
+		)
+
+		expect([...unsetFrameNames]).toEqual(['frag-arm'])
+		expect(frames.has('frag-arm')).toBe(false)
+		expect(fragmentFrames.has('frag-arm')).toBe(false)
+	})
+
+	it('removes a frame field a set mod sets to null', () => {
+		const { frames } = resolveComponentFrames(
+			withMods({
+				$set: {
+					'components.frag-arm.frame.translation.x': 5,
+					'components.frag-arm.frame.geometry': null,
+				},
+			}),
+			fragmentInfo({ frame: { ...frameAt(30), geometry: { type: 'sphere', r: 10 } } })
+		)
+
+		expect(frames.get('frag-arm')?.geometry).toBeUndefined()
 	})
 
 	it('restores a frame a later set mod puts back after an unset', () => {
