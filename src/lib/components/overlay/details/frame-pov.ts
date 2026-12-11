@@ -1,5 +1,16 @@
 import { type Intrinsics, verticalFovDegrees } from '#lib/cameraIntrinsics.js'
 
+/** What the point-of-view box draws: the scene as a color camera sees it, or as a depth sensor does. */
+export type PovMode = 'color' | 'depth'
+
+export const povModeItems: { value: PovMode; label: string }[] = [
+	{ value: 'color', label: 'Color' },
+	{ value: 'depth', label: 'Depth' },
+]
+
+/** Where depth mode first fades to black, in meters: about the reach of a tabletop depth camera. */
+export const DEFAULT_MAX_DEPTH_M = 3
+
 /** Vertical field of view for a frame that is not a camera reporting usable intrinsics. */
 export const APPROXIMATE_FOV_DEG = 60
 

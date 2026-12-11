@@ -5,17 +5,22 @@
 	import { Matrix4 } from 'three'
 
 	import { traits, useTrait } from '#lib/ecs/index.js'
+	import { DepthView } from '#lib/three/DepthView.js'
 	import { PinholeCamera } from '#lib/three/PinholeCamera.js'
 
-	import { APPROXIMATE_FOV_DEG, formatPovNote } from './frame-pov'
+	import { APPROXIMATE_FOV_DEG, formatPovNote, type PovMode } from './frame-pov'
 
 	interface Props {
 		entity: Entity
+		mode: PovMode
+
+		/** The depth drawn black in depth mode, in meters. */
+		maxDepthM: number
 	}
 
-	const { entity }: Props = $props()
+	const { entity, mode, maxDepthM }: Props = $props()
 
-	const { scene, renderStage, invalidate } = useThrelte()
+	const { scene, renderer, canvas, renderStage, autoRenderTask, invalidate } = useThrelte()
 
 	const cameraTrait = useTrait(() => entity, traits.Camera)
 
@@ -37,9 +42,26 @@
 		invalidate()
 	})
 
+	const depthView = new DepthView()
+
+	$effect(() => {
+		depthView.maxDepthM = maxDepthM
+		invalidate()
+	})
+
+	// Switching modes swaps which task draws the box, and neither redraws until the next frame.
+	$effect(() => {
+		void mode
+		invalidate()
+	})
+
+	$effect(() => {
+		return () => depthView.dispose()
+	})
+
 	const composed = new Matrix4()
 
-	useTask(
+	const { task: placeCameraTask } = useTask(
 		() => {
 			if (!viewEl) return
 			const worldMat = entity.get(traits.WorldMatrix)
@@ -56,6 +78,29 @@
 		},
 		{ stage: renderStage, autoInvalidate: false }
 	)
+
+	useTask(
+		() => {
+			if (!viewEl || renderer.xr.isPresenting) return
+
+			const view = viewEl.getBoundingClientRect()
+			const bounds = canvas.getBoundingClientRect()
+			if (view.width <= 0 || view.height <= 0) return
+
+			depthView.render(renderer, scene, camera, {
+				x: view.left - bounds.left,
+				y: view.top - bounds.top,
+				width: view.width,
+				height: view.height,
+			})
+		},
+		{
+			stage: renderStage,
+			after: [autoRenderTask, placeCameraTask],
+			autoInvalidate: false,
+			running: () => mode === 'depth',
+		}
+	)
 </script>
 
 <div
@@ -69,12 +114,14 @@
 	{formatPovNote(intrinsics)}
 </p>
 
-<View
-	dom={viewEl}
-	{scene}
->
-	<T
-		is={camera}
-		makeDefault
-	/>
-</View>
+{#if mode === 'color'}
+	<View
+		dom={viewEl}
+		{scene}
+	>
+		<T
+			is={camera}
+			makeDefault
+		/>
+	</View>
+{/if}
