@@ -43,8 +43,9 @@ on invalidated frames. An immersive XR session renders through the renderer dire
 
 	providePostprocessing({ scenePass })
 
+	// `camera.current` reads untracked, so the store subscription is what follows a camera swap.
 	$effect(() => {
-		scenePass.camera = camera.current
+		scenePass.camera = $camera
 		invalidate()
 	})
 

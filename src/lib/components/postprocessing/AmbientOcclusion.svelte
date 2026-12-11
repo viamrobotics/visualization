@@ -31,8 +31,9 @@ Mount inside `<Postprocessing>`.
 	const { scenePass } = usePostprocessing()
 
 	// SSAO captures the camera's projection, so a camera swap rebuilds both passes.
+	// `camera.current` reads untracked, so the store subscription is what follows the swap.
 	const occlusionPasses = $derived(
-		createOcclusionPasses(scene, camera.current, {
+		createOcclusionPasses(scene, $camera, {
 			reversedDepth: renderer.reversedDepthBuffer,
 		})
 	)

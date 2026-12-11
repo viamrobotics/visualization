@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FramelessComponentDetails from '#lib/components/overlay/details/FramelessComponentDetails.svelte'
 	import ModeTogglePortal from '#lib/components/overlay/Portals/ModeTogglePortal.svelte'
 	import ModeButton from '#lib/components/overlay/workspace/ModeButton.svelte'
 	import { traits, useWorld } from '#lib/ecs/index.js'
@@ -10,7 +11,6 @@
 	import BuildActionsBar from './BuildActionsBar.svelte'
 	import BuildDetails from './BuildDetails.svelte'
 	import BuildTransformControls from './BuildTransformControls.svelte'
-	import FramelessComponentDetails from './FramelessComponentDetails.svelte'
 	import { provideObstaclePreviewToggle } from './obstaclePreviewToggle.svelte'
 	import TransformDashboard from './TransformDashboard.svelte'
 	import { useObstacleLivePreview } from './useObstacleLivePreview.svelte'

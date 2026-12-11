@@ -3,6 +3,8 @@
 
 	import { World } from '@threlte/rapier'
 
+	import FramelessComponentDetails from '#lib/components/overlay/details/FramelessComponentDetails.svelte'
+	import { isFramelessSelection } from '#lib/components/overlay/details/isFramelessSelection.js'
 	import SelectionDetails from '#lib/components/overlay/details/SelectionDetails.svelte'
 	import ModeTogglePortal from '#lib/components/overlay/Portals/ModeTogglePortal.svelte'
 	import ModeButton from '#lib/components/overlay/workspace/ModeButton.svelte'
@@ -85,6 +87,8 @@
 				frameName={onlyFrameName}
 			/>
 		{/key}
+	{:else if isFramelessSelection(selected.current)}
+		<FramelessComponentDetails entities={selected.current} />
 	{:else if selected.current.length > 0}
 		<SelectionDetails
 			entities={selected.current}

@@ -7,6 +7,7 @@
 
 	import DetailsPanel from '#lib/components/overlay/details/DetailsPanel.svelte'
 	import { traits } from '#lib/ecs/index.js'
+	import { useEnvironment } from '#lib/hooks/useEnvironment.svelte.js'
 	import { usePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
@@ -16,9 +17,22 @@
 
 	const { entities, ...rest }: Props = $props()
 
+	const environment = useEnvironment()
 	const partConfig = usePartConfig()
 
 	const isSingle = $derived(entities.length === 1)
+	const canBuild = $derived(environment.availableModes.includes('build'))
+
+	// Frames are edited in build mode, so adding one from any other mode moves the user there.
+	// Only build mode guards leaving it, so switching in never needs a confirmation.
+	function addFrames() {
+		for (const entity of entities) {
+			const name = entity.get(traits.Name)
+			if (name) partConfig.createFrame(name)
+		}
+
+		environment.current.mode = 'build'
+	}
 </script>
 
 <DetailsPanel
@@ -33,18 +47,15 @@
 				: "These components have no frame, so they aren't in the scene."}
 		</p>
 
-		<button
-			type="button"
-			class="button button-compact w-full"
-			onclick={() => {
-				for (const entity of entities) {
-					const name = entity.get(traits.Name)
-					if (name) partConfig.createFrame(name)
-				}
-			}}
-		>
-			<Icon icon={mdiPlus} />
-			{isSingle ? 'Add frame' : `Add ${entities.length} frames`}
-		</button>
+		{#if canBuild}
+			<button
+				type="button"
+				class="button button-compact w-full"
+				onclick={addFrames}
+			>
+				<Icon icon={mdiPlus} />
+				{isSingle ? 'Add frame' : `Add ${entities.length} frames`}
+			</button>
+		{/if}
 	</div>
 </DetailsPanel>
