@@ -51,10 +51,6 @@ camera's live image over the render, inside the same box.
 			bind:value={() => opacity, setOpacity}
 		/>
 
-		<p class="text-subtle-2">
-			Where the render and the live image disagree, the camera's frame pose or intrinsics are off.
-		</p>
-
 		<DomPortal id={povOverlayPortalId(entity)}>
 			<CameraLiveImage
 				name={name.current}

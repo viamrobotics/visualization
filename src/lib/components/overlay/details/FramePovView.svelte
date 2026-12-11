@@ -8,7 +8,7 @@
 	import { DepthView } from '#lib/three/DepthView.js'
 	import { PinholeCamera } from '#lib/three/PinholeCamera.js'
 
-	import { APPROXIMATE_FOV_DEG, formatPovNote, type PovMode } from './frame-pov'
+	import { APPROXIMATE_FOV_DEG, type PovMode } from './frame-pov'
 
 	interface Props {
 		entity: Entity
@@ -107,12 +107,6 @@
 	bind:this={viewEl}
 	class="absolute inset-0 block h-full w-full"
 ></div>
-
-<p
-	class="text-subtle-1 pointer-events-none absolute right-1 bottom-1 z-1 rounded bg-white/80 px-1 text-xs"
->
-	{formatPovNote(intrinsics)}
-</p>
 
 {#if mode === 'color'}
 	<View

@@ -8,6 +8,7 @@
 	import DetailsSections from './DetailsSections.svelte'
 	import {
 		DEFAULT_MAX_DEPTH_M,
+		formatPovNote,
 		type PovMode,
 		povModeItems,
 		povOverlayPortalId,
@@ -48,6 +49,8 @@
 
 	<!-- The tab is transparent so the canvas shows through the box. The controls get the panel's own surface back. -->
 	<div class="bg-extralight flex flex-col gap-2 p-2">
+		<p class="text-subtle-2">{formatPovNote(cameraTrait.current?.intrinsics)}</p>
+
 		<ToggleButtons
 			label="Render"
 			items={povModeItems}

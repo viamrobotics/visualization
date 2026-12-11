@@ -1,9 +1,8 @@
 <!--
 @component
 
-A camera's live image laid over the point-of-view render, filling the same box. The box has
-the camera's image shape, so where the two disagree the camera's frame pose or intrinsics
-are off.
+A camera's live image laid over the point-of-view render, filling the same box, which has the
+camera's image shape.
 -->
 <script lang="ts">
 	import { formatLiveImageNote, LIVE_IMAGE_TIMEOUT_MS } from './camera-live-image'
