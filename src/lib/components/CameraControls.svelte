@@ -3,6 +3,7 @@
 
 	import { isInstanceOf, useThrelte } from '@threlte/core/webgpu'
 	import { CameraControls, type CameraControlsRef, Gizmo } from '@threlte/extras/webgpu'
+	import CameraControlsImpl from 'camera-controls'
 	import { MathUtils } from 'three'
 
 	import { useCameraControls, useTransformControls } from '#lib/hooks/useControls.svelte.js'
@@ -37,7 +38,11 @@
 
 		viewedCamera = next
 
-		if (!controls || !previous || isPerspective(previous) === isPerspective(next)) return
+		if (!controls) return
+
+		mapZoomInput(controls, next)
+
+		if (!previous || isPerspective(previous) === isPerspective(next)) return
 
 		matchViewHeight(controls, previous, next)
 	})
@@ -50,6 +55,18 @@
 		value: PerspectiveCamera | OrthographicCamera
 	): value is PerspectiveCamera {
 		return isInstanceOf(value, 'PerspectiveCamera')
+	}
+
+	// camera-controls picks wheel and pinch actions from the camera it was built with, and keeps
+	// them across a swap. Perspective zooming would change its FOV, so it dollies instead.
+	function mapZoomInput(controls: CameraControlsRef, next: PerspectiveCamera | OrthographicCamera) {
+		const isNextPerspective = isPerspective(next)
+		controls.mouseButtons.wheel = isNextPerspective
+			? CameraControlsImpl.ACTION.DOLLY
+			: CameraControlsImpl.ACTION.ZOOM
+		controls.touches.two = isNextPerspective
+			? CameraControlsImpl.ACTION.TOUCH_DOLLY_TRUCK
+			: CameraControlsImpl.ACTION.TOUCH_ZOOM_TRUCK
 	}
 
 	function matchViewHeight(
