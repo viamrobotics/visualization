@@ -2,10 +2,12 @@
 	import { T, useTask, useThrelte } from '@threlte/core/webgpu'
 	import { View } from '@threlte/extras/webgpu'
 	import { type Entity } from 'koota'
-	import { Matrix4, PerspectiveCamera } from 'three'
+	import { Matrix4 } from 'three'
 
-	import { verticalFovDegrees } from '#lib/cameraIntrinsics.js'
 	import { traits, useTrait } from '#lib/ecs/index.js'
+	import { PinholeCamera } from '#lib/three/PinholeCamera.js'
+
+	import { APPROXIMATE_FOV_DEG, formatPovNote } from './frame-pov'
 
 	interface Props {
 		entity: Entity
@@ -16,6 +18,9 @@
 	const { scene, renderStage, invalidate } = useThrelte()
 
 	const cameraTrait = useTrait(() => entity, traits.Camera)
+
+	let viewEl = $state.raw<HTMLDivElement>()
+
 	const intrinsics = $derived(cameraTrait.current?.intrinsics)
 
 	// Three.js cameras look down -Z. Viam camera frames put the optical axis along
@@ -23,21 +28,14 @@
 	// with what a sensor at this frame would see.
 	const VIAM_TO_THREE_CAMERA = new Matrix4().makeRotationX(Math.PI)
 
-	/** Used for any frame that is not a camera reporting usable intrinsics. */
-	const APPROXIMATE_FOV_DEG = 60
-
-	const fov = $derived(intrinsics ? verticalFovDegrees(intrinsics) : APPROXIMATE_FOV_DEG)
-
-	const camera = new PerspectiveCamera(APPROXIMATE_FOV_DEG, 1, 0.01, 1000)
+	const camera = new PinholeCamera(APPROXIMATE_FOV_DEG, 1, 0.01, 1000)
 	camera.up.set(0, 0, 1)
 
 	$effect(() => {
-		camera.fov = fov
+		camera.intrinsics = intrinsics
 		camera.updateProjectionMatrix()
 		invalidate()
 	})
-
-	let viewEl = $state.raw<HTMLDivElement>()
 
 	const composed = new Matrix4()
 
@@ -45,11 +43,14 @@
 		() => {
 			if (!viewEl) return
 			const worldMat = entity.get(traits.WorldMatrix)
-			if (!worldMat || viewEl.clientWidth <= 0 || viewEl.clientHeight <= 0) return
+			const { clientWidth, clientHeight } = viewEl
+			if (!worldMat || clientWidth <= 0 || clientHeight <= 0) return
 
 			composed.multiplyMatrices(worldMat, VIAM_TO_THREE_CAMERA)
 			composed.decompose(camera.position, camera.quaternion, camera.scale)
 
+			// <View> leaves aspect to the camera. Intrinsics fix their own, and the box is sized to match.
+			camera.aspect = clientWidth / clientHeight
 			camera.updateProjectionMatrix()
 			camera.updateMatrixWorld(true)
 		},
@@ -65,9 +66,7 @@
 <p
 	class="text-subtle-1 pointer-events-none absolute right-1 bottom-1 z-1 rounded bg-white/80 px-1 text-xs"
 >
-	{intrinsics
-		? `FOV ${Math.round(fov)}° from camera intrinsics`
-		: `Approximate view, ${APPROXIMATE_FOV_DEG}° FOV`}
+	{formatPovNote(intrinsics)}
 </p>
 
 <View
