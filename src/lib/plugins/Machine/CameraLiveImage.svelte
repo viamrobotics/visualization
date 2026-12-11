@@ -2,10 +2,12 @@
 @component
 
 A camera's live image laid over the point-of-view render, filling the same box, which has the
-camera's image shape.
+camera's image shape. Shows progress until the first frame is drawn.
 -->
 <script lang="ts">
-	import { formatLiveImageNote, LIVE_IMAGE_TIMEOUT_MS } from './camera-live-image'
+	import { Progress } from '@viamrobotics/prime-ui'
+
+	import { LIVE_IMAGE_TIMEOUT_MS, resolveLiveImageStatus } from './camera-live-image'
 	import { useCameraStreams } from './useCameraStreams.svelte'
 
 	interface Props {
@@ -20,12 +22,14 @@ camera's image shape.
 
 	const cameraStreams = useCameraStreams()
 
+	let hasFrame = $state(false)
 	let isOverdue = $state(false)
 
 	const mediaStream = $derived(cameraStreams.streamFor(name))
-	const note = $derived(
-		formatLiveImageNote({
+	const status = $derived(
+		resolveLiveImageStatus({
 			hasStream: mediaStream !== undefined,
+			hasFrame,
 			error: cameraStreams.errorFor(name),
 			isOverdue,
 		})
@@ -34,12 +38,21 @@ camera's image shape.
 	$effect(() => cameraStreams.request(name))
 
 	$effect(() => {
-		if (mediaStream) return
+		if (hasFrame) return
 
 		isOverdue = false
 		const timer = setTimeout(() => (isOverdue = true), LIVE_IMAGE_TIMEOUT_MS)
 		return () => clearTimeout(timer)
 	})
+
+	function showStream(video: HTMLVideoElement) {
+		video.srcObject = mediaStream ?? null
+		hasFrame = false
+		if (!mediaStream) return
+
+		const callbackID = video.requestVideoFrameCallback(() => (hasFrame = true))
+		return () => video.cancelVideoFrameCallback(callbackID)
+	}
 </script>
 
 <!-- Fills the box exactly, since the box already has the sensor's aspect ratio. -->
@@ -51,16 +64,20 @@ camera's image shape.
 	autoplay
 	playsinline
 	disablepictureinpicture
-	{@attach (video) => {
-		video.srcObject = mediaStream ?? null
-	}}
+	{@attach showStream}
 ></video>
 
-{#if note}
+{#if status.phase !== 'playing'}
 	<p
 		class="text-subtle-1 pointer-events-none absolute top-1 left-1 z-1 rounded bg-white/80 px-1 text-xs"
 		role="status"
 	>
-		{note}
+		{status.note}
 	</p>
+{/if}
+
+{#if status.phase === 'waiting'}
+	<div class="pointer-events-none absolute inset-x-0 bottom-0 z-1">
+		<Progress label="Loading live image" />
+	</div>
 {/if}

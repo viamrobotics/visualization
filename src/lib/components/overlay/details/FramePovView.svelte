@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { T, useTask, useThrelte } from '@threlte/core/webgpu'
-	import { View } from '@threlte/extras/webgpu'
+	import { useTask, useThrelte } from '@threlte/core/webgpu'
 	import { type Entity } from 'koota'
 	import { Matrix4 } from 'three'
 
 	import { traits, useTrait } from '#lib/ecs/index.js'
+	import { useViewExclusions } from '#lib/hooks/useViewExclusions.js'
 	import { DepthView } from '#lib/three/DepthView.js'
+	import { drawInRect } from '#lib/three/drawInRect.js'
 	import { PinholeCamera } from '#lib/three/PinholeCamera.js'
 
 	import { APPROXIMATE_FOV_DEG, type PovMode } from './frame-pov'
@@ -22,6 +23,7 @@
 
 	const { scene, renderer, canvas, renderStage, autoRenderTask, invalidate } = useThrelte()
 
+	const viewExclusions = useViewExclusions('<FramePovView>')
 	const cameraTrait = useTrait(() => entity, traits.Camera)
 
 	let viewEl = $state.raw<HTMLDivElement>()
@@ -49,7 +51,7 @@
 		invalidate()
 	})
 
-	// Switching modes swaps which task draws the box, and neither redraws until the next frame.
+	// The box redraws only with the next frame, so a mode switch asks for one.
 	$effect(() => {
 		void mode
 		invalidate()
@@ -71,7 +73,7 @@
 			composed.multiplyMatrices(worldMat, VIAM_TO_THREE_CAMERA)
 			composed.decompose(camera.position, camera.quaternion, camera.scale)
 
-			// <View> leaves aspect to the camera. Intrinsics fix their own, and the box is sized to match.
+			// Read by the fallback projection only. Intrinsics fix their own aspect, and the box is sized to match.
 			camera.aspect = clientWidth / clientHeight
 			camera.updateProjectionMatrix()
 			camera.updateMatrixWorld(true)
@@ -79,6 +81,8 @@
 		{ stage: renderStage, autoInvalidate: false }
 	)
 
+	// Drawn by hand instead of through <View>, so the frame's own geometry can be left out: the
+	// view starts inside it, and would otherwise show only its interior.
 	useTask(
 		() => {
 			if (!viewEl || renderer.xr.isPresenting) return
@@ -87,18 +91,25 @@
 			const bounds = canvas.getBoundingClientRect()
 			if (view.width <= 0 || view.height <= 0) return
 
-			depthView.render(renderer, scene, camera, {
+			const rect = {
 				x: view.left - bounds.left,
 				y: view.top - bounds.top,
 				width: view.width,
 				height: view.height,
+			}
+
+			viewExclusions.drawWithout([entity], () => {
+				if (mode === 'depth') {
+					depthView.render(renderer, scene, camera, rect)
+				} else {
+					drawInRect(renderer, rect, () => renderer.render(scene, camera))
+				}
 			})
 		},
 		{
 			stage: renderStage,
 			after: [autoRenderTask, placeCameraTask],
 			autoInvalidate: false,
-			running: () => mode === 'depth',
 		}
 	)
 </script>
@@ -107,15 +118,3 @@
 	bind:this={viewEl}
 	class="absolute inset-0 block h-full w-full"
 ></div>
-
-{#if mode === 'color'}
-	<View
-		dom={viewEl}
-		{scene}
-	>
-		<T
-			is={camera}
-			makeDefault
-		/>
-	</View>
-{/if}
