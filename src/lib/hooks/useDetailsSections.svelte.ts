@@ -7,9 +7,10 @@ export const DETAILS_SECTIONS_CONTEXT_KEY = Symbol('details-sections')
 
 /**
  * Which of a details card's tabs a section renders into. `test` is a tab of its own that a mode
- * shows only while some section for it applies to the selection.
+ * shows only while some section for it applies to the selection. `pov` sections render under
+ * the point-of-view render of a single selected frame.
  */
-export type DetailsTabId = 'details' | 'appearance' | 'test'
+export type DetailsTabId = 'details' | 'appearance' | 'test' | 'pov'
 
 /** A section a `<DetailsSection>` has registered. Its content is rendered by that component. */
 export interface RegisteredDetailsSection {

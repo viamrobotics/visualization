@@ -16,6 +16,7 @@ the reason the matrix is copied rather than decomposed into props.
 	import { Line2NodeMaterial } from 'three/webgpu'
 
 	import { traits, useTrait } from '#lib/ecs/index.js'
+	import { EDITOR_HELPERS_LAYER } from '#lib/three/renderLayers.js'
 
 	interface Props {
 		entity: Entity
@@ -50,6 +51,7 @@ the reason the matrix is copied rather than decomposed into props.
 	})
 	const lines = new LineSegments2(geometry, material)
 	lines.matrixAutoUpdate = false
+	lines.layers.set(EDITOR_HELPERS_LAYER)
 
 	$effect(() => {
 		geometry.setPositions(positions)
