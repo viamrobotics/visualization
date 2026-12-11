@@ -28,14 +28,20 @@ const collectSubtree = (world: World, root: Entity, out: Set<Entity>): Set<Entit
 }
 
 /**
- * Splits the world's geometries for a drag of `dragged`. The entity and its descendants move
- * together, so their geometries are what snaps. Every other visible geometry is a target.
+ * Splits the world's geometries for a drag of `dragged`. The entities and their descendants move
+ * together as one rigid body, so their geometries are what snaps. Every other visible geometry is
+ * a target.
  *
  * @param anchor The gizmo anchor's world transform at drag start. Each dragged geometry is stored
  * relative to it.
  */
-export const snapSceneFor = (world: World, dragged: Entity, anchor: Matrix4): SnapScene => {
-	const moving = collectSubtree(world, dragged, new Set())
+export const snapSceneFor = (
+	world: World,
+	dragged: readonly Entity[],
+	anchor: Matrix4
+): SnapScene => {
+	const moving = new Set<Entity>()
+	for (const entity of dragged) collectSubtree(world, entity, moving)
 	const anchorInverse = new Matrix4().copy(anchor).invert()
 	const scene: SnapScene = { targets: [], dragged: [] }
 

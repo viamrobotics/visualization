@@ -263,8 +263,8 @@
 			targets.current.every((target) => !(target.isFragmentLocked || target.isInvisible))
 	)
 
-	// Aligning several objects to one surface is ill-defined, so object snap is for one at a time.
-	const usesObjectSnap = $derived(activeMode === 'translate' && !isGroup)
+	// A group snaps as one rigid body, so an aligned move turns every member about the pivot.
+	const usesObjectSnap = $derived(activeMode === 'translate')
 
 	const tempGizmoWorld = new Matrix4()
 	const tempGizmoStart = new Matrix4()
@@ -370,7 +370,7 @@
 		})
 
 		beginFrameHistoryEntry()
-		if (usesObjectSnap && first) objectSnap.begin(first, ref)
+		if (usesObjectSnap) objectSnap.begin(movers, ref)
 
 		isGizmoDragging = true
 		transformControls.setActive(true)

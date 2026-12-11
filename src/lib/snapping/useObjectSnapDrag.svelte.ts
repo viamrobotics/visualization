@@ -35,8 +35,11 @@ export interface ObjectSnapDrag {
 	readonly startOrientation: Quaternion
 	/** The orientation to stage for the current move: the surface's under align, or the start's. */
 	readonly orientation: Quaternion
-	/** Gathers what the drag of `entity` snaps with and against. Call on pointer down. */
-	begin: (entity: Entity, anchor: Object3D) => void
+	/**
+	 * Gathers what the drag of `entities` snaps with and against. They snap together, as one rigid
+	 * body. Call on pointer down.
+	 */
+	begin: (entities: readonly Entity[], anchor: Object3D) => void
 	/**
 	 * Moves `anchor`, already placed by the gizmo, onto the snap under the cursor. Leaves it where
 	 * it is when nothing is in reach. Never turns it. A turn lands in `orientation` instead.
@@ -122,13 +125,13 @@ export const useObjectSnapDrag = (): ObjectSnapDrag => {
 		},
 		startOrientation,
 		orientation,
-		begin: (entity, anchor) => {
+		begin: (entities, anchor) => {
 			isDragging = true
 			hasTurned = false
 			startOrientation.copy(anchor.quaternion)
 			orientation.copy(startOrientation)
 			anchorMatrix.compose(anchor.position, anchor.quaternion, UNIT_SCALE)
-			scene = snapSceneFor(world, entity, anchorMatrix)
+			scene = snapSceneFor(world, entities, anchorMatrix)
 		},
 		apply: (anchor, axis) => {
 			indicator = undefined
