@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addWidget, isWidgetOpen, removeWidget } from '../useTestWidgets.svelte'
+import { addWidget, isWidgetOpen, removeWidget, renameWidget } from '../useTestWidgets.svelte'
 
 describe('open test-widget list helpers', () => {
 	const list = [
@@ -23,6 +23,26 @@ describe('open test-widget list helpers', () => {
 		expect(removeWidget(list, 'arm1', 'is-moving')).toEqual([
 			{ resourceName: 'cam1', widgetId: '__resource_card__' },
 		])
+	})
+
+	it('renameWidget moves an open entry to the new id', () => {
+		expect(renameWidget(list, 'arm1', 'is-moving', 'isMoving')).toEqual([
+			{ resourceName: 'cam1', widgetId: '__resource_card__' },
+			{ resourceName: 'arm1', widgetId: 'isMoving' },
+		])
+	})
+
+	it('renameWidget drops the old id when the new one is already open', () => {
+		const both = [...list, { resourceName: 'arm1', widgetId: 'isMoving' }]
+
+		expect(renameWidget(both, 'arm1', 'is-moving', 'isMoving')).toEqual([
+			{ resourceName: 'cam1', widgetId: '__resource_card__' },
+			{ resourceName: 'arm1', widgetId: 'isMoving' },
+		])
+	})
+
+	it('renameWidget is a no-op when the old id is not open', () => {
+		expect(renameWidget(list, 'arm1', 'stop', 'stop2')).toBe(list)
 	})
 
 	it('handles remote-prefixed names containing colons', () => {
