@@ -51,12 +51,14 @@ inside it.
 	import { provideWorldStates } from '#lib/hooks/useWorldState.svelte.js'
 
 	import ArmModels from './ArmModels.svelte'
+	import CameraLiveImageControls from './CameraLiveImageControls.svelte'
 	import PointCloudObjects from './PointCloudObjects.svelte'
 	import PointClouds from './PointClouds.svelte'
 	import SessionAppearanceDetails from './SessionAppearanceDetails.svelte'
 	import CameraSettings from './settings/CameraSettings.svelte'
 	import FramesSettings from './settings/FramesSettings.svelte'
 	import VisionSettings from './settings/VisionSettings.svelte'
+	import { provideCameraStreams } from './useCameraStreams.svelte'
 	import { useCameraTraits } from './useCameraTraits.svelte'
 	import { useFramelessComponentEntities } from './useFramelessComponentEntities.svelte'
 	import { useKinematicsTraits } from './useKinematicsTraits.svelte'
@@ -128,6 +130,7 @@ inside it.
 	provideFramelessComponents()
 	useFramelessComponentEntities(() => partID)
 	useCameraTraits()
+	provideCameraStreams(() => partID)
 	useKinematicsTraits()
 
 	/** A frame's appearance is kept per resource, so it reaches every frame of that resource. */
@@ -155,6 +158,18 @@ inside it.
 				...appearanceKeyOf(entity.get(traits.Name) ?? ''),
 			}))}
 		/>
+	{/snippet}
+</DetailsSection>
+
+<DetailsSection
+	label="live image"
+	tab="pov"
+	when={(entity) => entity.has(traits.Camera)}
+>
+	{#snippet children({ entities })}
+		{#if entities.length === 1}
+			<CameraLiveImageControls entity={entities[0]!} />
+		{/if}
 	{/snippet}
 </DetailsSection>
 
