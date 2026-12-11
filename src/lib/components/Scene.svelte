@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte'
 
 	import { T, useThrelte } from '@threlte/core/webgpu'
-	import { Environment, Grid, interactivity, PortalTarget } from '@threlte/extras/webgpu'
+	import { Grid, interactivity, PortalTarget } from '@threlte/extras/webgpu'
 	import { NodeMaterial } from 'three/webgpu'
 
 	import Camera from '#lib/components/Camera.svelte'
@@ -10,6 +10,7 @@
 	import AmbientOcclusion from '#lib/components/postprocessing/AmbientOcclusion.svelte'
 	import Postprocessing from '#lib/components/postprocessing/Postprocessing.svelte'
 	import RealisticLighting from '#lib/components/RealisticLighting.svelte'
+	import SceneEnvironment from '#lib/components/SceneEnvironment.svelte'
 	import Selected from '#lib/components/Selected.svelte'
 	import { traits, useQuery } from '#lib/ecs/index.js'
 	import { bvh } from '#lib/hooks/plugins/bvh.svelte.js'
@@ -28,9 +29,6 @@
 	}
 
 	let { children }: Props = $props()
-
-	// `new URL` rather than an `import`, so a host's bundler emits the file with no `.hdr` loader configured.
-	const hdrImage = new URL('../assets/ferndale_studio_11_1k.hdr', import.meta.url).href
 
 	const threlte = useThrelte()
 	const settings = useSettings()
@@ -113,7 +111,7 @@
 </script>
 
 <KeyboardBindings />
-<Environment url={hdrImage} />
+<SceneEnvironment />
 
 <PointerMissBox />
 

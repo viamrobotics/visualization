@@ -5,7 +5,7 @@ description: Build a custom plugin for the Viam visualizer — a Svelte componen
 
 import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components'
 
-Every feature listed under **Plugins** in this sidebar — [`<SelectionTool />`](../selection/), [`<MeasureTool />`](../measure-tool/), [`<Skybox />`](../skybox/), and the rest — is "just" a Svelte 5 component mounted as a child of `<Visualizer />`. There is no plugin manifest, no registration call, no lifecycle interface to implement. If you can write a Svelte component, you can write a plugin.
+Every feature listed under **Plugins** in this sidebar — [`<SelectionTool />`](../selection/), [`<MeasureTool />`](../measure-tool/), [`<WorldTree />`](../world-tree/), and the rest — is "just" a Svelte 5 component mounted as a child of `<Visualizer />`. There is no plugin manifest, no registration call, no lifecycle interface to implement. If you can write a Svelte component, you can write a plugin.
 
 This guide shows how, using the built-in plugins as worked examples. Each section points at the one that demonstrates its pattern best.
 
@@ -130,7 +130,7 @@ The rest of this guide is the toolkit for going further.
 
 Anything you can render with [Threlte](https://threlte.xyz/) works inside a plugin, because your children already live in the `<Canvas>`:
 
-- **3D objects** — `<T>` and `<T.Mesh>` from `@threlte/core/webgpu`, or higher-level helpers from `@threlte/extras/webgpu`. [`<Skybox />`](../skybox/) is a pure-scene plugin: it loads a texture and renders a single `<T>`.
+- **3D objects** — `<T>` and `<T.Mesh>` from `@threlte/core/webgpu`, or higher-level helpers from `@threlte/extras/webgpu`.
 - **Materials** — the scene renders with three's `WebGPURenderer`, so a custom material must be a node material built with TSL. `ShaderMaterial`, `RawShaderMaterial`, and `onBeforeCompile` don't render.
 - **In-scene DOM labels** — `<HTML>` from `@threlte/extras/webgpu` anchors HTML to a world position. [`<MeasureTool />`](../measure-tool/) uses it to float a distance readout at the midpoint of a measurement.
 - **Per-frame work** — `useTask(() => { … })` from `@threlte/core/webgpu` runs a callback in Threlte's render loop; use it instead of `$effect` for anything animated.
