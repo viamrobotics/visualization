@@ -7,7 +7,8 @@
 	import { usePartID } from '#lib/hooks/usePartID.svelte.js'
 	import { usePersistedStates } from '#lib/hooks/usePersistedStates.svelte.js'
 
-	import { resourceWidgetToggles } from './resourceWidgetToggles'
+	import { collectResourceWidgets, type ResourceWidgetEntry } from './collectResourceWidgets'
+	import { groupResourceWidgets } from './groupResourceWidgets'
 	import { useTestWidgets } from './useTestWidgets.svelte'
 
 	interface Props {
@@ -19,7 +20,10 @@
 	const store = useTestWidgets()
 	const partID = usePartID()
 
-	const toggles = $derived(resourceWidgetToggles(resource))
+	const toggles = $derived(collectResourceWidgets(resource))
+	const groups = $derived(groupResourceWidgets(toggles))
+	// Stop leads the controls, since it is the one a moving resource needs first.
+	const controls = $derived(groups.stop ? [groups.stop, ...groups.controls] : groups.controls)
 	const enabledCount = $derived(
 		toggles.filter((toggle) => store.isOpen(partID.current, resource.name, toggle.id)).length
 	)
@@ -33,6 +37,21 @@
 		store.setOpen(partID.current, resource.name, widgetId, on)
 	}
 </script>
+
+{#snippet switches(group: ResourceWidgetEntry[])}
+	{#each group as toggle (toggle.id)}
+		<div class="flex items-center justify-between gap-2 py-0.5">
+			<span class="min-w-0 truncate">{toggle.label}</span>
+			<Switch
+				aria-label={toggle.label}
+				bind:checked={
+					() => store.isOpen(partID.current, resource.name, toggle.id),
+					(next) => setWidget(toggle.id, next)
+				}
+			/>
+		</div>
+	{/each}
+{/snippet}
 
 <div class="border-gray-3 border-b last:border-b-0">
 	<button
@@ -52,18 +71,13 @@
 
 	{#if expanded.current}
 		<div class="flex flex-col gap-0.5 pb-1 pl-6">
-			{#each toggles as toggle (toggle.id)}
-				<div class="flex items-center justify-between gap-2 py-0.5">
-					<span class="min-w-0 truncate">{toggle.label}</span>
-					<Switch
-						aria-label={toggle.label}
-						bind:checked={
-							() => store.isOpen(partID.current, resource.name, toggle.id),
-							(next) => setWidget(toggle.id, next)
-						}
-					/>
-				</div>
-			{/each}
+			{@render switches(controls)}
+
+			{#if controls.length > 0 && groups.apis.length > 0}
+				<h4 class="text-subtle-2 pt-1">API methods</h4>
+			{/if}
+
+			{@render switches(groups.apis)}
 		</div>
 	{/if}
 </div>

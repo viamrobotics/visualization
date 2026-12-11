@@ -203,11 +203,8 @@ importers:
         specifier: 8.75.0
         version: 8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@viamrobotics/prime-controls':
-        specifier: 0.12.0
-        version: 0.12.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
-      '@viamrobotics/prime-core':
-        specifier: 0.1.23
-        version: 0.1.23(@internationalized/date@3.12.4)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+        specifier: 0.13.0
+        version: 0.13.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/prime-editor':
         specifier: 0.2.0
         version: 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
@@ -224,8 +221,8 @@ importers:
         specifier: 1.16.0
         version: 1.16.0(tailwindcss@4.3.5)
       '@viamrobotics/test-widgets':
-        specifier: 0.20.0
-        version: 0.20.0(6cc38d9a1b26b277c32c4a9ba1941225)
+        specifier: 1.1.0
+        version: 1.1.0(2b58f35fdffc031109cad58fa46a09a4)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1))(vitest@5.1.2)
@@ -542,9 +539,6 @@ packages:
   '@codemirror/commands@6.11.2':
     resolution: {integrity: sha512-NbH6Q9lmcXvf9s5/mMJIwL2Hjl2NEdsN/dDlezGnaFOQgNZ59dT7ndKUf21/PIjJacD/Ti2Ifi4TsBkO6WHvsg==}
 
-  '@codemirror/commands@6.3.0':
-    resolution: {integrity: sha512-tFfcxRIlOWiQDFhjBSWJ10MxcvbCIsRr6V64SgrcaY0MwNk32cUOcCuNlWo8VjV4qRQCgNgUAnIeo0svkk4R5Q==}
-
   '@codemirror/lang-go@6.0.1':
     resolution: {integrity: sha512-7fNvbyNylvqCphW9HD6WFnRpcDjr+KXX/FgqXy5H5ZS0eC5edDljukm/yNgYkwTsgp2busdod50AOTIy6Jikfg==}
 
@@ -565,9 +559,6 @@ packages:
 
   '@codemirror/lint@6.9.8':
     resolution: {integrity: sha512-qNvtcE73xUto/D1RvtgSRI4A1Hg8ekxlvtZpjHpdpisLBnhyu82EUEJMEgaxkjuQCA8vqnrylENWKOsEDCOHcw==}
-
-  '@codemirror/merge@6.11.2':
-    resolution: {integrity: sha512-NO5EJd2rLRbwVWLgMdhIntDIhfDtMOKYEZgqV5WnkNUS2oXOCVWLPjG/kgl/Jth2fGiOuG947bteqxP9nBXmMg==}
 
   '@codemirror/merge@6.13.0':
     resolution: {integrity: sha512-JiGYUH7C3o+dDNdc3k8Rcn3aCkczWn3RgonF7n8Psy2S5YRlPFx60NRgcCoO69SVP9lxqDiedqHWt9dNP1dUWw==}
@@ -1046,14 +1037,8 @@ packages:
   '@floating-ui/core@1.8.0':
     resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
 
-  '@floating-ui/dom@1.5.3':
-    resolution: {integrity: sha512-ClAbQnEqJAKCJOEbbLo5IUlZHkNszqhuxS4fHAVxRPXPya6Ysf2G8KypnYcOTpx6I8xcgF9bbHb6g/2KpbV8qA==}
-
   '@floating-ui/dom@1.8.0':
     resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
-
-  '@floating-ui/utils@0.1.6':
-    resolution: {integrity: sha512-OfX7E2oUDYxtBvsuS4e/jSn4Q9Qb6DzgeYtsAdkPZ47znpoNsMgZw0+tVijiv3uGNR6dgNlty6r9rzIzHjtd/A==}
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
@@ -2237,20 +2222,25 @@ packages:
       svelte:
         optional: true
 
-  '@viamrobotics/prime-controls@0.12.0':
-    resolution: {integrity: sha512-Zu5XySohYJZDiiCOFa8PeOEVjWyBuU53e6KRyGogmlRLw/jc7Xtc1PGOJ0w27Zb26qB06sOqE1Btepi/4o/xEw==}
+  '@viamrobotics/prime-controls@0.13.0':
+    resolution: {integrity: sha512-I9v6SZYojrYdJ/oevFyNGRF7qwW3e8UoGfWpEWA9K/r5gW25lyXpMm5QEYfpgPRWP9ZUUzWXPtjQWEgxtk7V1Q==}
     peerDependencies:
       svelte: ^5.29.0
-
-  '@viamrobotics/prime-core@0.1.23':
-    resolution: {integrity: sha512-gTJ6YWX4UYzX7oT579UupkOZ+NNQLKeRNba3bseYk048xDwavfpRyZ8dj1p8DpDPOJVdYOmmY0Mqa4LQm10uCw==}
-    peerDependencies:
-      svelte: '>=5 <6'
 
   '@viamrobotics/prime-editor@0.2.0':
     resolution: {integrity: sha512-fDrjAJwX1c1ttJHczIuzlv2qn7Hdr2IrL3UNcuouypWzGvrDe+49Z9whiBCWBXgsxuUetMjxjHpzoovyXJGVhQ==}
     peerDependencies:
       svelte: ^5.29.0
+
+  '@viamrobotics/prime-map@0.3.1':
+    resolution: {integrity: sha512-Fff8BcgluzDfvZtMYzf6QLpZtCzFtPZRB64Y+jOjN39poZO2cNp9uN5aSwbLhcIrrDHSRKFM9P0M9TWBEb/bpg==}
+    peerDependencies:
+      maplibre-gl: ^6.0.0
+      svelte: ^5.29.0
+      three: '>=0.178.0'
+    peerDependenciesMeta:
+      three:
+        optional: true
 
   '@viamrobotics/prime-ui@0.10.0':
     resolution: {integrity: sha512-yZAEVA7fwwv0hasKwwJbEaaauxYZ9ducibPE1knq98anBBZqj48tRkEoA5vLsYzw4pVrOL4xAAKksTr2/GI1Xw==}
@@ -2271,21 +2261,26 @@ packages:
     peerDependencies:
       tailwindcss: '>=4 <5'
 
-  '@viamrobotics/test-widgets@0.20.0':
-    resolution: {integrity: sha512-/hqc569JRG7nWroiTdxSq/Yd6iaASGS0pSC5lpJoDLDkpsIi/zQaDb9FiFMgvAwBKjmJ1Pxn+ErNnWaoTgLYng==}
+  '@viamrobotics/test-widgets@1.1.0':
+    resolution: {integrity: sha512-/dU7pKdZItC91WB77tenmFBn6nBg2tjKu3jIIyHJhTDnHBNUxyc5+T8RJldiAGNEb0GpNUbrENeufpk2NwfE+A==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@sentry/svelte': '>=8'
-      '@threlte/core': '>=8'
-      '@threlte/extras': '>=9'
-      '@viamrobotics/prime-core': '>=0.1'
-      '@viamrobotics/sdk': '>=0.79.2'
+      '@tanstack/svelte-query': '>=6'
+      '@threlte/core': '>=8.6.1'
+      '@threlte/extras': '>=9.22.3'
+      '@viamrobotics/prime-controls': '>=0.13'
+      '@viamrobotics/prime-editor': '>=0.2'
+      '@viamrobotics/prime-ui': '>=0.10'
+      '@viamrobotics/sdk': '>=0.80.1'
       '@viamrobotics/svelte-sdk': '>=1.5'
+      '@viamrobotics/tailwind-config': '>=1.16'
+      '@viamrobotics/visualization': '>=4'
       lodash-es: '>=4'
-      maplibre-gl: '>=6'
+      maplibre-gl: ^6
       runed: '>=0.28'
       svelte: '>=5'
-      three: '>=0.178'
+      three: '>=0.185'
       threlte-uikit: '>=2'
 
   '@viamrobotics/tweakpane-config@0.2.5':
@@ -2293,6 +2288,66 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
       svelte-tweakpane-ui: ^1.5.16
+
+  '@viamrobotics/visualization@4.4.0':
+    resolution: {integrity: sha512-GgXPb821X6ZOdl7nPHPV46yx+nJxVdJhSdrSRkzJf87u1+OiCYofR5W+wOvFsKn45VRbJmDewg1737lbzUZgwg==}
+    engines: {node: '>=22.22.0'}
+    peerDependencies:
+      '@connectrpc/connect': '>=1'
+      '@connectrpc/connect-web': '>=1'
+      '@dimforge/rapier3d-compat': '>=0.17'
+      '@mdi/js': '>=7'
+      '@tanstack/svelte-query-devtools': '>=6'
+      '@threlte/core': '>=8.6.1'
+      '@threlte/extras': '>=9.22.3'
+      '@threlte/rapier': '>=3'
+      '@threlte/xr': '>=1'
+      '@viamrobotics/prime-controls': '>=0.7'
+      '@viamrobotics/prime-editor': '>=0.2'
+      '@viamrobotics/prime-ui': '>=0.7'
+      '@viamrobotics/sdk': '>=0.79.0'
+      '@viamrobotics/svelte-sdk': '>=1.4.0'
+      '@viamrobotics/test-widgets': '>=0.15.0'
+      '@zag-js/floating-panel': '>=1.45'
+      '@zag-js/popover': '>=1.45'
+      '@zag-js/svelte': '>=1.45'
+      '@zag-js/tabs': '>=1.45'
+      '@zag-js/tree-view': '>=1.45'
+      camera-controls: '>=3'
+      earcut: '>=3'
+      idb-keyval: '>=6'
+      lucide-svelte: '>=0.511'
+      runed: '>=0.28'
+      svelte: '>=5'
+      svelte-virtuallists: '>=1'
+      three: '>=0.185'
+    peerDependenciesMeta:
+      '@connectrpc/connect':
+        optional: true
+      '@connectrpc/connect-web':
+        optional: true
+      '@dimforge/rapier3d-compat':
+        optional: true
+      '@tanstack/svelte-query-devtools':
+        optional: true
+      '@threlte/rapier':
+        optional: true
+      '@threlte/xr':
+        optional: true
+      '@viamrobotics/prime-editor':
+        optional: true
+      '@viamrobotics/sdk':
+        optional: true
+      '@viamrobotics/svelte-sdk':
+        optional: true
+      '@viamrobotics/test-widgets':
+        optional: true
+      '@zag-js/tree-view':
+        optional: true
+      earcut:
+        optional: true
+      svelte-virtuallists:
+        optional: true
 
   '@vitest/browser-playwright@5.1.2':
     resolution: {integrity: sha512-fwkxsv+FGONg0liOTRJ0zEvxf0phquLCshOM3Ufg3o/zAvb/5bN3GPT0Y/pcx6V3+skbDF7FZu++yaOChFQIjA==}
@@ -2351,17 +2406,11 @@ packages:
     resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
     engines: {node: '>=10.0.0'}
 
-  '@zag-js/anatomy@1.40.0':
-    resolution: {integrity: sha512-oiB4uAaV//L38JluLVPtOHO3xvqambrfrXVOoq4kmNrBv1LLlCmFvrXA2HOR9lakn4ExK27XSUrKhUN7YlKjfQ==}
-
   '@zag-js/anatomy@1.49.1':
     resolution: {integrity: sha512-QA5S7rj5HU19v5Jmvb5ppYRisApPwVW6Jf2L8cDnCkU+5ICDwfgqQphhZujsIHszBbCMaI+3YyZD4qXWjs5h4Q==}
 
   '@zag-js/aria-hidden@1.49.1':
     resolution: {integrity: sha512-orTDt+fCJhubAaLRZhnrOFS15/rjQDqGxJ3c9+Dj+Ig4g5cqUPdNVuB/MFNt37+sxcKnxfHXQR8X9cj6j6dGvQ==}
-
-  '@zag-js/collapsible@1.40.0':
-    resolution: {integrity: sha512-xDLY4j9D3gdoTirkwzMaCtelfCjnMhBzPyY6c/mh4oPvD3RB6dr3V3kI80i3yxHaUUeDCIUm/XAxK0InPsRBug==}
 
   '@zag-js/collapsible@1.49.1':
     resolution: {integrity: sha512-bR+TSbcYInfLJrSsgpjk7cp0cv49wjmRWghCbD1h081WJB4Mh+NFu6nXFz4PEDJCpbuS7RFsJPt/rKrJNRNwPw==}
@@ -2369,33 +2418,14 @@ packages:
   '@zag-js/collection@1.49.1':
     resolution: {integrity: sha512-ET8IFrcdW1jyu9O6VzwfBL8RKrUFVAZh5JzzzvgBHEnGMBIbEj0UbvApwI90Cxr1KqOwy+kI4Slq13y2CnK95A==}
 
-  '@zag-js/core@1.40.0':
-    resolution: {integrity: sha512-0YcqCh7TmhSonkbKM/7NWolxlaQgvvXgqedocW9oeRYiDJIpBZyRqnHPoGAS2XwbBPkCnrqSosxSF5yBjhZpgw==}
-
   '@zag-js/core@1.49.1':
     resolution: {integrity: sha512-Inl9Ls3mIZ0CLhVzqVe8FU+uf/sTWZXVgCJehsKtxZVsedjs2WzWyx2vwQc7uudDULRInMpJHH+T6yWzDbSTMQ==}
-
-  '@zag-js/date-picker@1.40.0':
-    resolution: {integrity: sha512-Nm3aSKn/5tGOZk8rIddLyBk+oeE0zr/ZsJuuTc3rysd04owVy1UhmUh6X9CqfTJtwTDpUZe+orHaIvKlE3Rd0w==}
-    peerDependencies:
-      '@internationalized/date': '>=3.0.0'
-
-  '@zag-js/date-utils@1.40.0':
-    resolution: {integrity: sha512-nuB1QM3X7yY0k2JiZbHHm6wigY+Cl1QK6sRlh+C7mOyzEKnNEqNSVIqgSionCtWO6zAZh1R8Znp5ZeCdbbc27w==}
-    peerDependencies:
-      '@internationalized/date': '>=3.0.0'
 
   '@zag-js/dialog@1.49.1':
     resolution: {integrity: sha512-xtApbkvhxn4VIxCW2L313AY+VVnPyQO1sO0TV2J+hi8yZtdo1r+A1VbRILeubXrF8duPuIetSN1rjhx/H8JB9g==}
 
-  '@zag-js/dismissable@1.40.0':
-    resolution: {integrity: sha512-bBkFvPg/zbYn31ZgEfx8not6s2Ekx7zU2sO8tGXb8rYPnHBfGDYEzVQansUStJn0Atzw+y7XR7B3G3u5AFQJKw==}
-
   '@zag-js/dismissable@1.49.1':
     resolution: {integrity: sha512-+6Png8VasMeSrZ1GF23Ujta9GHWRd7Bhj5NplXlub5Dapn6hGRdTAH7G/OTmdyWY7FNyeVXbSVg+RC8xgGLIkw==}
-
-  '@zag-js/dom-query@1.40.0':
-    resolution: {integrity: sha512-4J3EO2gHpZ1VZiGLuMlH6G1Tsp4gKB8PPt2yKeNQWYGEXyrHUXrvMhRUzv7Z4/2I1s1tnxlFG4F8ovB3kTpz/Q==}
 
   '@zag-js/dom-query@1.49.1':
     resolution: {integrity: sha512-E2FF8d2sqGMuXDdCHDEggPrOyMaTzHbeeH885lzJ8yT1/uBEX9nleKhBx0srUJmYBP5YI8C223ddkbxYMbFbwg==}
@@ -2406,20 +2436,11 @@ packages:
   '@zag-js/focus-trap@1.49.1':
     resolution: {integrity: sha512-tI5lB7tgNN6hIB1EJh7gvnBmwAy2BmrAS0ny7mVovaetCaHmUbHB4GsF49fbHTsJOi7EJPxXHd24o0W7IO8qVw==}
 
-  '@zag-js/interact-outside@1.40.0':
-    resolution: {integrity: sha512-Fws+O4uD9vS0I5KVcf3U2tNjLKvqlv+RExFbTywckDLOCJ145M/pMQWTr1FHil04jk5PFyM1iGfsbom8tozHpQ==}
-
   '@zag-js/interact-outside@1.49.1':
     resolution: {integrity: sha512-qvQvsCa2rUQ9OsswHCex9VJdRmXADd9Ofp73RsY5ZgkC2Hz2ww2+D1eX3rRpMIytunywohB4TFJfBQkGEOH2bA==}
 
-  '@zag-js/live-region@1.40.0':
-    resolution: {integrity: sha512-i1Dx02KGcQOAZGNhkFe8kz26gYJcn7KsT/M1UovjS9RTbl9diY8ShiyfIAhqruoaHQyqsHMRh/f7Idu45HdiDA==}
-
   '@zag-js/popover@1.49.1':
     resolution: {integrity: sha512-onPhAoAnexdU8jV+Dx8pWFk82a/ZrJbieilBHeS5OyxRKpSNQYqUKDwmJ7gWbOVvzxC6wYdsc8fXLM+NTuWpDA==}
-
-  '@zag-js/popper@1.40.0':
-    resolution: {integrity: sha512-rCkgqgwlpgMwcnuSVrZK2xXl1Mvptpuw3cZy6rC2C5F3yE1GmWohdts5VkeQNro+sd/xHTdVovOqY6cU9Htj1w==}
 
   '@zag-js/popper@1.49.1':
     resolution: {integrity: sha512-mx4zJAsy6YvOBA+plg+DVxvHrQ0WBZxcgs24oqtmf/Sa8rjedQE0u4BlX2v99apC4SgX4TSgMcZjKuACNbk8Ig==}
@@ -2429,11 +2450,6 @@ packages:
 
   '@zag-js/remove-scroll@1.49.1':
     resolution: {integrity: sha512-pyhAdYmEjg3DHNX0j2W9hj7PfL3lHdzxkNcftJwbSkYxbAuHfeAW5XHXyJFgTblikPKDZZrC56gjJ+jl0OSNvw==}
-
-  '@zag-js/svelte@1.40.0':
-    resolution: {integrity: sha512-OfLiqz8shz2vNrjmx4G5+CM0boSnTLwwemZaQZNRqQ/WHYgE+i1/Ahy8m+wN/59f6ef4orI1J0vmyGr1plNMxQ==}
-    peerDependencies:
-      svelte: '>=5'
 
   '@zag-js/svelte@1.49.1':
     resolution: {integrity: sha512-KwCaui1Vmk3p5kJ09w1Fbtfx2J6+Ly4q4V+IccJ9jx6hUS6Fs32vELPhCWkkqFXOtBTMI6f/nQmrmMXaH9hvLw==}
@@ -2449,14 +2465,8 @@ packages:
   '@zag-js/tree-view@1.49.1':
     resolution: {integrity: sha512-2N4aDRAhnOE5be/sRSeftD55UrB73//pSi2E3S/B3tLQ9Y3BqpwlZ18aI8aKgAJbq00CFTdM3BqtwoYatLt4Jw==}
 
-  '@zag-js/types@1.40.0':
-    resolution: {integrity: sha512-LVvxEyqFv/u9SEe5xdivvG2vYb9cCmbkD+5r6s+IGljpDLaRgv4BYyxEh40ri1ai070tL08ZKmoLfx2/xfvY/A==}
-
   '@zag-js/types@1.49.1':
     resolution: {integrity: sha512-TI/sAPPPUc0PDSjzZsPLeEXVisusIkugtxXXGfY00yfsRorkSQaQQAwGJUEHulyp09J80zMDF7/XAxPB8TnniA==}
-
-  '@zag-js/utils@1.40.0':
-    resolution: {integrity: sha512-XUpqDtXfHe7CySjOhLPLj9H8rxbiFUJAGgmBzNdpsGPP4wx12cpOXrpSjRXZ2kMwooMPz/P7RPDBteto8sqhAQ==}
 
   '@zag-js/utils@1.49.1':
     resolution: {integrity: sha512-X92N9hcDGhwwLGd5O1m8I73EgAk8Hdgm7Oq32z/a3y/T+LIpggAquX9HMqxWQGu0wTz5WsvigwsU237ThfG6xA==}
@@ -2740,12 +2750,6 @@ packages:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
     engines: {node: '>=6'}
 
-  codemirror-json5@1.0.3:
-    resolution: {integrity: sha512-HmmoYO2huQxoaoG5ARKjqQc9mz7/qmNPvMbISVfIE2Gk1+4vZQg9X3G6g49MYM5IK00Ol3aijd7OKrySuOkA7Q==}
-
-  codemirror@6.0.1:
-    resolution: {integrity: sha512-J8j+nZ+CdWmIeFIGXEFbFPtpiYacFMDR8GlHK3IyHQJMCaVRfGx9NT+Hxivv1ckLWPvNdZqndbr/7lVhrf/Svg==}
-
   color-convert@2.0.1:
     resolution: {integrity: sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==}
     engines: {node: '>=7.0.0'}
@@ -2818,9 +2822,6 @@ packages:
   cssstyle@4.6.0:
     resolution: {integrity: sha512-2z+rWdzbbSZv6/rhtvzvqeZQHrBaqgogqt85sqFNbabZOuFbCVFb8kPeEtZjiKkbrm395irpNKiYeFeLiQnFPg==}
     engines: {node: '>=18'}
-
-  csstype@3.2.3:
-    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -3377,10 +3378,6 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  highlight.js@11.11.1:
-    resolution: {integrity: sha512-Xwwo44whKBVCYoliBQwaPvtd/2tYFkRQtXDWj1nackaV2JPXx3L0+Jvd8/qCJ2p+ML0/XVkJ2q+Mr+UVdpJK5w==}
-    engines: {node: '>=12.0.0'}
-
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
 
@@ -3617,9 +3614,6 @@ packages:
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
     engines: {node: '>= 0.8.0'}
-
-  lezer-json5@2.0.2:
-    resolution: {integrity: sha512-NRmtBlKW/f8mA7xatKq8IUOq045t8GVHI4kZXrUtYYUdiVeGiO6zKGAV7/nUAnf5q+rYTY+SWX/gvQdFXMjNxQ==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -3868,11 +3862,6 @@ packages:
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
-    hasBin: true
-
-  nanoid@5.1.16:
-    resolution: {integrity: sha512-kVrnsrJqMR8+oLJnGEmSWw9BivK5mt7H3FZatVRjrc5wGqFYuBxX1yG7+A7Gi5AefkX6t/oCkizcQgpu0cY1dQ==}
-    engines: {node: ^18 || >=20}
     hasBin: true
 
   nanoid@6.0.2:
@@ -5310,13 +5299,6 @@ snapshots:
       '@codemirror/view': 6.43.1
       '@lezer/common': 1.5.7
 
-  '@codemirror/commands@6.3.0':
-    dependencies:
-      '@codemirror/language': 6.12.3
-      '@codemirror/state': 6.6.0
-      '@codemirror/view': 6.43.1
-      '@lezer/common': 1.5.7
-
   '@codemirror/lang-go@6.0.1':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
@@ -5371,14 +5353,6 @@ snapshots:
       '@codemirror/state': 6.6.0
       '@codemirror/view': 6.43.1
       crelt: 1.0.7
-
-  '@codemirror/merge@6.11.2':
-    dependencies:
-      '@codemirror/language': 6.12.3
-      '@codemirror/state': 6.6.0
-      '@codemirror/view': 6.43.1
-      '@lezer/highlight': 1.2.5
-      style-mod: 4.1.5
 
   '@codemirror/merge@6.13.0':
     dependencies:
@@ -5749,17 +5723,10 @@ snapshots:
     dependencies:
       '@floating-ui/utils': 0.2.12
 
-  '@floating-ui/dom@1.5.3':
-    dependencies:
-      '@floating-ui/core': 1.8.0
-      '@floating-ui/utils': 0.1.6
-
   '@floating-ui/dom@1.8.0':
     dependencies:
       '@floating-ui/core': 1.8.0
       '@floating-ui/utils': 0.2.12
-
-  '@floating-ui/utils@0.1.6': {}
 
   '@floating-ui/utils@0.2.12': {}
 
@@ -6915,7 +6882,7 @@ snapshots:
     optionalDependencies:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
-  '@viamrobotics/prime-controls@0.12.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)':
+  '@viamrobotics/prime-controls@0.13.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)':
     dependencies:
       '@mdi/js': 7.4.47
       '@viamrobotics/prime-ui': 0.10.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
@@ -6923,33 +6890,6 @@ snapshots:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
     transitivePeerDependencies:
       - '@sveltejs/kit'
-      - tailwindcss
-
-  '@viamrobotics/prime-core@0.1.23(@internationalized/date@3.12.4)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)':
-    dependencies:
-      '@codemirror/commands': 6.3.0
-      '@codemirror/lang-go': 6.0.1
-      '@codemirror/lang-json': 6.0.2
-      '@codemirror/lang-python': 6.2.1
-      '@codemirror/lang-sql': 6.10.0
-      '@codemirror/language': 6.12.3
-      '@codemirror/merge': 6.11.2
-      '@codemirror/state': 6.6.0
-      '@codemirror/view': 6.43.1
-      '@floating-ui/dom': 1.5.3
-      '@mdi/js': 7.4.47
-      '@viamrobotics/tailwind-config': 1.16.0(tailwindcss@4.3.5)
-      '@zag-js/collapsible': 1.40.0
-      '@zag-js/date-picker': 1.40.0(@internationalized/date@3.12.4)
-      '@zag-js/svelte': 1.40.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
-      codemirror: 6.0.1
-      codemirror-json5: 1.0.3
-      highlight.js: 11.11.1
-      lodash-es: 4.18.1
-      nanoid: 5.1.16
-      svelte: 5.60.2(@typescript-eslint/types@8.75.0)
-    transitivePeerDependencies:
-      - '@internationalized/date'
       - tailwindcss
 
   '@viamrobotics/prime-editor@0.2.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)':
@@ -6970,6 +6910,19 @@ snapshots:
       '@viamrobotics/tailwind-config': 1.16.0(tailwindcss@4.3.5)
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
     transitivePeerDependencies:
+      - tailwindcss
+
+  '@viamrobotics/prime-map@0.3.1(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(maplibre-gl@5.24.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)(three@0.187.0)':
+    dependencies:
+      '@viamrobotics/prime-controls': 0.13.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+      '@viamrobotics/prime-ui': 0.10.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+      '@viamrobotics/tailwind-config': 1.16.0(tailwindcss@4.3.5)
+      maplibre-gl: 5.24.0
+      svelte: 5.60.2(@typescript-eslint/types@8.75.0)
+    optionalDependencies:
+      three: 0.187.0
+    transitivePeerDependencies:
+      - '@sveltejs/kit'
       - tailwindcss
 
   '@viamrobotics/prime-ui@0.10.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)':
@@ -7016,27 +6969,86 @@ snapshots:
       '@fontsource-variable/space-grotesk': 5.3.1
       tailwindcss: 4.3.5
 
-  '@viamrobotics/test-widgets@0.20.0(6cc38d9a1b26b277c32c4a9ba1941225)':
+  '@viamrobotics/test-widgets@1.1.0(2b58f35fdffc031109cad58fa46a09a4)':
     dependencies:
+      '@mdi/js': 7.4.47
       '@sentry/svelte': 11.24.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      '@tanstack/svelte-query': 6.4.10(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@threlte/core': 8.7.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@threlte/extras': 9.23.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@viamrobotics/post-message-sdk': 0.4.1(@viamrobotics/sdk@0.80.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
-      '@viamrobotics/prime-core': 0.1.23(@internationalized/date@3.12.4)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+      '@viamrobotics/prime-controls': 0.13.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+      '@viamrobotics/prime-editor': 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+      '@viamrobotics/prime-map': 0.3.1(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(maplibre-gl@5.24.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)(three@0.187.0)
+      '@viamrobotics/prime-ui': 0.10.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/sdk': 0.80.0
       '@viamrobotics/svelte-sdk': 1.5.5(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.80.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
+      '@viamrobotics/tailwind-config': 1.16.0(tailwindcss@4.3.5)
+      '@viamrobotics/visualization': 4.4.0(2962e6064d0c89c62ef6a042cc982732)
       lodash-es: 4.18.1
       maplibre-gl: 5.24.0
       runed: 0.38.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
-      svelte-tweakpane-ui: 1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       three: 0.187.0
       threlte-uikit: 2.0.1(@threlte/core@8.7.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
+    transitivePeerDependencies:
+      - '@sveltejs/kit'
+      - tailwindcss
 
   '@viamrobotics/tweakpane-config@0.2.5(svelte-tweakpane-ui@1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
     dependencies:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte-tweakpane-ui: 1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+
+  '@viamrobotics/visualization@4.4.0(2962e6064d0c89c62ef6a042cc982732)':
+    dependencies:
+      '@bufbuild/protobuf': 1.10.1
+      '@mdi/js': 7.4.47
+      '@neodrag/svelte': 2.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      '@threlte/core': 8.7.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
+      '@threlte/extras': 9.23.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
+      '@viamrobotics/prime-controls': 0.13.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+      '@viamrobotics/prime-ui': 0.10.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+      '@viamrobotics/tweakpane-config': 0.2.5(svelte-tweakpane-ui@1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      '@zag-js/floating-panel': 1.49.1
+      '@zag-js/popover': 1.49.1
+      '@zag-js/svelte': 1.49.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      '@zag-js/tabs': 1.49.1
+      camera-controls: 3.1.2(three@0.187.0)
+      fflate: 0.8.4
+      filtrex: 3.1.0
+      gl-matrix: 3.4.4
+      idb-keyval: 6.3.0
+      koota: 0.6.6(@types/react@19.2.2)
+      linear-solve: 1.2.1
+      lodash-es: 4.18.1
+      lucide-svelte: 1.0.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      runed: 0.38.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
+      svd-js: 1.1.1
+      svelte: 5.60.2(@typescript-eslint/types@8.75.0)
+      svelte-tweakpane-ui: 1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      three: 0.187.0
+      three-mesh-bvh: 0.10.0(three@0.187.0)
+      urdf-loader: 0.13.1(three@0.187.0)
+      uuid-tool: 2.0.3
+      zod: 4.6.7
+    optionalDependencies:
+      '@connectrpc/connect': 1.7.0(@bufbuild/protobuf@1.10.1)
+      '@connectrpc/connect-web': 1.7.0(@bufbuild/protobuf@1.10.1)(@connectrpc/connect@1.7.0(@bufbuild/protobuf@1.10.1))
+      '@dimforge/rapier3d-compat': 0.21.0
+      '@tanstack/svelte-query-devtools': 6.4.10(@tanstack/svelte-query@6.4.10(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      '@threlte/rapier': 3.5.1(@dimforge/rapier3d-compat@0.21.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
+      '@threlte/xr': 1.6.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
+      '@viamrobotics/prime-editor': 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+      '@viamrobotics/sdk': 0.80.0
+      '@viamrobotics/svelte-sdk': 1.5.5(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.80.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
+      '@viamrobotics/test-widgets': 1.1.0(2b58f35fdffc031109cad58fa46a09a4)
+      '@zag-js/tree-view': 1.49.1
+      earcut: 3.2.4
+      svelte-virtuallists: 1.4.2(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+    transitivePeerDependencies:
+      - '@types/react'
+      - react
 
   '@vitest/browser-playwright@5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
@@ -7122,21 +7134,11 @@ snapshots:
 
   '@xmldom/xmldom@0.8.15': {}
 
-  '@zag-js/anatomy@1.40.0': {}
-
   '@zag-js/anatomy@1.49.1': {}
 
   '@zag-js/aria-hidden@1.49.1':
     dependencies:
       '@zag-js/dom-query': 1.49.1
-
-  '@zag-js/collapsible@1.40.0':
-    dependencies:
-      '@zag-js/anatomy': 1.40.0
-      '@zag-js/core': 1.40.0
-      '@zag-js/dom-query': 1.40.0
-      '@zag-js/types': 1.40.0
-      '@zag-js/utils': 1.40.0
 
   '@zag-js/collapsible@1.49.1':
     dependencies:
@@ -7150,32 +7152,10 @@ snapshots:
     dependencies:
       '@zag-js/utils': 1.49.1
 
-  '@zag-js/core@1.40.0':
-    dependencies:
-      '@zag-js/dom-query': 1.40.0
-      '@zag-js/utils': 1.40.0
-
   '@zag-js/core@1.49.1':
     dependencies:
       '@zag-js/dom-query': 1.49.1
       '@zag-js/utils': 1.49.1
-
-  '@zag-js/date-picker@1.40.0(@internationalized/date@3.12.4)':
-    dependencies:
-      '@internationalized/date': 3.12.4
-      '@zag-js/anatomy': 1.40.0
-      '@zag-js/core': 1.40.0
-      '@zag-js/date-utils': 1.40.0(@internationalized/date@3.12.4)
-      '@zag-js/dismissable': 1.40.0
-      '@zag-js/dom-query': 1.40.0
-      '@zag-js/live-region': 1.40.0
-      '@zag-js/popper': 1.40.0
-      '@zag-js/types': 1.40.0
-      '@zag-js/utils': 1.40.0
-
-  '@zag-js/date-utils@1.40.0(@internationalized/date@3.12.4)':
-    dependencies:
-      '@internationalized/date': 3.12.4
 
   '@zag-js/dialog@1.49.1':
     dependencies:
@@ -7189,21 +7169,11 @@ snapshots:
       '@zag-js/types': 1.49.1
       '@zag-js/utils': 1.49.1
 
-  '@zag-js/dismissable@1.40.0':
-    dependencies:
-      '@zag-js/dom-query': 1.40.0
-      '@zag-js/interact-outside': 1.40.0
-      '@zag-js/utils': 1.40.0
-
   '@zag-js/dismissable@1.49.1':
     dependencies:
       '@zag-js/dom-query': 1.49.1
       '@zag-js/interact-outside': 1.49.1
       '@zag-js/utils': 1.49.1
-
-  '@zag-js/dom-query@1.40.0':
-    dependencies:
-      '@zag-js/types': 1.40.0
 
   '@zag-js/dom-query@1.49.1':
     dependencies:
@@ -7222,17 +7192,10 @@ snapshots:
     dependencies:
       '@zag-js/dom-query': 1.49.1
 
-  '@zag-js/interact-outside@1.40.0':
-    dependencies:
-      '@zag-js/dom-query': 1.40.0
-      '@zag-js/utils': 1.40.0
-
   '@zag-js/interact-outside@1.49.1':
     dependencies:
       '@zag-js/dom-query': 1.49.1
       '@zag-js/utils': 1.49.1
-
-  '@zag-js/live-region@1.40.0': {}
 
   '@zag-js/popover@1.49.1':
     dependencies:
@@ -7247,12 +7210,6 @@ snapshots:
       '@zag-js/types': 1.49.1
       '@zag-js/utils': 1.49.1
 
-  '@zag-js/popper@1.40.0':
-    dependencies:
-      '@floating-ui/dom': 1.8.0
-      '@zag-js/dom-query': 1.40.0
-      '@zag-js/utils': 1.40.0
-
   '@zag-js/popper@1.49.1':
     dependencies:
       '@floating-ui/dom': 1.8.0
@@ -7264,13 +7221,6 @@ snapshots:
   '@zag-js/remove-scroll@1.49.1':
     dependencies:
       '@zag-js/dom-query': 1.49.1
-
-  '@zag-js/svelte@1.40.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
-    dependencies:
-      '@zag-js/core': 1.40.0
-      '@zag-js/types': 1.40.0
-      '@zag-js/utils': 1.40.0
-      svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
   '@zag-js/svelte@1.49.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
     dependencies:
@@ -7305,15 +7255,9 @@ snapshots:
       '@zag-js/types': 1.49.1
       '@zag-js/utils': 1.49.1
 
-  '@zag-js/types@1.40.0':
-    dependencies:
-      csstype: 3.2.3
-
   '@zag-js/types@1.49.1':
     dependencies:
       csstype: 3.2.4
-
-  '@zag-js/utils@1.40.0': {}
 
   '@zag-js/utils@1.49.1': {}
 
@@ -7694,26 +7638,6 @@ snapshots:
 
   clsx@2.1.1: {}
 
-  codemirror-json5@1.0.3:
-    dependencies:
-      '@codemirror/language': 6.12.3
-      '@codemirror/state': 6.6.0
-      '@codemirror/view': 6.43.1
-      '@lezer/common': 1.5.7
-      '@lezer/highlight': 1.2.5
-      json5: 2.2.3
-      lezer-json5: 2.0.2
-
-  codemirror@6.0.1:
-    dependencies:
-      '@codemirror/autocomplete': 6.20.4
-      '@codemirror/commands': 6.3.0
-      '@codemirror/language': 6.12.3
-      '@codemirror/lint': 6.9.8
-      '@codemirror/search': 6.7.3
-      '@codemirror/state': 6.6.0
-      '@codemirror/view': 6.43.1
-
   color-convert@2.0.1:
     dependencies:
       color-name: 1.1.4
@@ -7776,8 +7700,6 @@ snapshots:
       '@asamuzakjp/css-color': 3.2.0
       rrweb-cssom: 0.8.0
     optional: true
-
-  csstype@3.2.3: {}
 
   csstype@3.2.4: {}
 
@@ -8491,8 +8413,6 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  highlight.js@11.11.1: {}
-
   hookified@1.15.1: {}
 
   hookified@2.2.0: {}
@@ -8716,10 +8636,6 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
 
-  lezer-json5@2.0.2:
-    dependencies:
-      '@lezer/lr': 1.4.13
-
   lightningcss-android-arm64@1.33.0:
     optional: true
 
@@ -8929,8 +8845,6 @@ snapshots:
   murmurhash-js@1.0.0: {}
 
   nanoid@3.3.20: {}
-
-  nanoid@5.1.16: {}
 
   nanoid@6.0.2: {}
 
