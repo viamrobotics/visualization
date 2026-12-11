@@ -1,10 +1,16 @@
 <script lang="ts">
+	import type { Vector3Tuple } from 'three'
+
 	import { T } from '@threlte/core/webgpu'
 
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { TRANSFORM_CONTROLS_LAYER } from '#lib/three/renderLayers.js'
 
-	let { children, ...rest } = $props()
+	interface Props {
+		position: Vector3Tuple
+	}
+
+	const { position }: Props = $props()
 
 	const settings = useSettings()
 	const mode = $derived(settings.current.cameraMode)
@@ -19,10 +25,8 @@
 			ref.layers.enable(TRANSFORM_CONTROLS_LAYER)
 			ref.lookAt(0, 0, 0)
 		}}
-		{...rest}
-	>
-		{@render children?.()}
-	</T.PerspectiveCamera>
+		{position}
+	/>
 {:else if mode === 'orthographic'}
 	<T.OrthographicCamera
 		makeDefault
@@ -34,8 +38,6 @@
 			ref.layers.enable(TRANSFORM_CONTROLS_LAYER)
 			ref.lookAt(0, 0, 0)
 		}}
-		{...rest}
-	>
-		{@render children?.()}
-	</T.OrthographicCamera>
+		{position}
+	/>
 {/if}

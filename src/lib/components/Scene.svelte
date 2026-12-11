@@ -136,9 +136,8 @@
 {/if}
 
 {#if !environment.current.isImmersive}
-	<Camera position={[3, 3, 3]}>
-		<CameraControls />
-	</Camera>
+	<Camera position={[3, 3, 3]} />
+	<CameraControls />
 {/if}
 
 <Selected />

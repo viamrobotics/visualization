@@ -1,4 +1,6 @@
-import { MathUtils, type OrthographicCamera, type PerspectiveCamera } from 'three'
+import type { OrthographicCamera, PerspectiveCamera } from 'three'
+
+import { measureViewHeight } from './cameraViewHeight'
 
 /**
  * The share of the view's height the occlusion radius spans. SSAO's own default radius,
@@ -19,13 +21,4 @@ const VIEW_HEIGHT_FRACTION = 0.1
 export const ambientOcclusionRadius = (
 	camera: PerspectiveCamera | OrthographicCamera,
 	targetDistance: number
-): number => {
-	if ('isOrthographicCamera' in camera) {
-		return ((camera.top - camera.bottom) / camera.zoom) * VIEW_HEIGHT_FRACTION
-	}
-
-	const halfFov = MathUtils.degToRad(camera.fov) / 2
-	const viewHeight = (2 * targetDistance * Math.tan(halfFov)) / camera.zoom
-
-	return viewHeight * VIEW_HEIGHT_FRACTION
-}
+): number => measureViewHeight(camera, targetDistance) * VIEW_HEIGHT_FRACTION
