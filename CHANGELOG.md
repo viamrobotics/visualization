@@ -1,5 +1,21 @@
 # visualization
 
+## 4.4.0
+
+### Minor Changes
+
+- 462b3f9: Build mode saves edits through setConfigProperty and can edit fragment-variable frame fields, including in hosts passing `localConfigProps.propertySaves`.
+
+### Patch Changes
+
+- 49ed506: Switching between perspective and orthographic cameras keeps the current view.
+- 239c3f4: Selecting a frameless component shows its "Add frame" panel in every mode, and adding a frame switches to build mode.
+- 239c3f4: Fix the orthographic camera freezing the view when ambient occlusion is on.
+- 213d3c8: Releasing a transform gizmo over another frame no longer changes the selection.
+- b205bc3: Fix a crash when closing the details panel while a section's appearance details were shown.
+- e393dcc: Object snapping now works when moving several selected objects together.
+- 213d3c8: Realistic lighting softens shadow edges.
+
 ## 4.3.1
 
 ### Patch Changes
