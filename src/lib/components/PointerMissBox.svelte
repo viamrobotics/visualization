@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { T, useThrelte } from '@threlte/core/webgpu'
-	import { MeshDiscardMaterial } from '@threlte/extras/webgpu'
 	import { BackSide, Mesh, Vector3 } from 'three'
 
 	import { traits, useQuery } from '#lib/ecs/index.js'
@@ -38,5 +37,9 @@
 	}}
 >
 	<T.BoxGeometry args={[size, size, size]} />
-	<MeshDiscardMaterial side={BackSide} />
+	<!-- A hidden material is never drawn, but `Mesh.raycast` still hits it. -->
+	<T.MeshBasicMaterial
+		visible={false}
+		side={BackSide}
+	/>
 </T.Mesh>
