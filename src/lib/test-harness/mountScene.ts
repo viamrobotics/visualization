@@ -1,4 +1,5 @@
 import type { Entity, World } from 'koota'
+import type { Component } from 'svelte'
 import type { Object3D } from 'three'
 import type { WebGPURenderer } from 'three/webgpu'
 
@@ -30,10 +31,12 @@ export interface MountedScene extends SceneContexts {
 /**
  * Mounts the real `<App>` at a fixed size and resolves once the scene's contexts are reachable.
  * Frames run only when a spec calls `runFrame`, and never draw (see `<SceneProbe>`).
+ *
+ * @param plugins Components mounted inside `<App>`, such as `<FileDrop>`, which the app's routes mount and `<App>` does not.
  */
-export async function mountScene(): Promise<MountedScene> {
+export async function mountScene(plugins: Component[] = []): Promise<MountedScene> {
 	const { promise, resolve } = Promise.withResolvers<SceneContexts>()
-	const { unmount } = render(SceneHarness, { props: { onready: resolve } })
+	const { unmount } = render(SceneHarness, { props: { plugins, onready: resolve } })
 	const contexts = await promise
 
 	return {

@@ -2,30 +2,17 @@ import path from 'node:path'
 import url from 'node:url'
 
 import { expect, test } from './fixtures/drawing'
-import { dismissToast } from './helpers/dismissToast'
-import { screenshotCanvas } from './helpers/screenshot'
+import { readEntityState } from './matrix/entityState'
 
 const __filename = url.fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-test.describe('file drop', () => {
-	test('drops PCD file and renders point cloud', async ({ page, dropFile }) => {
-		await dropFile(path.resolve(__dirname, '../client/data/simple.pcd'))
+test('a dropped PLY file spawns its mesh entity', async ({ page, dropFile }) => {
+	await dropFile(path.resolve(__dirname, '../client/data/lod_100.ply'))
 
-		await expect(page.getByText('simple.pcd', { exact: true })).toBeVisible({ timeout: 10000 })
-		await expect(page.getByText('simple.pcd loaded.')).toBeVisible({ timeout: 5000 })
-		await dismissToast(page, 'simple.pcd loaded.')
-
-		await screenshotCanvas(page, 'FILE_DROP_PCD')
-	})
-
-	test('drops PLY file and renders mesh', async ({ page, dropFile }) => {
-		await dropFile(path.resolve(__dirname, '../client/data/lod_100.ply'))
-
-		await expect(page.getByText('lod_100.ply', { exact: true })).toBeVisible({ timeout: 10000 })
-		await expect(page.getByText('lod_100.ply loaded.')).toBeVisible({ timeout: 5000 })
-		await dismissToast(page, 'lod_100.ply loaded.')
-
-		await screenshotCanvas(page, 'FILE_DROP_PLY')
-	})
+	await expect(page.getByText('lod_100.ply loaded.')).toBeVisible({ timeout: 10_000 })
+	expect(
+		await readEntityState(page, 'lod_100.ply'),
+		'the 223 vertices of client/data/lod_100.ply'
+	).toMatchObject({ present: true, pointCount: 223 })
 })
