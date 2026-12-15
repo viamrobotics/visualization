@@ -693,7 +693,7 @@
 		"runed": ">=0.28",
 		"svelte": ">=5",
 		"svelte-virtuallists": ">=1",
-		"three": ">=0.185"
+		"three": ">=0.187"
 	},
 	"peerDependenciesMeta": {
 		"@connectrpc/connect": {
