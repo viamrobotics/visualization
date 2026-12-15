@@ -1,5 +1,21 @@
 # visualization
 
+## 4.5.0
+
+### Minor Changes
+
+- 276618a: Remove the `<Skybox />` plugin. Use `<Environment>` from `@threlte/extras` with `isBackground` and `ground={{ height, radius }}` instead.
+- eb0098f: The point-of-view tab renders a camera frame with the camera's own resolution, field of view, and principal point, instead of a stretched square view.
+- eb0098f: The point-of-view tab can render depth, as a depth camera at that frame would report it.
+- eb0098f: The point-of-view tab can overlay a camera's live image on the render, to check the camera's frame pose and intrinsics.
+- 276618a: Open or drop an `.hdr` or `.exr` to replace the scene's environment map.
+- 276618a: Add Scene settings for environment lighting, background, ground projection, intensity, and rotation.
+
+### Patch Changes
+
+- eb0098f: Camera coverage frusta no longer appear in the point-of-view render.
+- 276618a: Stand the environment map upright, so it no longer lights the Z-up scene sideways.
+
 ## 4.4.0
 
 ### Minor Changes
