@@ -37,6 +37,9 @@ export type FramePairPosing =
 			parentPath: readonly FrameDescriptor[]
 	  }
 
+/** A frame pair whose path the frame system explains, so the client can pose it. */
+export type ExplainedPosing = Extract<FramePairPosing, { kind: 'explained' }>
+
 const UNEXPLAINED: FramePairPosing = { kind: 'unexplained' }
 
 const hasModelDescriptors = (descriptors: FrameDescriptor[], part: string): boolean => {

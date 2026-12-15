@@ -52,6 +52,7 @@ inside it.
 
 	import ArmModels from './ArmModels.svelte'
 	import CameraLiveImageControls from './CameraLiveImageControls.svelte'
+	import FramePoses from './FramePoses.svelte'
 	import PointCloudObjects from './PointCloudObjects.svelte'
 	import PointClouds from './PointClouds.svelte'
 	import SessionAppearanceDetails from './SessionAppearanceDetails.svelte'
@@ -173,6 +174,7 @@ inside it.
 	{/snippet}
 </DetailsSection>
 
+<FramePoses />
 <PointClouds />
 <PointCloudObjects />
 <ArmModels />
