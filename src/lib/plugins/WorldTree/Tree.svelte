@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { normalizeProps, useMachine } from '@zag-js/svelte'
 	import * as tree from '@zag-js/tree-view'
-	import { VirtualList } from 'svelte-virtuallists'
 	import { SvelteSet } from 'svelte/reactivity'
+	import { Virtualizer } from 'virtua/svelte'
 
 	import NullState from '#lib/components/overlay/NullState.svelte'
 	import { traits, useQuery } from '#lib/ecs/index.js'
@@ -11,9 +11,11 @@
 
 	import type { TreeNode as TreeNodeType } from './buildTree'
 
+	import { collectIndexPaths } from './collectIndexPaths'
 	import { createExpandedFolders, EXPANDED_FOLDERS_STORAGE_KEY } from './expandedFolders.svelte'
 	import { filterTree } from './filterTree'
 	import TreeNode from './TreeNode.svelte'
+	import { VIRTUAL_ROW_STYLE } from './virtual-row-style'
 
 	interface Props {
 		rootNode: TreeNodeType
@@ -129,6 +131,8 @@
 	}))
 
 	const api = $derived(tree.connect(service, normalizeProps))
+	// From `api.collection` rather than `collection`, so rows resolve paths against the tree `api` holds.
+	const indexPaths = $derived(collectIndexPaths(api.collection))
 
 	const seededFolders = new Set<string>()
 
@@ -217,37 +221,28 @@
 		class="w-max min-w-full"
 	>
 		{#if rootChildren.length > 200}
-			<VirtualList items={rootChildren}>
-				{#snippet vl_slot({ index, item: node })}
+			<Virtualizer
+				scrollRef={scroller}
+				data={rootChildren}
+				getKey={(node) => `${node.entity}`}
+				itemProps={() => ({ style: VIRTUAL_ROW_STYLE })}
+			>
+				{#snippet children(node)}
 					<TreeNode
 						{node}
-						indexPath={[Number(index)]}
+						{indexPaths}
 						{api}
 					/>
 				{/snippet}
-			</VirtualList>
+			</Virtualizer>
 		{:else if rootChildren.length > 0}
-			{#each rootChildren as node, index (node.entity)}
+			{#each rootChildren as node (node.entity)}
 				<TreeNode
 					{node}
-					indexPath={[Number(index)]}
+					{indexPaths}
 					{api}
 				/>
 			{/each}
 		{/if}
 	</div>
 </div>
-
-<style>
-	/*
-	 * svelte-virtuallists stretches its track to its own scroll port, which would
-	 * clamp rows back to the panel width. Let it grow with the rows instead, so
-	 * names in a virtualized branch scroll horizontally like every other row.
-	 * `:global` because the track belongs to VirtualList. The rule lives here
-	 * because only this component renders an ancestor it can hang off.
-	 */
-	[data-part='tree'] :global(.vtlist-inner) {
-		width: max-content;
-		min-width: 100%;
-	}
-</style>

@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte'
 
 	import { ChevronRight, Eye, EyeOff, Folder, FolderOpen } from 'lucide-svelte'
-	import { VirtualList } from 'svelte-virtuallists'
+	import { VList } from 'virtua/svelte'
 
 	import EntityLink from '#lib/components/overlay/EntityLink.svelte'
 	import { traits, useTrait } from '#lib/ecs/index.js'
@@ -14,14 +14,16 @@
 	import IssueRollupIndicator from './IssueRollupIndicator.svelte'
 	import IssuesIndicator from './IssuesIndicator.svelte'
 	import Self from './TreeNode.svelte'
+	import { VIRTUAL_ROW_STYLE } from './virtual-row-style'
 
 	interface Props {
 		node: TreeNode
-		indexPath: number[]
+		/** Every node's index path in `api`'s collection, from `collectIndexPaths`. */
+		indexPaths: ReadonlyMap<string, readonly number[]>
 		api: Api
 	}
 
-	let { node, indexPath, api }: Props = $props()
+	let { node, indexPaths, api }: Props = $props()
 
 	const entityName = useTrait(() => node.entity, traits.Name)
 	// Folder entities carry no `Name`, so they stay out of every query over named entities.
@@ -45,11 +47,14 @@
 
 	const issues = useTrait(() => node.entity, traits.Issues)
 
-	const nodeProps = $derived({ indexPath, node })
-	const nodeState = $derived(api.getNodeState(nodeProps))
+	// Read here rather than passed down, so it always matches the collection `api` resolves it against.
+	// A node the current collection no longer holds has no path, and its row renders nothing.
+	const indexPath = $derived(indexPaths.get(`${node.entity}`))
+	const nodeProps = $derived(indexPath && { indexPath: [...indexPath], node })
+	const nodeState = $derived(nodeProps && api.getNodeState(nodeProps))
 
 	// Expanded, the rows underneath carry their own badges, so the hint would only repeat them.
-	const rollup = $derived(nodeState.isBranch && !nodeState.expanded ? node.rollup : undefined)
+	const rollup = $derived(nodeState?.isBranch && !nodeState.expanded ? node.rollup : undefined)
 	const hasAlert = $derived(issues.current !== undefined || rollup !== undefined)
 
 	/**
@@ -58,7 +63,7 @@
 	 * behind it.
 	 */
 	const rowClass = $derived([
-		nodeState.selected && !node.folder ? 'bg-medium' : 'bg-white hover:bg-light',
+		nodeState?.selected && !node.folder ? 'bg-medium' : 'bg-white hover:bg-light',
 		node.folder && 'text-subtle-2 font-medium',
 		(inheritedInvisible.current || (node.folder && invisible.current)) && 'text-disabled',
 	])
@@ -69,6 +74,7 @@
 	 * `expandOnClick: false`.
 	 */
 	const branchControlProps = $derived.by(() => {
+		if (!nodeProps) return undefined
 		const props = api.getBranchControlProps(nodeProps)
 		if (!node.folder) return props
 
@@ -76,7 +82,7 @@
 			...props,
 			onclick: () => {
 				const value = `${node.entity}`
-				if (nodeState.expanded) api.collapse([value])
+				if (nodeState?.expanded) api.collapse([value])
 				else api.expand([value])
 			},
 		}
@@ -174,41 +180,103 @@
 	{@render visibilityToggle()}
 {/snippet}
 
-{#if nodeState.isBranch}
-	{@const { expanded } = nodeState}
-	{@const { children = [] } = node}
-	<div {...api.getBranchProps(nodeProps)}>
+{#if nodeState && nodeProps && indexPath}
+	{#if nodeState.isBranch}
+		{@const { expanded } = nodeState}
+		{@const { children: childNodes = [] } = node}
+		<div {...api.getBranchProps(nodeProps)}>
+			<div
+				{...branchControlProps}
+				class={rowClass}
+			>
+				<button
+					type="button"
+					aria-label={expanded ? 'Collapse' : 'Expand'}
+					{...api.getBranchTriggerProps(nodeProps)}
+					class={['flex shrink-0 items-center', { 'rotate-90': expanded && !node.folder }]}
+				>
+					{#if node.folder}
+						{#if expanded}
+							<FolderOpen size={14} />
+						{:else}
+							<Folder size={14} />
+						{/if}
+					{:else}
+						<ChevronRight size={14} />
+					{/if}
+				</button>
+				<span
+					class="flex items-center gap-1.5"
+					{...api.getBranchTextProps(nodeProps)}
+				>
+					{name}
+					{#if node.folder}
+						<span class="text-disabled">
+							<span aria-hidden="true">·</span>
+							{node.folder.itemCount}
+						</span>
+					{/if}
+					{#if node.detachedParent}
+						<span class="text-subtle-2">
+							in <EntityLink entity={node.detachedParent} />
+						</span>
+					{:else if node.missingParent}
+						<span class="text-subtle-2">in {node.missingParent}</span>
+					{/if}
+				</span>
+
+				{#if !node.folder}
+					{@render actionColumn(itemActions)}
+				{:else if !node.folder.sceneless || node.folder.hasSettings || hasAlert}
+					{@render actionColumn(folderActions)}
+				{/if}
+			</div>
+			<div {...api.getBranchContentProps(nodeProps)}>
+				<div {...api.getBranchIndentGuideProps(nodeProps)}></div>
+
+				{#if childNodes.length === 0 && node.folder?.placeholder}
+					<p
+						class="folder-placeholder text-disabled"
+						style:--depth={indexPath.length + 1}
+					>
+						{node.folder.placeholder}
+					</p>
+				{:else if childNodes.length > 200}
+					<VList
+						style="height:{Math.min(8, Math.max(childNodes.length, 5)) * 32}px;"
+						data={childNodes}
+						getKey={(child) => `${child.entity}`}
+						itemProps={() => ({ style: VIRTUAL_ROW_STYLE })}
+					>
+						{#snippet children(child)}
+							<Self
+								node={child}
+								{indexPaths}
+								{api}
+							/>
+						{/snippet}
+					</VList>
+				{:else}
+					{#each childNodes as child (child.entity)}
+						<Self
+							node={child}
+							{indexPaths}
+							{api}
+						/>
+					{/each}
+				{/if}
+			</div>
+		</div>
+	{:else}
 		<div
-			{...branchControlProps}
+			{...api.getItemProps(nodeProps)}
 			class={rowClass}
 		>
-			<button
-				type="button"
-				aria-label={expanded ? 'Collapse' : 'Expand'}
-				{...api.getBranchTriggerProps(nodeProps)}
-				class={['flex shrink-0 items-center', { 'rotate-90': expanded && !node.folder }]}
-			>
-				{#if node.folder}
-					{#if expanded}
-						<FolderOpen size={14} />
-					{:else}
-						<Folder size={14} />
-					{/if}
-				{:else}
-					<ChevronRight size={14} />
-				{/if}
-			</button>
 			<span
 				class="flex items-center gap-1.5"
-				{...api.getBranchTextProps(nodeProps)}
+				{...api.getItemTextProps(nodeProps)}
 			>
 				{name}
-				{#if node.folder}
-					<span class="text-disabled">
-						<span aria-hidden="true">·</span>
-						{node.folder.itemCount}
-					</span>
-				{/if}
 				{#if node.detachedParent}
 					<span class="text-subtle-2">
 						in <EntityLink entity={node.detachedParent} />
@@ -218,72 +286,14 @@
 				{/if}
 			</span>
 
-			{#if !node.folder}
+			{#if !node.sceneless}
 				{@render actionColumn(itemActions)}
-			{:else if !node.folder.sceneless || node.folder.hasSettings || hasAlert}
-				{@render actionColumn(folderActions)}
+			{:else if hasAlert}
+				<!-- No visibility toggle here, but a row reporting a problem still says so. -->
+				{@render actionColumn(alertIndicators)}
 			{/if}
 		</div>
-		<div {...api.getBranchContentProps(nodeProps)}>
-			<div {...api.getBranchIndentGuideProps(nodeProps)}></div>
-
-			{#if children.length === 0 && node.folder?.placeholder}
-				<p
-					class="folder-placeholder text-disabled"
-					style:--depth={indexPath.length + 1}
-				>
-					{node.folder.placeholder}
-				</p>
-			{:else if children.length > 200}
-				<VirtualList
-					style="height:{Math.min(8, Math.max(children.length, 5)) * 32}px;"
-					items={children}
-				>
-					{#snippet vl_slot({ index, item: node })}
-						<Self
-							{node}
-							indexPath={[...indexPath, Number(index)]}
-							{api}
-						/>
-					{/snippet}
-				</VirtualList>
-			{:else}
-				{#each children as node, index (node.entity)}
-					<Self
-						{node}
-						indexPath={[...indexPath, Number(index)]}
-						{api}
-					/>
-				{/each}
-			{/if}
-		</div>
-	</div>
-{:else}
-	<div
-		{...api.getItemProps(nodeProps)}
-		class={rowClass}
-	>
-		<span
-			class="flex items-center gap-1.5"
-			{...api.getItemTextProps(nodeProps)}
-		>
-			{name}
-			{#if node.detachedParent}
-				<span class="text-subtle-2">
-					in <EntityLink entity={node.detachedParent} />
-				</span>
-			{:else if node.missingParent}
-				<span class="text-subtle-2">in {node.missingParent}</span>
-			{/if}
-		</span>
-
-		{#if !node.sceneless}
-			{@render actionColumn(itemActions)}
-		{:else if hasAlert}
-			<!-- No visibility toggle here, but a row reporting a problem still says so. -->
-			{@render actionColumn(alertIndicators)}
-		{/if}
-	</div>
+	{/if}
 {/if}
 
 <style>

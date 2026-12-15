@@ -319,9 +319,6 @@ importers:
       svelte-check:
         specifier: 4.7.9
         version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
-      svelte-virtuallists:
-        specifier: 1.4.2
-        version: 1.4.2(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       tailwind-merge:
         specifier: ^3.7.3
         version: 3.7.3
@@ -340,6 +337,9 @@ importers:
       typescript-eslint:
         specifier: 8.75.0
         version: 8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+      virtua:
+        specifier: 0.56.0
+        version: 0.56.0(solid-js@1.9.20)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       vite:
         specifier: 8.4.2
         version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)
@@ -4828,6 +4828,35 @@ packages:
     resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
     hasBin: true
 
+  virtua@0.56.0:
+    resolution: {integrity: sha512-KwXPzgT98ZsBn6qhv+OQDnsp7D/UvGmfkaa1dsOF7RGXef7LdlAHdYo0SxOMPQhHlZQBZnOZxjE1uvvBVKLF6Q==}
+    peerDependencies:
+      '@angular/common': '>=20.0.0'
+      '@angular/core': '>=20.0.0'
+      '@solidjs/web': '>=2.0'
+      react: '>=16.14.0'
+      react-dom: '>=16.14.0'
+      solid-js: '>=2.0'
+      svelte: '>=5.0'
+      vue: '>=3.2'
+    peerDependenciesMeta:
+      '@angular/common':
+        optional: true
+      '@angular/core':
+        optional: true
+      '@solidjs/web':
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      solid-js:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+
   vite-plugin-devtools-json@1.1.2:
     resolution: {integrity: sha512-C8AdDdRniqUxA1XT2Gqny/j3hGFx5NwlfJPVEvdMVo1qeO/44Ado361sLm3DDwNxPLZnPHQHgeEIMULl7dN9Pw==}
     peerDependencies:
@@ -5723,7 +5752,8 @@ snapshots:
     optionalDependencies:
       eslint: 10.16.0(jiti@2.7.0)
 
-  '@eslint/js@9.39.5': {}
+  '@eslint/js@9.39.5':
+    optional: true
 
   '@eslint/object-schema@3.0.5': {}
 
@@ -7041,7 +7071,7 @@ snapshots:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte-tweakpane-ui: 1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       three: 0.187.0
-      three-mesh-bvh: 0.10.0(three@0.187.0)
+      three-mesh-bvh: 0.10.1(three@0.187.0)
       urdf-loader: 0.13.1(three@0.187.0)
       uuid-tool: 2.0.3
       zod: 4.6.7
@@ -9503,6 +9533,7 @@ snapshots:
     dependencies:
       '@eslint/js': 9.39.5
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
+    optional: true
 
   svelte2tsx@0.7.64(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3):
     dependencies:
@@ -9774,6 +9805,11 @@ snapshots:
   uuid-tool@2.0.3: {}
 
   uuid@14.0.3: {}
+
+  virtua@0.56.0(solid-js@1.9.20)(svelte@5.60.2(@typescript-eslint/types@8.75.0)):
+    optionalDependencies:
+      solid-js: 1.9.20
+      svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
   vite-plugin-devtools-json@1.1.2(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)):
     dependencies:
