@@ -77,6 +77,12 @@ interface PageObject3D {
 	matrixWorld: { elements: number[] }
 }
 
+interface PageGeometry {
+	getAttribute: (
+		name: string
+	) => { count: number; itemSize: number; array: ArrayLike<number> } | undefined
+}
+
 interface PageGlobals {
 	__koota__?: {
 		world: { query: (...traits: unknown[]) => Iterable<PageEntity> }
@@ -192,6 +198,70 @@ export const readEntityState = (page: Page, name: string): Promise<EntityState> 
 			object3d,
 		}
 	}, name)
+
+/**
+ * The RGB bytes at `indices` in the entity's point colors. A point cloud folds its color and
+ * opacity into its `BufferGeometry` rather than into `Color` or `Colors` traits, so
+ * `readEntityState` cannot see them. Resolves to `undefined` when the geometry has no colors.
+ */
+export const readPointColorsAt = (
+	page: Page,
+	name: string,
+	indices: number[]
+): Promise<number[][] | undefined> =>
+	page.evaluate(
+		({ entityName, pointIndices }) => {
+			const koota = (globalThis as PageGlobals).__koota__
+			if (!koota) throw new Error('__koota__ is not on the page yet')
+
+			let geometry: PageGeometry | undefined
+			for (const entity of koota.world.query(koota.traits.Name)) {
+				if (entity.get(koota.traits.Name) !== entityName) continue
+				geometry = entity.get(koota.traits.BufferGeometry) as PageGeometry | undefined
+				break
+			}
+			const color = geometry?.getAttribute('color')
+			if (!color) return undefined
+
+			return pointIndices.map((index) =>
+				Array.from({ length: 3 }, (_, channel) => color.array[index * color.itemSize + channel])
+			)
+		},
+		{ entityName: name, pointIndices: indices }
+	)
+
+/**
+ * Every distinct RGB triple in the entity's point colors, as `"r,g,b"` strings, sorted. Stops
+ * collecting past `limit`, so a per-point ramp cannot flood the result.
+ */
+export const readDistinctPointColors = (
+	page: Page,
+	name: string,
+	limit: number
+): Promise<string[] | undefined> =>
+	page.evaluate(
+		({ entityName, max }) => {
+			const koota = (globalThis as PageGlobals).__koota__
+			if (!koota) throw new Error('__koota__ is not on the page yet')
+
+			let geometry: PageGeometry | undefined
+			for (const entity of koota.world.query(koota.traits.Name)) {
+				if (entity.get(koota.traits.Name) !== entityName) continue
+				geometry = entity.get(koota.traits.BufferGeometry) as PageGeometry | undefined
+				break
+			}
+			const color = geometry?.getAttribute('color')
+			if (!color) return undefined
+
+			const distinct = new Set<string>()
+			for (let index = 0; index < color.count && distinct.size <= max; index++) {
+				const offset = index * color.itemSize
+				distinct.add(`${color.array[offset]},${color.array[offset + 1]},${color.array[offset + 2]}`)
+			}
+			return [...distinct].toSorted()
+		},
+		{ entityName: name, max: limit }
+	)
 
 /** Every entity name the draw service put in the scene, sorted. */
 export const readSceneNames = (page: Page): Promise<string[]> =>
