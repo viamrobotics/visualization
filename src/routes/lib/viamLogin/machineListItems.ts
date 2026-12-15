@@ -3,8 +3,8 @@ import type { appApi } from '@viamrobotics/sdk'
 import type { MachineRow } from './machineRows'
 
 /**
- * Row heights in pixels. The list virtualizes with these exact sizes, so the row markup must
- * render at them: `h-11` for a machine row, `h-8` for a part row.
+ * Row heights in pixels. The list's height is summed from these, so the row markup must render
+ * at them: `h-11` for a machine row, `h-8` for a part row.
  */
 export const MACHINE_ITEM_HEIGHT_PX = 44
 export const PART_ITEM_HEIGHT_PX = 32
@@ -33,3 +33,9 @@ export const toMachineListItems = (rows: MachineRow[]): MachineListItem[] =>
 
 export const machineListItemHeight = (item: MachineListItem): number =>
 	item.kind === 'part' ? PART_ITEM_HEIGHT_PX : MACHINE_ITEM_HEIGHT_PX
+
+/** A key unique within the list, so the virtualized list keeps each line's row across updates. */
+export const formatMachineListItemKey = (item: MachineListItem): string =>
+	item.kind === 'machine-heading'
+		? `heading:${item.row.machine.machineId}`
+		: `${item.kind}:${item.part.partId}`

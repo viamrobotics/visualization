@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { MachineRow } from '../machineRows'
 
-import { toMachineListItems } from '../machineListItems'
+import { formatMachineListItemKey, toMachineListItems } from '../machineListItems'
 
 const row = (machineName: string, parts: { name: string; isMainPart: boolean }[]): MachineRow => ({
 	machine: new appApi.MachineSummary({
@@ -39,5 +39,28 @@ describe('toMachineListItems', () => {
 		])
 
 		expect(describeItems([arm])).toEqual(['heading:arm', 'part:main', 'part:camera'])
+	})
+})
+
+describe('formatMachineListItemKey', () => {
+	it('keys a multi-part machine heading apart from its parts', () => {
+		const items = toMachineListItems([
+			row('arm', [
+				{ name: 'main', isMainPart: true },
+				{ name: 'gripper', isMainPart: false },
+			]),
+		])
+
+		expect(items.map((item) => formatMachineListItemKey(item))).toEqual([
+			'heading:arm',
+			'part:arm-main',
+			'part:arm-gripper',
+		])
+	})
+
+	it('keys a single-part machine by its part', () => {
+		const items = toMachineListItems([row('rover', [{ name: 'main', isMainPart: true }])])
+
+		expect(items.map((item) => formatMachineListItemKey(item))).toEqual(['machine:rover-main'])
 	})
 })

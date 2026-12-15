@@ -653,13 +653,13 @@
 		"runed": "0.38.0",
 		"svelte": "5.60.2",
 		"svelte-check": "4.7.9",
-		"svelte-virtuallists": "1.4.2",
 		"tailwind-merge": "^3.7.3",
 		"tailwindcss": "4.3.5",
 		"three": "0.187.0",
 		"type-fest": "^6.0.3",
 		"typescript": "6.0.3",
 		"typescript-eslint": "8.75.0",
+		"virtua": "0.56.0",
 		"vite": "8.4.2",
 		"vite-plugin-devtools-json": "1.1.2",
 		"vite-plugin-mkcert": "2.1.0",
@@ -694,8 +694,8 @@
 		"lucide-svelte": ">=0.511",
 		"runed": ">=0.28",
 		"svelte": ">=5",
-		"svelte-virtuallists": ">=1",
-		"three": ">=0.187"
+		"three": ">=0.187",
+		"virtua": ">=0.56"
 	},
 	"peerDependenciesMeta": {
 		"@connectrpc/connect": {
@@ -734,7 +734,7 @@
 		"earcut": {
 			"optional": true
 		},
-		"svelte-virtuallists": {
+		"virtua": {
 			"optional": true
 		}
 	},

@@ -12,10 +12,14 @@
 	import { appApi } from '@viamrobotics/sdk'
 	import { PersistedState } from 'runed'
 	import { type Snippet, untrack } from 'svelte'
-	import { VirtualList } from 'svelte-virtuallists'
+	import { VList } from 'virtua/svelte'
 
 	import { useActiveConnectionConfig } from '../hooks/useConnectionConfigs.svelte'
-	import { machineListItemHeight, toMachineListItems } from './machineListItems'
+	import {
+		formatMachineListItemKey,
+		machineListItemHeight,
+		toMachineListItems,
+	} from './machineListItems'
 	import {
 		type MachineSort,
 		type MachineSortProperty,
@@ -427,13 +431,13 @@
 					{filter ? 'No results found' : 'This organization has no machines.'}
 				</p>
 			{:else}
-				<VirtualList
-					{items}
+				<VList
 					class="min-h-0"
 					style="height: {contentHeight}px"
-					sizingCalculator={(index) => machineListItemHeight(items[index])}
+					data={items}
+					getKey={formatMachineListItemKey}
 				>
-					{#snippet vl_slot({ item })}
+					{#snippet children(item)}
 						{#if item.kind === 'machine'}
 							{#snippet label(isPicked: boolean)}
 								{@render machineName(item.row.machine.machineName, item.row.locationName, isPicked)}
@@ -466,7 +470,7 @@
 							{@render pickButton(item.row.machine, item.part, 'h-8', false, label)}
 						{/if}
 					{/snippet}
-				</VirtualList>
+				</VList>
 			{/if}
 		</div>
 	{/if}
