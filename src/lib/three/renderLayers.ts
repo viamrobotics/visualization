@@ -1,7 +1,10 @@
 import type { TransformControls } from 'three/addons/controls/TransformControls.js'
 
-/** Helpers that belong in the interactive editor view, but not sensor/POV views. */
-export const TRANSFORM_CONTROLS_LAYER = 1
+/**
+ * Annotations only the editor's main camera draws, such as transform gizmos and coverage
+ * frusta. A point-of-view render leaves them out, since a real camera would not see them.
+ */
+export const EDITOR_HELPERS_LAYER = 1
 
 /**
  * Solid surfaces that darken their neighbors under ambient occlusion. Enabled alongside
@@ -11,6 +14,6 @@ export const TRANSFORM_CONTROLS_LAYER = 1
 export const AMBIENT_OCCLUSION_LAYER = 2
 
 export const isolateTransformControls = (controls: TransformControls) => {
-	controls.getHelper().traverse((object) => object.layers.set(TRANSFORM_CONTROLS_LAYER))
-	controls.getRaycaster().layers.enable(TRANSFORM_CONTROLS_LAYER)
+	controls.getHelper().traverse((object) => object.layers.set(EDITOR_HELPERS_LAYER))
+	controls.getRaycaster().layers.enable(EDITOR_HELPERS_LAYER)
 }

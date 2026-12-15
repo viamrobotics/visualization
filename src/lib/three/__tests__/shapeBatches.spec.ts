@@ -510,3 +510,35 @@ describe('createShapeBatches, pass draw order', () => {
 		expect(batches.translucent.edges.sortObjects).toBe(true)
 	})
 })
+
+describe('hide', () => {
+	it('hides a shape until restored, leaving other shapes drawn', () => {
+		const batches = createBatches()
+		const hidden = batches.add('box')
+		const other = batches.add('sphere')
+		batches.setAppearance(hidden, new Color(), 1, true)
+		batches.setAppearance(other, new Color(), 1, true)
+		const { faces, edges } = batches.opaque
+
+		const restore = batches.hide(hidden)
+
+		expect(faces.getVisibleAt(hidden.face), 'hidden faces').toBe(false)
+		expect(edges.getVisibleAt(hidden.edge), 'hidden outline').toBe(false)
+		expect(faces.getVisibleAt(other.face), 'other shape').toBe(true)
+
+		restore()
+
+		expect(faces.getVisibleAt(hidden.face), 'restored faces').toBe(true)
+		expect(edges.getVisibleAt(hidden.edge), 'restored outline').toBe(true)
+	})
+
+	it('keeps a shape that was already invisible invisible after restoring', () => {
+		const batches = createBatches()
+		const ids = batches.add('box')
+		batches.setAppearance(ids, new Color(), 1, false)
+
+		batches.hide(ids)()
+
+		expect(batches.opaque.faces.getVisibleAt(ids.face)).toBe(false)
+	})
+})

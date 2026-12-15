@@ -71,3 +71,12 @@ vi.mock('#lib/hooks/usePartConfig.svelte.js', () => ({
 vi.mock('#lib/hooks/useLinked.svelte.js', () => ({
 	useLinkedEntities: vi.fn(() => ({ current: [] })),
 }))
+
+// Panels that render a point-of-view box mount without <SceneProviders>. Nothing is excluded.
+vi.mock('#lib/hooks/useViewExclusions.js', () => ({
+	provideViewExclusions: vi.fn(),
+	useViewExclusions: vi.fn(() => ({
+		register: () => () => {},
+		drawWithout: (_entities: unknown, draw: () => void) => draw(),
+	})),
+}))

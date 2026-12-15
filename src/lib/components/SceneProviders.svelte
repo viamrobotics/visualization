@@ -9,6 +9,7 @@
 	import { provideOpacityOverrides } from '#lib/hooks/useOpacityOverrides.svelte.js'
 	import { provideRelationships } from '#lib/hooks/useRelationships.svelte.js'
 	import { provideSelectionOrder } from '#lib/hooks/useSelectionOrder.svelte.js'
+	import { provideViewExclusions } from '#lib/hooks/useViewExclusions.js'
 
 	interface Props {
 		children: Snippet
@@ -29,6 +30,7 @@
 
 	provideLinkedEntities()
 	provideSelectionOrder()
+	provideViewExclusions()
 </script>
 
 {@render children()}

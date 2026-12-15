@@ -26,23 +26,44 @@ export interface EntityShapeBatches {
 
 	/** The entity a pointer hit landed on, given the faces batch hit and its `batchId`. */
 	entityAt: (mesh: Object3D, batchId: number) => Entity | undefined
+
+	/** Hides every shape drawn for `entities` until the returned restore is called. */
+	hideEntities: (entities: readonly Entity[]) => () => void
 }
 
 export const provideShapeBatches = (batches: ShapeBatches): EntityShapeBatches => {
 	// Keyed by handle, not face id: ids repeat across passes and change when opacity moves a shape.
 	const entityByHandle = new Map<ShapeInstanceIds, Entity>()
+	const handlesByEntity = new Map<Entity, Set<ShapeInstanceIds>>()
+
+	const recordHandle = (entity: Entity, ids: ShapeInstanceIds) => {
+		entityByHandle.set(ids, entity)
+		const handles = handlesByEntity.get(entity)
+		if (handles) handles.add(ids)
+		else handlesByEntity.set(entity, new Set([ids]))
+	}
+
+	const forgetHandle = (ids: ShapeInstanceIds) => {
+		const entity = entityByHandle.get(ids)
+		entityByHandle.delete(ids)
+		if (entity === undefined) return
+
+		const handles = handlesByEntity.get(entity)
+		handles?.delete(ids)
+		if (handles?.size === 0) handlesByEntity.delete(entity)
+	}
 
 	const context: EntityShapeBatches = {
 		add: (entity, shape) => {
 			const ids = batches.add(shape)
-			entityByHandle.set(ids, entity)
+			recordHandle(entity, ids)
 			return ids
 		},
 		setMatrix: batches.setMatrix,
 		setAppearance: batches.setAppearance,
 		setShape: batches.setShape,
 		release: (ids) => {
-			entityByHandle.delete(ids)
+			forgetHandle(ids)
 			batches.release(ids)
 		},
 
@@ -50,13 +71,24 @@ export const provideShapeBatches = (batches: ShapeBatches): EntityShapeBatches =
 		releaseMesh: batches.releaseMesh,
 		addMesh: (entity, slot) => {
 			const ids = batches.addMesh(slot)
-			entityByHandle.set(ids, entity)
+			recordHandle(entity, ids)
 			return ids
 		},
 
 		entityAt: (mesh, batchId) => {
 			const ids = batches.instanceAt(mesh, batchId)
 			return ids === undefined ? undefined : entityByHandle.get(ids)
+		},
+
+		hideEntities: (entities) => {
+			const restores: (() => void)[] = []
+			for (const entity of entities) {
+				for (const ids of handlesByEntity.get(entity) ?? []) restores.push(batches.hide(ids))
+			}
+
+			return () => {
+				for (const restore of restores) restore()
+			}
 		},
 	}
 

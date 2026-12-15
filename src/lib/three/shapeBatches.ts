@@ -131,6 +131,12 @@ export interface ShapeBatches {
 
 	/** The live shape behind a pointer hit, given the faces batch hit and its `batchId`. */
 	instanceAt: (mesh: Object3D, batchId: number) => ShapeInstanceIds | undefined
+
+	/**
+	 * Hides a shape's faces and outline until the returned restore is called, which puts back
+	 * the visibility it had. For a draw that must leave the shape out, such as a view from inside it.
+	 */
+	hide: (ids: ShapeInstanceIds) => () => void
 }
 
 /**
@@ -252,6 +258,20 @@ export const createShapeBatches = (
 		},
 
 		release: remove,
+
+		hide: (ids) => {
+			const { faces, edges } = passes[ids.pass]
+			const { face, edge } = ids
+			const wasFaceVisible = faces.getVisibleAt(face)
+			const wasEdgeVisible = edges.getVisibleAt(edge)
+			faces.setVisibleAt(face, false)
+			edges.setVisibleAt(edge, false)
+
+			return () => {
+				faces.setVisibleAt(face, wasFaceVisible)
+				edges.setVisibleAt(edge, wasEdgeVisible)
+			}
+		},
 
 		registerMesh: (geometry) => {
 			const registered = meshSlots.get(geometry)

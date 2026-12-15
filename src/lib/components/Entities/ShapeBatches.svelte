@@ -17,6 +17,7 @@ maps back to the entity.
 	import { T } from '@threlte/core/webgpu'
 
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
+	import { useViewExclusions } from '#lib/hooks/useViewExclusions.js'
 	import { createShapeBatches } from '#lib/three/shapeBatches.js'
 	import { createSurfaceMaterial } from '#lib/three/surfaceShading.js'
 
@@ -39,8 +40,11 @@ maps back to the entity.
 	const passes = [batches.opaque, batches.translucent]
 
 	const shapes = provideShapeBatches(batches)
+	const viewExclusions = useViewExclusions('<ShapeBatches>')
 
 	useSurfaceMaterials(passes.map((pass) => ({ mesh: pass.faces, parameters: pass.faceParameters })))
+
+	$effect(() => viewExclusions.register(shapes.hideEntities))
 
 	const events = useInstancedEntityEvents((event) =>
 		event.batchId === undefined ? undefined : shapes.entityAt(event.object, event.batchId)
