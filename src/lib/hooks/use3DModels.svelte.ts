@@ -7,6 +7,7 @@ import { useConnectionStatus, useResourceStatuses } from '@viamrobotics/svelte-s
 import { getContext, setContext } from 'svelte'
 
 import { setOrAddTrait, traits, useWorld } from '#lib/ecs/index.js'
+import { trackAssetLoad } from '#lib/loaders/asset-loading.js'
 import { gltfLoader } from '#lib/loaders/gltf.js'
 import { AMBIENT_OCCLUSION_LAYER } from '#lib/three/renderLayers.js'
 
@@ -152,7 +153,10 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 
 			try {
 				const buffer = source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength)
-				const gltf = await gltfLoader.parseAsync(buffer as ArrayBuffer, '')
+				const gltf = await trackAssetLoad(
+					`arm-model:${cacheKey}`,
+					gltfLoader.parseAsync(buffer as ArrayBuffer, '')
+				)
 				gltf.scene.traverse(applyModelAppearance)
 
 				parsedModels[armName] ??= {}

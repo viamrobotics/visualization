@@ -641,3 +641,9 @@ const updatePointCloud = (entity: Entity, pointCloud: Uint8Array): void => {
 			console.error('Failed to update pointcloud buffer geometry:', error)
 		})
 }
+
+/**
+ * A world trait, set on the world rather than on an entity: whether any scene asset is still
+ * loading through `assetLoadingManager`. A frame rendered after it turns false holds every asset.
+ */
+export const AssetLoading = trait({ isLoading: false })

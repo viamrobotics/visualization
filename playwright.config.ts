@@ -5,6 +5,7 @@ const DRAWING_SPECS = [
 	/draw-client\.test\.ts$/,
 	/file-drop\.test\.ts$/,
 	/snapshot\.test\.ts$/,
+	/helpers\/one-frame\.test\.ts$/,
 ] as const
 
 const MATRIX_SPECS = [/matrix\/.*\.test\.ts$/] as const

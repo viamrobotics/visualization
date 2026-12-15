@@ -59,6 +59,24 @@ describe('worldStateObstacleTransforms', () => {
 		expect(transforms[0]?.physicalObject?.geometryType.case).toBe('box')
 	})
 
+	it("parents an obstacle to its reference frame's parent, where RDK's planner places it", () => {
+		const transforms = worldStateObstacleTransforms(
+			plan({
+				parents: { frame0: 'base', base: 'world' },
+				worldState: {
+					obstacles: [
+						{
+							referenceFrame: 'frame0',
+							geometries: [{ box: { dimsMm: { x: 100, y: 100, z: 100 } }, label: 'box0' }],
+						},
+					],
+				},
+			})
+		)
+
+		expect(transforms.map((t) => t.poseInObserverFrame?.referenceFrame)).toEqual(['base'])
+	})
+
 	it('draws geometry-bearing WorldState transforms and skips bare ones', () => {
 		const drawn = worldStateObstacleTransforms(
 			plan({

@@ -1,9 +1,14 @@
 import { packFloats, toDrawing, toTransform } from '../src/lib/__tests__/__fixtures__/entityDrafts'
 import { Points } from '../src/lib/buf/draw/v1/drawing_pb'
-import { type DrawScene, type DrawSceneAsync, expect, type Page, test } from './fixtures/drawing'
+import { type DrawScene, expect, type Page, test } from './fixtures/drawing'
 import { readCameraPose } from './helpers/cameraPose'
-import { screenshotCanvas, waitForCanvasToSettle } from './helpers/screenshot'
-import { readEntityState, readSceneNames } from './matrix/entityState'
+import {
+	type ExpectedEntityState,
+	readDistinctPointColors,
+	readEntityState,
+	readPointColorsAt,
+	readSceneNames,
+} from './matrix/entityState'
 
 // The draw server outlives each page and replays every entity to a reconnecting
 // client. A test that dies before its reset would otherwise strand entities into
@@ -11,33 +16,6 @@ import { readEntityState, readSceneNames } from './matrix/entityState'
 test.beforeEach(async ({ drawClient }) => {
 	await drawClient.removeAll({})
 })
-
-interface ChunkedRun {
-	page: Page
-	drawSceneAsync: DrawSceneAsync
-	snapshotAndReset: (testPrefix: string) => Promise<void>
-}
-
-const runChunkedTest = async (
-	{ page, drawSceneAsync, snapshotAndReset }: ChunkedRun,
-	testPrefix: string,
-	sceneName: string
-) => {
-	const pull = drawSceneAsync(sceneName)
-
-	await expect(page.getByRole('progressbar', { name: /Loading/ })).toBeVisible({
-		timeout: 120_000,
-	})
-
-	await pull
-
-	await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 120_000 })
-
-	// The progress bar clears when the last chunk arrives, which can be before 2.5M points
-	// finish uploading. Screenshotting then captures a partly drawn cloud.
-	await waitForCanvasToSettle(page, { timeoutMs: 30_000 })
-	await snapshotAndReset(testPrefix)
-}
 
 test('draw service events lifecycle', async ({ page, drawScene, resetScene }) => {
 	drawScene('lifecycle/add')
@@ -71,98 +49,216 @@ test('draw service events lifecycle', async ({ page, drawScene, resetScene }) =>
 	await resetScene()
 })
 
-test('draw frame system', async ({ page, drawScene, snapshotAndReset }) => {
-	const testPrefix = 'DRAW_FRAME_SYSTEM'
+type ExpectedScene = Record<string, ExpectedEntityState>
 
+const SCENE_TIMEOUT_MS = 15_000
+const CHUNKED_POINTS = 2_500_000
+const SMALL_CHUNKED_POINTS = 50_000
+
+/** `frame-system/draw` articulates the UR5e to 1 rad per joint. Centers in mm, from rdk's `FrameSystemGeometries`. */
+const FRAME_SYSTEM: ExpectedScene = {
+	'arm1:arm1:base_link': { center: { x: 0, y: 0, z: 120 } },
+	'arm1:arm1:upper_arm_link': { center: { x: 47.356829, y: -166.852151, z: -16.312584 } },
+	'arm1:arm1:forearm_link': { center: { x: -79.976674, y: -124.55629, z: -373.438394 } },
+	'arm1:arm1:wrist_1_link': { center: { x: 20.19949, y: -91.898025, z: -551.751619 } },
+	'arm1:arm1:wrist_2_link': { center: { x: 80.084468, y: -121.989567, z: -502.400493 } },
+	'arm1:arm1:ee_link': { center: { x: 128.987068, y: -95.678279, z: -458.968975 } },
+	frame0: { center: { x: 0, y: 0, z: 0 } },
+	frame1: { center: { x: 173.998258, y: -75.327505, z: -464.876707 } },
+}
+
+const RED = { r: 1, g: 0, b: 0 }
+const BLACK = { r: 0, g: 0, b: 0 }
+/** `readEntityState` rounds to 1e-6. */
+const READ_PRECISION = 1e6
+const COS_45 = Math.round(Math.SQRT1_2 * READ_PRECISION) / READ_PRECISION
+
+const FRAMES: ExpectedScene = {
+	'DrawFrames Axes': {
+		color: BLACK,
+		localMatrix: [COS_45, COS_45, 0, 0, -COS_45, COS_45, 0, 0, 0, 0, 1, 0, 1.001, 0.001, 0.001, 1],
+	},
+	'DrawFrames Sphere': { worldPosition: [1.501, 0, 0], color: RED },
+	'DrawFrames Capsule:Capsule': { worldPosition: [2.002, 0.003, 0.2], color: RED },
+	'DrawFrames Red:Box': { worldPosition: [0.5, 0, 0], color: RED },
+	'DrawFrames Blue:Sphere': { worldPosition: [-0.5, 0, 0], color: { r: 0, g: 0, b: 1 } },
+	'DrawFrames Default': { worldPosition: [0, 0.5, 0], color: BLACK },
+}
+
+const GEOMETRIES: ExpectedScene = {
+	'DrawGeometries Box': {
+		center: { x: 1001, y: 1, z: 1 },
+		color: { r: 0.937255, g: 0.603922, b: 0.603922 },
+	},
+	'DrawGeometries Sphere': {
+		center: { x: 1501, y: 0, z: 0 },
+		color: { r: 0.937255, g: 0.32549, b: 0.313725 },
+	},
+	'DrawGeometries Capsule': {
+		center: { x: 2002, y: 3, z: 200 },
+		color: { r: 0.956863, g: 0.262745, b: 0.211765 },
+	},
+	'DrawGeometries Mesh': {
+		center: { x: 2800, y: 10, z: -200 },
+		color: { r: 0, g: 1, b: 0 },
+		pointCount: 384,
+	},
+	// Zaghetto's 59,685 points as an octree thinned to 25 mm, characterized from the draw server.
+	'DrawGeometries PointCloud': { color: RED, pointCount: 258 },
+}
+
+/**
+ * Centers as RDK's motion planner sees them: frame0's obstacles move by its parent base's 1000 mm
+ * along x but not by frame0's own 300 mm up. Colors are `ChromaticColorChooser`'s first three.
+ */
+const WORLD_STATE: ExpectedScene = {
+	box0: { center: { x: 1000, y: 0, z: 0 }, color: { r: 0, g: 1, b: 1 } },
+	box1: { center: { x: 1300, y: 0, z: 0 }, color: { r: 0.498039, g: 1, b: 0.831373 } },
+	box2: { center: { x: 0, y: 0, z: 300 }, color: { r: 1, g: 0.894118, b: 0.768627 } },
+}
+
+const POINT_CLOUD_FILES: ExpectedScene = {
+	octagon: { pointCount: 628 },
+	Zaghetto: { pointCount: 59_685 },
+	simple: { pointCount: 213 },
+	boat: { pointCount: 661_698 },
+}
+
+/** CSS keyword colors, in the order `point-cloud/palette` names them, sorted as strings. */
+const PALETTE_COLORS = [
+	'0,0,255',
+	'0,128,0',
+	'0,255,0',
+	'0,255,255',
+	'128,0,128',
+	'255,0,0',
+	'255,165,0',
+	'255,215,0',
+	'255,255,0',
+	'255,69,0',
+]
+/** Collects past the 10 palette colors, so an 11th would show up in the result. */
+const PALETTE_SCAN_LIMIT = 20
+
+async function readSceneStates(page: Page, names: string[]) {
+	const states = await Promise.all(names.map((name) => readEntityState(page, name)))
+	return Object.fromEntries(names.map((name, index) => [name, states[index]]))
+}
+
+/** Waits until the scene holds exactly the expected entities, each matching its expected state. */
+async function expectScene(page: Page, expected: ExpectedScene) {
+	const names = Object.keys(expected).toSorted()
+	await expect.poll(() => readSceneNames(page), { timeout: SCENE_TIMEOUT_MS }).toEqual(names)
+	await expect
+		.poll(() => readSceneStates(page, names), { timeout: SCENE_TIMEOUT_MS })
+		.toMatchObject(expected)
+}
+
+test('draw frame system', async ({ page, drawScene, resetScene }) => {
 	drawScene('frame-system/draw')
 
-	await expect(page.getByText('Nothing in the scene yet', { exact: true })).not.toBeVisible()
+	await expectScene(page, FRAME_SYSTEM)
 
-	await snapshotAndReset(testPrefix)
+	await resetScene()
 })
 
-test('draw frames', async ({ page, drawScene, snapshotAndReset }) => {
-	const testPrefix = 'DRAW_FRAMES'
-
+test('draw frames', async ({ page, drawScene, resetScene }) => {
 	drawScene('frames/draw')
 
-	await expect(page.getByText('DrawFrames Axes')).toBeVisible()
-	await expect(page.getByText('DrawFrames Sphere')).toBeVisible()
-	await expect(page.getByText('DrawFrames Capsule:Capsule')).toBeVisible()
+	await expectScene(page, FRAMES)
 
-	// The colored group. Asserted here because the baseline has always held all
-	// six frames, and until now only the first three were named.
-	await expect(page.getByText('DrawFrames Red:Box')).toBeVisible()
-	await expect(page.getByText('DrawFrames Blue:Sphere')).toBeVisible()
-	await expect(page.getByText('DrawFrames Default')).toBeVisible()
-
-	await snapshotAndReset(testPrefix)
+	await resetScene()
 })
 
 test('draw geometries', async ({ page, drawScene, snapshotAndReset }) => {
-	const testPrefix = 'DRAW_GEOMETRIES'
-
 	drawScene('geometries/draw')
 
-	await expect(page.getByText('DrawGeometries Box')).toBeVisible()
-	await expect(page.getByText('DrawGeometries Sphere')).toBeVisible()
-	await expect(page.getByText('DrawGeometries Capsule')).toBeVisible()
-	await expect(page.getByText('DrawGeometries Mesh')).toBeVisible()
-	await expect(page.getByText('DrawGeometries PointCloud')).toBeVisible()
+	await expectScene(page, GEOMETRIES)
 
-	await snapshotAndReset(testPrefix)
+	await snapshotAndReset('DRAW_GEOMETRIES')
+})
+
+test('draw geometries in toon shading', async ({ page, drawScene, snapshotAndReset }) => {
+	drawScene('geometries/draw')
+	await expectScene(page, GEOMETRIES)
+
+	await page.getByRole('button', { name: 'Settings', exact: true }).click()
+	await page
+		.getByRole('radiogroup', { name: 'Shading' })
+		.getByRole('radio', { name: 'toon' })
+		.click()
+	await page.keyboard.press('Escape')
+
+	await snapshotAndReset('DRAW_GEOMETRIES_TOON')
+})
+
+test('draw world state', async ({ page, drawScene, resetScene }) => {
+	drawScene('world-state/draw')
+
+	await expectScene(page, WORLD_STATE)
+
+	await resetScene()
 })
 
 test('draw point cloud', async ({ page, drawScene, snapshotAndReset }) => {
-	const testPrefix = 'DRAW_POINT_CLOUD'
-
 	drawScene('point-cloud/files')
 
-	await expect(page.getByText('octagon')).toBeVisible()
-	await expect(page.getByText('Zaghetto')).toBeVisible()
-	await expect(page.getByText('simple')).toBeVisible()
-	await expect(page.getByText('boat')).toBeVisible()
+	await expectScene(page, POINT_CLOUD_FILES)
 
-	await snapshotAndReset(testPrefix)
+	await snapshotAndReset('DRAW_POINT_CLOUD')
 })
 
-test('draw point cloud updating', async ({ page, drawScene, snapshotAndReset }) => {
-	const testPrefix = 'DRAW_POINT_CLOUD_UPDATING'
+test('draw point cloud updating', async ({ page, drawScene, resetScene }) => {
+	const name = 'DrawPointCloud updating'
 
 	drawScene('point-cloud/updating')
 
-	await expect(page.getByText('DrawPointCloud updating')).toBeVisible()
+	await expectScene(page, { [name]: { color: { r: 0, g: 1, b: 1 }, pointCount: 628 } })
+	expect(
+		await readDistinctPointColors(page, name, 1),
+		'the last of 100 redraws, palette[99 % 7], is cyan'
+	).toEqual(['0,255,255'])
 
-	await snapshotAndReset(testPrefix)
+	await resetScene()
 })
 
-test('draw point cloud in chunks', async ({ page, drawSceneAsync, snapshotAndReset }) => {
+test('draw point cloud in chunks', async ({ page, drawSceneAsync, resetScene }) => {
 	// 2.5M points pulled a chunk at a time, with the progress bar asserted mid-flight.
 	test.slow()
+	const name = 'chunked_point_cloud'
 
-	await runChunkedTest(
-		{ page, drawSceneAsync, snapshotAndReset },
-		'DRAW_POINT_CLOUD_IN_CHUNKS',
-		'point-cloud/chunked'
+	const pull = drawSceneAsync('point-cloud/chunked')
+	await expect(page.getByRole('progressbar', { name: /Loading/ })).toBeVisible({ timeout: 120_000 })
+	const midFlight = await readEntityState(page, name)
+	await pull
+	await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 120_000 })
+
+	expect(midFlight.drawnPointCount, 'drawn while chunks are still arriving').toBeLessThan(
+		CHUNKED_POINTS
 	)
+	await expect
+		.poll(() => readEntityState(page, name), { timeout: 30_000 })
+		.toMatchObject({ pointCount: CHUNKED_POINTS, drawnPointCount: CHUNKED_POINTS })
+	expect(await readDistinctPointColors(page, name, 1)).toEqual(['0,255,255'])
+
+	await resetScene()
 })
 
-test('chunked point cloud survives a reconnect', async ({ page, drawScene, snapshotAndReset }) => {
-	const testPrefix = 'CHUNKED_POINT_CLOUD_RECONNECT'
+test('chunked point cloud survives a reconnect', async ({ page, drawScene, resetScene }) => {
+	const name = 'chunked_point_cloud_small'
 
 	// The small chunked cloud on purpose: this test loads one twice, and the
 	// multi-million point fixtures are too slow to do that inside the timeout.
-	// Several chunks with per-point colors is all the coverage needs.
 	drawScene('point-cloud/chunked-small')
 
-	await expect(page.getByText('chunked_point_cloud_small')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(name)).toBeVisible({ timeout: 30_000 })
 	await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 60_000 })
 
 	// Reload rather than reconnect the socket: either way the client resubscribes and the service
 	// replays the scene, and a reload is the one a user actually performs.
 	await page.reload()
 	await expect(page.getByText('World', { exact: true })).toBeVisible({ timeout: 30_000 })
-	await expect(page.getByText('chunked_point_cloud_small')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(name)).toBeVisible({ timeout: 30_000 })
 
 	// A replayed chunked entity has to finish pulling. A missing chunks descriptor
 	// means the client never starts, and a stalled pull means it never ends. Either
@@ -176,55 +272,84 @@ test('chunked point cloud survives a reconnect', async ({ page, drawScene, snaps
 			throw new Error(await stalledAt(), { cause: error })
 		})
 
-	// The snapshot catches a partial pull that still cleared the progress bar: a cloud missing
-	// most of its chunks looks obviously wrong.
-	await waitForCanvasToSettle(page, { timeoutMs: 30_000 })
-	await snapshotAndReset(testPrefix)
+	await expect
+		.poll(() => readEntityState(page, name), { timeout: 30_000 })
+		.toMatchObject({ pointCount: SMALL_CHUNKED_POINTS, drawnPointCount: SMALL_CHUNKED_POINTS })
+	expect(
+		await readPointColorsAt(page, name, [0, 10_000, 25_000, 49_999]),
+		"the hue ramp at hue 0, at the second chunk, at hue 0.5, and at the last point, per Go's ColorFromHSV"
+	).toEqual([
+		[255, 0, 0],
+		[203, 255, 0],
+		[0, 255, 255],
+		[255, 0, 0],
+	])
+
+	await resetScene()
 })
 
-test('draw world state', async ({ page, drawScene, snapshotAndReset }) => {
-	const testPrefix = 'DRAW_WORLD_STATE'
+test('draw point cloud with a single color', async ({ page, drawScene, resetScene }) => {
+	const name = 'octagon_single_color'
 
-	drawScene('world-state/draw')
+	drawScene('point-cloud/single-color')
 
-	await expect(page.getByText('box0')).toBeVisible()
-	await expect(page.getByText('box1')).toBeVisible()
-	await expect(page.getByText('box2')).toBeVisible()
+	await expectScene(page, { [name]: { color: RED, pointCount: 628 } })
+	expect(await readDistinctPointColors(page, name, 1)).toEqual(['255,0,0'])
 
-	await snapshotAndReset(testPrefix)
+	await resetScene()
 })
 
-/**
- * Color and opacity for a point cloud do not travel as `Color`/`Colors` traits
- * the way they do for every other type. They are folded into the parsed buffer
- * geometry by `parsePointCloud`, so the matrix cannot reach them and the canvas
- * is the only assertion available.
- */
-test('draw point cloud colors', async ({ page, drawScene, snapshotAndReset }) => {
-	const variants = [
-		['DRAW_POINT_CLOUDS_WITH_SINGLE_COLOR', 'point-cloud/single-color', 'octagon_single_color'],
-		['DRAW_POINT_CLOUD_WITH_OPACITY', 'point-cloud/opacity', 'octagon_with_opacity'],
-		['DRAW_POINT_CLOUDS_WITH_COLOR_PALETTE', 'point-cloud/palette', 'Zaghetto_palette'],
-		['DRAW_POINT_CLOUDS_WITH_PER_POINT_COLOR', 'point-cloud/per-point-colors', 'simple_per_point'],
-	] as const
+test('draw point cloud with opacity', async ({ page, drawScene, resetScene }) => {
+	const name = 'octagon_with_opacity'
 
-	for (const [testPrefix, sceneName, label] of variants) {
-		drawScene(sceneName)
+	drawScene('point-cloud/opacity')
 
-		await expect(page.getByText(label)).toBeVisible()
+	await expectScene(page, { [name]: { opacity: 0.25098, pointCount: 628 } })
+	expect(await readDistinctPointColors(page, name, 1), 'RGBA (0, 0, 0, 64)').toEqual(['0,0,0'])
 
-		await snapshotAndReset(testPrefix)
-	}
+	await resetScene()
 })
 
-test('draw point clouds with downscaling', async ({ page, drawScene, snapshotAndReset }) => {
-	const testPrefix = 'DRAW_POINT_CLOUDS_WITH_DOWNSCALING'
+test('draw point cloud with a color palette', async ({ page, drawScene, resetScene }) => {
+	const name = 'Zaghetto_palette'
 
+	drawScene('point-cloud/palette')
+
+	await expectScene(page, { [name]: { pointCount: 59_685 } })
+	expect(await readDistinctPointColors(page, name, PALETTE_SCAN_LIMIT)).toEqual(PALETTE_COLORS)
+
+	await resetScene()
+})
+
+test('draw point cloud with fewer per-point colors than points', async ({
+	page,
+	drawScene,
+	resetScene,
+}) => {
+	const name = 'simple_per_point'
+
+	drawScene('point-cloud/per-point-colors')
+
+	await expectScene(page, { [name]: { pointCount: 59_685 } })
+	expect(
+		await readPointColorsAt(page, name, [0]),
+		'the first of 213 colors, HSV (0, 0.5, 1), on a 59,685 point cloud'
+	).toEqual([[255, 127, 127]])
+
+	await resetScene()
+})
+
+test('draw point clouds with downscaling', async ({ page, drawScene, resetScene }) => {
 	drawScene('point-cloud/downscaled')
 
-	await expect(page.getByText('boat_downscaled')).toBeVisible()
+	await expectScene(page, { boat_downscaled: {} })
+	const { pointCount } = await readEntityState(page, 'boat_downscaled')
+	expect(
+		pointCount,
+		"Zaghetto's 59,685 points thinned to 25 mm, characterized from the draw server"
+	).toBe(213)
 
-	await snapshotAndReset(testPrefix)
+	await resetScene()
 })
 
 /**
@@ -315,21 +440,24 @@ test('scoped clears', async ({ page, drawClient, resetScene }) => {
 })
 
 test('replay', async ({ page, drawScene, resetScene }) => {
-	const testPrefix = 'REPLAY'
+	const ball = 'bouncing_ball'
 
 	drawScene('replay/record')
-
-	await expect(page.getByText('bouncing_ball')).toBeVisible()
-
-	await screenshotCanvas(page, `${testPrefix}_RECORD`)
-
+	await expectScene(page, {
+		[ball]: { center: { x: 0, y: 0, z: 1450 }, color: { r: 1, g: 0.647059, b: 0 } },
+	})
+	const recorded = await readSceneStates(page, [ball])
 	await resetScene()
 
 	drawScene('replay/playback')
 
-	await expect(page.getByText('bouncing_ball')).toBeVisible()
-
-	await screenshotCanvas(page, `${testPrefix}_PLAYBACK`)
+	await expect.poll(() => readSceneNames(page), { timeout: SCENE_TIMEOUT_MS }).toEqual([ball])
+	await expect
+		.poll(() => readSceneStates(page, [ball]), {
+			timeout: SCENE_TIMEOUT_MS,
+			message: 'playback ends on the last recorded frame, 29 rises of 50 mm',
+		})
+		.toEqual(recorded)
 
 	await resetScene()
 })

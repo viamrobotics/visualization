@@ -7,6 +7,8 @@ import { Geometry, PoseInFrame, Transform } from '#lib/buf/common/v1/common_pb.j
 // zero value is a degenerate all-zero axis.
 import { Pose } from '#lib/math/index.js'
 
+import { resolveObstacleParentFrame } from '../obstacle-parent-frame'
+
 /** Frame names here are shared with `frame_system.frames` (`pallet`, `pick-station`) and the ECS
  * name index is global, so obstacles get their own namespace. */
 export const OBSTACLE_PREFIX = 'obstacle'
@@ -29,8 +31,14 @@ const newUuid = (): Uint8Array<ArrayBuffer> =>
  *
  * Obstacles RDK already flattened into `frame_system.frames` carry inline geometry and render
  * through the normal descriptor path; this covers only the ones it did not flatten.
+ *
+ * @param parents The request's frame-system parents, which place each obstacle where RDK's planner
+ * does (see `resolveObstacleParentFrame`).
  */
-export const worldStateObstacleTransforms = (worldState: unknown): Transform[] => {
+export const worldStateObstacleTransforms = (
+	worldState: unknown,
+	parents: Readonly<Record<string, string>>
+): Transform[] => {
 	const obstacles = (worldState as WorldStateJson | undefined)?.obstacles
 	if (!Array.isArray(obstacles)) return []
 
@@ -54,10 +62,9 @@ export const worldStateObstacleTransforms = (worldState: unknown): Transform[] =
 			transforms.push(
 				new Transform({
 					referenceFrame: `${OBSTACLE_PREFIX}/${geometry.label || `geometry-${index}`}`,
-					// The geometry's own `center` already positions it within the obstacle's
-					// reference frame, so the transform itself is identity.
+					// The geometry's own `center` positions it, as RDK reads it, so the transform is identity.
 					poseInObserverFrame: new PoseInFrame({
-						referenceFrame: obstacle.referenceFrame || 'world',
+						referenceFrame: resolveObstacleParentFrame(obstacle.referenceFrame ?? '', parents),
 						pose: new Pose(),
 					}),
 					physicalObject: geometry,

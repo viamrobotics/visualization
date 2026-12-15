@@ -14,6 +14,8 @@ import { parseGeometry } from '#lib/motion/frameDescriptors.js'
 
 import type { ObstaclesInWorldFrame, ParsedPlan } from './parse-plan'
 
+import { resolveObstacleParentFrame } from './obstacle-parent-frame'
+
 // Prefix avoids colliding with frame names that share an obstacle label (pirouette: pallet).
 const namespaced = (label: string, fallback: string): string => `obstacle:${label || fallback}`
 
@@ -54,7 +56,7 @@ const fromObstaclesInWorldFrame = (payload: ObstaclesInWorldFrame | undefined): 
 	})
 }
 
-const fromWorldState = (payload: unknown): Transform[] => {
+const fromWorldState = (payload: unknown, parents: ParsedPlan['parents']): Transform[] => {
 	if (!payload || typeof payload !== 'object') return []
 
 	let parsed: WorldState
@@ -71,7 +73,7 @@ const fromWorldState = (payload: unknown): Transform[] => {
 		group.geometries.map((geometry, index) =>
 			obstacleTransform(
 				namespaced(geometry.label, `${groupIndex}-${index}`),
-				group.referenceFrame,
+				resolveObstacleParentFrame(group.referenceFrame, parents),
 				// Pose lives on the geometry center, not the transform.
 				new Pose(),
 				geometry
@@ -102,6 +104,6 @@ const fromWorldState = (payload: unknown): Transform[] => {
  * so both draw.
  */
 export const worldStateObstacleTransforms = (plan: ParsedPlan): Transform[] => [
-	...fromWorldState(plan.worldState),
+	...fromWorldState(plan.worldState, plan.parents),
 	...fromObstaclesInWorldFrame(plan.obstaclesInWorldFrame),
 ]
