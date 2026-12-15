@@ -59,7 +59,11 @@ export const createCameraStreams = (partID: () => string): CameraStreamsContext 
 		streams.set(id, stream)
 
 		const forget = () => {
-			if ((streams.get(id) !== stream) || stream.getTracks().some((track) => track.readyState === 'live')) return
+			if (
+				streams.get(id) !== stream ||
+				stream.getTracks().some((track) => track.readyState === 'live')
+			)
+				return
 			streams.delete(id)
 		}
 		stream.addEventListener('removetrack', forget)
