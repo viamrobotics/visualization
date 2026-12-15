@@ -48,9 +48,10 @@ jobs:
         uses: google/wireit@setup-github-actions-caching/v2
 
       - name: Install buf
-        uses: bufbuild/buf-setup-action@v1
+        uses: bufbuild/buf-action@v1
         with:
           version: '1.69.0'
+          setup_only: true
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install and Build 🔧
