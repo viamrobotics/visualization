@@ -51,6 +51,10 @@ export default defineConfig({
 		BACKEND_IP: JSON.stringify('localhost'),
 		DRAW_SERVICE_PORT: JSON.stringify(process.env.DRAW_SERVICE_PORT || '3030'),
 	},
+	resolve: {
+		// test-widgets and this package must share one three, or `instanceof` checks fail across them.
+		dedupe: ['three'],
+	},
 	optimizeDeps: {
 		rolldownOptions: {},
 		// @testing-library/svelte is excluded so its Svelte components are not pre-bundled.

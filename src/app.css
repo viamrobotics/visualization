@@ -2,10 +2,7 @@
 @import '@viamrobotics/prime-ui/styles.css';
 @import '@viamrobotics/prime-controls/styles.css';
 @import '@viamrobotics/prime-editor/styles.css';
-
-/* test-widgets still renders prime-core components, so their classes must still be generated. */
-@source '../node_modules/@viamrobotics/prime-core/dist';
-@source '../node_modules/@viamrobotics/test-widgets/dist';
+@import '@viamrobotics/test-widgets/styles.css';
 
 @plugin '@tailwindcss/forms';
 
@@ -16,11 +13,11 @@ body {
 
 /*
  * @tailwindcss/forms paints its own SVG chevron via background-image on every
- * <select>, which stacks on top of the chevrons that tweakpane and prime-core
- * draw with their own elements (a real <div>/<span> + inline SVG, not a
- * background image). Strip that background so each library's own chevron
- * stands alone. !important is needed because the forms plugin's base layer
- * rule has the same specificity but loads after our @plugin import.
+ * <select>, which stacks on top of the chevron that tweakpane draws with its
+ * own element (a real <div> + inline SVG, not a background image). Strip that
+ * background so tweakpane's chevron stands alone. !important is needed because
+ * the forms plugin's base layer rule has the same specificity but loads after
+ * our @plugin import.
  */
 select {
 	appearance: none !important;
