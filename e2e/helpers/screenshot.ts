@@ -1,5 +1,19 @@
 import { expect, type Page } from '@playwright/test'
 
+interface SettleOptions {
+	stableMs?: number
+	timeoutMs?: number
+}
+
+type RenderMode = 'always' | 'on-demand' | 'manual'
+
+/** The slice of Threlte's context that `Scene.svelte` publishes as `globalThis.__threlte__`. */
+interface ThrelteHandle {
+	renderMode: { current: RenderMode; set: (mode: RenderMode) => void }
+	invalidate: () => void
+	shouldRender: () => boolean
+}
+
 const withOverlaysHidden = async <T>(page: Page, fn: () => Promise<T>): Promise<T> => {
 	const canvas = page.locator('canvas').first()
 
@@ -35,15 +49,95 @@ const withOverlaysHidden = async <T>(page: Page, fn: () => Promise<T>): Promise<
 	}
 }
 
+async function settleCanvas(
+	page: Page,
+	{ stableMs = 400, timeoutMs = 10000 }: SettleOptions = {}
+): Promise<Buffer> {
+	const canvas = page.locator('canvas').first()
+	const deadline = Date.now() + timeoutMs
+
+	let previous = await canvas.screenshot()
+	while (Date.now() < deadline) {
+		await page.waitForTimeout(stableMs)
+		const current = await canvas.screenshot()
+		if (current.equals(previous)) {
+			return current
+		}
+		previous = current
+	}
+	return previous
+}
+
+/**
+ * Pause Threlte's render stage and draw exactly one frame with it, so a scene that keeps
+ * rendering, such as one holding a glTF, still yields a deterministic capture. The animation
+ * loop and main-stage tasks keep running in manual mode. Only the render stage, which also
+ * draws the postprocessing effects, waits for `invalidate()`.
+ *
+ * Resolves to the render mode the scene was in, for `resumeRendering`.
+ */
+function pauseAfterOneFrame(page: Page): Promise<RenderMode> {
+	return page.evaluate(async () => {
+		const threlte = (globalThis as unknown as { __threlte__: ThrelteHandle }).__threlte__
+		function waitForNextFrame() {
+			return new Promise((resolve) => requestAnimationFrame(resolve))
+		}
+
+		const previousMode = threlte.renderMode.current
+		threlte.renderMode.set('manual')
+		// Let a frame already in flight finish under the old mode.
+		await waitForNextFrame()
+
+		threlte.invalidate()
+		// In manual mode this reads the invalidation flag, which the animation loop clears right after the frame runs.
+		while (threlte.shouldRender()) {
+			await waitForNextFrame()
+		}
+		// One more so the compositor presents what that frame drew.
+		await waitForNextFrame()
+
+		return previousMode
+	})
+}
+
+function resumeRendering(page: Page, mode: RenderMode): Promise<void> {
+	return page.evaluate((previousMode) => {
+		const threlte = (globalThis as unknown as { __threlte__: ThrelteHandle }).__threlte__
+		threlte.renderMode.set(previousMode)
+		threlte.invalidate()
+	}, mode)
+}
+
+/**
+ * Wait for the canvas to settle on the live loop, then run `capture` against exactly one
+ * frame rendered with the loop paused. The prior render mode is restored afterward.
+ *
+ * Exported for `one-frame.test.ts`, which checks two captures come out byte-identical.
+ */
+export async function withOneFrame<TCapture>(
+	page: Page,
+	capture: () => Promise<TCapture>
+): Promise<TCapture> {
+	await settleCanvas(page)
+	const previousMode = await pauseAfterOneFrame(page)
+	try {
+		return await capture()
+	} finally {
+		await resumeRendering(page, previousMode)
+	}
+}
+
 /**
  * Soft so a multi-step test keeps going and reports every mismatch at once.
  * Playwright still fails the test, and unlike collecting names by hand it
  * keeps the diff, actual, and expected attachments.
  */
 export const screenshotCanvas = (page: Page, name: string): Promise<void> =>
-	withOverlaysHidden(page, async () => {
-		await expect.soft(page.locator('canvas').first()).toHaveScreenshot(`${name}.png`)
-	})
+	withOverlaysHidden(page, () =>
+		withOneFrame(page, async () => {
+			await expect.soft(page.locator('canvas').first()).toHaveScreenshot(`${name}.png`)
+		})
+	)
 
 export const waitForCanvasToChange = async (
 	page: Page,
@@ -72,23 +166,5 @@ export const waitForCanvasToChange = async (
  * move can be visible on one before the other. Screenshotting at that point captures a torn
  * frame and makes a passing snapshot look like a bug. Wait for the scene to settle instead.
  */
-export const waitForCanvasToSettle = async (
-	page: Page,
-	{ stableMs = 400, timeoutMs = 10000 }: { stableMs?: number; timeoutMs?: number } = {}
-): Promise<Buffer> => {
-	return withOverlaysHidden(page, async () => {
-		const canvas = page.locator('canvas').first()
-		const deadline = Date.now() + timeoutMs
-
-		let previous = await canvas.screenshot()
-		while (Date.now() < deadline) {
-			await page.waitForTimeout(stableMs)
-			const current = await canvas.screenshot()
-			if (current.equals(previous)) {
-				return current
-			}
-			previous = current
-		}
-		return previous
-	})
-}
+export const waitForCanvasToSettle = (page: Page, options?: SettleOptions): Promise<Buffer> =>
+	withOverlaysHidden(page, () => settleCanvas(page, options))
