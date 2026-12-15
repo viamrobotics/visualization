@@ -1,22 +1,20 @@
-import type { commonApi } from '@viamrobotics/sdk'
-
-import { createRobotQuery, useRobotClient } from '@viamrobotics/svelte-sdk'
-import { type Entity, Not } from 'koota'
+import { useRobotClient } from '@viamrobotics/svelte-sdk'
+import { type Entity } from 'koota'
 import { getContext, setContext, untrack } from 'svelte'
+import { SvelteMap } from 'svelte/reactivity'
 import { MathUtils, Matrix4 } from 'three'
 
 import type { TrajectoryStep } from '#lib/motion/jointPose.js'
 
 import { RefetchRates } from '#lib/components/overlay/refetchRates.js'
-import { setIssues, traits, useParentName, useQuery, useTrait } from '#lib/ecs/index.js'
+import { setIssues } from '#lib/ecs/index.js'
 import { useEventBus } from '#lib/hooks/useEventBus.js'
 import { originFrameName } from '#lib/kinematicsFrames.js'
-import { Pose } from '#lib/math/index.js'
 
 import { componentInputsFromReading } from './livePoses/componentInputsFromReading'
 import {
 	buildLiveFrameModel,
-	type FramePairPosing,
+	type ExplainedPosing,
 	framePairPosing,
 	relativeFrameMatrix,
 } from './livePoses/liveFrameModel'
@@ -24,15 +22,12 @@ import { isPoseStale } from './poseStaleness/isPoseStale'
 import { stalenessLines } from './poseStaleness/stalenessLines'
 import { useResourceHealth } from './resources/useResourceHealth.svelte'
 import { useComponentInputs } from './useComponentInputs.svelte'
+import { type FramePoseRecord, provideFramePosing } from './useFramePosing'
 import { useFrames } from './useFrames.svelte'
 import { usePoseRefetchOptions } from './usePoseRefetchOptions.svelte'
 
 /** How often the freshness gap is re-measured. */
 const FRESHNESS_TICK_MS = 500
-
-const tempPose = new Pose()
-
-type ExplainedPosing = Extract<FramePairPosing, { kind: 'explained' }>
 
 const key = Symbol('use-poses-context')
 
@@ -60,14 +55,9 @@ export interface Context {
  * whose readings don't fit its kinematics, or whose part the descriptors
  * could not model.
  *
- * A frame carrying `ConfigOnlyFrame` is left out: the machine's frame system
- * has no such frame, so polling it only produces an error every tick and a
- * freshness gap that reads as the whole scene having gone stale.
- *
- * Replaces the former per-entity `<Pose>` wrapper component with a single
- * reactor mounted alongside the other `provide*` hooks. Each frame's query is
- * built in its own `$effect.root` and tracked in a stable map, so adding or
- * removing one frame never tears down the other frames' queries.
+ * Each frame is posed by its own `<FramePose>`, rendered by `<FramePoses>`, which reads the
+ * machine-wide inputs here through `useFramePosing` and reports back what the poll-wide
+ * staleness and refetch need. Nothing here reads a frame's own state, only those reports.
  */
 export const providePoses = (partID: () => string) => {
 	const bus = useEventBus()
@@ -76,8 +66,6 @@ export const providePoses = (partID: () => string) => {
 	const health = useResourceHealth()
 	const componentInputs = useComponentInputs()
 	const refetchOptions = usePoseRefetchOptions(partID)
-
-	const frameEntities = useQuery(traits.FramesAPI, Not(traits.ConfigOnlyFrame))
 
 	const isConnected = $derived(refetchOptions.isConnected)
 	const interval = $derived(refetchOptions.interval)
@@ -123,94 +111,7 @@ export const providePoses = (partID: () => string) => {
 			? originFrameName(frameName)
 			: frameName
 
-	/**
-	 * Builds one frame's pose source plus the reactive name/parent it reads.
-	 * Every hook here (`useTrait`, `useParentName`, `createRobotQuery`) allocates
-	 * `$state` and registers `$effect`s / Koota subscriptions, so each entry is
-	 * created inside its own `$effect.root` (below) — never inside a `$derived`
-	 * over the frame list, which would tear down and re-fetch *every* frame's
-	 * query whenever a single frame is added or removed.
-	 *
-	 * Within a stable entry, name / parent / kinematics reactivity flows through
-	 * the derived posing and the query's args closure, so a reparent or a
-	 * newly-arrived model re-poses without rebuilding anything.
-	 */
-	const buildEntry = (entity: Entity) => {
-		const name = useTrait(() => entity, traits.Name)
-		const parentName = useParentName(() => entity)
-
-		/**
-		 * The name to ask for this frame's pose by, or `''` once the entity is gone.
-		 *
-		 * A destroyed entity has no `Name`, and this entry outlives it by a flush,
-		 * so the empty case is how the query learns its frame no longer exists.
-		 * `entity.isAlive()` would read better here but is not reactive, so it would
-		 * never recompute. rdk rejects a nameless pose request outright.
-		 */
-		const queryName = $derived(toQueryName(name.current) ?? '')
-		// Parent too: measured from a parent arm's tip, children would mount at
-		// the wrong end of the arm.
-		const queryParent = $derived(toQueryName(parentName.current) ?? 'world')
-
-		const posing = $derived(framePairPosing(model, queryName, queryParent))
-
-		/** The explained path, when every component moving it has readable inputs. */
-		const computed = $derived(
-			posing.kind === 'explained' &&
-				[...posing.components].every((component) => isReadable(component))
-				? posing
-				: undefined
-		)
-
-		const query = createRobotQuery(
-			robotClient,
-			'getPose',
-			() => [queryName, queryParent, []] as [string, string, commonApi.Transform[]],
-			() => ({
-				...options,
-				enabled: options.enabled && queryName !== '' && computed === undefined,
-			})
-		)
-
-		const readings = $derived(
-			computed
-				? [...computed.components].flatMap((component) => {
-						const reading = componentInputs.readings.get(component)
-						return reading ? [reading] : []
-					})
-				: []
-		)
-
-		const liveMatrix = $derived.by((): Matrix4 | undefined => {
-			if (computed) return computedMatrix(computed)
-			const pose = query.data?.pose
-			return pose ? tempPose.copy(pose).toMatrix4() : undefined
-		})
-
-		return {
-			entity,
-			name,
-			query,
-			get computed() {
-				return computed
-			},
-			get liveMatrix() {
-				return liveMatrix
-			},
-			get error() {
-				return computed ? (readings.find((reading) => reading.error)?.error ?? null) : query.error
-			},
-			get isFetching() {
-				return computed ? readings.some((reading) => reading.isFetching) : query.isFetching
-			},
-		}
-	}
-
-	type PoseEntry = ReturnType<typeof buildEntry>
-
-	// The entry keeps its getters live, so `dispose` sits beside it. Spreading it would snapshot them.
-	const entryByEntity = new Map<Entity, { entry: PoseEntry; dispose: () => void }>()
-	let entries = $state.raw<PoseEntry[]>([])
+	const records = new SvelteMap<Entity, FramePoseRecord>()
 
 	/**
 	 * When a frame last joined the polled set. A frame that arrives long after
@@ -218,53 +119,6 @@ export const providePoses = (partID: () => string) => {
 	 * freshness window restarts here instead of running from `pollingStartedAt`.
 	 */
 	let framesJoinedAt = $state(0)
-
-	/**
-	 * Reconcile the query map against the live frame set: a newly-added frame
-	 * gets a fresh `$effect.root`, a departed one is disposed, and a tick that
-	 * doesn't change membership is a no-op. `entries` is only reassigned when
-	 * the set actually changes, so stable frames keep their query instances.
-	 */
-	$effect(() => {
-		const present = new Set(frameEntities.current)
-		let changed = false
-		let joined = false
-
-		for (const entity of frameEntities.current) {
-			if (entryByEntity.has(entity)) continue
-
-			let built!: ReturnType<typeof buildEntry>
-			const dispose = $effect.root(() => {
-				built = buildEntry(entity)
-			})
-			entryByEntity.set(entity, { entry: built, dispose })
-			changed = true
-			joined = true
-		}
-
-		for (const [entity, { dispose }] of entryByEntity) {
-			if (present.has(entity)) continue
-			dispose()
-			entryByEntity.delete(entity)
-			changed = true
-		}
-
-		if (joined) {
-			framesJoinedAt = Date.now()
-		}
-
-		if (changed) {
-			entries = [...entryByEntity.values()].map(({ entry }) => entry)
-		}
-	})
-
-	// Dispose every entry's root when the provider unmounts. Reads nothing
-	// reactive, so it runs once and only its teardown fires — the reconcile
-	// effect above must not dispose on its per-run cleanup.
-	$effect(() => () => {
-		for (const { dispose } of entryByEntity.values()) dispose()
-		entryByEntity.clear()
-	})
 
 	// Only the per-frame "Fetching..." notices collapse to one summary at a live
 	// rate. Errors are always reported per frame: they are what marks the frame's
@@ -280,38 +134,13 @@ export const providePoses = (partID: () => string) => {
 	})
 
 	$effect(() => {
-		if (isLiveRate) {
-			bus.publish('diagnostic', {
-				message: `Fetching poses every ${interval}ms...`,
-				level: 'info',
-				target: { folder: 'frames' },
-				source,
-			})
-		}
-
-		for (const entry of entries) {
-			const { name } = entry
-			untrack(() => {
-				$effect(() => {
-					const { error } = entry
-					if (error) {
-						bus.publish('diagnostic', {
-							message: `Error fetching pose for ${name.current}: ${error.message}`,
-							level: 'error',
-							target: { resource: name.current, folder: 'frames' },
-							source,
-						})
-					} else if (entry.isFetching && !isLiveRate) {
-						bus.publish('diagnostic', {
-							message: `Fetching pose for ${name.current}...`,
-							level: 'info',
-							target: { resource: name.current, folder: 'frames' },
-							source,
-						})
-					}
-				})
-			})
-		}
+		if (!isLiveRate) return
+		bus.publish('diagnostic', {
+			message: `Fetching poses every ${interval}ms...`,
+			level: 'info',
+			target: { folder: 'frames' },
+			source,
+		})
 	})
 
 	// Joined so the effect re-runs only when the set changes, not on every reading.
@@ -329,34 +158,30 @@ export const providePoses = (partID: () => string) => {
 		}
 	})
 
-	/**
-	 * Mirror each resolved pose into `LiveMatrix`. One nested effect per frame
-	 * so a single pose update only rewrites that frame's matrix — and only its
-	 * subtree re-composes in `provideWorldMatrix` — rather than every frame's.
-	 * The write signals `entity.changed(LiveMatrix)`, which drives the
-	 * microtask-deferred WorldMatrix walk, so a plain `$effect` suffices (same
-	 * as the `Matrix` write in `provideGeometries`).
-	 */
-	$effect(() => {
-		for (const entry of entries) {
-			const { entity } = entry
+	provideFramePosing({
+		robotClient,
+		get queryOptions() {
+			return options
+		},
+		get isLiveRate() {
+			return isLiveRate
+		},
+		diagnosticSource: source,
+		resolveQueryName: toQueryName,
+		resolvePosing: (queryName, queryParent) => framePairPosing(model, queryName, queryParent),
+		isReadable,
+		computeMatrix: computedMatrix,
+		findReading: (component) => componentInputs.readings.get(component),
+		// Untracked: a frame reports from its own effect, which must not come to depend on the registry.
+		report: (entity, record) => {
 			untrack(() => {
-				$effect(() => {
-					const matrix = entry.liveMatrix
-					if (!matrix || !entity.isAlive()) return
-
-					const live = entity.get(traits.LiveMatrix)
-					if (live) {
-						// Every computed frame re-derives on any component's reading. Only a moved frame is written.
-						if (live.equals(matrix)) return
-						live.copy(matrix)
-						entity.changed(traits.LiveMatrix)
-					} else {
-						entity.add(traits.LiveMatrix(matrix.clone()))
-					}
-				})
+				if (!records.has(entity)) framesJoinedAt = Date.now()
+				records.set(entity, record)
 			})
-		}
+		},
+		forget: (entity) => {
+			untrack(() => records.delete(entity))
+		},
 	})
 
 	const expectedFrameNames = () => frames.current.map(({ referenceFrame }) => referenceFrame)
@@ -382,13 +207,19 @@ export const providePoses = (partID: () => string) => {
 	})
 
 	/** The components moving any computed frame. A static frame depends on none and never polls. */
-	const usedComponents = $derived(
-		new Set(entries.flatMap((entry) => (entry.computed ? [...entry.computed.components] : [])))
-	)
+	const usedComponents = $derived.by(() => {
+		const used = new Set<string>()
+		for (const { computedComponents } of records.values()) {
+			for (const component of computedComponents ?? []) used.add(component)
+		}
+		return used
+	})
 
 	/** When each read that poses a frame last returned: `getPose` fallbacks and input reads. */
 	const pollUpdatedAts = $derived([
-		...entries.flatMap(({ computed, query }) => (computed ? [] : query.dataUpdatedAt)),
+		...[...records.values()]
+			.map(({ pollUpdatedAt }) => pollUpdatedAt)
+			.filter((updatedAt) => updatedAt !== undefined),
 		...[...usedComponents].map(
 			(component) => componentInputs.readings.get(component)?.dataUpdatedAt ?? 0
 		),
@@ -422,15 +253,15 @@ export const providePoses = (partID: () => string) => {
 		},
 		refetch: () => {
 			const expected = new Set(expectedFrameNames())
-			const currentEntries = entries.filter(
-				({ name }) => name.current !== undefined && expected.has(name.current)
+			const current = [...records.values()].filter(
+				({ name }) => name !== undefined && expected.has(name)
 			)
-			const fallbacks = currentEntries.filter(({ computed }) => computed === undefined)
+			const fallbacks = current.filter(({ computedComponents }) => computedComponents === undefined)
 			const components = new Set(
-				currentEntries.flatMap(({ computed }) => (computed ? [...computed.components] : []))
+				current.flatMap(({ computedComponents }) => [...(computedComponents ?? [])])
 			)
 			return Promise.allSettled([
-				...fallbacks.map(({ query }) => query.refetch()),
+				...fallbacks.map(({ refetch }) => refetch()),
 				...[...components].map((component) => componentInputs.readings.get(component)?.refetch()),
 			])
 		},

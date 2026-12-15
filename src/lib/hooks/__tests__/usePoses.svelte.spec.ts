@@ -2,6 +2,7 @@ import type { Entity, World } from 'koota'
 
 import { render } from '@testing-library/svelte'
 import { commonApi, robotApi } from '@viamrobotics/sdk'
+import { tick } from 'svelte'
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -191,5 +192,25 @@ describe('providePoses', () => {
 		const finger = spawnFrame(world, 'gripper:left_finger', 'gripper:base')
 
 		expect(translationMm(await liveMatrixOf(finger))).toEqual(closeTo({ x: 12, y: -4, z: 30 }))
+	})
+
+	it('reads no disposed frame state when every frame leaves at once, as on a machine switch', async () => {
+		machine.readings.set('arm', armReading())
+		const world = mountPoses()
+		const frames = [
+			spawnFrame(world, 'arm:upper_arm', 'arm:base_top'),
+			spawnFrame(world, 'arm', 'table'),
+		]
+		for (const frame of frames) await liveMatrixOf(frame)
+		const warn = vi.spyOn(console, 'warn')
+
+		for (const frame of frames) frame.destroy()
+		await tick()
+		await tick()
+
+		const inertReads = warn.mock.calls.filter(([message]) =>
+			String(message).includes('derived_inert')
+		)
+		expect(inertReads, 'derived_inert warnings after the frames left').toEqual([])
 	})
 })
