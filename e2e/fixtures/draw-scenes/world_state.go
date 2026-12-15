@@ -9,19 +9,29 @@ import (
 	"go.viam.com/rdk/spatialmath"
 )
 
-// worldStateDraw puts two boxes in a named frame and one in the world frame,
-// so the spec can see that obstacles resolve through the frame system rather
-// than all landing at the origin.
+// worldStateDraw puts two boxes in frame0, which sits 300 mm up inside a base
+// frame 1000 mm along x, and one box in the world frame. RDK resolves an
+// obstacle through its frame's parent and skips the frame's own pose, so the
+// spec can see base's offset applied and frame0's left out, which is where the
+// motion planner collision-checks them.
 func worldStateDraw(sceneEnv) error {
 	dims := r3.Vector{X: 100, Y: 100, Z: 100}
 
 	fs := referenceframe.NewEmptyFrameSystem("test")
+	base, err := referenceframe.NewStaticFrame("base", spatialmath.NewPoseFromPoint(r3.Vector{X: 1000}))
+	if err != nil {
+		return fmt.Errorf("building base: %w", err)
+	}
+	if err := fs.AddFrame(base, fs.World()); err != nil {
+		return fmt.Errorf("adding base: %w", err)
+	}
+
 	const frameName = "frame0"
 	frame0, err := referenceframe.NewStaticFrame(frameName, spatialmath.NewPoseFromPoint(r3.Vector{Z: 300}))
 	if err != nil {
 		return fmt.Errorf("building %s: %w", frameName, err)
 	}
-	if err := fs.AddFrame(frame0, fs.World()); err != nil {
+	if err := fs.AddFrame(frame0, base); err != nil {
 		return fmt.Errorf("adding %s: %w", frameName, err)
 	}
 

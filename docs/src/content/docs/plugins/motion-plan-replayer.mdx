@@ -5,6 +5,8 @@ description: Upload a motion plan JSON and step through its trajectory in 3D ins
 
 `<MotionPlanReplayer />` adds a floating panel to the visualizer for replaying motion plans. Drop in a motion plan JSON (the request/result payload emitted by RDK's motion service) and the plugin parses it client-side into per-step snapshots, then renders the frame system — arm links, joints, and obstacles — in 3D. A scrubber lets you play, pause, and step through the trajectory.
 
+Obstacles from the plan's world state are drawn where RDK's motion planner collision-checks them. An obstacle declared in a frame other than `world` moves with that frame's parent, not with the frame's own pose, as RDK's `WorldState.ObstaclesInWorldFrame` resolves it.
+
 ## Usage
 
 Mount `<MotionPlanReplayer />` anywhere inside `<Visualizer />`:

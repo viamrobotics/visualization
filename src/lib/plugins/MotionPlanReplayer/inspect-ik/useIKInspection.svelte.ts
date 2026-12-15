@@ -320,7 +320,7 @@ export const provideIKInspection = (
 			parsedRequest = parsePlan(result.requestContent)
 			const extras = readRequestExtras(result.requestContent)
 			startConfiguration = extras.startConfiguration
-			obstacleTransforms = worldStateObstacleTransforms(extras.worldState)
+			obstacleTransforms = worldStateObstacleTransforms(extras.worldState, parsedRequest.parents)
 			candidates = toCandidates(result.seedGroups)
 
 			ensureObstacles()

@@ -107,10 +107,13 @@ const GEOMETRIES: ExpectedScene = {
 	'DrawGeometries PointCloud': { color: RED, pointCount: 258 },
 }
 
-/** Centers as rdk's `ObstaclesInWorldFrame` returns them. Colors are `ChromaticColorChooser`'s first three. */
+/**
+ * Centers as RDK's motion planner sees them: frame0's obstacles move by its parent base's 1000 mm
+ * along x but not by frame0's own 300 mm up. Colors are `ChromaticColorChooser`'s first three.
+ */
 const WORLD_STATE: ExpectedScene = {
-	box0: { center: { x: 0, y: 0, z: 0 }, color: { r: 0, g: 1, b: 1 } },
-	box1: { center: { x: 300, y: 0, z: 0 }, color: { r: 0.498039, g: 1, b: 0.831373 } },
+	box0: { center: { x: 1000, y: 0, z: 0 }, color: { r: 0, g: 1, b: 1 } },
+	box1: { center: { x: 1300, y: 0, z: 0 }, color: { r: 0.498039, g: 1, b: 0.831373 } },
 	box2: { center: { x: 0, y: 0, z: 300 }, color: { r: 1, g: 0.894118, b: 0.768627 } },
 }
 
