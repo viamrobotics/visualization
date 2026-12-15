@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '../fixtures/drawing'
+import { dismissToast } from './dismissToast'
 import { withOneFrame } from './screenshot'
 
 const snapshotsDir = path.resolve(
@@ -16,7 +17,7 @@ test('one-frame captures of a continuously rendering scene are byte-identical', 
 	dropFile,
 }) => {
 	await dropFile(path.resolve(snapshotsDir, MODEL_SNAPSHOT))
-	await expect(page.getByText(`${MODEL_SNAPSHOT} loaded.`)).toBeVisible({ timeout: 30_000 })
+	await dismissToast(page, `${MODEL_SNAPSHOT} loaded.`)
 
 	const canvas = page.locator('canvas').first()
 	const capture = () => withOneFrame(page, () => canvas.screenshot())

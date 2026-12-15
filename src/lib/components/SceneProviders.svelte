@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte'
 
 	import { provideShapeBatches } from '#lib/components/Entities/useShapeBatches.js'
-	import { provideHierarchy, provideWorldMatrix } from '#lib/ecs/index.js'
+	import { provideAssetLoading, provideHierarchy, provideWorldMatrix } from '#lib/ecs/index.js'
 	import { provideTransformControls } from '#lib/hooks/useControls.svelte.js'
 	import { provideEventBus } from '#lib/hooks/useEventBus.js'
 	import { provideInheritedInvisible } from '#lib/hooks/useInheritedInvisible.svelte.js'
@@ -29,6 +29,7 @@
 
 	provideHierarchy()
 	provideWorldMatrix()
+	provideAssetLoading()
 	provideInheritedInvisible()
 	provideOpacityOverrides()
 

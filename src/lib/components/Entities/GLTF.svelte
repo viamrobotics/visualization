@@ -8,6 +8,7 @@
 
 	import { traits, useOpacity, useTrait } from '#lib/ecs/index.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
+	import { trackAssetLoad } from '#lib/loaders/asset-loading.js'
 	import { gltfLoader } from '#lib/loaders/gltf.js'
 	import { AMBIENT_OCCLUSION_LAYER } from '#lib/three/renderLayers.js'
 
@@ -62,7 +63,10 @@
 					source.glb.byteOffset,
 					source.glb.byteOffset + source.glb.byteLength
 				) as ArrayBuffer
-				$gltf = (await gltfLoader.parseAsync(buffer, '')) as ThrelteGltf
+				$gltf = (await trackAssetLoad(
+					`gltf:${entity}`,
+					gltfLoader.parseAsync(buffer, '')
+				)) as ThrelteGltf
 			} else if ('gltf' in source) {
 				$gltf = source.gltf as ThrelteGltf
 			}

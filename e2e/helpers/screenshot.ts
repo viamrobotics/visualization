@@ -7,6 +7,14 @@ interface SettleOptions {
 
 type RenderMode = 'always' | 'on-demand' | 'manual'
 
+/** The slice of `globalThis.__koota__` that `useWorld` publishes, as far as the asset wait reads it. */
+interface KootaHandle {
+	world: { get: (trait: unknown) => { isLoading: boolean } | undefined }
+	traits: { AssetLoading: unknown }
+}
+
+const ASSET_LOAD_TIMEOUT_MS = 30_000
+
 /** The slice of Threlte's context that `Scene.svelte` publishes as `globalThis.__threlte__`. */
 interface ThrelteHandle {
 	renderMode: { current: RenderMode; set: (mode: RenderMode) => void }
@@ -69,6 +77,29 @@ async function settleCanvas(
 }
 
 /**
+ * Waits until the world's `AssetLoading` trait reports nothing loading. The frame after that holds
+ * every model and texture, so a capture never races an asset.
+ *
+ * @throws When assets are still loading after `ASSET_LOAD_TIMEOUT_MS`, rather than capturing anyway.
+ */
+async function waitForAssetsLoaded(page: Page): Promise<void> {
+	try {
+		await page.waitForFunction(
+			() => {
+				const koota = (globalThis as unknown as { __koota__?: KootaHandle }).__koota__
+				return koota?.world.get(koota.traits.AssetLoading)?.isLoading === false
+			},
+			undefined,
+			{ timeout: ASSET_LOAD_TIMEOUT_MS }
+		)
+	} catch (error) {
+		throw new Error(`scene assets were still loading after ${ASSET_LOAD_TIMEOUT_MS} ms`, {
+			cause: error,
+		})
+	}
+}
+
+/**
  * Pause Threlte's render stage and draw exactly one frame with it, so a scene that keeps
  * rendering, such as one holding a glTF, still yields a deterministic capture. The animation
  * loop and main-stage tasks keep running in manual mode. Only the render stage, which also
@@ -109,8 +140,8 @@ function resumeRendering(page: Page, mode: RenderMode): Promise<void> {
 }
 
 /**
- * Wait for the canvas to settle on the live loop, then run `capture` against exactly one
- * frame rendered with the loop paused. The prior render mode is restored afterward.
+ * Wait until no scene asset is loading, then run `capture` against exactly one frame rendered
+ * with the loop paused. The prior render mode is restored afterward.
  *
  * Exported for `one-frame.test.ts`, which checks two captures come out byte-identical.
  */
@@ -118,7 +149,7 @@ export async function withOneFrame<TCapture>(
 	page: Page,
 	capture: () => Promise<TCapture>
 ): Promise<TCapture> {
-	await settleCanvas(page)
+	await waitForAssetsLoaded(page)
 	const previousMode = await pauseAfterOneFrame(page)
 	try {
 		return await capture()

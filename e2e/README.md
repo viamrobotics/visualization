@@ -2,17 +2,29 @@
 
 This guide explains how to run and manage the Playwright end-to-end tests for the Viam Visualization application.
 
+## Where an assertion belongs
+
+Each check lives in the cheapest layer that can see it:
+
+| Layer                  | Runs                                                              | Owns                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Vitest `browser`       | `src/**/*.spec.ts`, Threlte mocked                                | loaders, droppers, and decoding into a Koota world                                                           |
+| Vitest `browser-scene` | `src/**/*.scene.spec.ts`, the real `<App>` through `mountScene()` | what reached three.js: `Object3D` state and `BatchedMesh` instances                                          |
+| Playwright             | this directory                                                    | the Go draw server to client stream, the robot suite, one real file drop, and a few render smoke screenshots |
+
+Playwright asserts ECS state through `readEntityState`, `readPointColorsAt`, and `readDistinctPointColors` in `e2e/matrix/entityState.ts`. It never reads `BatchedMesh` instances, because `browser-scene` covers the hop from ECS to three.js once. A screenshot stays only as a smoke test of the render pipeline: `draw-client.test.ts` keeps three, geometries in realistic and in toon shading, and the point-cloud files.
+
 ## Projects
 
 The suite is split into Playwright projects so that a run only pays for what it needs.
 
-| Project          | Specs                                                      | Needs a Viam machine |
-| ---------------- | ---------------------------------------------------------- | -------------------- |
-| `drawing`        | `deep-link`, `draw-client`, `file-drop`, `snapshot`        | no                   |
-| `matrix`         | everything under `e2e/matrix/`                             | no                   |
-| `robot`          | `arm`, `edit-frame`, `obstacle-store`, `world-state-store` | yes                  |
-| `robot-setup`    | `robot.setup.ts`                                           | provisions it        |
-| `robot-teardown` | `robot.teardown.ts`                                        | deletes it           |
+| Project          | Specs                                                                    | Needs a Viam machine |
+| ---------------- | ------------------------------------------------------------------------ | -------------------- |
+| `drawing`        | `deep-link`, `draw-client`, `file-drop`, `snapshot`, `helpers/one-frame` | no                   |
+| `matrix`         | everything under `e2e/matrix/`                                           | no                   |
+| `robot`          | `arm`, `edit-frame`, `obstacle-store`, `world-state-store`               | yes                  |
+| `robot-setup`    | `robot.setup.ts`                                                         | provisions it        |
+| `robot-teardown` | `robot.teardown.ts`                                                      | deletes it           |
 
 `robot` declares `robot-setup` as a dependency, so selecting it provisions an ephemeral
 machine first and deletes it afterwards. The `drawing` project has no such dependency, which
@@ -97,7 +109,7 @@ The `drawing` project needs only Go and a working dev server. Everything below i
   viam login
   ```
 
-- **Access to a `Viam Viz E2E` organization.** If your account doesn't already belong to one, create it at [app.viam.com](https://app.viam.com/) with the exact name `Viam Viz E2E`; the setup script will detect it on the next run.
+- **Access to a `Viam Viz E2E` organization.** If your account doesn't already belong to one, create it at [app.viam.com](https://app.viam.com/) with the exact name `Viam Viz E2E`. The setup script detects it on the next run.
 
 ## Running E2E Tests
 
@@ -158,11 +170,13 @@ single `--grep` match. Running the robot specs without a project selection fails
 
 ### Screenshot Comparison
 
-Playwright captures screenshots during test execution and compares them against baselines stored in `e2e/<test-name>.test.ts-snapshots/`. Failures produce:
+Every screenshot goes through `screenshotCanvas` in `e2e/helpers/screenshot.ts`. It waits until the world's `AssetLoading` trait reports no asset loading, failing if one is still loading after 30 seconds, then switches Threlte to manual rendering through `globalThis.__threlte__`, renders exactly one frame, captures it, and restores the previous render mode. A scene that keeps rendering, such as one holding a glTF, still captures deterministically. `e2e/helpers/one-frame.test.ts` pins that two captures are byte-identical and that the frame includes ambient occlusion.
 
-- `actual.png` — the current screenshot
-- `expected.png` — the baseline
-- `diff.png` — a visual diff
+Baselines live in `e2e/<test-name>.test.ts-snapshots/`. Failures produce:
+
+- `actual.png`: the current screenshot
+- `expected.png`: the baseline
+- `diff.png`: a visual diff
 
 These land in the `test-results/` folder.
 
@@ -245,7 +259,7 @@ it passed or failed, which cleans up after a run killed before its teardown proj
   Its log lives beside its chunk directory under the system temp dir, and the fixture's error
   message quotes it.
 - **`E2E config not found at .../e2e/.env.e2e`**
-  Same fix — run `cd e2e && ./setup.sh`. The script will create the API key and write the file.
+  Same fix: run `cd e2e && ./setup.sh`. The script will create the API key and write the file.
 - **`Organization "Viam Viz E2E" not found`**
   Your Viam CLI user doesn't have access to an org named exactly `Viam Viz E2E`. Create one at [app.viam.com](https://app.viam.com/) or ask to be added, then re-run setup.
 - **Not authenticated with the Viam CLI**
