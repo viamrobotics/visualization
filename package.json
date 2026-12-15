@@ -603,7 +603,7 @@
 		"@testing-library/svelte": "5.4.2",
 		"@testing-library/user-event": "^14.6.14",
 		"@threlte/core": "8.7.0",
-		"@threlte/extras": "9.23.1",
+		"@threlte/extras": "9.25.1",
 		"@threlte/rapier": "3.5.1",
 		"@threlte/xr": "1.6.1",
 		"@types/earcut": "^3.2.4",

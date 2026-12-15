@@ -176,8 +176,8 @@ importers:
         specifier: 8.7.0
         version: 8.7.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@threlte/extras':
-        specifier: 9.23.1
-        version: 9.23.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
+        specifier: 9.25.1
+        version: 9.25.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@threlte/rapier':
         specifier: 3.5.1
         version: 3.5.1(@dimforge/rapier3d-compat@0.21.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
@@ -222,7 +222,7 @@ importers:
         version: 1.16.0(tailwindcss@4.3.5)
       '@viamrobotics/test-widgets':
         specifier: 1.1.0
-        version: 1.1.0(ee78b772ba52c576e1ab6eb03563a3c0)
+        version: 1.1.0(5a68ece9fa3234a4d41d2ddb96c83024)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1))(vitest@5.1.2)
@@ -2055,8 +2055,8 @@ packages:
       svelte: '>=5'
       three: '>=0.172'
 
-  '@threlte/extras@9.23.1':
-    resolution: {integrity: sha512-6G3RXUTiQD3uT5YfHs7vN2r3cjP3y9vtl9m6/wucPrcuyq5QsTIpYUiE8NL+/M+ystAAByu12ntAwy9uJ5MGzg==}
+  '@threlte/extras@9.25.1':
+    resolution: {integrity: sha512-lW2s8jzIK+uJfgJn0HNzI4nig+mAOjs41rm5FgQgGG3Zx2JjRRZfe1k1j+wDg4/SKJ3wQJQGxh5//9ww2SA3Ug==}
     peerDependencies:
       svelte: '>=5'
       three: '>=0.172'
@@ -4611,8 +4611,8 @@ packages:
     peerDependencies:
       three: '>= 0.159.0'
 
-  three-mesh-bvh@0.9.18:
-    resolution: {integrity: sha512-S76hOBnsSG4jsuEyCu98K63klONG4NwJANabPY1LUD5l7oUgu2xtKC0IwnX/XyPzo4YZ1D7ZU+gHVA479UdQmA==}
+  three-mesh-bvh@0.10.1:
+    resolution: {integrity: sha512-iFaMOwSfUV34x6t5b5rxjfQ/uiobViRUh2xEZhFsNjsFB20mYeNfSSkLgSibysLuxMA0yPXhSrXiTvZNBjKRIw==}
     peerDependencies:
       three: '>= 0.159.0'
 
@@ -4698,13 +4698,26 @@ packages:
     peerDependencies:
       three: '>=0.125.0'
 
+  troika-three-text@0.54.0:
+    resolution: {integrity: sha512-QaVQcG3VOflkjIznBmRWEMmksac/6dW3BxWtypS0fkjB0TmeZuI8BJfz4927/5bEjZIvIhESeMRLtt6X4CXMMw==}
+    peerDependencies:
+      three: '>=0.125.0'
+
   troika-three-utils@0.52.5:
     resolution: {integrity: sha512-WsePbcX8RtfidRfsxK1eCZCjF81ZDzAKHH/evLs0hdV2wpoCb0vArGZHdzdOJrSS3k4zfdtbKDaBh8+phkrYnw==}
     peerDependencies:
       three: '>=0.125.0'
 
+  troika-three-utils@0.54.0:
+    resolution: {integrity: sha512-J+QMbn6axRJbTW7UjLD5Xs7YAjsjeda2FKB/dwURSokKT593mu5FjsBGtfAtVDPy4+A9K62RDfkx9QncY2wdGg==}
+    peerDependencies:
+      three: '>=0.125.0'
+
   troika-worker-utils@0.52.0:
     resolution: {integrity: sha512-W1CpvTHykaPH5brv5VHLfQo9D1OYuo0cSBEUQFFT/nBUzM8iD6Lq2/tgG/f1OelbAS1WtaTPQzE5uM49egnngw==}
+
+  troika-worker-utils@0.54.0:
+    resolution: {integrity: sha512-J80blFJpQmM2dH9saOYBzVSnygf7k/R2+wKq496RA7unD6pH8Hnm/3dHuxvalOEoyqXsPvQAqrohNlEdvGn7Ew==}
 
   truncate-utf8-bytes@1.0.2:
     resolution: {integrity: sha512-95Pu1QXQvruGEhv62XCMO3Mm90GscOCClvrIUwCM0PYOXK3kaF3l3sIHxx71ThJfcbM2O5Au6SO3AWCSEfW4mQ==}
@@ -6674,15 +6687,15 @@ snapshots:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       three: 0.187.0
 
-  '@threlte/extras@9.23.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)':
+  '@threlte/extras@9.25.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)':
     dependencies:
       '@threejs-kit/instanced-sprite-mesh': 2.5.1(@types/three@0.187.0)(three@0.187.0)
       camera-controls: 3.1.2(three@0.187.0)
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       three: 0.187.0
-      three-mesh-bvh: 0.9.18(three@0.187.0)
+      three-mesh-bvh: 0.10.1(three@0.187.0)
       three-perf: 1.0.11(three@0.187.0)
-      troika-three-text: 0.52.5(three@0.187.0)
+      troika-three-text: 0.54.0(three@0.187.0)
     transitivePeerDependencies:
       - '@types/three'
 
@@ -6969,13 +6982,13 @@ snapshots:
       '@fontsource-variable/space-grotesk': 5.3.1
       tailwindcss: 4.3.5
 
-  '@viamrobotics/test-widgets@1.1.0(ee78b772ba52c576e1ab6eb03563a3c0)':
+  '@viamrobotics/test-widgets@1.1.0(5a68ece9fa3234a4d41d2ddb96c83024)':
     dependencies:
       '@mdi/js': 7.4.47
       '@sentry/svelte': 11.24.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@tanstack/svelte-query': 6.4.10(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@threlte/core': 8.7.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
-      '@threlte/extras': 9.23.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
+      '@threlte/extras': 9.25.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@viamrobotics/post-message-sdk': 0.4.1(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@viamrobotics/prime-controls': 0.13.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/prime-editor': 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
@@ -6984,7 +6997,7 @@ snapshots:
       '@viamrobotics/sdk': 0.80.1
       '@viamrobotics/svelte-sdk': 1.6.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
       '@viamrobotics/tailwind-config': 1.16.0(tailwindcss@4.3.5)
-      '@viamrobotics/visualization': 4.4.0(95ba81cd28f9f392750b38337a2f5955)
+      '@viamrobotics/visualization': 4.4.0(d7771a53327ec0d8f13f3a8fb8267ec0)
       lodash-es: 4.18.1
       maplibre-gl: 5.24.0
       runed: 0.38.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
@@ -7000,13 +7013,13 @@ snapshots:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte-tweakpane-ui: 1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0))
 
-  '@viamrobotics/visualization@4.4.0(95ba81cd28f9f392750b38337a2f5955)':
+  '@viamrobotics/visualization@4.4.0(d7771a53327ec0d8f13f3a8fb8267ec0)':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
       '@mdi/js': 7.4.47
       '@neodrag/svelte': 2.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@threlte/core': 8.7.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
-      '@threlte/extras': 9.23.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
+      '@threlte/extras': 9.25.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@viamrobotics/prime-controls': 0.13.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/prime-ui': 0.10.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/tweakpane-config': 0.2.5(svelte-tweakpane-ui@1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))
@@ -7042,7 +7055,7 @@ snapshots:
       '@viamrobotics/prime-editor': 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/sdk': 0.80.1
       '@viamrobotics/svelte-sdk': 1.6.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
-      '@viamrobotics/test-widgets': 1.1.0(ee78b772ba52c576e1ab6eb03563a3c0)
+      '@viamrobotics/test-widgets': 1.1.0(5a68ece9fa3234a4d41d2ddb96c83024)
       '@zag-js/tree-view': 1.49.1
       earcut: 3.2.4
       svelte-virtuallists: 1.4.2(svelte@5.60.2(@typescript-eslint/types@8.75.0))
@@ -9558,7 +9571,7 @@ snapshots:
     dependencies:
       three: 0.187.0
 
-  three-mesh-bvh@0.9.18(three@0.187.0):
+  three-mesh-bvh@0.10.1(three@0.187.0):
     dependencies:
       three: 0.187.0
 
@@ -9645,11 +9658,25 @@ snapshots:
       troika-worker-utils: 0.52.0
       webgl-sdf-generator: 1.1.1
 
+  troika-three-text@0.54.0(three@0.187.0):
+    dependencies:
+      bidi-js: 1.1.0
+      three: 0.187.0
+      troika-three-utils: 0.54.0(three@0.187.0)
+      troika-worker-utils: 0.54.0
+      webgl-sdf-generator: 1.1.1
+
   troika-three-utils@0.52.5(three@0.187.0):
     dependencies:
       three: 0.187.0
 
+  troika-three-utils@0.54.0(three@0.187.0):
+    dependencies:
+      three: 0.187.0
+
   troika-worker-utils@0.52.0: {}
+
+  troika-worker-utils@0.54.0: {}
 
   truncate-utf8-bytes@1.0.2:
     dependencies:
