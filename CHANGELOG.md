@@ -1,5 +1,13 @@
 # visualization
 
+## 4.6.0
+
+### Minor Changes
+
+- 83414c2: `<TestWidgets />` requires `@viamrobotics/test-widgets` 1.0, its `styles.css` import, and uses camelCase widget ids.
+- 2a5ed64: Require three 0.187 or newer, since older versions render a blank scene under the WebGL2 fallback.
+- 83414c2: `<TestWidgets />` pins Stop above each moving resource's widgets, shows controls first, and collapses one-method widgets under API methods.
+
 ## 4.5.0
 
 ### Minor Changes
