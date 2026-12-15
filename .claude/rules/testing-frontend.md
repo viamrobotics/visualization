@@ -4,15 +4,21 @@ paths:
   # The deliberate one-project browser-mode setup documented below lives here.
   - 'vite.config.ts'
   - 'vitest-setup-client.ts'
+  - 'vitest-setup-scene.ts'
 ---
 
 # Frontend Testing — Repo Specifics
 
 Generic testing practice (placement, structure, naming, what to mock in principle) lives in the kit rules (`testing.md`, `testing-svelte.md`, `testing-typescript.md`, `testing-3d.md`). This rule records only what is particular to this repo.
 
-## Browser mode everywhere — one project, deliberately
+## Browser mode everywhere, in two projects
 
-**Every spec already runs in a real browser.** `vite.config.ts` enables Vitest browser mode globally (headless Chromium via Playwright) for everything matching `src/**/*.{test,spec}.{js,ts}`. There is no jsdom in this repo and no client/ssr/server project split — this deviates from `testing-svelte.md`'s three-project recommendation on purpose, so don't "fix" it. `ResizeObserver`, `IntersectionObserver`, `canvas`, and the rest of the DOM API are available in any `*.spec.ts` with no opt-in.
+**Every spec already runs in a real browser.** `vite.config.ts` enables Vitest browser mode (headless Chromium via Playwright) for everything matching `src/**/*.{test,spec}.{js,ts}`. There is no jsdom in this repo and no client/ssr/server split. This deviates from `testing-svelte.md`'s three-project recommendation on purpose, so don't "fix" it. `ResizeObserver`, `IntersectionObserver`, `canvas`, and the rest of the DOM API are available in any `*.spec.ts` with no opt-in.
+
+The browser specs split into two projects by what they mount:
+
+- **`browser`** runs every `*.spec.ts` with `vitest-setup-client.ts`, which mocks Threlte and the hooks below so a component renders in isolation.
+- **`browser-scene`** runs only `*.scene.spec.ts`, with `vitest-setup-scene.ts` and no Threlte mocks. These specs mount the real `<App>` through `mountScene()` in `src/lib/test-harness/` and assert scene state: ECS entities, `BatchedMesh` instances through `useShapeBatches().instancesFor`, and `Object3D` state. The harness never draws a frame, because under SwiftShader one draw of the realistic pipeline costs seconds. Step frames with `runFrame()`. Build inputs in the spec as `Transform` or `Drawing` messages and spawn them with `drawTransform` or `drawDrawing`, the path the draw service uses.
 
 - A cold run can fail with `Failed to fetch dynamically imported module` or `Vitest failed to find the runner` while Vite optimizes dependencies. Re-run once before investigating.
 - A dependency discovered mid-run makes Vite re-optimize and reload the test worker, which Vitest flags as a flakiness risk. Add it to `optimizeDeps.include` in `vite.config.ts` rather than living with the flake.

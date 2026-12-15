@@ -1,8 +1,8 @@
 <!--
 @component
 
-Mounts the batches every primitive renderer draws into, and provides them to its
-children. `Boxes`, `Capsules`, `Cylinders`, and `Spheres` allocate instances
+Mounts the batches every primitive renderer draws into. `<SceneProviders>` creates
+and provides them. `Boxes`, `Capsules`, `Cylinders`, and `Spheres` allocate instances
 rather than owning meshes. Opaque shapes share one batch in the opaque pass, and
 translucent ones share another, so one depth sort covers every translucent
 primitive in the scene.
@@ -16,14 +16,11 @@ maps back to the entity.
 
 	import { T } from '@threlte/core/webgpu'
 
-	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { useViewExclusions } from '#lib/hooks/useViewExclusions.js'
-	import { createShapeBatches } from '#lib/three/shapeBatches.js'
-	import { createSurfaceMaterial } from '#lib/three/surfaceShading.js'
 
 	import { useInstancedEntityEvents } from './hooks/useEntityEvents.svelte'
 	import { useSurfaceMaterials } from './hooks/useSurfaceMaterials.svelte'
-	import { provideShapeBatches } from './useShapeBatches'
+	import { useShapeBatches } from './useShapeBatches'
 
 	interface Props {
 		children: Snippet
@@ -31,16 +28,10 @@ maps back to the entity.
 
 	const { children }: Props = $props()
 
-	const settings = useSettings()
-
-	const batches = createShapeBatches((parameters) =>
-		createSurfaceMaterial(settings.current.renderMode, parameters)
-	)
-
-	const passes = [batches.opaque, batches.translucent]
-
-	const shapes = provideShapeBatches(batches)
+	const shapes = useShapeBatches()
 	const viewExclusions = useViewExclusions('<ShapeBatches>')
+
+	const passes = [shapes.opaque, shapes.translucent]
 
 	useSurfaceMaterials(passes.map((pass) => ({ mesh: pass.faces, parameters: pass.faceParameters })))
 

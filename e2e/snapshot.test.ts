@@ -2,55 +2,20 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from './fixtures/drawing'
-import { dismissToast } from './helpers/dismissToast'
-import { screenshotCanvas } from './helpers/screenshot'
+import { readEntityState } from './matrix/entityState'
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-const snapshotsDir = path.resolve(__dirname, '../draw/__snapshots__')
+const snapshotsDir = path.resolve(
+	path.dirname(fileURLToPath(import.meta.url)),
+	'../draw/__snapshots__'
+)
+const BOX_SNAPSHOT = 'visualization_snapshot_box.pb.gz'
 
-const snapshots: Array<{ name: string; file: string; waitFor?: string[] }> = [
-	{ name: 'box', file: 'visualization_snapshot_box' },
-	{ name: 'sphere', file: 'visualization_snapshot_sphere' },
-	{ name: 'capsule', file: 'visualization_snapshot_capsule' },
-	{ name: 'arrows', file: 'visualization_snapshot_arrows' },
-	{ name: 'line', file: 'visualization_snapshot_line' },
-	{ name: 'points', file: 'visualization_snapshot_points' },
-	{
-		name: 'model',
-		file: 'visualization_snapshot_model',
-		waitFor: ['duck', 'milktruck'],
-	},
-]
+test('a dropped snapshot file spawns its entities', async ({ page, dropFile }) => {
+	await dropFile(path.resolve(snapshotsDir, BOX_SNAPSHOT))
+	await expect(page.getByText(`${BOX_SNAPSHOT} loaded.`)).toBeVisible({ timeout: 30_000 })
 
-for (const snapshot of snapshots) {
-	test(`drops ${snapshot.file}`, async ({ page, dropFile }) => {
-		await dropFile(path.resolve(snapshotsDir, `${snapshot.file}.pb.gz`))
-		await expect(page.getByText(`${snapshot.file}.pb.gz loaded.`)).toBeVisible({
-			timeout: 30000,
-		})
-
-		await dismissToast(page, `${snapshot.file}.pb.gz loaded.`)
-
-		for (const label of snapshot.waitFor ?? []) {
-			await expect(page.getByText(label, { exact: true }).first()).toBeVisible({
-				timeout: 30000,
-			})
-		}
-
-		await screenshotCanvas(page, `SNAPSHOT_DROP_${snapshot.name.toUpperCase()}_PB_GZ`)
-	})
-}
-
-test('drops visualization_snapshot_metadata', async ({ page, dropFile }) => {
-	const filename = 'visualization_snapshot_metadata.pb.gz'
-
-	await dropFile(path.resolve(snapshotsDir, filename))
-	await expect(page.getByText(`${filename} loaded.`)).toBeVisible({ timeout: 10000 })
-	await dismissToast(page, `${filename} loaded.`)
-
-	await page.getByText('relationship-arrows', { exact: true }).first().click()
-
-	await expect(page.getByText('Relationships')).toBeVisible()
-	await expect(page.getByText('relationship-capsule (HoverLink)')).toBeVisible()
+	expect(
+		await readEntityState(page, 'chimney_4'),
+		'the chimney origin (1000, 500, 3000) mm plus chimney_4 three 500 mm voxels up, per draw/snapshot_test.go'
+	).toMatchObject({ present: true, center: { x: 1000, y: 500, z: 4500 } })
 })

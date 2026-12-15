@@ -107,7 +107,23 @@ export default defineConfig({
 						instances: [{ browser: 'chromium' }],
 					},
 					include: ['src/**/*.{test,spec}.{js,ts}'],
+					exclude: ['src/**/*.scene.spec.ts'],
 					setupFiles: ['./vitest-setup-client.ts'],
+				},
+			},
+			{
+				// Mounts the real scene, so it runs without the global Threlte mocks the `browser` project sets up.
+				extends: true,
+				test: {
+					name: 'browser-scene',
+					browser: {
+						enabled: true,
+						headless: true,
+						provider: playwright(),
+						instances: [{ browser: 'chromium' }],
+					},
+					include: ['src/**/*.scene.spec.ts'],
+					setupFiles: ['./vitest-setup-scene.ts'],
 				},
 			},
 			{

@@ -420,6 +420,7 @@
 				"electron/**",
 				"vite.config.ts",
 				"vitest-setup-client.ts",
+				"vitest-setup-scene.ts",
 				"tsconfig.json"
 			],
 			"output": [],
@@ -437,6 +438,7 @@
 				"src/**",
 				"vite.config.ts",
 				"vitest-setup-client.ts",
+				"vitest-setup-scene.ts",
 				"tsconfig.json"
 			],
 			"output": [

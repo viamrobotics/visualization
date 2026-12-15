@@ -1,11 +1,25 @@
 import type { Entity } from 'koota'
-import type { BufferGeometry, Color, Matrix4, Object3D } from 'three'
+import type { BatchedMesh, BufferGeometry, Color, Matrix4, Object3D } from 'three'
 
 import { getContext, setContext } from 'svelte'
 
-import type { MeshSlot, Shape, ShapeBatches, ShapeInstanceIds } from '#lib/three/shapeBatches.js'
+import type {
+	MeshSlot,
+	Shape,
+	ShapeBatches,
+	ShapeInstanceIds,
+	ShapePassMeshes,
+} from '#lib/three/shapeBatches.js'
 
 const SHAPE_BATCHES_CONTEXT_KEY = Symbol('shape-batches')
+
+/** One drawn instance of an entity's shape: its slots in the pass it currently draws in. */
+export interface ShapeInstance {
+	readonly faces: BatchedMesh
+	readonly edges: BatchedMesh
+	readonly faceId: number
+	readonly edgeId: number
+}
 
 /**
  * The shared primitive batches, with each instance tied to the entity it draws.
@@ -13,6 +27,9 @@ const SHAPE_BATCHES_CONTEXT_KEY = Symbol('shape-batches')
  * lives here instead.
  */
 export interface EntityShapeBatches {
+	readonly opaque: ShapePassMeshes
+	readonly translucent: ShapePassMeshes
+
 	add: (entity: Entity, shape: Shape) => ShapeInstanceIds
 	setMatrix: (ids: ShapeInstanceIds, matrix: Matrix4) => void
 	setAppearance: (ids: ShapeInstanceIds, color: Color, opacity: number, visible: boolean) => void
@@ -29,6 +46,9 @@ export interface EntityShapeBatches {
 
 	/** Hides every shape drawn for `entities` until the returned restore is called. */
 	hideEntities: (entities: readonly Entity[]) => () => void
+
+	/** The instances drawn for `entity` right now, resolved to the pass each one is in. */
+	instancesFor: (entity: Entity) => readonly ShapeInstance[]
 }
 
 export const provideShapeBatches = (batches: ShapeBatches): EntityShapeBatches => {
@@ -54,6 +74,9 @@ export const provideShapeBatches = (batches: ShapeBatches): EntityShapeBatches =
 	}
 
 	const context: EntityShapeBatches = {
+		opaque: batches.opaque,
+		translucent: batches.translucent,
+
 		add: (entity, shape) => {
 			const ids = batches.add(shape)
 			recordHandle(entity, ids)
@@ -89,6 +112,15 @@ export const provideShapeBatches = (batches: ShapeBatches): EntityShapeBatches =
 			return () => {
 				for (const restore of restores) restore()
 			}
+		},
+
+		instancesFor: (entity) => {
+			const instances: ShapeInstance[] = []
+			for (const ids of handlesByEntity.get(entity) ?? []) {
+				const pass = batches[ids.pass]
+				instances.push({ faces: pass.faces, edges: pass.edges, faceId: ids.face, edgeId: ids.edge })
+			}
+			return instances
 		},
 	}
 
