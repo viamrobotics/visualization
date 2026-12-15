@@ -1,5 +1,20 @@
 # visualization
 
+## 4.7.0
+
+### Minor Changes
+
+- 4a45721: A world-level `AssetLoading` trait reports whether any scene model is still loading.
+- fcfa1a8: The optional virtual list peer dependency is now `virtua` in place of `svelte-virtuallists`.
+
+### Patch Changes
+
+- 9c54ee1: Switching machines no longer logs a `derived_inert` warning for every frame.
+- 1f8564d: Stop the WebGL fallback from logging a draw error every frame for the invisible click-miss box.
+- 4a45721: The motion plan replayer draws a world-state obstacle declared in a non-world frame where RDK's planner collision-checks it.
+- 9316e5e: Revert the `@viamrobotics/test-widgets` 1.x upgrade, restoring the `>=0.15.0` peer range.
+- fcfa1a8: The world tree no longer crashes when switching machines.
+
 ## 4.6.0
 
 ### Minor Changes
