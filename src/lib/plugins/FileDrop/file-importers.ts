@@ -3,6 +3,7 @@ import type { FileImporter, ImportResult } from '#lib/files/useFileHandlers.svel
 
 import { matchedExtension } from '#lib/files/importer-accepts.js'
 
+import { environmentMapDropper } from './environment-map-dropper'
 import { Extensions, Prefixes } from './file-names'
 import { loadGltfFromDrop } from './load-gltf-from-drop'
 import { pcdDropper } from './pcd-dropper'
@@ -78,6 +79,14 @@ export const createFileImporters = (spawn: Spawn): FileImporter[] => [
 		spawn
 	),
 	createGltfImporter(spawn),
+	createLooseImporter(
+		{
+			label: 'Environment map',
+			extensions: [Extensions.HDR, Extensions.EXR],
+			dropper: environmentMapDropper,
+		},
+		spawn
+	),
 	createUrdfImporter(spawn),
 	createLooseImporter(
 		{

@@ -70,7 +70,6 @@ export default defineConfig({
 						{ label: '<SelectionTool />', link: '/plugins/selection/' },
 						{ label: '<SensorCoverage />', link: '/plugins/sensor-coverage/' },
 						{ label: '<Settings />', link: '/plugins/settings/' },
-						{ label: '<Skybox />', link: '/plugins/skybox/' },
 						{ label: '<TopDownLock />', link: '/plugins/top-down-lock/' },
 						{ label: '<WorldTree />', link: '/plugins/world-tree/' },
 						{ label: '<XR />', link: '/plugins/xr/' },

@@ -58,13 +58,16 @@ export default defineConfig({
 		// its named exports.
 		// The collision tests import rapier3d-compat directly. Discovering it mid-run makes
 		// Vite re-optimize and reload the test worker, which vitest flags as flaky.
-		// The vendored IK solver's dependencies are discovered the same way by the IK tests.
+		// The vendored IK solver's dependencies are discovered the same way by the IK tests, and
+		// the environment map loaders by the environment map dropper's tests.
 		include: [
 			'@testing-library/svelte > @testing-library/dom',
 			'@dimforge/rapier3d-compat',
 			'gl-matrix',
 			'linear-solve',
 			'svd-js',
+			'three/examples/jsm/loaders/EXRLoader.js',
+			'three/examples/jsm/loaders/HDRLoader.js',
 		],
 		exclude: ['@testing-library/svelte'],
 	},
@@ -75,6 +78,8 @@ export default defineConfig({
 	server: {
 		host: true,
 		port: Number.parseInt(process.env.STATIC_PORT || '5173', 10),
+		// `electron:dev` waits on this exact port, so falling back to another would load whatever else holds it.
+		strictPort: true,
 		allowedHosts: true,
 		cors: true,
 		https: https ? {} : undefined,

@@ -12,6 +12,7 @@ description: Load snapshots, PCD, PLY, STL, glTF, and URDF files into the scene 
 | `.ply`                           | A mesh entity                                                 |
 | `.stl`                           | A mesh entity                                                 |
 | `.glb`, `.gltf`                  | A glTF model entity, with its materials and textures          |
+| `.hdr`, `.exr`                   | An environment map that lights the scene                      |
 | `.urdf`, or a folder holding one | A robot's visual geometry, posed with every joint at zero     |
 
 Snapshot files must be named with a `visualization_snapshot` prefix to be recognized; see [`file-names.ts`](https://github.com/viamrobotics/visualization/blob/main/src/lib/plugins/FileDrop/file-names.ts). Point clouds, meshes, and models spawn with `traits.Removable`, so they can be deleted from the scene again; a dropped snapshot replaces the camera pose if it carries one.
@@ -31,6 +32,10 @@ The URDF parser and the Collada loader are loaded on the first URDF drop, so the
 A folder holding a `.urdf` loads as a robot description, and its other files are only mesh sources. Other supported files in that drop, such as a `.pcd`, are skipped, and a toast says to load them separately. Any other folder loads each supported file in it on its own. Files whose names start with `.`, such as `.DS_Store`, are ignored, along with everything inside a folder whose name does, such as `.git`. Other unsupported files are skipped, and one toast counts them.
 
 A `.gltf` resolves its external `.bin` buffers and textures from the other files in the same drop, matched by trailing path like a URDF mesh. Those files do not load or count as skipped on their own. A missing buffer fails the load, and a missing texture loads the model without it, with a warning toast naming what was not found. Opening a `.gltf` by itself only works when it embeds its buffers, and the toast says to open its folder.
+
+## Environment maps
+
+A dropped `.hdr` or `.exr` replaces the default studio environment map, and a second import replaces the first. **Settings › Scene › Environment** names the map in use, and its **Reset** button restores the studio map. The same section controls whether the map lights the scene, shows as the background, or projects onto the ground.
 
 Successes and failures are reported through the visualizer's toast container.
 

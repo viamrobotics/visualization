@@ -1,4 +1,4 @@
-import type { BufferGeometry } from 'three'
+import type { BufferGeometry, DataTexture } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
@@ -35,6 +35,11 @@ export interface GltfFileDropSuccess extends FileDropSuccess {
 	gltf: GLTF
 }
 
+export interface EnvironmentMapFileDropSuccess extends FileDropSuccess {
+	type: 'environment'
+	texture: DataTexture
+}
+
 export interface UrdfFileDropSuccess extends FileDropSuccess {
 	type: 'urdf'
 	parts: UrdfPart[]
@@ -69,6 +74,7 @@ export type FileDropperSuccess =
 	| PlyFileDropSuccess
 	| StlFileDropSuccess
 	| GltfFileDropSuccess
+	| EnvironmentMapFileDropSuccess
 	| UrdfFileDropSuccess
 
 export interface FileDropperFailure {

@@ -18,6 +18,7 @@
 	import { type CameraPose, provideCameraControls } from '#lib/hooks/useControls.svelte.js'
 	import { provideDetailsSections } from '#lib/hooks/useDetailsSections.svelte.js'
 	import { provideEnvironment } from '#lib/hooks/useEnvironment.svelte.js'
+	import { provideEnvironmentMap } from '#lib/hooks/useEnvironmentMap.svelte.js'
 	import { providePersistedStates } from '#lib/hooks/usePersistedStates.svelte.js'
 	import { provideSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { provideTransformGizmos } from '#lib/hooks/useTransformGizmos.svelte.js'
@@ -75,6 +76,7 @@
 	provideDomPortals()
 	provideSettingsTabs()
 	provideFileHandlers()
+	provideEnvironmentMap()
 	provideKeybindings()
 	provideTransformGizmos()
 
