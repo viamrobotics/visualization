@@ -10,8 +10,8 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/rs/cors v1.11.1
 	github.com/viam-labs/motion-tools v1.45.2-0.20260825171254-94549756064c
-	go.viam.com/api v0.1.610
-	go.viam.com/rdk v1.18.0
+	go.viam.com/api v0.1.622
+	go.viam.com/rdk v1.20.0
 	go.viam.com/test v1.2.4
 	golang.org/x/image v0.41.0
 	golang.org/x/net v0.60.0
@@ -155,7 +155,7 @@ require (
 	github.com/tklauser/numcpus v0.6.1 // indirect
 	github.com/ulikunitz/xz v0.5.15 // indirect
 	github.com/viamrobotics/ice/v2 v2.3.40 // indirect
-	github.com/viamrobotics/webrtc/v3 v3.99.16 // indirect
+	github.com/viamrobotics/webrtc/v3 v3.99.17 // indirect
 	github.com/viamrobotics/zeroconf v1.1.0 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
 	github.com/xdg-go/pbkdf2 v1.0.0 // indirect
