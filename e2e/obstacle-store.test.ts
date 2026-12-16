@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { type JsonValue, Struct } from '@viamrobotics/sdk'
 import path from 'node:path'
 import url from 'node:url'
@@ -9,6 +9,31 @@ const dirname = path.dirname(url.fileURLToPath(import.meta.url))
 const moduleBinPath = path.resolve(dirname, '.bin/obstacle-store')
 
 const SLOTS = 8
+
+/**
+ * The sensor's clock starts when viam-server loads the module, before the page
+ * connects, so no test knows t and no named slot is guaranteed present. Each slot
+ * hides while sin(0.1t + 0.7i) <= -0.3, a 2.53 rad window that holds at most 4 of
+ * the 8 phases, so at least 4 slots are visible at any t.
+ */
+const MIN_VISIBLE = 4
+
+/** The slot indexes with a row in the tree. */
+async function readVisibleSlots(page: Page): Promise<Set<number>> {
+	const present = new Set<number>()
+	for (let i = 0; i < SLOTS; i++) {
+		const count = await page.getByText(`obs-${i}`, { exact: true }).count()
+		if (count > 0) present.add(i)
+	}
+	return present
+}
+
+/** Waits for the module, sensor, store, and stream to put obstacles in the tree. */
+function waitForObstacles(page: Page) {
+	return expect
+		.poll(() => readVisibleSlots(page).then((present) => present.size), { timeout: 30_000 })
+		.toBeGreaterThanOrEqual(MIN_VISIBLE)
+}
 
 const getObstacleConfig = () => ({
 	modules: [
@@ -64,28 +89,15 @@ withRobot.afterAll(async () => {
 withRobot('obstacle store: obstacles appear in tree', async ({ robotPage }) => {
 	const { page } = robotPage
 
-	// At t≈0 slots 0..4 are present (sin(phase) > -0.3 for phases 0, 0.7, 1.4, 2.1, 2.8).
-	// We wait on a few of those to confirm the module + sensor + store + stream pipeline is up.
-	await expect(page.getByText('obs-0', { exact: true })).toBeVisible({ timeout: 30000 })
-	await expect(page.getByText('obs-1', { exact: true })).toBeVisible({ timeout: 5000 })
-	await expect(page.getByText('obs-2', { exact: true })).toBeVisible({ timeout: 5000 })
+	await waitForObstacles(page)
 })
 
 withRobot('obstacle store: obstacles churn over time', async ({ robotPage }) => {
 	const { page } = robotPage
 
-	const visibleObs = async (): Promise<Set<number>> => {
-		const present = new Set<number>()
-		for (let i = 0; i < SLOTS; i++) {
-			const count = await page.getByText(`obs-${i}`, { exact: true }).count()
-			if (count > 0) present.add(i)
-		}
-		return present
-	}
+	await waitForObstacles(page)
 
-	await expect(page.getByText('obs-0', { exact: true })).toBeVisible({ timeout: 30000 })
-
-	const before = await visibleObs()
+	const before = await readVisibleSlots(page)
 	expect(before.size).toBeGreaterThan(0)
 
 	// The visibility cycle is sin(t * 0.1 + phase) > -0.3, period about 62s, so a slot
@@ -96,7 +108,7 @@ withRobot('obstacle store: obstacles churn over time', async ({ robotPage }) => 
 	await expect
 		.poll(
 			async () => {
-				after = await visibleObs()
+				after = await readVisibleSlots(page)
 				return [...before, ...after].filter((i) => before.has(i) !== after.has(i)).length
 			},
 			{ timeout: 30_000, intervals: [500] }
@@ -109,14 +121,29 @@ withRobot('obstacle store: obstacles churn over time', async ({ robotPage }) => 
 withRobot('obstacle store: stable UUIDs across polls', async ({ robotPage }) => {
 	const { page } = robotPage
 
-	// Slot 0 (phase=0) stays visible for the first half of the cycle, about 30s, so a
-	// selection on it survives several polls. Scope to the tree treeitem to avoid the
-	// obs-0 label the details panel adds after selection. The row's name ends with
-	// its visibility button's label, so match only the leading entity name.
-	const obs0 = page.getByRole('treeitem', { name: /^obs-0(\s|$)/ })
-	await expect(obs0).toBeVisible({ timeout: 30000 })
+	// Select a slot the moment it appears: it then stays visible for its whole span,
+	// (2π - 2.53) / 0.1 seconds or about 37s, so the selection outlives the wait
+	// below. A slot already showing could be seconds from hiding. Slots appear at
+	// most about 14s apart.
+	await waitForObstacles(page)
+	const before = await readVisibleSlots(page)
+	let appeared: number | undefined
+	await expect
+		.poll(
+			async () => {
+				const now = await readVisibleSlots(page)
+				appeared = [...now].find((i) => !before.has(i))
+				return appeared
+			},
+			{ timeout: 30_000, intervals: [500] }
+		)
+		.toBeDefined()
 
-	await obs0.click()
+	// Scope to the tree treeitem to avoid the label the details panel adds after
+	// selection. The row's name ends with its visibility button's label, so match
+	// only the leading entity name.
+	const obs = page.getByRole('treeitem', { name: new RegExp(String.raw`^obs-${appeared}(\s|$)`) })
+	await obs.click()
 	await expect(page.getByRole('region', { name: 'Details panel' })).toBeVisible()
 
 	// Elapsed time on purpose, not a readiness guess. This asserts that something
@@ -127,5 +154,5 @@ withRobot('obstacle store: stable UUIDs across polls', async ({ robotPage }) => 
 	await page.waitForTimeout(5000)
 
 	await expect(page.getByRole('region', { name: 'Details panel' })).toBeVisible()
-	await expect(obs0).toBeVisible()
+	await expect(obs).toBeVisible()
 })

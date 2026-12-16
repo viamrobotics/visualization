@@ -4,7 +4,6 @@ import { type JsonValue, Struct, type ViamClient } from '@viamrobotics/sdk'
 import { APP_ADDRESS, connectAppClient } from '../helpers/appClient'
 import { loadE2EConfig } from '../helpers/e2e-config'
 import { machineStatePath, readMachineState } from '../helpers/machineState'
-import { screenshotCanvas } from '../helpers/screenshot'
 
 const getE2EConfig = () => {
 	const state = readMachineState()
@@ -45,7 +44,6 @@ export interface RobotTestPage {
 	page: Page
 	config: E2ETestConfig
 	viamClient: ViamClient
-	screenshotCanvas: (testPrefix: string) => Promise<void>
 }
 
 export const injectMachineConfig = async (page: Page, config: E2ETestConfig) => {
@@ -200,13 +198,10 @@ export const withRobot = base.extend<{ robotPage: RobotTestPage }>({
 
 		const client = await connectViamClient()
 
-		const takeCanvasScreenshot = (testPrefix: string) => screenshotCanvas(page, testPrefix)
-
 		await use({
 			page,
 			config,
 			viamClient: client,
-			screenshotCanvas: takeCanvasScreenshot,
 		})
 
 		await context.close()

@@ -13,6 +13,16 @@ const wsDir = path.resolve(dirname, 'fixtures/world-state-store')
 /** `numPoints` in the fixture's `add_chunked` command, `store.go`. */
 const CHUNKED_CLOUD_POINTS = 10000
 
+/** The transforms the fixture's store serves on start, `store.go`. */
+const FIXTURE_TRANSFORMS = [
+	'test-box',
+	'test-sphere',
+	'test-capsule',
+	'test-pointcloud',
+	'test-mesh',
+	'test-axes-helper',
+]
+
 const runGoTest = (testPath: string) => {
 	const { host, apiKeyId, apiKey } = getE2EConfig()
 	try {
@@ -95,13 +105,10 @@ withRobot('world state store geometry rendering', async ({ robotPage }) => {
 	const { page } = robotPage
 
 	await expect(page.getByText('test-box', { exact: true })).toBeVisible({ timeout: 30000 })
-	await expect(page.getByText('test-sphere', { exact: true })).toBeVisible()
-	await expect(page.getByText('test-capsule', { exact: true })).toBeVisible()
-	await expect(page.getByText('test-pointcloud', { exact: true })).toBeVisible()
-	await expect(page.getByText('test-mesh', { exact: true })).toBeVisible()
-	await expect(page.getByText('test-axes-helper', { exact: true })).toBeVisible()
-
-	await robotPage.screenshotCanvas('WORLD-STATE-0-transforms-loaded')
+	for (const name of FIXTURE_TRANSFORMS) {
+		await expect(page.getByText(name, { exact: true })).toBeVisible()
+		await expectEntityState(page, name, { present: true })
+	}
 
 	await selectInTree(page, 'test-box')
 	await selectInTree(page, 'test-sphere')
@@ -211,7 +218,6 @@ withRobot('world state store point cloud chunking', async ({ robotPage }) => {
 		.poll(() => readEntityState(page, 'chunked-cloud'), { timeout: 30_000 })
 		.toMatchObject({ drawnPointCount: CHUNKED_CLOUD_POINTS })
 	await expect(page.getByRole('progressbar')).toBeHidden()
-	await robotPage.screenshotCanvas('WORLD-STATE-CHUNK-0-loaded')
 
 	runGoTest('^TestPointCloudChunking$/Cleanup')
 	await expect(page.getByText('chunked-cloud', { exact: true })).toBeHidden({ timeout: 10000 })
