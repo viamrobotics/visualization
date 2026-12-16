@@ -40,10 +40,8 @@ const enterBuildMode = async (page: Page) => {
 // The "Live updates paused" banner stays visible for all of Build mode. Save and
 // Discard enable only when edits are unsaved, so the Save button's disabled state
 // is the dirty signal, not the banner.
-const expectHasEdits = (page: Page) =>
-	expect(page.getByLabel('Save')).not.toHaveAttribute('aria-disabled', 'true')
-const expectNoEdits = (page: Page) =>
-	expect(page.getByLabel('Save')).toHaveAttribute('aria-disabled', 'true')
+const expectHasEdits = (page: Page) => expect(page.getByLabel('Save')).toBeEnabled()
+const expectNoEdits = (page: Page) => expect(page.getByLabel('Save')).toBeDisabled()
 
 const fragmentIdsToDelete: string[] = []
 
