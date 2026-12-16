@@ -6,8 +6,8 @@
 	import { usePartID } from '#lib/hooks/usePartID.svelte.js'
 	import { subtypeToColor } from '#lib/resourceColors.js'
 
+	import { collectResourceWidgets } from './collectResourceWidgets'
 	import ResourceWidgetRow from './ResourceWidgetRow.svelte'
-	import { resourceWidgetToggles } from './resourceWidgetToggles'
 
 	const partID = usePartID()
 	const statuses = useResourceStatuses(() => partID.current)
@@ -24,7 +24,7 @@
 	const groups = $derived.by(() => {
 		const bySubtype = new Map<string, ResourceName[]>()
 		for (const { name: resource } of statuses.current) {
-			if (!resource || resourceWidgetToggles(resource).length === 0) continue
+			if (!resource || collectResourceWidgets(resource).length === 0) continue
 			const list = bySubtype.get(resource.subtype) ?? []
 			list.push(resource)
 			bySubtype.set(resource.subtype, list)
