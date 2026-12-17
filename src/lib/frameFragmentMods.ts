@@ -1,14 +1,11 @@
 import type { Frame } from '#lib/frame.js'
 
-type JsonObject = Record<string, unknown>
+import { isJsonObject, type JsonObject } from '#lib/jsonObject.js'
 
 /** A `$set` or `$unset` entry of a `fragment_mods` list. */
 export type FrameModOperation = Record<string, Record<string, unknown>>
 
 const UNSET_VALUE = ''
-
-const isJsonObject = (value: unknown): value is JsonObject =>
-	value !== null && typeof value === 'object' && !Array.isArray(value)
 
 const isEqual = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 

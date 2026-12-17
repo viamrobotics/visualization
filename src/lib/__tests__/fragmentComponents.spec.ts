@@ -30,6 +30,15 @@ describe('resolveFragmentComponents', () => {
 		expect(components['left-arm']).toEqual({ id: 'arm', variables: {}, variablePaths: {} })
 	})
 
+	it('carries the visualizer config a fragment declares for a component', () => {
+		const components = resolveFragmentComponents(
+			[{ id: 'arm' }],
+			configs({ arm: { components: [{ name: 'left-arm', visualizer: { color: '#708a8a' } }] } })
+		)
+
+		expect(components['left-arm'].visualizer).toEqual({ color: '#708a8a' })
+	})
+
 	it('attributes a nested fragment component to the fragment the part imports', () => {
 		const components = resolveFragmentComponents(
 			[{ id: 'root' }],

@@ -1,4 +1,4 @@
-type JsonObject = Record<string, unknown>
+import { isJsonObject, type JsonObject } from '#lib/jsonObject.js'
 
 /** A fragment's stored config, as the app API returns it. */
 export type FragmentConfig = JsonObject
@@ -28,9 +28,6 @@ export interface ResolvedFragmentImport {
  * `ConfigNamedResourceKeys()` in the app's `data/models.go`.
  */
 const NAMED_RESOURCE_KEYS = ['components', 'services', 'jobs', 'remotes', 'triggers'] as const
-
-const isJsonObject = (value: unknown): value is JsonObject =>
-	value !== null && typeof value === 'object' && !Array.isArray(value)
 
 const compoundPrefix = (
 	parent: string | undefined,

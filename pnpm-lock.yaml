@@ -212,17 +212,17 @@ importers:
         specifier: 0.10.0
         version: 0.10.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/sdk':
-        specifier: 0.80.1
-        version: 0.80.1
+        specifier: 0.81.1
+        version: 0.81.1
       '@viamrobotics/svelte-sdk':
-        specifier: 1.6.0
-        version: 1.6.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
+        specifier: 1.6.1
+        version: 1.6.1(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.81.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
       '@viamrobotics/tailwind-config':
         specifier: 1.16.0
         version: 1.16.0(tailwindcss@4.3.5)
       '@viamrobotics/test-widgets':
-        specifier: 1.1.0
-        version: 1.1.0(5a68ece9fa3234a4d41d2ddb96c83024)
+        specifier: 1.1.2
+        version: 1.1.2(865a1b3d504263f35e9092be839ba301)
       '@vitest/browser-playwright':
         specifier: 5.1.2
         version: 5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1))(vitest@5.1.2)
@@ -2247,11 +2247,11 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
 
-  '@viamrobotics/sdk@0.80.1':
-    resolution: {integrity: sha512-eBqMWj/g1plq06adYkwNHi2VdY4bK4uiueHnr9dXr1hHJvgGY/ngHGB0ICO1l/CwtE+jdbvGPdcNOt6pRkmFAA==}
+  '@viamrobotics/sdk@0.81.1':
+    resolution: {integrity: sha512-KPVLGwQmzB1uI/tPCR5RjSey9Ha7nyN4iAA4Y0HqnawfFdU7fn63rMqSNT1buXo9C6bg0xl26/uAwT/g4UgMMg==}
 
-  '@viamrobotics/svelte-sdk@1.6.0':
-    resolution: {integrity: sha512-h/3SqoG0PjEgqo17oDuVEshcPQF6Qyt8BVltykhVKanVcFlULa5OBeNX+ngNvjE43Wdr8D4iIZNQ7b91IDKp9g==}
+  '@viamrobotics/svelte-sdk@1.6.1':
+    resolution: {integrity: sha512-fjNAffBQRc7t61Q3y9uGLzwM2mcC8ZfUkPnB+mnvnW/GpFZARQNuUcuLU+E6zjuPKglDl8R+/vn4kbrObkOzqw==}
     peerDependencies:
       '@viamrobotics/sdk': '>=0.80'
       svelte: '>=5'
@@ -2261,8 +2261,8 @@ packages:
     peerDependencies:
       tailwindcss: '>=4 <5'
 
-  '@viamrobotics/test-widgets@1.1.0':
-    resolution: {integrity: sha512-/dU7pKdZItC91WB77tenmFBn6nBg2tjKu3jIIyHJhTDnHBNUxyc5+T8RJldiAGNEb0GpNUbrENeufpk2NwfE+A==}
+  '@viamrobotics/test-widgets@1.1.2':
+    resolution: {integrity: sha512-v1Hhps+qP6MImjtwuSDJN/AM7/vY54/31J5AKJL8yEU+ZUqSMdjEGcjcJM/uVE/pwqHb1L6lWN6ArYJOxJTO9A==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@sentry/svelte': '>=8'
@@ -6919,9 +6919,9 @@ snapshots:
       '@typescript-eslint/types': 8.75.0
       eslint-visitor-keys: 5.0.1
 
-  '@viamrobotics/post-message-sdk@0.4.1(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
+  '@viamrobotics/post-message-sdk@0.4.1(@viamrobotics/sdk@0.81.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
     dependencies:
-      '@viamrobotics/sdk': 0.80.1
+      '@viamrobotics/sdk': 0.81.1
     optionalDependencies:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
@@ -6984,7 +6984,7 @@ snapshots:
       - '@sveltejs/kit'
       - tailwindcss
 
-  '@viamrobotics/sdk@0.80.1':
+  '@viamrobotics/sdk@0.81.1':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
       '@connectrpc/connect': 1.7.0(@bufbuild/protobuf@1.10.1)
@@ -6993,11 +6993,11 @@ snapshots:
       exponential-backoff: 3.1.3
       fast-xml-parser: 5.12.1
 
-  '@viamrobotics/svelte-sdk@1.6.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)':
+  '@viamrobotics/svelte-sdk@1.6.1(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.81.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)':
     dependencies:
       '@tanstack/svelte-query': 6.4.10(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@tanstack/svelte-query-devtools': 6.4.10(@tanstack/svelte-query@6.4.10(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))
-      '@viamrobotics/sdk': 0.80.1
+      '@viamrobotics/sdk': 0.81.1
       loglayer: 9.4.0
       runed: 0.37.1(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
@@ -7012,22 +7012,22 @@ snapshots:
       '@fontsource-variable/space-grotesk': 5.3.1
       tailwindcss: 4.3.5
 
-  '@viamrobotics/test-widgets@1.1.0(5a68ece9fa3234a4d41d2ddb96c83024)':
+  '@viamrobotics/test-widgets@1.1.2(865a1b3d504263f35e9092be839ba301)':
     dependencies:
       '@mdi/js': 7.4.47
       '@sentry/svelte': 11.24.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@tanstack/svelte-query': 6.4.10(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@threlte/core': 8.7.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@threlte/extras': 9.25.1(@types/three@0.187.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
-      '@viamrobotics/post-message-sdk': 0.4.1(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+      '@viamrobotics/post-message-sdk': 0.4.1(@viamrobotics/sdk@0.81.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@viamrobotics/prime-controls': 0.13.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/prime-editor': 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@viamrobotics/prime-map': 0.3.1(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(maplibre-gl@5.24.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)(three@0.187.0)
       '@viamrobotics/prime-ui': 0.10.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
-      '@viamrobotics/sdk': 0.80.1
-      '@viamrobotics/svelte-sdk': 1.6.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
+      '@viamrobotics/sdk': 0.81.1
+      '@viamrobotics/svelte-sdk': 1.6.1(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.81.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
       '@viamrobotics/tailwind-config': 1.16.0(tailwindcss@4.3.5)
-      '@viamrobotics/visualization': 4.4.0(d7771a53327ec0d8f13f3a8fb8267ec0)
+      '@viamrobotics/visualization': 4.4.0(cc864e82fc6479535139f46daaf6e863)
       lodash-es: 4.18.1
       maplibre-gl: 5.24.0
       runed: 0.38.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
@@ -7043,7 +7043,7 @@ snapshots:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte-tweakpane-ui: 1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0))
 
-  '@viamrobotics/visualization@4.4.0(d7771a53327ec0d8f13f3a8fb8267ec0)':
+  '@viamrobotics/visualization@4.4.0(cc864e82fc6479535139f46daaf6e863)':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
       '@mdi/js': 7.4.47
@@ -7083,9 +7083,9 @@ snapshots:
       '@threlte/rapier': 3.5.1(@dimforge/rapier3d-compat@0.21.0)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@threlte/xr': 1.6.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))(three@0.187.0)
       '@viamrobotics/prime-editor': 0.2.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
-      '@viamrobotics/sdk': 0.80.1
-      '@viamrobotics/svelte-sdk': 1.6.0(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.80.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
-      '@viamrobotics/test-widgets': 1.1.0(5a68ece9fa3234a4d41d2ddb96c83024)
+      '@viamrobotics/sdk': 0.81.1
+      '@viamrobotics/svelte-sdk': 1.6.1(@sveltejs/kit@3.5.2(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.20.5)(yaml@2.9.1)))(@viamrobotics/sdk@0.81.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(zod@4.6.7)
+      '@viamrobotics/test-widgets': 1.1.2(865a1b3d504263f35e9092be839ba301)
       '@zag-js/tree-view': 1.49.1
       earcut: 3.2.4
       svelte-virtuallists: 1.4.2(svelte@5.60.2(@typescript-eslint/types@8.75.0))

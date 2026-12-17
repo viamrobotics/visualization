@@ -38,6 +38,15 @@ export interface FragmentInfo {
 	 * either, so the patched pose is lost as well.
 	 */
 	frame?: Frame
+	/**
+	 * The `visualizer` config the fragment declares for the component, before the part's own
+	 * `fragment_mods` patch it, the same split as `frame`. It carries the component's saved
+	 * color, opacity, visibility and axes helper.
+	 *
+	 * Omit it and the component draws in the default appearance, unless a `fragment_mods` patch or
+	 * the part config names it.
+	 */
+	visualizer?: Record<string, unknown>
 	/** Fragment variables the part sets, for the UI that warns an edit may not stick. */
 	variables: Record<string, string>
 	/**

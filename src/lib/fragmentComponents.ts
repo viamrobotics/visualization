@@ -2,6 +2,7 @@ import type { Frame } from '#lib/frame.js'
 import type { FragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
 import type { FragmentConfig, FragmentImport } from '#lib/resolveFragmentImport.js'
 
+import { isJsonObject } from '#lib/jsonObject.js'
 import { resolveFragmentImport } from '#lib/resolveFragmentImport.js'
 
 /** One entry of a `fragment_mods` list. */
@@ -27,7 +28,13 @@ const normalizeFrame = (frame: Record<string, unknown>): Frame =>
 		orientation: frame['orientation'] ?? DEFAULT_ORIENTATION,
 	}) as unknown as Frame
 
-const componentsOf = (config: FragmentConfig): { name: string; frame?: Frame }[] => {
+interface FragmentComponent {
+	name: string
+	frame?: Frame
+	visualizer?: Record<string, unknown>
+}
+
+const componentsOf = (config: FragmentConfig): FragmentComponent[] => {
 	const components = config['components']
 	if (!Array.isArray(components)) {
 		return []
@@ -38,14 +45,20 @@ const componentsOf = (config: FragmentConfig): { name: string; frame?: Frame }[]
 			return []
 		}
 
-		const { name, frame } = component as Record<string, unknown>
+		const { name, frame, visualizer } = component as Record<string, unknown>
 		if (typeof name !== 'string') {
 			return []
 		}
 
-		return frame !== null && typeof frame === 'object'
-			? { name, frame: normalizeFrame(frame as Record<string, unknown>) }
-			: { name }
+		const normalizedFrame = typeof frame === 'object' && {
+			frame: normalizeFrame(frame as Record<string, unknown>),
+		}
+
+		return {
+			name,
+			...normalizedFrame,
+			...(isJsonObject(visualizer) && { visualizer }),
+		}
 	})
 }
 
@@ -60,8 +73,8 @@ const asStrings = (variables: Record<string, unknown> | undefined): Record<strin
 }
 
 /**
- * Every component the part's fragments provide, with the frame each resolves to
- * before the part's own `fragment_mods` apply.
+ * Every component the part's fragments provide, with the frame and `visualizer`
+ * config each resolves to before the part's own `fragment_mods` apply.
  *
  * Mods are deliberately left to the caller. That split is the contract an
  * embedded host already follows: it supplies pre-mod fragment frames and the
@@ -89,7 +102,7 @@ export const resolveFragmentComponents = (
 
 		const variables = asStrings(fragmentImport.variables)
 
-		for (const { name, frame } of componentsOf(resolved.config)) {
+		for (const { name, frame, visualizer } of componentsOf(resolved.config)) {
 			// The merge concatenates a nested fragment's components ahead of the
 			// parent's, so a later entry is the outer one and wins the name.
 			results[name] = {
@@ -97,6 +110,7 @@ export const resolveFragmentComponents = (
 				variables,
 				variablePaths: resolved.variablePathsByComponent[name] ?? {},
 				...(frame ? { frame } : {}),
+				...(visualizer ? { visualizer } : {}),
 			}
 		}
 	}
