@@ -1,5 +1,10 @@
 import { MachineConnectionEvent, type robotApi } from '@viamrobotics/sdk'
-import { createRobotQuery, useConnectionStatus, useRobotClient } from '@viamrobotics/svelte-sdk'
+import {
+	createRobotQuery,
+	useConnectionStatus,
+	useResourceStatuses,
+	useRobotClient,
+} from '@viamrobotics/svelte-sdk'
 import { type ConfigurableTrait, type Entity } from 'koota'
 import { getContext, setContext, untrack } from 'svelte'
 import { MathUtils } from 'three'
@@ -62,6 +67,7 @@ export const provideFrames = (partID: () => string) => {
 	const resourceByName = useResourceByName()
 	const client = useRobotClient(partID)
 	const connectionStatus = useConnectionStatus(partID)
+	const resourceStatuses = useResourceStatuses(partID)
 	const bus = useEventBus()
 
 	// In build mode the user authors the scene from the part config, so config
@@ -79,6 +85,15 @@ export const provideFrames = (partID: () => string) => {
 		// on the name alone answers `not connected yet` for every machine on load.
 		enabled: partID() !== '' && isConnected,
 	}))
+
+	// The machine reports frames only for resources it has built, so a reply taken while modules
+	// deploy is missing them. A status array is replaced only when a resource's state changes.
+	$effect(() => {
+		void resourceStatuses.current
+		untrack(() => {
+			if (isConnected && query.isSuccess) void query.refetch()
+		})
+	})
 
 	// Kept while connected, so a machine with no frames reads as that rather than as frames that
 	// failed to load, and the folder's refresh control and staleness badge stay reachable while
