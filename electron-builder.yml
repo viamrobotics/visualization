@@ -46,14 +46,17 @@ publish:
   repo: visualization
 
 mac:
+  # zip is what electron-updater downloads on macOS. dmg and tar.gz are for people and the Viam CLI.
   target:
     - dmg
     - tar.gz
+    - zip
   category: public.app-category.developer-tools
-  # Ad-hoc signed, with no Developer ID. Hardened runtime would reject Electron's pre-signed
-  # frameworks under an ad-hoc identity, and it only matters for notarization.
-  identity: '-'
-  hardenedRuntime: false
+  # Signed with the Developer ID that CSC_LINK carries and notarized with the App Store Connect key
+  # in APPLE_API_KEY*, both set only on the release workflow's mac legs. Without them, as in
+  # electron-check.yml, the build is unsigned and notarization is skipped.
+  hardenedRuntime: true
+  notarize: true
 
 linux:
   target:

@@ -30,8 +30,8 @@ describe('canSelfUpdate', () => {
 		).toBe(false)
 	})
 
-	it('skips macOS, which needs a Developer ID signature to update', () => {
-		expect(canSelfUpdate({ env: {}, isPackaged: true, platform: 'darwin' })).toBe(false)
+	it('updates a packaged macOS app', () => {
+		expect(canSelfUpdate({ env: {}, isPackaged: true, platform: 'darwin' })).toBe(true)
 	})
 
 	it('skips an unpackaged run', () => {

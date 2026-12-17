@@ -8,9 +8,8 @@ export interface SelfUpdateContext {
 }
 
 /**
- * Whether this install can replace itself with a newer release: a packaged Windows NSIS install,
- * Linux AppImage, or Linux .deb. macOS updates need a Developer ID signature, which the app does
- * not have. Setting `VIAM_VISUALIZER_NO_AUTO_UPDATE` turns updates off.
+ * Whether this install can replace itself with a newer release: a packaged macOS app, Windows NSIS
+ * install, Linux AppImage, or Linux .deb. Setting `VIAM_VISUALIZER_NO_AUTO_UPDATE` turns updates off.
  */
 export const canSelfUpdate = ({
 	env,
@@ -19,6 +18,7 @@ export const canSelfUpdate = ({
 	platform,
 }: SelfUpdateContext): boolean => {
 	if (!isPackaged || env.VIAM_VISUALIZER_NO_AUTO_UPDATE !== undefined) return false
+	if (platform === 'darwin') return true
 	// electron-builder's portable target sets this, and electron-updater cannot replace a portable exe.
 	if (platform === 'win32') return env.PORTABLE_EXECUTABLE_DIR === undefined
 	// The AppImage runtime sets APPIMAGE. A .deb update runs dpkg behind an administrator password prompt.
