@@ -9,6 +9,12 @@ name: Electron release
 #   platform: darwin | linux | windows      arch: aarch64 | x86_64
 #   suffix:   .dmg, .app.tar.gz (darwin), .AppImage, .deb (linux), .exe, -setup.exe (windows)
 # plus checksums.txt with one `sha256  name` line per asset.
+#
+# electron-updater reads its own assets: latest*.yml, the darwin .zip, and blockmaps. The mac zip
+# says arm64 rather than aarch64, because electron-updater finds the arm64 build by that word.
+#
+# The mac legs sign with the Developer ID in CSC_LINK and notarize with the App Store Connect key
+# in APPLE_API_KEY*. Only those legs get the secrets. electron-check.yml never signs.
 
 on:
   workflow_call:
@@ -136,9 +142,58 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: pnpm build:sidecar
 
+      # electron-builder takes APPLE_API_KEY as a path to the .p8 file. The secret holds the key's
+      # PEM text, and base64 of it is decoded too, so either form of the secret works.
+      - name: Write App Store Connect key
+        if: runner.os == 'macOS'
+        env:
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/AuthKey.p8"
+          if [[ "$APPLE_API_KEY_CONTENT" == -----BEGIN* ]]; then
+            printf '%s\n' "$APPLE_API_KEY_CONTENT" > "$key"
+          else
+            printf '%s' "$APPLE_API_KEY_CONTENT" | base64 --decode > "$key"
+          fi
+          grep -q -- '-----BEGIN PRIVATE KEY-----' "$key"
+          echo "APPLE_API_KEY=$key" >> "$GITHUB_ENV"
+
       # --publish never: this workflow uploads the renamed assets itself, below.
-      - name: Package
+      - name: Package (signed and notarized)
+        if: runner.os == 'macOS'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: pnpm exec electron-builder ${{ matrix.builder-flags }} --publish never
+
+      - name: Package
+        if: runner.os != 'macOS'
+        run: pnpm exec electron-builder ${{ matrix.builder-flags }} --publish never
+
+      # Fails the release before upload if the app is not signed, notarized, and stapled, or if the
+      # sidecar no longer starts under the hardened runtime. The sidecar only runs on the arm64 leg,
+      # since the runner is arm64 and the x64 sidecar would need Rosetta.
+      - name: Verify signature and sidecar
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          app=$(find dist-desktop -maxdepth 2 -name 'Viam Visualizer.app' -type d | head -n 1)
+          test -n "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          assessment=$(spctl --assess --type execute --verbose=2 "$app" 2>&1)
+          echo "$assessment"
+          grep -q 'source=Notarized Developer ID' <<< "$assessment"
+          xcrun stapler validate "$app"
+          if [ "${{ matrix.arch }}" = aarch64 ]; then
+            mkdir -p "$RUNNER_TEMP/draw-tmp"
+            # Stdin closes after 15 s, which stops the server, so this ends even on a hang.
+            set +o pipefail
+            sleep 15 | "$app/Contents/Resources/draw-server" -port 0 -tmp-dir "$RUNNER_TEMP/draw-tmp" -exit-on-stdin-close \
+              | grep -m 1 -F 'draw-server: listening on http://127.0.0.1:'
+          fi
 
       # electron-builder names arches x64/arm64 (and amd64 for .deb), so this maps its output onto
       # the asset names the CLI derives.
@@ -159,6 +214,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+          sparse-checkout: scripts
+
+      # Each mac leg uploads latest-mac-<arch>.yml, since one shared name would keep only the last
+      # leg's. electron-updater reads one latest-mac.yml that lists both arches.
+      - name: Merge latest-mac.yml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir mac-metadata
+          gh release download "$TAG" --pattern 'latest-mac-*.yml' --dir mac-metadata
+          node scripts/merge-mac-update-metadata.mjs mac-metadata/latest-mac-*.yml > latest-mac.yml
+          cat latest-mac.yml
+          gh release upload "$TAG" latest-mac.yml --clobber
+          for file in mac-metadata/latest-mac-*.yml; do
+            gh release delete-asset "$TAG" "$(basename "$file")" --yes
+          done
+
       - name: Write checksums.txt
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
