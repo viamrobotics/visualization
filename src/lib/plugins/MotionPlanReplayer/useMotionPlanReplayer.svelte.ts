@@ -34,14 +34,16 @@ interface PlanState {
 	status: 'idle' | 'ready' | 'error' | 'no-trajectory'
 	error: string | null
 	stepCount: number
-	/** Set on plans imported from Viam data, so the import list can mark them loaded. */
+	/** Set on plans downloaded from Viam data, so the captured list can find them again. */
 	binaryDataId?: string
+	/** When the plan was added. Absent on plans seeded through the `plans` prop. */
+	addedAt?: Date
 }
 
 export interface AddPlanOptions {
-	/** Recorded on the plan, so the import list marks it loaded until it is removed. */
+	/** Recorded on the plan, so the captured list finds it loaded until it is removed. */
 	binaryDataId?: string
-	/** Select the plan once added. Defaults to true. A batch import passes false. */
+	/** Select the plan once added. Defaults to true. */
 	select?: boolean
 }
 
@@ -62,6 +64,11 @@ export interface MotionPlanReplayerContext {
 	selectPlan: (index: number) => void
 	setStep: (step: number) => void
 	clearActivePlan: () => void
+	/**
+	 * Clears the active plan and drops every plan downloaded from Viam data, keeping uploads. For a
+	 * machine switch, when the captured plans belong to the machine that was left.
+	 */
+	resetForMachine: () => void
 	/**
 	 * Hides or shows the active plan's geometry while keeping the plan and its step, so leaving replay
 	 * mode and coming back resumes where it left off. Hiding pauses playback.
@@ -259,6 +266,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 				error: null,
 				stepCount: precomputedSnapshots?.length ?? 0,
 				binaryDataId,
+				addedAt: new Date(),
 			},
 		]
 		if (select) selectPlan(index)
@@ -293,6 +301,14 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		}
 	}
 
+	const resetForMachine = () => {
+		clearActivePlan()
+		for (const plan of plans) {
+			if (plan.binaryDataId !== undefined) snapshotStore.delete(plan.id)
+		}
+		plans = plans.filter((plan) => plan.binaryDataId === undefined)
+	}
+
 	context = {
 		get plans() {
 			return plans
@@ -315,6 +331,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		setStep,
 		setPlanHidden,
 		clearActivePlan,
+		resetForMachine,
 	}
 
 	// Only clear if we still own the singleton

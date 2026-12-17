@@ -2,7 +2,7 @@
 	import { mdiAlertCircleOutline, mdiChevronLeft } from '@mdi/js'
 	import { Icon } from '@viamrobotics/prime-ui'
 
-	import IKCandidateList from './IKCandidateList.svelte'
+	import IKOutcomeList from './IKOutcomeList.svelte'
 	import { useIKInspection } from './useIKInspection.svelte'
 
 	const ctx = useIKInspection()
@@ -43,7 +43,7 @@
 		</div>
 	{:else if ctx.status === 'ready'}
 		<div class="min-h-0 flex-1">
-			<IKCandidateList />
+			<IKOutcomeList />
 		</div>
 	{:else}
 		<div class="text-subtle-1 flex grow items-center justify-center p-4 text-center">

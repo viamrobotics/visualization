@@ -55,10 +55,11 @@ const drawnFrameNames = (world: World): string[] =>
 		.filter((name) => name === 'plan.json/plan-frame')
 
 describe('MotionPlanReplayerUI', () => {
-	it('opens the replayer panel on mount', () => {
+	it('opens the replayer panel with the uploaded plans section collapsed', () => {
 		render(ReplayerUIHarness)
 
-		expect(screen.getByRole('button', { name: 'Upload plan JSON' })).toBeVisible()
+		expect(screen.getByText('Uploaded plans (0)')).toBeVisible()
+		expect(screen.getByRole('button', { name: 'Upload plan JSON', hidden: true })).not.toBeVisible()
 	})
 
 	it('renders two plans that share a name as distinct rows', () => {

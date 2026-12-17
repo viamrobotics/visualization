@@ -30,8 +30,12 @@ export const useHideLiveFolders = (isShowing: () => boolean) => {
 	// Folders already handled this showing, so a folder the user revealed is not hidden again.
 	let handled = new Set<Entity>()
 
+	// Settled to a boolean so the effects re-run only when showing starts or stops. A switch between
+	// two plans changes what `isShowing` reads but not its answer, and must not run the teardown.
+	const isShowingNow = $derived(isShowing())
+
 	$effect(() => {
-		if (!isShowing()) return
+		if (!isShowingNow) return
 
 		for (const folder of folders.current) {
 			if (handled.has(folder) || !isLiveFolder(folder)) continue
@@ -41,7 +45,7 @@ export const useHideLiveFolders = (isShowing: () => boolean) => {
 	})
 
 	$effect(() => {
-		if (!isShowing()) return
+		if (!isShowingNow) return
 		return () => {
 			handled = new Set()
 			for (const folder of world.query(HiddenByReplay)) {

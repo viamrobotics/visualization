@@ -343,6 +343,29 @@ describe('addPlan options', () => {
 	})
 })
 
+describe('resetForMachine', () => {
+	it('drops plans downloaded from Viam data and keeps uploads', () => {
+		const { ctx } = mount()
+		ctx.addPlan('uploaded', 'content-a', planSnapshots('uploaded', 2))
+		ctx.addPlan('captured', 'content-b', planSnapshots('captured', 2), { binaryDataId: 'id-1' })
+
+		ctx.resetForMachine()
+
+		expect(ctx.plans.map((plan) => plan.name)).toEqual(['uploaded'])
+	})
+
+	it('clears the active plan from the scene', () => {
+		const { ctx, world } = mount()
+		ctx.addPlan('uploaded', 'content-a', planSnapshots('uploaded', 2))
+
+		ctx.resetForMachine()
+		flushSync()
+
+		expect(ctx.activePlanIndex).toBe(null)
+		expect(drawnFrames(world)).toEqual([])
+	})
+})
+
 describe('setPlanHidden', () => {
 	it('keeps the active plan and its step while hidden', () => {
 		const { ctx } = mount()
