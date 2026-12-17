@@ -4,15 +4,6 @@ import type { FragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
 import { isJsonObject, type JsonObject } from '#lib/jsonObject.js'
 import { deleteAtPath, setAtPath } from '#lib/jsonPathEdits.js'
 
-// Not structuredClone: a host's fragment info may be a Svelte state proxy, which it cannot clone.
-const copyJson = (value: unknown): unknown => {
-	if (Array.isArray(value)) return value.map((entry) => copyJson(entry))
-	if (!isJsonObject(value)) return value
-	return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, copyJson(entry)]))
-}
-
-const copyRecord = (value: JsonObject): JsonObject => copyJson(value) as JsonObject
-
 /** Every mod the part's `fragment_mods` hold for `fragmentId`, across each import of it. */
 const collectModsFor = (
 	fragmentMods: readonly FragmentMods[],
@@ -40,7 +31,7 @@ const resolveFragmentVisualizer = (
 ): JsonObject => {
 	const visualizerPath = `components.${componentName}.visualizer`
 	const patchPrefix = `${visualizerPath}.`
-	let visualizer: JsonObject = base === undefined ? {} : copyRecord(base)
+	let visualizer: JsonObject = base === undefined ? {} : structuredClone(base)
 
 	for (const mod of mods) {
 		for (const [operator, operand] of Object.entries(mod)) {
@@ -53,13 +44,13 @@ const resolveFragmentVisualizer = (
 				if (operator !== '$set' && !isRemoval) continue
 
 				if (path === visualizerPath) {
-					visualizer = !isRemoval && isJsonObject(value) ? copyRecord(value) : {}
+					visualizer = !isRemoval && isJsonObject(value) ? structuredClone(value) : {}
 					continue
 				}
 
 				const segments = path.slice(patchPrefix.length).split('.')
 				if (isRemoval) deleteAtPath(visualizer, segments)
-				else setAtPath(visualizer, segments, copyJson(value))
+				else setAtPath(visualizer, segments, structuredClone(value))
 			}
 		}
 	}
