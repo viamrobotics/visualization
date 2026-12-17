@@ -3,11 +3,12 @@ import type { Entity, World } from 'koota'
 import type { Transform } from '#lib/buf/common/v1/common_pb.js'
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
 
-import { setOrAddTrait, traits } from '#lib/ecs/index.js'
-import { reconcileSnapshotEntities, type SnapshotEntity } from '#lib/snapshot.js'
+import { traits } from '#lib/ecs/index.js'
+import { type SnapshotEntity } from '#lib/snapshot.js'
 
+import { drawSnapshotStep } from '../draw-snapshot-step'
 import { transformsToSnapshot } from '../plan-to-snapshots'
-import { namespaceSnapshot } from './namespace-snapshot'
+import { namespacedFrameName, namespaceSnapshot } from './namespace-snapshot'
 import { OBSTACLE_STYLE, type PoseSet, type PoseStyle } from './pose-sets'
 import * as inspectRelations from './relations'
 import { OBSTACLE_PREFIX } from './world-state-obstacles'
@@ -30,55 +31,66 @@ export const createDrawnSet = (world: World, rootName: string): DrawnSet => ({
  * Draws one snapshot into an existing set, reusing the entities whose `Transform.uuid` it has seen
  * before. Stepping a set along a trajectory therefore moves the arm in place rather than respawning
  * it, since every snapshot of one path is built from the same frame descriptors.
+ *
+ * @param movingFrames The frames that move, by drawn name, or `undefined` to draw all in `style`.
  */
 export const applySnapshot = (
 	world: World,
 	drawn: DrawnSet,
 	snapshot: Snapshot,
-	style: PoseStyle
+	style: PoseStyle,
+	movingFrames: ReadonlySet<string> | undefined
 ): void => {
-	// Reconcile garbage-collects only entities present in the map it is handed, so a set can never
-	// sweep anything outside itself.
-	const result = reconcileSnapshotEntities(world, snapshot, drawn.entityMap)
-
-	for (const spawned of result.spawned) {
-		spawned.entity.add(inspectRelations.PartOfInspection(drawn.root))
-
-		// Frames without geometry carry `ReferenceFrame` and render as axes, which the plan colour
-		// would not apply to anyway.
-		if (!spawned.entity.has(traits.ReferenceFrame))
-			setOrAddTrait(spawned.entity, traits.Color, style.rgb)
-	}
-
-	// Colour survives reconcile, but its metadata pass resets Opacity to the default — so opacity has
-	// to be re-applied to entities that merely survived the step, not only to newly spawned ones.
-	for (const entry of [...result.spawned, ...result.updated]) {
-		setOrAddTrait(entry.entity, traits.Opacity, style.opacity)
-	}
-
-	drawn.entityMap = result.current
+	drawn.entityMap = drawSnapshotStep(world, snapshot, drawn.entityMap, {
+		members: world.query(inspectRelations.PartOfInspection(drawn.root)),
+		movingFrames,
+		style,
+		onspawn: (spawned) => spawned.entity.add(inspectRelations.PartOfInspection(drawn.root)),
+	})
 }
 
 const drawSnapshot = (
 	world: World,
 	rootName: string,
 	snapshot: Snapshot,
-	style: PoseStyle
+	style: PoseStyle,
+	movingFrames: ReadonlySet<string> | undefined
 ): DrawnSet => {
 	const drawn = createDrawnSet(world, rootName)
-	applySnapshot(world, drawn, snapshot, style)
+	applySnapshot(world, drawn, snapshot, style, movingFrames)
 	return drawn
 }
 
-export const drawPoseSet = (world: World, poseSet: PoseSet, snapshot: Snapshot): DrawnSet =>
-	drawSnapshot(world, poseSet.prefix, namespaceSnapshot(snapshot, poseSet.prefix), poseSet.style)
+/**
+ * Names a set of unprefixed frame names the way `namespaceSnapshot` draws them under `prefix`.
+ */
+export const namespaceFrameNames = (
+	prefix: string,
+	names: ReadonlySet<string> | undefined
+): Set<string> | undefined =>
+	names && new Set([...names].map((name) => namespacedFrameName(prefix, name)))
+
+/** @param movingFrames The frames that move along the candidate's path, unprefixed. */
+export const drawPoseSet = (
+	world: World,
+	poseSet: PoseSet,
+	snapshot: Snapshot,
+	movingFrames: ReadonlySet<string> | undefined
+): DrawnSet =>
+	drawSnapshot(
+		world,
+		poseSet.prefix,
+		namespaceSnapshot(snapshot, poseSet.prefix),
+		poseSet.style,
+		namespaceFrameNames(poseSet.prefix, movingFrames)
+	)
 
 /**
  * Obstacles keep their `obstacle/` names and stay parented to `world` — they are the fixed scene,
  * not one of the candidate poses, so they are drawn once and survive candidate changes.
  */
 export const drawObstacles = (world: World, transforms: Transform[]): DrawnSet =>
-	drawSnapshot(world, OBSTACLE_PREFIX, transformsToSnapshot(transforms), OBSTACLE_STYLE)
+	drawSnapshot(world, OBSTACLE_PREFIX, transformsToSnapshot(transforms), OBSTACLE_STYLE, undefined)
 
 export const destroyDrawnSet = (drawn: DrawnSet): void => {
 	// `PartOfInspection` is autoDestroy: 'source', so the root takes every member with it.

@@ -83,6 +83,8 @@ Each step reconciles the scene against that step's snapshot, moving joints and l
 
 ## Per-frame display config
 
+Frames that move during the plan, and everything mounted on them, draw in blue. Frames that hold still through every step, such as obstacles and fixed parts of the frame system, draw in gray.
+
 Plan entities behave like any other scene entity: select one in the 3D view to open the **Details** panel, where you can change its color, opacity, and axes-helper visibility, or hide it from the left-hand tree. These edits **persist as you scrub** — they are captured before each step's reconcile and restored afterward, so stepping through the trajectory doesn't reset them.
 
 Plan frames render **without axes helpers by default** — including arm origins and end-effectors. Turn them on per frame from the Details panel; the toggle then survives scrubbing like any other display edit.

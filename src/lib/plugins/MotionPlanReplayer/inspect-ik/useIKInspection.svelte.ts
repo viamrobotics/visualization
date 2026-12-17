@@ -11,6 +11,7 @@ import {
 	type TrajectoryPlayer,
 } from '#lib/motion/trajectoryPlayer.svelte.js'
 
+import { collectMovingFrames } from '../moving-frames'
 import { type ParsedPlan, parsePlan, splitJsonObjects } from '../parse-plan'
 import { parsedPlanToSnapshots } from '../plan-to-snapshots'
 import {
@@ -25,6 +26,7 @@ import {
 	type DrawnSet,
 	drawObstacles,
 	drawPoseSet,
+	namespaceFrameNames,
 	setDrawnSetVisible,
 } from './draw-pose-set'
 import { type IKCandidate, toCandidates } from './ik-candidates'
@@ -159,6 +161,13 @@ export const provideIKInspection = (
 	const drawnSets = new Map<PoseKind, DrawnSet>()
 	let drawnObstacles: DrawnSet | undefined
 	let pathSnapshots: Snapshot[] = []
+	/**
+	 * The selected candidate's frames that move between its start and end, unprefixed. The direct
+	 * path is a straight joint-space line, so these are exactly the frames that move along it.
+	 */
+	let candidateMovingFrames: Set<string> | undefined
+	/** `candidateMovingFrames` under the path set's prefix. */
+	let pathMovingFrames: Set<string> | undefined
 	/** The joint values behind each `pathSnapshots` step, for placing the scrubber dot. */
 	let pathConfigurations: Record<string, number[]>[] = []
 	let tool: ToolFrame | undefined
@@ -217,7 +226,7 @@ export const provideIKInspection = (
 			const snapshot = pathSnapshots[step]
 			if (!drawn || !snapshot) return false
 
-			applySnapshot(world, drawn, snapshot, PATH_STYLE)
+			applySnapshot(world, drawn, snapshot, PATH_STYLE, pathMovingFrames)
 			updateCollisionHighlight(step)
 			updateScrubberPoint(step)
 			invalidate()
@@ -268,12 +277,14 @@ export const provideIKInspection = (
 		pathPlayer.reset()
 		failureStepIndex = null
 		pathConfigurations = []
+		pathMovingFrames = undefined
 		scrubberPoint = undefined
 		hasPausedAtFailure = false
 	}
 
 	const clearPoseSets = () => {
 		clearPath()
+		candidateMovingFrames = undefined
 		for (const drawn of drawnSets.values()) destroyDrawnSet(drawn)
 		drawnSets.clear()
 	}
@@ -313,6 +324,7 @@ export const provideIKInspection = (
 		}).map((snapshot) => namespaceSnapshot(snapshot, PREFIX.path))
 
 		pathLength = pathSnapshots.length
+		pathMovingFrames = namespaceFrameNames(PREFIX.path, candidateMovingFrames)
 		failureStepIndex = findFailureIndex(
 			candidate,
 			path.findIndex((step) => step.isLastGood),
@@ -347,6 +359,14 @@ export const provideIKInspection = (
 		return { start: ghosts, lastGood: ghosts, end: ghosts, path: true }
 	}
 
+	const collectCandidateMovingFrames = (candidate: IKCandidate): Set<string> | undefined => {
+		const end = candidate.solution.configuration
+		if (!parsedRequest || !end || Object.keys(startConfiguration).length === 0) return undefined
+		return collectMovingFrames(
+			parsedPlanToSnapshots({ ...parsedRequest, trajectory: [startConfiguration, end] })
+		)
+	}
+
 	const drawSelection = () => {
 		clearPoseSets()
 
@@ -360,6 +380,7 @@ export const provideIKInspection = (
 			return
 		}
 
+		candidateMovingFrames = collectCandidateMovingFrames(candidate)
 		for (const poseSet of poseSetsForCandidate(candidate, startConfiguration)) {
 			// One call per pose set, each with a single-step trajectory: a solution's configuration
 			// is already exactly the shape of one trajectory step, and a fresh call mints fresh
@@ -370,7 +391,7 @@ export const provideIKInspection = (
 			})
 			if (!snapshot) continue
 
-			const drawn = drawPoseSet(world, poseSet, snapshot)
+			const drawn = drawPoseSet(world, poseSet, snapshot, candidateMovingFrames)
 			setDrawnSetVisible(drawn, poseVisibility[poseSet.kind])
 			drawnSets.set(poseSet.kind, drawn)
 		}

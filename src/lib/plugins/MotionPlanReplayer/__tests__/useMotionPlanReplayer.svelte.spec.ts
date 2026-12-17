@@ -4,7 +4,7 @@ import { flushSync } from 'svelte'
 import { UuidTool } from 'uuid-tool'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { Geometry, PoseInFrame, Sphere, Transform } from '#lib/buf/common/v1/common_pb.js'
+import { Geometry, Pose, PoseInFrame, Sphere, Transform } from '#lib/buf/common/v1/common_pb.js'
 import { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
 import { createFolderResolver, worldFolders } from '#lib/ecs/folderMembership.js'
 import { resolveOrphans } from '#lib/ecs/hierarchy.js'
@@ -84,6 +84,22 @@ const withoutPlanPrefix = (name: string): string => name.slice(name.lastIndexOf(
 
 const drawnEntity = (world: World): Entity =>
 	world.query(traits.Name).find((entity) => entity.get(traits.Name)?.endsWith('-frame'))!
+
+/** One sphere frame at `x` millimeters, with a uuid stable across steps so a scrub moves it rather than respawning it. */
+function buildSphereStep(x: number): Snapshot {
+	return new Snapshot({
+		transforms: [
+			new Transform({
+				referenceFrame: 'plan-0-frame',
+				poseInObserverFrame: new PoseInFrame({ referenceFrame: 'world', pose: new Pose({ x }) }),
+				physicalObject: new Geometry({
+					geometryType: { case: 'sphere', value: new Sphere({ radiusMm: 10 }) },
+				}),
+				uuid: Uint8Array.from(UuidTool.toBytes('plan-0-0000-4000-8000-000000000000')),
+			}),
+		],
+	})
+}
 
 describe('removing a plan', () => {
 	it('leaves the active plan reading its own snapshots, not its neighbour’s', () => {
@@ -254,27 +270,20 @@ describe('scrubbing', () => {
 
 describe('display defaults', () => {
 	// `applyStep` colors only entities that got real geometry.
-	it('colors a freshly spawned plan entity even though Color is always absent on spawn', () => {
+	it('colors a plan frame that moves blue', () => {
 		const { ctx, world } = mount()
-		ctx.addPlan('plan-0', 'content-0', [
-			new Snapshot({
-				transforms: [
-					new Transform({
-						referenceFrame: 'plan-0-frame',
-						poseInObserverFrame: new PoseInFrame({ referenceFrame: 'world' }),
-						physicalObject: new Geometry({
-							geometryType: { case: 'sphere', value: new Sphere({ radiusMm: 10 }) },
-						}),
-						uuid: Uint8Array.from(UuidTool.toBytes('plan-0-0000-4000-8000-000000000000')),
-					}),
-				],
-			}),
-		])
 
-		const entity = drawnEntity(world)
+		ctx.addPlan('plan-0', 'content-0', [buildSphereStep(0), buildSphereStep(100)])
 
-		expect(entity.has(traits.Color)).toBe(true)
-		expect(entity.get(traits.Color)).toEqual({ r: 0, g: 0.47, b: 1 })
+		expect(drawnEntity(world).get(traits.Color)).toEqual({ r: 0, g: 0.47, b: 1 })
+	})
+
+	it('colors a plan frame that holds still through every step gray', () => {
+		const { ctx, world } = mount()
+
+		ctx.addPlan('plan-0', 'content-0', [buildSphereStep(0), buildSphereStep(0)])
+
+		expect(drawnEntity(world).get(traits.Color)).toEqual({ r: 0.45, g: 0.45, b: 0.48 })
 	})
 })
 

@@ -51,14 +51,14 @@ const END_FAILED: PoseStyle = {
  */
 export const PATH_STYLE: PoseStyle = {
 	rgb: { r: 0, g: 0.47, b: 1 },
-	opacity: 0.6,
+	opacity: 0.8,
 	swatchClass: 'bg-info-bright',
 }
 
 /** Deliberately desaturated: obstacles are the fixed world, not one of the candidate poses. */
 export const OBSTACLE_STYLE: PoseStyle = {
 	rgb: { r: 0.45, g: 0.45, b: 0.48 },
-	opacity: 0.35,
+	opacity: 0.6,
 	swatchClass: 'bg-medium',
 }
 
