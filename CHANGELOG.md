@@ -1,5 +1,15 @@
 # visualization
 
+## 4.9.0
+
+### Minor Changes
+
+- 50dd514: Fragment components draw their saved `visualizer` appearance, which embedded hosts pass on `FragmentInfo`. Build mode cannot edit it yet.
+
+### Patch Changes
+
+- 0142b7b: The macOS desktop app is signed and notarized, so it opens without a Gatekeeper warning and updates itself.
+
 ## 4.8.0
 
 ### Minor Changes
