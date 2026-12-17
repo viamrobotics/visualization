@@ -147,7 +147,7 @@ describe('resolvedAppearanceByComponent', () => {
 		})
 	})
 
-	it('lays session edits over the fragment, its mods, and the part component', () => {
+	it('lets session edits win over every saved layer', () => {
 		const resolved = resolveLayers({
 			fragments: fragmentObstacle,
 			fragmentMods: modsFor('workcell', {
