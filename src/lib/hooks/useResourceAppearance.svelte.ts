@@ -4,9 +4,12 @@ import type { SavedAppearance } from '#lib/resourceAppearance.js'
 
 import { applyFrameAppearance } from '#lib/ecs/applyFrameAppearance.js'
 import { useQuery } from '#lib/ecs/index.js'
+import { resolveFragmentVisualizers } from '#lib/fragmentVisualizers.js'
 import { resolvedAppearanceByComponent } from '#lib/resolvedAppearance.js'
+import { collectSavedVisualizers } from '#lib/savedVisualizers.js'
 
 import { useEnvironment } from './useEnvironment.svelte'
+import { useFragmentInfo } from './useFragmentInfo.svelte'
 import { FRAME_ENTITY_QUERY } from './useFrameEntities.svelte'
 import { usePartConfig } from './usePartConfig.svelte'
 
@@ -43,9 +46,13 @@ export const createSessionAppearance = () => {
 /**
  * Resolves how each resource is drawn and writes it onto its frames, in every mode (see
  * `resolvedAppearanceByComponent`). Color is resolved by `useFrames`, which reads `current`.
+ *
+ * Saved appearance comes from, lowest first: each fragment component's `visualizer` with the
+ * part's `fragment_mods` applied, then the part's own components.
  */
 export const provideResourceAppearance = (partID: () => string): ResourceAppearanceContext => {
 	const partConfig = usePartConfig()
+	const fragmentInfo = useFragmentInfo()
 	const environment = useEnvironment()
 	const frames = useQuery(...FRAME_ENTITY_QUERY)
 	const session = createSessionAppearance()
@@ -56,9 +63,13 @@ export const provideResourceAppearance = (partID: () => string): ResourceAppeara
 		untrack(() => session.clear())
 	})
 
+	const fragmentVisualizers = $derived(
+		resolveFragmentVisualizers(fragmentInfo.current, partConfig.current.fragment_mods)
+	)
+
 	const current = $derived(
 		resolvedAppearanceByComponent(
-			partConfig.current.components,
+			collectSavedVisualizers(fragmentVisualizers, partConfig.current.components),
 			session.current,
 			environment.current.mode
 		)

@@ -1,5 +1,7 @@
 import type { PartComponent } from '#lib/hooks/usePartConfig.svelte.js'
 
+import { isJsonObject } from '#lib/jsonObject.js'
+
 /**
  * How a resource is drawn, saved in its `visualizer` config so a workcell keeps its look. The
  * keys mirror the draw API's `Metadata`. Each one is optional, and a missing one leaves the
@@ -28,14 +30,11 @@ const APPEARANCE_KEYS = ['color', 'opacity', 'invisible', 'show_axes_helper'] as
 
 const HEX_COLOR = /^#[\da-f]{6}$/i
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null && !Array.isArray(value)
-
 const isOpacity = (value: unknown): value is number =>
 	typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1
 
 const parseAppearance = (value: unknown): ResourceAppearance => {
-	if (!isRecord(value)) return {}
+	if (!isJsonObject(value)) return {}
 	const { color, opacity, invisible, show_axes_helper } = value
 
 	return {
@@ -66,7 +65,7 @@ const CLEARED: ResourceAppearancePatch = Object.fromEntries(
 
 const savedFramesOf = (component: PartComponent): Record<string, unknown> => {
 	const frames = component.visualizer?.[FRAMES_KEY]
-	return isRecord(frames) ? frames : {}
+	return isJsonObject(frames) ? frames : {}
 }
 
 /** The component's `visualizer` config with its frame entries replaced, dropping any left empty. */
@@ -75,7 +74,9 @@ const withSavedFrames = (
 	frames: Record<string, unknown>
 ): Record<string, unknown> => {
 	const kept = Object.fromEntries(
-		Object.entries(frames).filter(([, entry]) => isRecord(entry) && Object.keys(entry).length > 0)
+		Object.entries(frames).filter(
+			([, entry]) => isJsonObject(entry) && Object.keys(entry).length > 0
+		)
 	)
 	const next: Record<string, unknown> = { ...component.visualizer }
 	delete next[FRAMES_KEY]
@@ -172,7 +173,7 @@ export const withFrameAppearance = (
 	const entry = frames[frameId]
 	return withSavedFrames(component, {
 		...frames,
-		[frameId]: patchAppearance(isRecord(entry) ? entry : {}, patch),
+		[frameId]: patchAppearance(isJsonObject(entry) ? entry : {}, patch),
 	})
 }
 

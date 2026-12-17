@@ -126,6 +126,18 @@ Dirty state comes from the difference, not from comparing `current` with `saved`
 
 After `save`, `reload` fetches the part so `saved`, and with it `current`, match the server. The difference is cleared, since the next edit sends a fresh one against the new `saved`. This host saves only `changes`. A host that lets users remove components or make unsupported edits saves those as the list above describes.
 
+## Saved appearance
+
+A component's `visualizer` config saves how it is drawn: `color`, `opacity`, `invisible`, `show_axes_helper`, and under `frames` what each frame inside it changes. `<Machine />` reads it from three places. Each one wins the keys it sets over the ones before it:
+
+1. the `visualizer` a fragment declares for one of its components,
+2. the part's `fragment_mods` that set or unset paths under `components.<name>.visualizer`,
+3. the part's own component config.
+
+Session edits from the appearance section go on top in every mode but build. Build mode draws the saved config alone, since that is what it edits. Its appearance editor saves to part components only. A fragment component's appearance cannot be edited there yet.
+
+A host that passes `componentNameToFragmentInfo` supplies each fragment component's `visualizer` on its `FragmentInfo`, before the part's `fragment_mods` apply, the same as `frame`. Leave it out and the component draws in the default appearance unless the part's `fragment_mods` or its own config name it.
+
 ## How frames are posed
 
 Frames are posed on the client wherever the frame system explains them, and from `getPose` everywhere else. Everything polls at the **Poses** refresh rate.
