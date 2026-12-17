@@ -6,7 +6,9 @@ description: Drive a connected machine's resources from inside a Viam visualizer
 `<TestWidgets />` brings the resource widgets from `@viamrobotics/test-widgets` into the visualizer. They exercise component and service APIs: jog a motor, move an arm, view a camera, and so on. The plugin adds two places to reach them:
 
 - A **Widgets** tab in the settings popover lists the connected machine's resources. Toggle on a widget for any resource to open it as its own panel, which you can move and resize.
-- A **Test** tab in the details panel shows the widgets for the selected resource.
+- A **Test** tab in the details panel shows the controls for the selected resource, such as jog and quick move. Its one-method widgets sit under a collapsed **API methods** section.
+
+A resource that moves keeps its **Stop** widget pinned to the top of the Test tab and of each of its panels.
 
 Every resource that supports the generic **DoCommand** API also offers a **DoCommand** control: a JSON editor to send a raw command and inspect the response. For generic components and services, whose only API is DoCommand, it's the sole control.
 
@@ -52,10 +54,13 @@ const widgets = useTestWidgets()
 | `rectFor(partID, resourceName, widgetId)`        | The saved panel geometry, if any.                           |
 | `saveRect(partID, resourceName, widgetId, rect)` | Persist a panel's geometry.                                 |
 
+A `widgetId` is the widget's key in the `@viamrobotics/test-widgets` catalog, such as `moveToPosition` or `doCommand`. Ids saved in the 0.x kebab-case form, such as `move-to-position`, are converted the first time their resource connects.
+
 Call `useTestWidgets()` at the top level of a component's `<script>` inside `<Visualizer />`, since it reads the visualizer's context. Every caller in one visualizer shares the same open widgets, whether or not a panel is mounted.
 
 ## Dependencies
 
-- **External packages:** `@viamrobotics/test-widgets` (supplies the widget registry) and `@viamrobotics/svelte-sdk`. Both are optional peers of `@viamrobotics/visualization`, so install them to mount this plugin.
+- **External packages:** `@viamrobotics/test-widgets` 1.0 or later (supplies the widget catalog) and `@viamrobotics/svelte-sdk`. Both are optional peers of `@viamrobotics/visualization`, so install them to mount this plugin. `@viamrobotics/test-widgets` has peers of its own, which its [getting started guide](https://viamrobotics.github.io/test-widgets/getting-started/) lists.
+- **Stylesheet:** add `@import '@viamrobotics/test-widgets/styles.css'` to your main CSS file, after the [stylesheets the visualizer needs](../../guides/embedding/).
 - **Plugins:** none required. Its widget panels hide while an immersive `<XR />` session is active (see [Plugin dependencies](../dependencies/)).
 - **Runtime:** a live machine connection through `<Machine />`. Resources are resolved per part, so the plugin must be mounted inside `<Machine />`, and the list stays empty until the machine is connected.

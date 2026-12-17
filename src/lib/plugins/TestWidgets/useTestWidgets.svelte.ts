@@ -35,12 +35,25 @@ export const removeWidget = (
 ): OpenResourceWidget[] =>
 	list.filter((w) => !(w.resourceName === resourceName && w.widgetId === widgetId))
 
+/** Moves an open entry to another widget id. A no-op when `fromId` is not open. */
+export const renameWidget = (
+	list: OpenResourceWidget[],
+	resourceName: string,
+	fromId: string,
+	toId: string
+): OpenResourceWidget[] =>
+	isWidgetOpen(list, resourceName, fromId)
+		? addWidget(removeWidget(list, resourceName, fromId), resourceName, toId)
+		: list
+
 export interface TestWidgetsStore {
 	openFor(partID: string): OpenResourceWidget[]
 	isOpen(partID: string, resourceName: string, widgetId: string): boolean
 	setOpen(partID: string, resourceName: string, widgetId: string, on: boolean): void
 	rectFor(partID: string, resourceName: string, widgetId: string): WidgetRect | undefined
 	saveRect(partID: string, resourceName: string, widgetId: string, rect: WidgetRect): void
+	/** Moves an open widget, and its saved geometry, from one widget id to another. */
+	renameWidget(partID: string, resourceName: string, fromId: string, toId: string): void
 }
 
 /**
@@ -75,6 +88,20 @@ export const useTestWidgets = (): TestWidgetsStore => {
 
 		saveRect: (partID, resourceName, widgetId, rect) => {
 			rects.current = { ...rects.current, [rectKey(partID, resourceName, widgetId)]: rect }
+		},
+
+		renameWidget: (partID, resourceName, fromId, toId) => {
+			const list = open.current[partID] ?? []
+			const next = renameWidget(list, resourceName, fromId, toId)
+			if (next === list) return
+
+			open.current = { ...open.current, [partID]: next }
+
+			const fromKey = rectKey(partID, resourceName, fromId)
+			const { [fromKey]: rect, ...rest } = rects.current
+			if (!rect) return
+
+			rects.current = { [rectKey(partID, resourceName, toId)]: rect, ...rest }
 		},
 	}
 }
