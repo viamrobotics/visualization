@@ -1,4 +1,4 @@
-import type { Entity } from 'koota'
+import type { Entity, World } from 'koota'
 
 import { getContext, setContext } from 'svelte'
 
@@ -9,18 +9,17 @@ import type { RemovalGroup, RemovalHandler } from './removalHandler'
 import { planRemoval } from './planRemoval'
 import { removeSceneEntities } from './removeSceneEntities'
 
-const ENTITY_REMOVAL_KEY = Symbol('entity-removal')
+export const ENTITY_REMOVAL_CONTEXT_KEY = Symbol('entity-removal')
 
-interface EntityRemovalContext {
+export interface EntityRemovalContext {
 	/** `entities` grouped by the handler that removes each. Unclaimed entities are left out. */
 	plan: (entities: readonly Entity[]) => RemovalGroup[]
 	/** @returns The unregister function. */
 	register: (handler: RemovalHandler) => () => void
 }
 
-/** Provides the removal registry, seeded with the handler for `Removable` entities. */
-export const provideEntityRemoval = (): EntityRemovalContext => {
-	const world = useWorld()
+/** A removal registry for `world`, seeded with the handler for `Removable` entities. */
+export const createEntityRemoval = (world: World): EntityRemovalContext => {
 	const handlers: RemovalHandler[] = [
 		{
 			isUndoable: false,
@@ -29,7 +28,7 @@ export const provideEntityRemoval = (): EntityRemovalContext => {
 		},
 	]
 
-	const context: EntityRemovalContext = {
+	return {
 		plan: (entities) => planRemoval(handlers, entities),
 		register: (handler) => {
 			handlers.push(handler)
@@ -39,13 +38,16 @@ export const provideEntityRemoval = (): EntityRemovalContext => {
 			}
 		},
 	}
+}
 
-	setContext(ENTITY_REMOVAL_KEY, context)
+export const provideEntityRemoval = (): EntityRemovalContext => {
+	const context = createEntityRemoval(useWorld())
+	setContext(ENTITY_REMOVAL_CONTEXT_KEY, context)
 	return context
 }
 
 export const useEntityRemoval = (part: string): EntityRemovalContext => {
-	const context = getContext<EntityRemovalContext | undefined>(ENTITY_REMOVAL_KEY)
+	const context = getContext<EntityRemovalContext | undefined>(ENTITY_REMOVAL_CONTEXT_KEY)
 	if (!context) throw new Error(`${part} must be rendered inside an <App>.`)
 	return context
 }
