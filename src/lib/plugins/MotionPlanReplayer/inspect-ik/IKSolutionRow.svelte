@@ -8,11 +8,13 @@
 		candidate: IKCandidate
 		travel: JointTravel | undefined
 		isSelected: boolean
+		/** The plan moved to this solution. */
+		isRan: boolean
 		onselect: () => void
 		onhover: (isHovered: boolean) => void
 	}
 
-	const { candidate, travel, isSelected, onselect, onhover }: Props = $props()
+	const { candidate, travel, isSelected, isRan, onselect, onhover }: Props = $props()
 </script>
 
 <button
@@ -29,7 +31,12 @@
 	onfocus={() => onhover(true)}
 	onblur={() => onhover(false)}
 >
-	<span class="grow">Solution {candidate.ordinal}</span>
+	<span class="grow">
+		Solution {candidate.ordinal}
+		{#if isRan}
+			<span class="badge ml-1">Ran</span>
+		{/if}
+	</span>
 	{#if travel}
 		<span class="text-subtle-1 font-roboto-mono shrink-0 tabular-nums">
 			{formatJointTravel(travel)}

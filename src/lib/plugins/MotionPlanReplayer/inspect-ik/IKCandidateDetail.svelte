@@ -27,6 +27,7 @@
 	let isDetailsOpen = $state(false)
 
 	const travel = $derived(ik.jointTravel.get(candidate.id))
+	const isRan = $derived(candidate.id === ik.ranCandidateId)
 	const failureMessage = $derived(findFailureMessage(candidate.solution))
 	const cost = $derived(candidate.solution.cost)
 </script>
@@ -38,10 +39,21 @@
 			aria-hidden="true"
 		></span>
 		<span class="text-heading font-medium">Solution {candidate.ordinal}</span>
+		{#if isRan}
+			<span class="badge">Ran</span>
+		{/if}
 		<span class="text-subtle-1 ml-auto">{IK_OUTCOME_LABEL[candidate.outcome].single}</span>
 	</div>
 
 	<p>{formatOutcomeSentence(candidate.solution, candidate.outcome)}</p>
+
+	{#if isRan}
+		<p>
+			{ik.isRouteDirect
+				? 'The plan moved straight to this pose.'
+				: 'The plan moved to this pose by a different route than the direct path.'}
+		</p>
+	{/if}
 
 	{#if travel}
 		<p class="text-subtle-1">{formatJointTravel(travel)} from the start.</p>

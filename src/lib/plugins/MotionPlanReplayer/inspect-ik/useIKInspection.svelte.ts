@@ -52,6 +52,7 @@ import {
 	PREFIX,
 	supportsInterpolation,
 } from './pose-sets'
+import { findRanCandidateId, isDirectRoute } from './ran-solution'
 import {
 	buildSolutionLine,
 	buildToolPositions,
@@ -115,6 +116,10 @@ export interface IKInspectionContext {
 	readonly solutionLines: SolutionLine[]
 	/** The end effector's path along the plan that ran. Undefined for a plan that failed. */
 	readonly whatRanPositions: Float32Array | undefined
+	/** The solution the plan moved to, or `null` when none of them matches where it ended. */
+	readonly ranCandidateId: string | null
+	/** Whether the plan moved straight to its solution, so its route and that solution's line coincide. */
+	readonly isRouteDirect: boolean
 	/** Where the end effector is on the selected line at the scrubber's frame, in world meters. */
 	readonly scrubberPoint: [x: number, y: number, z: number] | undefined
 	readonly hoveredId: string | null
@@ -181,6 +186,8 @@ export const provideIKInspection = (
 	let jointTravel = $state.raw<ReadonlyMap<string, JointTravel>>(new Map())
 	let solutionLines = $state.raw<SolutionLine[]>([])
 	let whatRanPositions = $state.raw<Float32Array | undefined>()
+	let ranCandidateId = $state<string | null>(null)
+	let isRouteDirect = $state(false)
 	let scrubberPoint = $state.raw<[number, number, number] | undefined>()
 
 	const counts = $derived(countByOutcome(candidates))
@@ -188,6 +195,9 @@ export const provideIKInspection = (
 	const groups = $derived(
 		groupByOutcome(
 			candidates.toSorted((a, b) => {
+				// The solution that ran leads its group, so it is the first row a user sees.
+				if (a.id === ranCandidateId) return -1
+				if (b.id === ranCandidateId) return 1
 				const left = jointTravel.get(a.id)
 				const right = jointTravel.get(b.id)
 				if (left && right) return compareJointTravel(left, right)
@@ -370,10 +380,17 @@ export const provideIKInspection = (
 	}
 
 	/**
-	 * Selects the top row of the list, so the scene shows a solution as soon as inspection loads. Attempts
-	 * that couldn't reach the target have no row, so their group is skipped.
+	 * Selects the solution that ran, or the top row when none matched, so the scene shows a solution as
+	 * soon as inspection loads. Attempts that couldn't reach the target have no row, so their group is
+	 * skipped.
 	 */
-	const selectFirstSolution = () => {
+	const selectInitialSolution = () => {
+		if (ranCandidateId !== null) {
+			selectedId = ranCandidateId
+			drawSelection()
+			return
+		}
+
 		for (const group of groups) {
 			if (group.outcome === 'no-solution') continue
 			const [first] = group.causes[0]?.candidates ?? []
@@ -406,7 +423,10 @@ export const provideIKInspection = (
 
 		jointTravel = travel
 		solutionLines = lines
-		whatRanPositions = tool ? buildWhatRanPositions(readTrajectory(planContent), tool) : undefined
+		const trajectory = readTrajectory(planContent)
+		whatRanPositions = tool ? buildWhatRanPositions(trajectory, tool) : undefined
+		ranCandidateId = findRanCandidateId(candidates, trajectory)
+		isRouteDirect = isDirectRoute(trajectory)
 	}
 
 	const clear = () => {
@@ -418,6 +438,8 @@ export const provideIKInspection = (
 		jointTravel = new Map()
 		solutionLines = []
 		whatRanPositions = undefined
+		ranCandidateId = null
+		isRouteDirect = false
 		tool = undefined
 		selectedId = null
 		hoveredId = null
@@ -453,7 +475,7 @@ export const provideIKInspection = (
 
 			ensureObstacles()
 			status = 'ready'
-			selectFirstSolution()
+			selectInitialSolution()
 			invalidate()
 		} catch (error_) {
 			if (isStale()) return
@@ -496,6 +518,12 @@ export const provideIKInspection = (
 		},
 		get whatRanPositions() {
 			return whatRanPositions
+		},
+		get ranCandidateId() {
+			return ranCandidateId
+		},
+		get isRouteDirect() {
+			return isRouteDirect
 		},
 		get scrubberPoint() {
 			return scrubberPoint
