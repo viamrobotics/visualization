@@ -3,12 +3,16 @@
 
 	import FloatingPanel from '#lib/components/overlay/FloatingPanel.svelte'
 	import DomPortalTarget from '#lib/components/overlay/Portals/DomPortalTarget.svelte'
-	import { setIssues, traits, useFolder, useWorld } from '#lib/ecs/index.js'
+	import { selectOnly, setIssues, traits, useFolder, useWorld } from '#lib/ecs/index.js'
 	import { useEnvironment } from '#lib/hooks/useEnvironment.svelte.js'
+	import { useHotkey } from '#lib/keybindings/index.js'
+	import { isEditableTarget } from '#lib/keybindings/isEditableTarget.js'
 
 	import type { TreeNode } from './buildTree'
 
+	import { collectSelectableRows } from './collectSelectableRows'
 	import FilterBar from './FilterBar.svelte'
+	import { filterTree } from './filterTree'
 	import Tree from './Tree.svelte'
 	import { useTree } from './useTree.svelte'
 
@@ -53,6 +57,21 @@
 	})
 
 	let filter = $state('')
+
+	useHotkey({
+		id: 'selection.selectAll',
+		key: 'a',
+		mod: true,
+		preventDefault: true,
+		description: 'Select all',
+		group: 'Selection',
+		// A modified press reaches the dispatcher from inside a field, where ⌘A belongs to the text.
+		when: () => !isEditableTarget(document.activeElement),
+		run: () => {
+			const shown = filterTree(tree.current, filter, new Set())
+			selectOnly(world, ...collectSelectableRows(shown))
+		},
+	})
 </script>
 
 <FloatingPanel

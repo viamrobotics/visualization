@@ -12,6 +12,8 @@ export { setOrAddTrait } from './setOrAddTrait'
 export { setIssues } from './setIssues'
 export { folderSettingsPortalId, type FolderSpec, useFolder } from './useFolder.svelte'
 export { selectOnly } from './selectOnly'
+export { selectSubtrees } from './selectSubtrees'
+export { isSelectable } from './isSelectable'
 export { DEFAULT_OPACITY, resolveOpacity, useOpacity } from './opacity.svelte'
 
 export * as traits from './traits'

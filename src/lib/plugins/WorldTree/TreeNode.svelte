@@ -6,7 +6,7 @@
 	import { VList } from 'virtua/svelte'
 
 	import EntityLink from '#lib/components/overlay/EntityLink.svelte'
-	import { traits, useTrait } from '#lib/ecs/index.js'
+	import { selectSubtrees, traits, useTrait, useWorld } from '#lib/ecs/index.js'
 
 	import type { TreeNode } from './buildTree'
 
@@ -24,6 +24,8 @@
 	}
 
 	let { node, indexPaths, api }: Props = $props()
+
+	const world = useWorld()
 
 	const entityName = useTrait(() => node.entity, traits.Name)
 	// Folder entities carry no `Name`, so they stay out of every query over named entities.
@@ -76,17 +78,39 @@
 	const branchControlProps = $derived.by(() => {
 		if (!nodeProps) return undefined
 		const props = api.getBranchControlProps(nodeProps)
-		if (!node.folder) return props
+		if (!node.folder) return { ...props, onclick: withSubtreeClick(props.onclick) }
 
 		return {
 			...props,
-			onclick: () => {
+			onclick: withSubtreeClick(() => {
 				const value = `${node.entity}`
 				if (nodeState?.expanded) api.collapse([value])
 				else api.expand([value])
-			},
+			}),
 		}
 	})
+
+	const itemProps = $derived.by(() => {
+		if (!nodeProps) return undefined
+		const props = api.getItemProps(nodeProps)
+		return { ...props, onclick: withSubtreeClick(props.onclick) }
+	})
+
+	/**
+	 * Alt+click picks the row with everything under it, ahead of the machine's own selection. A
+	 * folder has no entity of its own, so it picks its rows.
+	 */
+	function withSubtreeClick(onclick: ((event: MouseEvent) => void) | undefined) {
+		return (event: MouseEvent) => {
+			if (!event.altKey) {
+				onclick?.(event)
+				return
+			}
+
+			const roots = node.folder ? (node.children ?? []).map((child) => child.entity) : [node.entity]
+			selectSubtrees(world, roots, event.shiftKey ? 'toggle' : 'replace')
+		}
+	}
 </script>
 
 {#snippet actionColumn(content: Snippet)}
@@ -269,7 +293,7 @@
 		</div>
 	{:else}
 		<div
-			{...api.getItemProps(nodeProps)}
+			{...itemProps}
 			class={rowClass}
 		>
 			<span

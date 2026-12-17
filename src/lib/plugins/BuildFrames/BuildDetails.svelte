@@ -20,6 +20,7 @@
 	import RelationshipDetails from '#lib/components/overlay/details/RelationshipDetails.svelte'
 	import SectionNotice from '#lib/components/overlay/details/SectionNotice.svelte'
 	import { traits, useMappedEntitiesTraits } from '#lib/ecs/index.js'
+	import { useRemovalHandler } from '#lib/entityRemoval/useEntityRemoval.svelte.js'
 	import { isFrameVariableLocked } from '#lib/frameVariableLocks.js'
 	import { useConfigFrames } from '#lib/hooks/useConfigFrames.svelte.js'
 	import { useFragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
@@ -167,6 +168,37 @@
 			canDuplicate ||
 			canDuplicateSome
 	)
+
+	/** What the Delete key removes from the config here, matching the delete buttons below. */
+	const deletableReads = $derived(
+		new Map(
+			reads.current.flatMap((read) => {
+				if (read.name === undefined) return []
+				const isDeletableObstacle = read.showObstacleEditor && !read.complexShape
+				return isDeletableObstacle || read.showDeleteFrame ? [[read.entity, read] as const] : []
+			})
+		)
+	)
+
+	useRemovalHandler('BuildDetails', {
+		isUndoable: true,
+		claims: (entity) => deletableReads.has(entity),
+		remove: (entities) => {
+			const obstacleNames: string[] = []
+			const frameNames: string[] = []
+			for (const entity of entities) {
+				const read = deletableReads.get(entity)
+				if (!read?.name) continue
+				if (read.isObstacle) obstacleNames.push(read.name)
+				else frameNames.push(read.name)
+			}
+
+			partConfig.batchEdits(() => {
+				if (obstacleNames.length > 0) partConfig.deleteComponents(obstacleNames)
+				if (frameNames.length > 0) partConfig.deleteFrames(frameNames)
+			})
+		},
+	})
 
 	const configAppearanceTargets = $derived(
 		reads.current.flatMap(({ entity, appearanceTarget }): ConfigAppearanceTarget[] =>

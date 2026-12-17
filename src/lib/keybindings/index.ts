@@ -11,4 +11,9 @@ export {
 	useKeybindings,
 } from './registry.svelte'
 
-export { formatKey, formatKeybinding, keybindingParts } from './formatKeybinding'
+export {
+	formatKey,
+	formatKeybinding,
+	keybindingAlternatives,
+	keybindingParts,
+} from './formatKeybinding'
