@@ -51,11 +51,13 @@
 	})
 
 	$effect(() => {
-		line.geometry = geometry
+		// Teardown disposes this instance. Reading `geometry` there would re-derive it from props already gone.
+		const current = geometry
+		line.geometry = current
 		// Dashes are laid out along these distances, so they follow every new geometry.
 		line.computeLineDistances()
 		invalidate()
-		return () => geometry.dispose()
+		return () => current.dispose()
 	})
 </script>
 
