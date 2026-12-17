@@ -1,7 +1,8 @@
 import type { Frame } from '#lib/frame.js'
 import type { FragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
 
-type JsonObject = Record<string, unknown>
+import { isJsonObject, type JsonObject } from '#lib/jsonObject.js'
+import { deleteAtPath, setAtPath } from '#lib/jsonPathEdits.js'
 
 export interface ComponentFramesConfig {
 	components?: { name: string; frame?: Frame }[]
@@ -37,50 +38,6 @@ export interface ComponentFrames {
 	 * pose has to come from the machine.
 	 */
 	unresolvedFrameNames: Set<string>
-}
-
-const getRecord = (value: unknown): JsonObject | undefined =>
-	value !== null && typeof value === 'object' && !Array.isArray(value)
-		? (value as JsonObject)
-		: undefined
-
-const setAtPath = (target: JsonObject, path: string[], value: unknown): void => {
-	const leaf = path.at(-1)
-	if (leaf === undefined) {
-		return
-	}
-
-	let cursor = target
-	for (const segment of path.slice(0, -1)) {
-		const existing = getRecord(cursor[segment])
-		if (existing === undefined) {
-			const created: JsonObject = {}
-			cursor[segment] = created
-			cursor = created
-		} else {
-			cursor = existing
-		}
-	}
-
-	cursor[leaf] = value
-}
-
-const deleteAtPath = (target: JsonObject, path: string[]): void => {
-	const leaf = path.at(-1)
-	if (leaf === undefined) {
-		return
-	}
-
-	let cursor = target
-	for (const segment of path.slice(0, -1)) {
-		const existing = getRecord(cursor[segment])
-		if (existing === undefined) {
-			return
-		}
-		cursor = existing
-	}
-
-	delete cursor[leaf]
 }
 
 interface FragmentFrameResolution {
@@ -125,12 +82,11 @@ const resolveFragmentFrame = (
 
 	for (const mod of mods) {
 		for (const [operator, operand] of Object.entries(mod)) {
-			const paths = getRecord(operand)
-			if (paths === undefined) {
+			if (!isJsonObject(operand)) {
 				continue
 			}
 
-			for (const [path, value] of Object.entries(paths)) {
+			for (const [path, value] of Object.entries(operand)) {
 				if (path !== framePath && !path.startsWith(patchPrefix)) {
 					continue
 				}

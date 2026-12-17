@@ -1,4 +1,5 @@
 import { generateBoundsGeometries } from '#lib/boundsGeometries.js'
+import { isJsonObject } from '#lib/jsonObject.js'
 import {
 	BOUNDS_FACES,
 	type BoundsFace,
@@ -27,9 +28,6 @@ const WALL_AXIS: Record<BoundsFace, Axis> = {
 	ceiling: 'z',
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null && !Array.isArray(value)
-
 // Typed for `unknown` lookups: the hint comes from config JSON, so membership is the check itself.
 const BOUNDS_FACE_SET: ReadonlySet<unknown> = new Set(BOUNDS_FACES)
 
@@ -53,7 +51,7 @@ const matches = (left: unknown, right: unknown): boolean => {
 		)
 	}
 
-	if (isRecord(left) && isRecord(right)) {
+	if (isJsonObject(left) && isJsonObject(right)) {
 		const leftKeys = Object.keys(left)
 		return (
 			leftKeys.length === Object.keys(right).length &&
@@ -66,7 +64,7 @@ const matches = (left: unknown, right: unknown): boolean => {
 
 /** `value` as a Bounds hint, or undefined unless it is one with a positive interior and walls. */
 export const parseBoundsHint = (value: unknown): BoundsHint | undefined => {
-	if (!isRecord(value) || value.type !== 'bounds') return undefined
+	if (!isJsonObject(value) || value.type !== 'bounds') return undefined
 
 	const { x_mm, y_mm, z_mm, wall_thickness_mm, exclude } = value
 	if (

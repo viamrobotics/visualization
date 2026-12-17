@@ -11,17 +11,24 @@ import {
 /**
  * How each resource is drawn in `mode`, by component name. Build mode edits the saved
  * `visualizer` config, so it draws that alone. Every other mode lays the session's unsaved edits
- * over it. A session edit may name a resource the part config does not own, such as a frame the
- * machine reports from a fragment.
+ * over it. A session edit may name a resource no saved config does, such as a frame the machine
+ * reports and nothing configures.
+ *
+ * @param saved Saved `visualizer` configs, lowest precedence first, such as
+ *   `collectSavedVisualizers` returns. Entries that share a name layer key by key, so a later one
+ *   wins only the keys it sets.
  */
 export const resolvedAppearanceByComponent = (
-	components: PartComponent[] | undefined,
+	saved: readonly PartComponent[] | undefined,
 	session: ReadonlyMap<string, Record<string, unknown>>,
 	mode: EnvironmentMode | 'none'
 ): Map<string, SavedAppearance> => {
-	const resolved = new Map(
-		(components ?? []).map((component) => [component.name, savedAppearanceOf(component)])
-	)
+	const resolved = new Map<string, SavedAppearance>()
+	for (const component of saved ?? []) {
+		const below = resolved.get(component.name)
+		const own = savedAppearanceOf(component)
+		resolved.set(component.name, below ? layeredAppearance(below, own) : own)
+	}
 	if (mode === 'build') return resolved
 
 	for (const [name, visualizer] of session) {

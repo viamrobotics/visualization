@@ -1,5 +1,6 @@
 import type { PartComponent, PartModule } from '#lib/hooks/usePartConfig.svelte.js'
 
+import { isJsonObject } from '#lib/jsonObject.js'
 import { Pose } from '#lib/math/index.js'
 
 export const ARM_POSITION_SAVER_MODEL = 'erh:vmodutils:arm-position-saver'
@@ -24,9 +25,6 @@ interface ArmPositionSaver {
 	pose?: Pose
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null && !Array.isArray(value)
-
 const finiteNumber = (value: unknown): number | undefined =>
 	typeof value === 'number' && Number.isFinite(value) ? value : undefined
 
@@ -41,12 +39,12 @@ const parseJoints = (value: unknown): number[] | undefined => {
  * capitalized. `orientation` is `OrientationVectorDegrees`, which tags them lowercase.
  */
 const parsePose = (point: unknown, orientation: unknown): Pose | undefined => {
-	if (!isRecord(point)) return undefined
+	if (!isJsonObject(point)) return undefined
 
 	const x = finiteNumber(point['X']) ?? 0
 	const y = finiteNumber(point['Y']) ?? 0
 	const z = finiteNumber(point['Z']) ?? 0
-	const orientationRecord = isRecord(orientation) ? orientation : {}
+	const orientationRecord = isJsonObject(orientation) ? orientation : {}
 
 	return new Pose(
 		x,
