@@ -26,7 +26,7 @@ Mount `<MotionPlanReplayer />` anywhere inside `<Visualizer />`:
 
 ## Uploading a plan
 
-Click the upload button in the panel and select a motion plan JSON file. Each uploaded plan is added to the list with a status:
+Click **Upload plan JSON** in the panel's **Uploaded plans** section and select a motion plan JSON file. Each uploaded plan is added to that section, with the time it was added, and a status:
 
 - **idle** — listed but not parsed yet. Plans seeded through the `plans` prop start here; they are parsed on first selection.
 - **ready** — parsed successfully; select it to render and scrub.
@@ -37,31 +37,38 @@ Selecting a plan parses it if needed, spawns its entities, and reveals the scrub
 
 Plans may share a name. Uploading the same file twice adds it twice.
 
+The **Uploaded plans** section starts collapsed at the bottom of the panel, with the upload button inside it. It opens when you upload a plan.
+
 ## Hiding the live machine
 
-While a plan is showing in replay mode, the [world tree](../world-tree/) folders that hold the live machine are hidden: frames, point clouds, and vision objects. A plan describes the machine as it was when it planned, so drawing the live machine over it would show two machines that disagree. To compare the plan against the live machine, show a folder again with its eye. It stays shown for the rest of that replay. Clearing the plan or leaving replay mode brings the live machine back, and a folder you hid yourself stays hidden.
+While a plan is showing in replay mode, or a plan is open in [IK inspection](#inspecting-ik-solutions), the [world tree](../world-tree/) folders that hold the live machine are hidden: frames, point clouds, and vision objects. A plan describes the machine as it was when it planned, so drawing the live machine over it would show two machines that disagree. To compare the plan against the live machine, show a folder again with its eye. It stays shown for the rest of that replay or inspection. Clearing the plan, leaving the inspection, or leaving replay mode brings the live machine back, and a folder you hid yourself stays hidden.
 
 ## Leaving replay mode
 
 Leaving replay mode hides the active plan instead of clearing it. Coming back resumes the same plan at the same step, paused. Plan frames you hid yourself stay hidden.
 
-## Importing plans from data
+## Captured plans
 
-Given a `partID`, with a `ViamAppProvider` from `@viamrobotics/svelte-sdk` above it, the panel adds an **Import from data** button. It lists the motion plans that machine part captured and synced to Viam data, newest first, and imports up to 5 at a time.
+Given a `partID`, with a `ViamAppProvider` from `@viamrobotics/svelte-sdk` above it, the panel lists the motion plans that machine part captured and synced to Viam data, newest first. Each row shows the plan's file name with the time it was captured below it. The list refreshes each time the panel opens, and scrolling to the bottom loads older plans.
 
 ```svelte
 <Machine {partID} />
 <MotionPlanReplayer {partID} />
 ```
 
+Listing a plan downloads nothing. Selecting a row, or clicking its inspect button, downloads and parses that one plan, then replays or inspects it. A downloaded plan stays loaded, so opening it again is instant. A plan that fails to download or parse shows the error on its row.
+
+When `partID` changes, the panel lists the new part's plans. It leaves IK inspection, clears the plan on screen, and drops plans downloaded from the previous part. Uploaded plans stay.
+
 The list fills only once the part captures its plans:
 
-1. Set `plan_file_path` in the builtin motion service's attributes. Each plan request and response is written there, under `tag=motion-plan/` on success and `tag=motion-plan-err/` on failure.
-2. Configure the data manager to sync that directory. The directory names become the `motion-plan` and `motion-plan-err` tags the dialog filters on.
+1. Set `plan_file_path` in the builtin motion service's attributes. Plans are written there under `tag=motion-plan/` on success and `tag=motion-plan-err/` on failure.
+2. Choose which plans are written. `log_planner_errors: true` writes failed plans. `log_slow_plan_threshold_ms` writes plans that take longer than that many milliseconds, so `1` writes nearly every plan.
+3. Configure the data manager to sync that directory. The directory names become the `motion-plan` and `motion-plan-err` tags the list filters on.
 
-A plan appears only after the data manager syncs it. Imported plans are added without being selected. A plan already in the list shows as loaded and cannot be imported again until it is removed. A file that fails to download or parse is reported, and the rest still import.
+A plan appears only after the data manager syncs it. Captured plans cannot be removed from the panel, since they live in Viam data.
 
-Without a `partID`, or without a `ViamAppProvider`, the panel offers upload only.
+Without a `partID`, or without a `ViamAppProvider`, the panel shows uploaded plans only.
 
 ## Scrubbing
 
@@ -76,19 +83,49 @@ Each step reconciles the scene against that step's snapshot, moving joints and l
 
 ## Per-frame display config
 
+Frames that move during the plan, and everything mounted on them, draw in blue. Frames that hold still through every step, such as obstacles and fixed parts of the frame system, draw in gray.
+
 Plan entities behave like any other scene entity: select one in the 3D view to open the **Details** panel, where you can change its color, opacity, and axes-helper visibility, or hide it from the left-hand tree. These edits **persist as you scrub** — they are captured before each step's reconcile and restored afterward, so stepping through the trajectory doesn't reset them.
 
 Plan frames render **without axes helpers by default** — including arm origins and end-effectors. Turn them on per frame from the Details panel; the toggle then survives scrubbing like any other display edit.
 
 Display edits are session-only: reloading the plan or refreshing the page restores the defaults.
 
+## Inspecting IK solutions
+
+A plan's bug icon runs inverse kinematics (IK) on the plan's goal through `resolveIKSolutions` and lists every arm pose IK found for it. The panel answers why the arm moved the way it did, or why it could not move.
+
+The headline counts each outcome, such as `18 solutions · 6 successful · 9 mid-path collisions · 3 end collisions`. Constraint violations and attempts that couldn't reach the target are counted only when there are any.
+
+Solutions are grouped by outcome:
+
+- **Successful**: the end pose and the direct path to it pass every check.
+- **Mid-path collisions**: the end pose is fine, but the direct path to it collides. The direct path is a straight-line test move, so a collision on it doesn't mean the arm can't get there.
+- **End collisions**: the end pose itself collides.
+- **Constraint violations**: the end pose or the direct path breaks a constraint, such as orientation or linear, without a collision.
+- **Couldn't reach target**: these attempts ended without an arm pose that reaches the target, so there is nothing to show.
+
+Collision groups are split by the two geometries that collided, the most common pair first. Within a group, solutions are ordered by joint travel, the total joint rotation from the start pose.
+
+The **direct path** is a straight move through joint space from the start pose to the solution, the same path RDK's path check walks. It is not the route the planner would take.
+
+In the scene, each solution draws as a dashed line tracing the end effector along its direct path, colored by outcome:
+
+- Every line starts at the start pose and ends at the goal.
+- With nothing selected, the arm waits at the start pose and every line shows. Selecting a solution shows only its line.
+- When a failing solution is selected, a dot on its line shows where the move first fails. It marks when the move fails, not the contact point, since RDK reports which geometries collided but not where.
+- When the plan has a trajectory, a solid line shows the path the planner actually chose. The solution it moved to is marked **Ran** and listed first in its group. When the plan moved straight there, the solid line stands in for that solution's dashed line.
+
+The solution that ran is selected when inspection opens, or the first solution in the list when none matches where the plan ended. With nothing selected, hovering a row highlights its line, and clicking a line selects its row. Clicking the selected solution again, in the list or the scene, deselects it. Selecting a solution loads its direct path into the scrubber, and a dot on its line follows the scrubber's frame. On a failing path, the scrubber marks where the move fails as **Collides here** or **Fails here**: the last pose that passes on a mid-path failure, and the end pose on an end failure. Playing a failing path stops there once, and pressing Play again continues to the end. On the **Collides here** frame, the two colliding geometries turn red. **Details** holds the solver seed and cost, the pose toggles, the interpolation resolution, and RDK's raw error message.
+
 ## Props
 
-| Prop       | Type          | Default | Description                                                                                       |
-| ---------- | ------------- | ------- | ------------------------------------------------------------------------------------------------- |
-| `plans`    | `PlanEntry[]` | —       | Seeds the plan list on mount — useful when your app already has plan payloads (e.g. from a DB).   |
-| `children` | `Snippet`     | —       | Rendered inside the panel's action area, above the upload button — a place for your own controls. |
-| `partID`   | `string`      | —       | The connected part. Enables [importing plans from data](#importing-plans-from-data).              |
+| Prop                 | Type                 | Default | Description                                                                                       |
+| -------------------- | -------------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| `plans`              | `PlanEntry[]`        | —       | Seeds the plan list on mount — useful when your app already has plan payloads (e.g. from a DB).   |
+| `children`           | `Snippet`            | —       | Rendered inside the panel's action area, above the upload button — a place for your own controls. |
+| `partID`             | `string`             | —       | The connected part. Enables [captured plans](#captured-plans).                                    |
+| `resolveIKSolutions` | `ResolveIKSolutions` | —       | Runs IK on a plan for [inspection](#inspecting-ik-solutions). Required.                           |
 
 ```svelte
 <MotionPlanReplayer plans={[{ name: 'grab-cup', content: planJson }]} />
@@ -137,7 +174,7 @@ replayer.addPlan('from-db', planJson, snapshots)
 ```
 
 Optional fourth arg `options` takes `select`, false to append without selecting, and
-`binaryDataId`, which marks the plan loaded in the import dialog:
+`binaryDataId`, which ties the plan to its row in the [captured list](#captured-plans). That row then opens the plan without downloading it again, and the plan stays out of the **Uploaded plans** section:
 
 ```ts
 replayer.addPlan('from-db', planJson, undefined, { select: false })

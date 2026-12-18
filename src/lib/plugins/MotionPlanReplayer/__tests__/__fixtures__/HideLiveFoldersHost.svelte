@@ -8,14 +8,15 @@
 	import { useHideLiveFolders } from '../../useHideLiveFolders.svelte'
 
 	interface Props {
-		isShowing: boolean
+		/** The shown plan, as the replayer tracks it. A plan shows whenever this is not `null`. */
+		activePlanIndex: number | null
 		/** Handed the world the hook hides folders in, once, during init. */
 		onReady: (world: World) => void
 	}
 
-	const { isShowing, onReady }: Props = $props()
+	const { activePlanIndex, onReady }: Props = $props()
 
 	provideWorld()
 	untrack(() => onReady(useWorld()))
-	useHideLiveFolders(() => isShowing)
+	useHideLiveFolders(() => activePlanIndex !== null)
 </script>

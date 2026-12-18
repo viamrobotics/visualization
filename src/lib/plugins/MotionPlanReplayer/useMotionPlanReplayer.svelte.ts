@@ -4,18 +4,18 @@ import { onDestroy } from 'svelte'
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
 import type { TrajectoryPlayer } from '#lib/motion/trajectoryPlayer.svelte.js'
 
-import { setOrAddTrait, traits, useWorld } from '#lib/ecs/index.js'
+import { traits, useWorld } from '#lib/ecs/index.js'
 import { useRelationships } from '#lib/hooks/useRelationships.svelte.js'
 import { createTrajectoryPlayer } from '#lib/motion/trajectoryPlayer.svelte.js'
-import { reconcileSnapshotEntities, type SnapshotEntity } from '#lib/snapshot.js'
+import { type SnapshotEntity } from '#lib/snapshot.js'
 
-import { namespaceSnapshot } from './inspect-ik/namespace-snapshot'
+import { drawSnapshotStep } from './draw-snapshot-step'
+import { namespacedFrameName, namespaceSnapshot } from './inspect-ik/namespace-snapshot'
+import { PATH_STYLE } from './inspect-ik/pose-sets'
+import { collectMovingFrames } from './moving-frames'
 import { parsePlan, PlanParseError } from './parse-plan'
 import { parsedPlanToSnapshots } from './plan-to-snapshots'
 import * as planRelations from './relations'
-
-const PLAN_COLOR = { r: 0, g: 0.47, b: 1 }
-const PLAN_OPACITY = 0.6
 
 /** Marks the `Invisible` that `setPlanHidden` added, so showing the plan never reveals what the user hid. */
 const HiddenOutsideReplay = trait()
@@ -34,14 +34,16 @@ interface PlanState {
 	status: 'idle' | 'ready' | 'error' | 'no-trajectory'
 	error: string | null
 	stepCount: number
-	/** Set on plans imported from Viam data, so the import list can mark them loaded. */
+	/** Set on plans downloaded from Viam data, so the captured list can find them again. */
 	binaryDataId?: string
+	/** When the plan was added. Absent on plans seeded through the `plans` prop. */
+	addedAt?: Date
 }
 
 export interface AddPlanOptions {
-	/** Recorded on the plan, so the import list marks it loaded until it is removed. */
+	/** Recorded on the plan, so the captured list finds it loaded until it is removed. */
 	binaryDataId?: string
-	/** Select the plan once added. Defaults to true. A batch import passes false. */
+	/** Select the plan once added. Defaults to true. */
 	select?: boolean
 }
 
@@ -62,6 +64,11 @@ export interface MotionPlanReplayerContext {
 	selectPlan: (index: number) => void
 	setStep: (step: number) => void
 	clearActivePlan: () => void
+	/**
+	 * Clears the active plan and drops every plan downloaded from Viam data, keeping uploads. For a
+	 * machine switch, when the captured plans belong to the machine that was left.
+	 */
+	resetForMachine: () => void
 	/**
 	 * Hides or shows the active plan's geometry while keeping the plan and its step, so leaving replay
 	 * mode and coming back resumes where it left off. Hiding pauses playback.
@@ -98,6 +105,8 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 	let planEntity: Entity | undefined
 	/** The active plan's name, which prefixes its frame names. */
 	let planPrefix = ''
+	/** The active plan's frames that move, by their drawn name. Everything else draws in gray. */
+	let movingFrames = new Set<string>()
 	let isPlanHidden = false
 
 	const totalSteps = $derived(
@@ -119,9 +128,15 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		if (planEntity && world.has(planEntity)) planEntity.destroy()
 		planEntity = undefined
 		entityMap = new Map()
+		movingFrames = new Set()
 		player.reset()
 		activePlanIndex = null
 	}
+
+	const collectDrawnMovingFrames = (snapshots: Snapshot[]): Set<string> =>
+		new Set(
+			[...collectMovingFrames(snapshots)].map((name) => namespacedFrameName(planPrefix, name))
+		)
 
 	/** Reports whether the step was drawn; see `TrajectoryPlayerOptions.onStep`. */
 	const applyStep = (snapshots: Snapshot[], step: number): boolean => {
@@ -130,56 +145,25 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		const snap = snapshots[step]
 		if (!snap) return false
 
-		// reconcile resets Opacity and removes Invisible/ShowAxesHelper every step, so capture
-		// PLAN_OPACITY and the ghost's visibility first. Iterate PartOfPlan so sub-entities are
-		// covered too. The user's own opacity edit needs no capture: it lives in
-		// `OpacityOverride`, which no reconciler writes.
-		const preserved = new Map<
-			Entity,
-			{ opacity: number | undefined; invisible: boolean; showAxes: boolean }
-		>()
-		if (planEntity) {
-			for (const entity of world.query(planRelations.PartOfPlan(planEntity))) {
-				preserved.set(entity, {
-					opacity: entity.get(traits.Opacity),
-					invisible: entity.has(traits.Invisible),
-					showAxes: entity.has(traits.ShowAxesHelper),
-				})
-			}
-		}
-
 		// Plan frames share names with the live machine's. Unprefixed, `resolveOrphans` parents plan
 		// links onto live frames, so the plan arm follows the live poses and inherits their visibility.
 		const drawn = namespaceSnapshot(snap, planPrefix, 'world')
-		const result = reconcileSnapshotEntities(world, drawn, entityMap)
-
-		// Plans emit transforms only, and a transform spawns exactly one childless entity, so
-		// tagging the spawned set tags every entity the plan owns.
-		for (const spawned of result.spawned) {
-			relationships.apply(spawned.entity, spawned.relationships)
-			const uuid = spawned.entity.get(traits.UUID)
-			if (uuid) relationships.flush(uuid)
-			if (planEntity) spawned.entity.add(planRelations.PartOfPlan(planEntity))
-			spawned.entity.add(traits.MotionPlan)
-			if (isPlanHidden) spawned.entity.add(HiddenOutsideReplay, traits.Invisible)
-
-			// Defaults land on first appearance only. Re-forcing them every step is what wiped
-			// the user's Details-panel edits.
-			if (!spawned.entity.has(traits.ReferenceFrame))
-				setOrAddTrait(spawned.entity, traits.Color, PLAN_COLOR)
-			setOrAddTrait(spawned.entity, traits.Opacity, PLAN_OPACITY)
-		}
-
-		for (const [entity, prev] of preserved) {
-			if (!entity.isAlive()) continue
-			if (prev.opacity !== undefined) setOrAddTrait(entity, traits.Opacity, prev.opacity)
-			if (prev.invisible) entity.add(traits.Invisible)
-			else entity.remove(traits.Invisible)
-			if (prev.showAxes) entity.add(traits.ShowAxesHelper)
-			else entity.remove(traits.ShowAxesHelper)
-		}
-
-		entityMap = result.current
+		entityMap = drawSnapshotStep(world, drawn, entityMap, {
+			// Includes sub-entities, which the entity map does not hold.
+			members: planEntity ? world.query(planRelations.PartOfPlan(planEntity)) : [],
+			movingFrames,
+			style: PATH_STYLE,
+			// Plans emit transforms only, and a transform spawns exactly one childless entity, so
+			// tagging the spawned set tags every entity the plan owns.
+			onspawn: (spawned) => {
+				relationships.apply(spawned.entity, spawned.relationships)
+				const uuid = spawned.entity.get(traits.UUID)
+				if (uuid) relationships.flush(uuid)
+				if (planEntity) spawned.entity.add(planRelations.PartOfPlan(planEntity))
+				spawned.entity.add(traits.MotionPlan)
+				if (isPlanHidden) spawned.entity.add(HiddenOutsideReplay, traits.Invisible)
+			},
+		})
 		return true
 	}
 
@@ -203,6 +187,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 				planEntity = world.spawn()
 				planPrefix = planState.name
 			}
+			movingFrames = collectDrawnMovingFrames(stored)
 			applyStep(stored, 0)
 			return
 		}
@@ -223,6 +208,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 				planEntity = world.spawn()
 				planPrefix = planState.name
 			}
+			movingFrames = collectDrawnMovingFrames(snapshots)
 			applyStep(snapshots, 0)
 		} catch (error) {
 			const msg = error instanceof PlanParseError ? error.message : 'Failed to parse plan.'
@@ -259,6 +245,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 				error: null,
 				stepCount: precomputedSnapshots?.length ?? 0,
 				binaryDataId,
+				addedAt: new Date(),
 			},
 		]
 		if (select) selectPlan(index)
@@ -293,6 +280,14 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		}
 	}
 
+	const resetForMachine = () => {
+		clearActivePlan()
+		for (const plan of plans) {
+			if (plan.binaryDataId !== undefined) snapshotStore.delete(plan.id)
+		}
+		plans = plans.filter((plan) => plan.binaryDataId === undefined)
+	}
+
 	context = {
 		get plans() {
 			return plans
@@ -315,6 +310,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		setStep,
 		setPlanHidden,
 		clearActivePlan,
+		resetForMachine,
 	}
 
 	// Only clear if we still own the singleton

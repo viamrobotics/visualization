@@ -9,13 +9,15 @@ import HideLiveFoldersHost from './__fixtures__/HideLiveFoldersHost.svelte'
 
 describe('useHideLiveFolders', () => {
 	let world: World
+	let setActivePlan: (activePlanIndex: number | null) => Promise<void>
 	let setShowing: (isShowing: boolean) => Promise<void>
 
 	beforeEach(() => {
 		const { rerender } = render(HideLiveFoldersHost, {
-			props: { isShowing: false, onReady: (readyWorld: World) => (world = readyWorld) },
+			props: { activePlanIndex: null, onReady: (readyWorld: World) => (world = readyWorld) },
 		})
-		setShowing = (isShowing) => rerender({ isShowing })
+		setActivePlan = (activePlanIndex) => rerender({ activePlanIndex })
+		setShowing = (isShowing) => setActivePlan(isShowing ? 0 : null)
 	})
 
 	afterEach(() => world.destroy())
@@ -63,6 +65,15 @@ describe('useHideLiveFolders', () => {
 
 		const frames = spawnFolder('frames', [traits.FramesAPI])
 		flushSync()
+
+		expect(isHidden(frames)).toBe(true)
+	})
+
+	it('keeps the live folders hidden when switching from one plan to another', async () => {
+		const frames = spawnFolder('frames', [traits.FramesAPI])
+		await setActivePlan(0)
+
+		await setActivePlan(1)
 
 		expect(isHidden(frames)).toBe(true)
 	})

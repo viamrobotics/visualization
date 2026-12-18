@@ -5,15 +5,20 @@ import type { Transform } from '#lib/buf/common/v1/common_pb.js'
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
 
 import { useWorld } from '#lib/ecs/index.js'
+import { buildFrameDescriptors } from '#lib/motion/frameDescriptors.js'
 import {
 	createTrajectoryPlayer,
 	type TrajectoryPlayer,
 } from '#lib/motion/trajectoryPlayer.svelte.js'
 
-import type { IKStatus } from './parse-ik-solutions'
-
+import { collectMovingFrames } from '../moving-frames'
 import { type ParsedPlan, parsePlan, splitJsonObjects } from '../parse-plan'
 import { parsedPlanToSnapshots } from '../plan-to-snapshots'
+import {
+	clearCollisionHighlight,
+	highlightCollision,
+	type HighlightedEntity,
+} from './collision-highlight'
 import {
 	applySnapshot,
 	createDrawnSet,
@@ -21,18 +26,11 @@ import {
 	type DrawnSet,
 	drawObstacles,
 	drawPoseSet,
+	namespaceFrameNames,
 	setDrawnSetVisible,
 } from './draw-pose-set'
-import {
-	countByStatus,
-	filterByStatus,
-	groupBySeed,
-	type IKCandidate,
-	type IKSeedBucket,
-	type IKStatusCounts,
-	sortByCost,
-	toCandidates,
-} from './ik-candidates'
+import { type IKCandidate, toCandidates } from './ik-candidates'
+import { formatOutcomeHeadline, type IKOutcomeCounts } from './ik-outcome'
 import { type ResolveIKSolutions } from './inspect-ik-client'
 import {
 	buildInterpolatedPath,
@@ -40,7 +38,14 @@ import {
 	MAX_PATH_STEPS,
 	MIN_PATH_STEPS,
 } from './interpolate-configuration'
+import {
+	collectJointMotions,
+	compareJointTravel,
+	computeJointTravel,
+	type JointTravel,
+} from './joint-travel'
 import { namespaceSnapshot } from './namespace-snapshot'
+import { countByOutcome, groupByOutcome, type OutcomeGroup } from './outcome-groups'
 import {
 	PATH_STYLE,
 	type PoseKind,
@@ -49,19 +54,19 @@ import {
 	PREFIX,
 	supportsInterpolation,
 } from './pose-sets'
+import { findRanCandidateId, isDirectRoute } from './ran-solution'
+import {
+	buildSolutionLine,
+	buildToolPositions,
+	buildWhatRanPositions,
+	findFailureIndex,
+	findToolFrame,
+	type SolutionLine,
+	type ToolFrame,
+} from './solution-lines'
 import { worldStateObstacleTransforms } from './world-state-obstacles'
 
-export type IKSortMode = 'seed' | 'cost'
 export type IKInspectionStatus = 'idle' | 'loading' | 'ready' | 'error'
-
-const ALL_STATUSES: IKStatus[] = ['valid', 'path-invalid', 'invalid']
-
-const allVisible = (): Record<PoseKind, boolean> => ({
-	start: true,
-	lastGood: true,
-	end: true,
-	path: true,
-})
 
 /**
  * `parsePlan` drops everything but the frame system, and this mockup deliberately does not widen
@@ -86,6 +91,15 @@ const readRequestExtras = (
 	}
 }
 
+/** A plan file that failed to plan has no trajectory, which is not an error here: nothing ran. */
+const readTrajectory = (planContent: string): ParsedPlan['trajectory'] => {
+	try {
+		return parsePlan(planContent).trajectory
+	} catch {
+		return []
+	}
+}
+
 export interface IKInspectionContext {
 	/** Whether the replayer panel is currently handed over to IK inspection. */
 	readonly isActive: boolean
@@ -93,13 +107,24 @@ export interface IKInspectionContext {
 	readonly error: string | null
 	readonly planName: string | null
 	readonly candidates: IKCandidate[]
-	readonly counts: IKStatusCounts
-	readonly totalCount: number
-	readonly statusFilter: ReadonlySet<IKStatus>
-	readonly sortMode: IKSortMode
-	readonly visibleCandidates: IKCandidate[]
-	readonly seedBuckets: IKSeedBucket[]
-	readonly expandedSeeds: ReadonlySet<number>
+	readonly counts: IKOutcomeCounts
+	/** `18 solutions · 6 successful · 9 mid-path collisions · 3 end collisions`. */
+	readonly headline: string
+	/** Outcome groups, each cause's solutions ordered by joint travel. */
+	readonly groups: OutcomeGroup[]
+	/** By candidate id. Empty when the request has no start configuration to measure from. */
+	readonly jointTravel: ReadonlyMap<string, JointTravel>
+	/** Empty when the request has no start configuration or no goal frame to trace. */
+	readonly solutionLines: SolutionLine[]
+	/** The end effector's path along the plan that ran. Undefined for a plan that failed. */
+	readonly whatRanPositions: Float32Array | undefined
+	/** The solution the plan moved to, or `null` when none of them matches where it ended. */
+	readonly ranCandidateId: string | null
+	/** Whether the plan moved straight to its solution, so its route and that solution's line coincide. */
+	readonly isRouteDirect: boolean
+	/** Where the end effector is on the selected line at the scrubber's frame, in world meters. */
+	readonly scrubberPoint: [x: number, y: number, z: number] | undefined
+	readonly hoveredId: string | null
 	readonly selectedCandidate: IKCandidate | undefined
 	readonly poseSets: PoseSet[]
 	readonly poseVisibility: Record<PoseKind, boolean>
@@ -107,14 +132,12 @@ export interface IKInspectionContext {
 	readonly pathSteps: number
 	/** Walks the interpolated path. `totalSteps` is 0 when the candidate has no interpolatable path. */
 	readonly pathPlayer: TrajectoryPlayer
-	readonly lastGoodStepIndex: number | null
+	readonly failureStepIndex: number | null
 	inspect: (planName: string, planContent: string) => Promise<void>
 	exit: () => void
-	select: (id: string | null) => void
-	toggleStatusFilter: (status: IKStatus) => void
-	resetStatusFilter: () => void
-	setSortMode: (mode: IKSortMode) => void
-	toggleSeed: (seedIndex: number) => void
+	/** Selects `id`, or clears the selection when `id` is already the selected solution. */
+	toggleSelected: (id: string) => void
+	hover: (id: string | null) => void
 	setPoseVisible: (kind: PoseKind, visible: boolean) => void
 	setPathSteps: (steps: number) => void
 	clear: () => void
@@ -138,25 +161,61 @@ export const provideIKInspection = (
 	const drawnSets = new Map<PoseKind, DrawnSet>()
 	let drawnObstacles: DrawnSet | undefined
 	let pathSnapshots: Snapshot[] = []
+	/**
+	 * The selected candidate's frames that move between its start and end, unprefixed. The direct
+	 * path is a straight joint-space line, so these are exactly the frames that move along it.
+	 */
+	let candidateMovingFrames: Set<string> | undefined
+	/** The frames that move along the plan's own trajectory, unprefixed. Colors the start pose. */
+	let planMovingFrames: Set<string> | undefined
+	/** `candidateMovingFrames` under the path set's prefix. */
+	let pathMovingFrames: Set<string> | undefined
+	/** The joint values behind each `pathSnapshots` step, for placing the scrubber dot. */
+	let pathConfigurations: Record<string, number[]>[] = []
+	let tool: ToolFrame | undefined
+	/** Playback has already stopped at the failure this run, so the next Play continues past it. */
+	let hasPausedAtFailure = false
+	/** The colliding pair's geometries while the scrubber sits on the "Collides here" frame. */
+	let highlighted: HighlightedEntity[] = []
 
 	let isActive = $state(false)
 	let status = $state<IKInspectionStatus>('idle')
 	let error = $state<string | null>(null)
 	let planName = $state<string | null>(null)
 	let selectedId = $state<string | null>(null)
-	let sortMode = $state<IKSortMode>('seed')
-	let poseVisibility = $state<Record<PoseKind, boolean>>(allVisible())
+	let hoveredId = $state<string | null>(null)
+	let poseVisibility = $state<Record<PoseKind, boolean>>({
+		start: true,
+		lastGood: true,
+		end: true,
+		path: true,
+	})
 	let pathSteps = $state(DEFAULT_PATH_STEPS)
 	let pathLength = $state(0)
-	let lastGoodStepIndex = $state<number | null>(null)
+	let failureStepIndex = $state<number | null>(null)
 	let candidates = $state.raw<IKCandidate[]>([])
-	let statusFilter = $state.raw<ReadonlySet<IKStatus>>(new Set(ALL_STATUSES))
-	let expandedSeeds = $state.raw<ReadonlySet<number>>(new Set([0]))
+	let jointTravel = $state.raw<ReadonlyMap<string, JointTravel>>(new Map())
+	let solutionLines = $state.raw<SolutionLine[]>([])
+	let whatRanPositions = $state.raw<Float32Array | undefined>()
+	let ranCandidateId = $state<string | null>(null)
+	let isRouteDirect = $state(false)
+	let scrubberPoint = $state.raw<[number, number, number] | undefined>()
 
-	const counts = $derived(countByStatus(candidates))
-	const filtered = $derived(filterByStatus(candidates, statusFilter))
-	const visibleCandidates = $derived(sortMode === 'cost' ? sortByCost(filtered) : filtered)
-	const seedBuckets = $derived(groupBySeed(visibleCandidates))
+	const counts = $derived(countByOutcome(candidates))
+	const headline = $derived(formatOutcomeHeadline(counts))
+	const groups = $derived(
+		groupByOutcome(
+			candidates.toSorted((a, b) => {
+				// The solution that ran leads its group, so it is the first row a user sees.
+				if (a.id === ranCandidateId) return -1
+				if (b.id === ranCandidateId) return 1
+				const left = jointTravel.get(a.id)
+				const right = jointTravel.get(b.id)
+				if (left && right) return compareJointTravel(left, right)
+				return a.ordinal - b.ordinal
+			})
+		)
+	)
 	const selectedCandidate = $derived(candidates.find((candidate) => candidate.id === selectedId))
 	const poseSets = $derived(
 		selectedCandidate ? poseSetsForCandidate(selectedCandidate, startConfiguration) : []
@@ -169,23 +228,65 @@ export const provideIKInspection = (
 			const snapshot = pathSnapshots[step]
 			if (!drawn || !snapshot) return false
 
-			applySnapshot(world, drawn, snapshot, PATH_STYLE)
+			applySnapshot(world, drawn, snapshot, PATH_STYLE, pathMovingFrames)
+			updateCollisionHighlight(step)
+			updateScrubberPoint(step)
 			invalidate()
+			pauseAtFailure(step)
 		},
 	})
 
+	const updateScrubberPoint = (step: number) => {
+		const configuration = pathConfigurations[step]
+		if (!tool || !configuration) {
+			scrubberPoint = undefined
+			return
+		}
+		const [x = 0, y = 0, z = 0] = buildToolPositions(tool, [configuration])
+		scrubberPoint = [x, y, z]
+	}
+
+	/** Recolors the two colliding geometries on the "Collides here" frame only. */
+	const updateCollisionHighlight = (step: number) => {
+		clearCollisionHighlight(highlighted)
+		highlighted = []
+
+		const pair = candidates.find((candidate) => candidate.id === selectedId)?.collisionPair
+		if (!pair || step !== failureStepIndex) return
+		highlighted = highlightCollision(world, pair, PREFIX.path)
+	}
+
+	/** Stops playback once on the failure step. A step before it arms the stop again. */
+	const pauseAtFailure = (step: number) => {
+		if (failureStepIndex === null) return
+		if (step < failureStepIndex) {
+			hasPausedAtFailure = false
+			return
+		}
+		if (step !== failureStepIndex || !pathPlayer.isPlaying || hasPausedAtFailure) return
+		hasPausedAtFailure = true
+		pathPlayer.pause()
+	}
+
 	const clearPath = () => {
+		clearCollisionHighlight(highlighted)
+		highlighted = []
 		const drawn = drawnSets.get('path')
 		if (drawn) destroyDrawnSet(drawn)
 		drawnSets.delete('path')
 		pathSnapshots = []
 		pathLength = 0
 		pathPlayer.reset()
-		lastGoodStepIndex = null
+		failureStepIndex = null
+		pathConfigurations = []
+		pathMovingFrames = undefined
+		scrubberPoint = undefined
+		hasPausedAtFailure = false
 	}
 
 	const clearPoseSets = () => {
 		clearPath()
+		candidateMovingFrames = undefined
 		for (const drawn of drawnSets.values()) destroyDrawnSet(drawn)
 		drawnSets.clear()
 	}
@@ -218,14 +319,19 @@ export const provideIKInspection = (
 			candidate.solution.lastGoodInputs
 		)
 
+		pathConfigurations = path.map((step) => step.configuration)
 		pathSnapshots = parsedPlanToSnapshots({
 			...parsedRequest,
-			trajectory: path.map((step) => step.configuration),
+			trajectory: pathConfigurations,
 		}).map((snapshot) => namespaceSnapshot(snapshot, PREFIX.path))
 
 		pathLength = pathSnapshots.length
-		const markIndex = path.findIndex((step) => step.isLastGood)
-		lastGoodStepIndex = markIndex === -1 ? null : markIndex
+		pathMovingFrames = namespaceFrameNames(PREFIX.path, candidateMovingFrames)
+		failureStepIndex = findFailureIndex(
+			candidate,
+			path.findIndex((step) => step.isLastGood),
+			path.length - 1
+		)
 
 		const drawn = createDrawnSet(world, PREFIX.path)
 		drawnSets.set('path', drawn)
@@ -248,11 +354,36 @@ export const provideIKInspection = (
 	/**
 	 * A candidate with a scrubbable path has the endpoint ghosts hidden: they are three more arms
 	 * stacked around the one the user is actually moving, and the path already passes through every
-	 * one of them. A red candidate has no path, so its ghosts are the whole picture.
+	 * one of them. Only a candidate without a pose has no path, and then the ghosts are the whole picture.
 	 */
 	const defaultVisibility = (candidate: IKCandidate | undefined): Record<PoseKind, boolean> => {
 		const ghosts = !(candidate && supportsInterpolation(candidate, startConfiguration))
 		return { start: ghosts, lastGood: ghosts, end: ghosts, path: true }
+	}
+
+	const collectCandidateMovingFrames = (candidate: IKCandidate): Set<string> | undefined => {
+		const end = candidate.solution.configuration
+		if (!parsedRequest || !end || Object.keys(startConfiguration).length === 0) return undefined
+		return collectMovingFrames(
+			parsedPlanToSnapshots({ ...parsedRequest, trajectory: [startConfiguration, end] })
+		)
+	}
+
+	/** With nothing selected, the arm waits at the plan's start pose, where every solution line begins. */
+	const drawStartPose = () => {
+		if (!parsedRequest || Object.keys(startConfiguration).length === 0) return
+
+		const [snapshot] = parsedPlanToSnapshots({ ...parsedRequest, trajectory: [startConfiguration] })
+		if (!snapshot) return
+
+		const poseSet: PoseSet = {
+			kind: 'start',
+			prefix: PREFIX.start,
+			label: 'Start',
+			configuration: startConfiguration,
+			style: PATH_STYLE,
+		}
+		drawnSets.set('start', drawPoseSet(world, poseSet, snapshot, planMovingFrames))
 	}
 
 	const drawSelection = () => {
@@ -264,10 +395,12 @@ export const provideIKInspection = (
 		poseVisibility = defaultVisibility(candidate)
 
 		if (!candidate || !parsedRequest) {
+			drawStartPose()
 			invalidate()
 			return
 		}
 
+		candidateMovingFrames = collectCandidateMovingFrames(candidate)
 		for (const poseSet of poseSetsForCandidate(candidate, startConfiguration)) {
 			// One call per pose set, each with a single-step trajectory: a solution's configuration
 			// is already exactly the shape of one trajectory step, and a fresh call mints fresh
@@ -278,7 +411,7 @@ export const provideIKInspection = (
 			})
 			if (!snapshot) continue
 
-			const drawn = drawPoseSet(world, poseSet, snapshot)
+			const drawn = drawPoseSet(world, poseSet, snapshot, candidateMovingFrames)
 			setDrawnSetVisible(drawn, poseVisibility[poseSet.kind])
 			drawnSets.set(poseSet.kind, drawn)
 		}
@@ -287,13 +420,75 @@ export const provideIKInspection = (
 		invalidate()
 	}
 
+	/**
+	 * Selects the solution that ran, or the top row when none matched, so the scene shows a solution as
+	 * soon as inspection loads. Attempts that couldn't reach the target have no row, so their group is
+	 * skipped.
+	 */
+	const selectInitialSolution = () => {
+		if (ranCandidateId !== null) {
+			selectedId = ranCandidateId
+			drawSelection()
+			return
+		}
+
+		for (const group of groups) {
+			if (group.outcome === 'no-solution') continue
+			const [first] = group.causes[0]?.candidates ?? []
+			if (!first) continue
+			selectedId = first.id
+			drawSelection()
+			return
+		}
+	}
+
+	/** Lines, travel and the plan's own path: everything measured from the start configuration. */
+	const buildMeasurements = (planContent: string) => {
+		if (!parsedRequest) return
+
+		const descriptors = buildFrameDescriptors(parsedRequest)
+		const motions = collectJointMotions(descriptors)
+		const hasStart = Object.keys(startConfiguration).length > 0
+		tool = findToolFrame(parsedRequest.goals, descriptors)
+
+		const travel = new Map<string, JointTravel>()
+		const lines: SolutionLine[] = []
+		for (const candidate of candidates) {
+			const end = candidate.solution.configuration
+			if (!hasStart || !end) continue
+
+			travel.set(candidate.id, computeJointTravel(startConfiguration, end, motions))
+			const line = tool && buildSolutionLine(candidate, startConfiguration, tool)
+			if (line) lines.push(line)
+		}
+
+		jointTravel = travel
+		solutionLines = lines
+		const trajectory = readTrajectory(planContent)
+		whatRanPositions = tool ? buildWhatRanPositions(trajectory, tool) : undefined
+		planMovingFrames =
+			trajectory.length > 0
+				? collectMovingFrames(parsedPlanToSnapshots({ ...parsedRequest, trajectory }))
+				: undefined
+		ranCandidateId = findRanCandidateId(candidates, trajectory)
+		isRouteDirect = isDirectRoute(trajectory)
+	}
+
 	const clear = () => {
 		teardownScene()
 		parsedRequest = undefined
 		startConfiguration = {}
 		obstacleTransforms = []
 		candidates = []
+		jointTravel = new Map()
+		solutionLines = []
+		whatRanPositions = undefined
+		planMovingFrames = undefined
+		ranCandidateId = null
+		isRouteDirect = false
+		tool = undefined
 		selectedId = null
+		hoveredId = null
 		error = null
 		status = 'idle'
 	}
@@ -322,9 +517,12 @@ export const provideIKInspection = (
 			startConfiguration = extras.startConfiguration
 			obstacleTransforms = worldStateObstacleTransforms(extras.worldState, parsedRequest.parents)
 			candidates = toCandidates(result.seedGroups)
+			buildMeasurements(planContent)
 
 			ensureObstacles()
 			status = 'ready'
+			selectInitialSolution()
+			if (selectedId === null) drawSelection()
 			invalidate()
 		} catch (error_) {
 			if (isStale()) return
@@ -353,23 +551,32 @@ export const provideIKInspection = (
 		get counts() {
 			return counts
 		},
-		get totalCount() {
-			return candidates.length
+		get headline() {
+			return headline
 		},
-		get statusFilter() {
-			return statusFilter
+		get groups() {
+			return groups
 		},
-		get sortMode() {
-			return sortMode
+		get jointTravel() {
+			return jointTravel
 		},
-		get visibleCandidates() {
-			return visibleCandidates
+		get solutionLines() {
+			return solutionLines
 		},
-		get seedBuckets() {
-			return seedBuckets
+		get whatRanPositions() {
+			return whatRanPositions
 		},
-		get expandedSeeds() {
-			return expandedSeeds
+		get ranCandidateId() {
+			return ranCandidateId
+		},
+		get isRouteDirect() {
+			return isRouteDirect
+		},
+		get scrubberPoint() {
+			return scrubberPoint
+		},
+		get hoveredId() {
+			return hoveredId
 		},
 		get selectedCandidate() {
 			return selectedCandidate
@@ -384,32 +591,18 @@ export const provideIKInspection = (
 			return pathSteps
 		},
 		pathPlayer,
-		get lastGoodStepIndex() {
-			return lastGoodStepIndex
+		get failureStepIndex() {
+			return failureStepIndex
 		},
 		inspect,
 		exit,
-		select: (id) => {
-			selectedId = id
+		toggleSelected: (id) => {
+			selectedId = selectedId === id ? null : id
 			drawSelection()
 		},
-		toggleStatusFilter: (value) => {
-			const next = new Set(statusFilter)
-			if (next.has(value)) next.delete(value)
-			else next.add(value)
-			statusFilter = next
-		},
-		resetStatusFilter: () => {
-			statusFilter = new Set(ALL_STATUSES)
-		},
-		setSortMode: (mode) => {
-			sortMode = mode
-		},
-		toggleSeed: (seedIndex) => {
-			const next = new Set(expandedSeeds)
-			if (next.has(seedIndex)) next.delete(seedIndex)
-			else next.add(seedIndex)
-			expandedSeeds = next
+		hover: (id) => {
+			hoveredId = id
+			invalidate()
 		},
 		setPoseVisible: (kind, visible) => {
 			poseVisibility = { ...poseVisibility, [kind]: visible }

@@ -51,14 +51,14 @@ const END_FAILED: PoseStyle = {
  */
 export const PATH_STYLE: PoseStyle = {
 	rgb: { r: 0, g: 0.47, b: 1 },
-	opacity: 0.6,
+	opacity: 0.8,
 	swatchClass: 'bg-info-bright',
 }
 
 /** Deliberately desaturated: obstacles are the fixed world, not one of the candidate poses. */
 export const OBSTACLE_STYLE: PoseStyle = {
 	rgb: { r: 0.45, g: 0.45, b: 0.48 },
-	opacity: 0.35,
+	opacity: 0.6,
 	swatchClass: 'bg-medium',
 }
 
@@ -70,16 +70,14 @@ export const PREFIX: Record<PoseKind, string> = {
 }
 
 /**
- * A red candidate's end pose is itself in collision, so interpolating towards it only animates the
- * arm into a goal already known to be unreachable — the failure is the goal, not the route.
+ * Whether a candidate has a direct path to scrub. Every candidate with a pose has one, including a
+ * failing end pose, so each outcome is inspected the same way.
  */
 export const supportsInterpolation = (
 	candidate: IKCandidate,
 	startConfiguration: Record<string, number[]>
 ): boolean =>
-	candidate.status !== 'invalid' &&
-	candidate.solution.configuration !== null &&
-	Object.keys(startConfiguration).length > 0
+	candidate.solution.configuration !== null && Object.keys(startConfiguration).length > 0
 
 /**
  * Which poses a candidate is worth drawing. A green candidate only needs start and end; a yellow
@@ -113,7 +111,7 @@ export const poseSetsForCandidate = (
 		sets.push({
 			kind: 'lastGood',
 			prefix: PREFIX.lastGood,
-			label: 'Last good',
+			label: candidate.outcome === 'mid-path-collision' ? 'Before collision' : 'Before failure',
 			configuration: solution.lastGoodInputs,
 			style: LAST_GOOD,
 		})

@@ -72,8 +72,8 @@ export interface PreviewFrames {
 }
 
 /**
- * The largest single-joint change between two steps, with no production caller: the spec
- * measures captured plans against it, while {@link segmentFrameCost} budgets the frames.
+ * The largest single-joint change between two steps, in raw units. {@link segmentFrameCost}
+ * budgets frames instead, since it weighs each joint kind on its own scale.
  */
 export const largestJointDelta = (from: TrajectoryStep, to: TrajectoryStep): number => {
 	let worst = 0
