@@ -13,6 +13,11 @@ export interface HotkeyKeybinding extends BaseKeybinding {
 	/** `KeyboardEvent.key`, lowercased. */
 	key: string
 	/**
+	 * A second key that does the same thing, with the same modifiers, listed as one shortcut. For
+	 * a key whose name differs by platform, such as Delete and Backspace.
+	 */
+	alternateKey?: string
+	/**
 	 * Whether held Shift is part of the shortcut. A shortcut without it never fires while
 	 * Shift is held, so `h` and `Shift+H` stay separate.
 	 */

@@ -14,6 +14,7 @@
 	import { useDeepLinkMode } from '#lib/deepLink/useDeepLinkMode.svelte.js'
 	import { useDeepLinkSelection } from '#lib/deepLink/useDeepLinkSelection.svelte.js'
 	import { provideWorld } from '#lib/ecs/index.js'
+	import { provideEntityRemoval } from '#lib/entityRemoval/useEntityRemoval.svelte.js'
 	import { provideFileHandlers } from '#lib/files/useFileHandlers.svelte.js'
 	import { type CameraPose, provideCameraControls } from '#lib/hooks/useControls.svelte.js'
 	import { provideDetailsSections } from '#lib/hooks/useDetailsSections.svelte.js'
@@ -27,6 +28,7 @@
 	import { provideKeybindings } from '#lib/keybindings/index.js'
 	import { domPortal, provideDomPortals } from '#lib/portal.svelte.js'
 
+	import DeleteSelection from './DeleteSelection.svelte'
 	import HoveredEntities from './hover/HoveredEntities.svelte'
 	import DefaultSelectionDetails from './overlay/details/DefaultSelectionDetails.svelte'
 	import DetailsSection from './overlay/details/DetailsSection.svelte'
@@ -78,6 +80,7 @@
 	provideFileHandlers()
 	provideEnvironmentMap()
 	provideKeybindings()
+	provideEntityRemoval()
 	provideTransformGizmos()
 
 	providePersistedStates(persistedStorageKey)
@@ -135,6 +138,7 @@
 				<DomPortalTarget id="dom" />
 
 				<DefaultSelectionDetails />
+				<DeleteSelection />
 
 				<!-- The host's `details` snippet is just another section. -->
 				{#if details}

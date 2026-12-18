@@ -11,6 +11,10 @@ import { createPartConfigFixture } from '#lib/__tests__/__fixtures__/partConfig.
 import { resource } from '#lib/__tests__/__fixtures__/resource.js'
 import { traits } from '#lib/ecs/index.js'
 import { WORLD_CONTEXT_KEY } from '#lib/ecs/useWorld.js'
+import {
+	createEntityRemoval,
+	ENTITY_REMOVAL_CONTEXT_KEY,
+} from '#lib/entityRemoval/useEntityRemoval.svelte.js'
 import * as useConfigFrames from '#lib/hooks/useConfigFrames.svelte.js'
 import { createEnvironment, ENVIRONMENT_CONTEXT_KEY } from '#lib/hooks/useEnvironment.svelte.js'
 import * as useFragmentInfo from '#lib/hooks/useFragmentInfo.svelte.js'
@@ -95,6 +99,7 @@ describe('BuildDetails', () => {
 	})
 
 	let keybindings = createKeybindings()
+	let removal = createEntityRemoval(world)
 
 	const renderPanel = ({ isStandalone = true, entities = [entity] } = {}) => {
 		const weblabContext = createWeblabs()
@@ -102,6 +107,7 @@ describe('BuildDetails', () => {
 		const environmentContext = createEnvironment()
 		environmentContext.current.isStandalone = isStandalone
 		keybindings = createKeybindings()
+		removal = createEntityRemoval(world)
 
 		return render(BuildDetails, {
 			props: { entities },
@@ -110,8 +116,15 @@ describe('BuildDetails', () => {
 				[ENVIRONMENT_CONTEXT_KEY, environmentContext],
 				[WORLD_CONTEXT_KEY, world],
 				[KEYBINDINGS_CONTEXT_KEY, keybindings],
+				[ENTITY_REMOVAL_CONTEXT_KEY, removal],
 			]),
 		})
+	}
+
+	const removeThroughDeleteKey = (entities: Entity[]) => {
+		for (const { handler, entities: claimed } of removal.plan(entities)) {
+			handler.remove(claimed)
+		}
 	}
 
 	const pressShiftD = () => {
@@ -236,6 +249,30 @@ describe('BuildDetails', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Delete obstacle' }))
 
 		expect(deleteComponents).toHaveBeenCalledWith(['Test Object'])
+	})
+
+	it('deletes the whole obstacle component through the Delete key', () => {
+		useSimpleObstacle()
+		const { deleteComponents } = vi.mocked(usePartConfig.usePartConfig)()
+		renderPanel()
+
+		removeThroughDeleteKey([entity])
+
+		expect(deleteComponents).toHaveBeenCalledWith(['Test Object'])
+	})
+
+	it('deletes a frame through the Delete key, as one undoable edit', () => {
+		useComponentModel('rdk:builtin:fake')
+		const { deleteFrames } = vi.mocked(usePartConfig.usePartConfig)()
+		renderPanel()
+
+		const groups = removal.plan([entity])
+		removeThroughDeleteKey([entity])
+
+		expect({
+			isUndoable: groups.every((group) => group.handler.isUndoable),
+			calls: vi.mocked(deleteFrames).mock.calls,
+		}).toStrictEqual({ isUndoable: true, calls: [[['Test Object']]] })
 	})
 
 	it('offers Duplicate obstacle under Actions for an obstacle', () => {

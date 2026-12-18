@@ -55,6 +55,26 @@ describe('keybinding registry', () => {
 		expect(keybindings.matching(press('C'))).toEqual([{ binding, handler }])
 	})
 
+	it('matches a press of the alternate key to the same handler', () => {
+		const keybindings = createKeybindings()
+		const handler = { run: vi.fn() }
+		const binding: HotkeyKeybinding = { ...hotkey('delete', 'delete'), alternateKey: 'backspace' }
+
+		keybindings.register(binding, handler)
+
+		expect(keybindings.matching(press('Backspace'))).toEqual([{ binding, handler }])
+	})
+
+	it("warns when a binding claims another binding's alternate key", () => {
+		const keybindings = createKeybindings()
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+		keybindings.register({ ...hotkey('delete', 'delete'), alternateKey: 'backspace' })
+
+		keybindings.register(hotkey('erase', 'backspace'))
+
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('"erase" and "delete"'))
+	})
+
 	it('keeps a shifted press separate from an unshifted one', () => {
 		const keybindings = createKeybindings()
 		const plain = { run: vi.fn() }

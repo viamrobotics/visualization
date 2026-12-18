@@ -26,6 +26,19 @@ The panel is a `FloatingPanel` — draggable and resizable, opening at the top-l
 
 The tree is a multi-select control: it adds `traits.Selected` to the entities you pick and removes it from the ones you deselect. Because the selection lives in the ECS world rather than in the panel, clicking an entity in the scene updates the tree and vice versa.
 
+- <kbd>Alt</kbd>+click (<kbd>Option</kbd> on macOS) a row selects it and everything under it. On a
+  folder row, it selects everything in the folder. The same click works on an object in the scene.
+- <kbd>Alt</kbd>+<kbd>Shift</kbd>+click adds that subtree to the selection, or takes it out when all
+  of it is already selected.
+- <kbd>Ctrl</kbd>+<kbd>A</kbd> (<kbd>⌘</kbd>+<kbd>A</kbd> on macOS) selects every row the tree
+  shows. With a filter typed, that means the rows the filter leaves.
+- <kbd>Delete</kbd> or <kbd>Backspace</kbd> deletes the selection. Drawn objects and dropped files
+  are removed from the scene after a confirmation, because that cannot be undone. In build mode,
+  frames and obstacles are removed from the staged config, and undo brings them back. Anything else
+  in the selection is left alone.
+
+Bulk selection skips hidden objects, including those hidden by isolation, so a delete never removes something out of view.
+
 To read the selection yourself, query it like any other trait:
 
 ```svelte
