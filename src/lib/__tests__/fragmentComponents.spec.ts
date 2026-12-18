@@ -30,6 +30,15 @@ describe('resolveFragmentComponents', () => {
 		expect(components['left-arm']).toEqual({ id: 'arm', variables: {}, variablePaths: {} })
 	})
 
+	it('keeps a component whose frame is null as known but unplaced', () => {
+		const components = resolveFragmentComponents(
+			[{ id: 'arm' }],
+			configs({ arm: { components: [{ name: 'left-arm', frame: null }] } })
+		)
+
+		expect(components['left-arm']).toEqual({ id: 'arm', variables: {}, variablePaths: {} })
+	})
+
 	it('carries the visualizer config a fragment declares for a component', () => {
 		const components = resolveFragmentComponents(
 			[{ id: 'arm' }],

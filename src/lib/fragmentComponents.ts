@@ -50,9 +50,10 @@ const componentsOf = (config: FragmentConfig): FragmentComponent[] => {
 			return []
 		}
 
-		const normalizedFrame = typeof frame === 'object' && {
-			frame: normalizeFrame(frame as Record<string, unknown>),
-		}
+		const normalizedFrame = typeof frame === 'object' &&
+			frame !== null && {
+				frame: normalizeFrame(frame as Record<string, unknown>),
+			}
 
 		return {
 			name,
