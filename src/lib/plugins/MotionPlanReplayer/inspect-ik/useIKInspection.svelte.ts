@@ -166,6 +166,8 @@ export const provideIKInspection = (
 	 * path is a straight joint-space line, so these are exactly the frames that move along it.
 	 */
 	let candidateMovingFrames: Set<string> | undefined
+	/** The frames that move along the plan's own trajectory, unprefixed. Colors the start pose. */
+	let planMovingFrames: Set<string> | undefined
 	/** `candidateMovingFrames` under the path set's prefix. */
 	let pathMovingFrames: Set<string> | undefined
 	/** The joint values behind each `pathSnapshots` step, for placing the scrubber dot. */
@@ -367,6 +369,23 @@ export const provideIKInspection = (
 		)
 	}
 
+	/** With nothing selected, the arm waits at the plan's start pose, where every solution line begins. */
+	const drawStartPose = () => {
+		if (!parsedRequest || Object.keys(startConfiguration).length === 0) return
+
+		const [snapshot] = parsedPlanToSnapshots({ ...parsedRequest, trajectory: [startConfiguration] })
+		if (!snapshot) return
+
+		const poseSet: PoseSet = {
+			kind: 'start',
+			prefix: PREFIX.start,
+			label: 'Start',
+			configuration: startConfiguration,
+			style: PATH_STYLE,
+		}
+		drawnSets.set('start', drawPoseSet(world, poseSet, snapshot, planMovingFrames))
+	}
+
 	const drawSelection = () => {
 		clearPoseSets()
 
@@ -376,6 +395,7 @@ export const provideIKInspection = (
 		poseVisibility = defaultVisibility(candidate)
 
 		if (!candidate || !parsedRequest) {
+			drawStartPose()
 			invalidate()
 			return
 		}
@@ -446,6 +466,10 @@ export const provideIKInspection = (
 		solutionLines = lines
 		const trajectory = readTrajectory(planContent)
 		whatRanPositions = tool ? buildWhatRanPositions(trajectory, tool) : undefined
+		planMovingFrames =
+			trajectory.length > 0
+				? collectMovingFrames(parsedPlanToSnapshots({ ...parsedRequest, trajectory }))
+				: undefined
 		ranCandidateId = findRanCandidateId(candidates, trajectory)
 		isRouteDirect = isDirectRoute(trajectory)
 	}
@@ -459,6 +483,7 @@ export const provideIKInspection = (
 		jointTravel = new Map()
 		solutionLines = []
 		whatRanPositions = undefined
+		planMovingFrames = undefined
 		ranCandidateId = null
 		isRouteDirect = false
 		tool = undefined
@@ -497,6 +522,7 @@ export const provideIKInspection = (
 			ensureObstacles()
 			status = 'ready'
 			selectInitialSolution()
+			if (selectedId === null) drawSelection()
 			invalidate()
 		} catch (error_) {
 			if (isStale()) return

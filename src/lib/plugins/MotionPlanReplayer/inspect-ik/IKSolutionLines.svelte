@@ -6,7 +6,7 @@
 
 	/** Screen pixels. */
 	const LINE_WIDTH = { idle: 2, hovered: 4, selected: 5, whatRan: 4, whatRanFocused: 6 } as const
-	const LINE_OPACITY = { idle: 0.9, faded: 0.25 } as const
+	const LINE_OPACITY = 0.9
 	/** World meters. */
 	const FAILURE_MARKER_RADIUS = 0.016
 	/** Smaller than the failure dot, so the two stay apart on the collision frame. */
@@ -41,16 +41,19 @@
 	const isMergedFocused = $derived(
 		mergedId !== null && (mergedId === selectedId || mergedId === ik.hoveredId)
 	)
+	/** Every solution until one is selected, then that one alone. */
+	const visibleLines = $derived(
+		ik.solutionLines.filter(
+			(line) => line.id !== mergedId && (selectedId === null || line.id === selectedId)
+		)
+	)
+	/** The plan's route belongs to no other solution, so it shows only beside all of them or as the ran one. */
+	const isWhatRanVisible = $derived(selectedId === null || selectedId === mergedId)
 
 	function computeWidth(line: SolutionLine): number {
 		if (line.id === selectedId) return LINE_WIDTH.selected
 		if (line.id === ik.hoveredId) return LINE_WIDTH.hovered
 		return LINE_WIDTH.idle
-	}
-
-	function computeOpacity(id: string): number {
-		const isFocused = id === selectedId || id === ik.hoveredId
-		return selectedId === null || isFocused ? LINE_OPACITY.idle : LINE_OPACITY.faded
 	}
 
 	function readFailurePoint(line: SolutionLine): [number, number, number] | undefined {
@@ -60,14 +63,14 @@
 	}
 </script>
 
-{#each ik.solutionLines.filter((line) => line.id !== mergedId) as line (line.id)}
+{#each visibleLines as line (line.id)}
 	{@const isFocused = line.id === selectedId || line.id === ik.hoveredId}
 	{@const failurePoint = line.id === selectedId ? readFailurePoint(line) : undefined}
 	<IKSolutionLine
 		positions={line.positions}
 		color={OUTCOME_STYLE[line.outcome].hex}
 		width={computeWidth(line)}
-		opacity={computeOpacity(line.id)}
+		opacity={LINE_OPACITY}
 		isDashed
 		renderOrder={isFocused ? RENDER_ORDER.focused : RENDER_ORDER.line}
 		onclick={(event) => {
@@ -90,20 +93,20 @@
 			<T.MeshBasicMaterial
 				color={OUTCOME_STYLE[line.outcome].hex}
 				transparent
-				opacity={computeOpacity(line.id)}
+				opacity={LINE_OPACITY}
 				depthTest={false}
 			/>
 		</T.Mesh>
 	{/if}
 {/each}
 
-{#if ik.whatRanPositions && mergedId !== null}
+{#if ik.whatRanPositions && isWhatRanVisible && mergedId !== null}
 	{@const id = mergedId}
 	<IKSolutionLine
 		positions={ik.whatRanPositions}
 		color={WHAT_RAN_HEX}
 		width={isMergedFocused ? LINE_WIDTH.whatRanFocused : LINE_WIDTH.whatRan}
-		opacity={computeOpacity(id)}
+		opacity={LINE_OPACITY}
 		isDashed={false}
 		renderOrder={RENDER_ORDER.focused}
 		onclick={(event) => {
@@ -115,12 +118,12 @@
 			if (ik.hoveredId === id) ik.hover(null)
 		}}
 	/>
-{:else if ik.whatRanPositions}
+{:else if ik.whatRanPositions && isWhatRanVisible}
 	<IKSolutionLine
 		positions={ik.whatRanPositions}
 		color={WHAT_RAN_HEX}
 		width={LINE_WIDTH.whatRan}
-		opacity={LINE_OPACITY.idle}
+		opacity={LINE_OPACITY}
 		isDashed={false}
 		renderOrder={RENDER_ORDER.focused}
 	/>
