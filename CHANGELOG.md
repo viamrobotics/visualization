@@ -1,5 +1,16 @@
 # visualization
 
+## 4.10.0
+
+### Minor Changes
+
+- 4dd37a9: `<TestWidgets />` requires `@viamrobotics/test-widgets` 1.0, its `styles.css` import, and uses camelCase widget ids.
+- 4dd37a9: `<TestWidgets />` pins Stop above each moving resource's widgets, shows controls first, and collapses one-method widgets under API methods.
+
+### Patch Changes
+
+- 59e4765: A fragment component with `"frame": null` no longer throws when the visualizer resolves fragment components itself; it is treated as having no frame.
+
 ## 4.9.0
 
 ### Minor Changes
