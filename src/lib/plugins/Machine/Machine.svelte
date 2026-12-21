@@ -59,7 +59,6 @@ inside it.
 	import CameraSettings from './settings/CameraSettings.svelte'
 	import FramesSettings from './settings/FramesSettings.svelte'
 	import VisionSettings from './settings/VisionSettings.svelte'
-	import { provideCameraStreams } from './useCameraStreams.svelte'
 	import { useCameraTraits } from './useCameraTraits.svelte'
 	import { useFramelessComponentEntities } from './useFramelessComponentEntities.svelte'
 	import { useKinematicsTraits } from './useKinematicsTraits.svelte'
@@ -131,7 +130,6 @@ inside it.
 	provideFramelessComponents()
 	useFramelessComponentEntities(() => partID)
 	useCameraTraits()
-	provideCameraStreams(() => partID)
 	useKinematicsTraits()
 
 	/** A frame's appearance is kept per resource, so it reaches every frame of that resource. */

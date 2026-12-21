@@ -6,9 +6,11 @@ camera's image shape. Shows progress until the first frame is drawn.
 -->
 <script lang="ts">
 	import { Progress } from '@viamrobotics/prime-ui'
+	import { createStreamClient } from '@viamrobotics/svelte-sdk'
+
+	import { usePartID } from '#lib/hooks/usePartID.svelte.js'
 
 	import { LIVE_IMAGE_TIMEOUT_MS, resolveLiveImageStatus } from './camera-live-image'
-	import { useCameraStreams } from './useCameraStreams.svelte'
 
 	interface Props {
 		/** The camera resource, which is also the name of its frame. */
@@ -20,22 +22,24 @@ camera's image shape. Shows progress until the first frame is drawn.
 
 	const { name, opacity }: Props = $props()
 
-	const cameraStreams = useCameraStreams()
+	const partID = usePartID()
+	// Shared with every other view of this camera, and released when this unmounts.
+	const stream = createStreamClient(
+		() => partID.current,
+		() => name
+	)
 
 	let hasFrame = $state(false)
 	let isOverdue = $state(false)
 
-	const mediaStream = $derived(cameraStreams.streamFor(name))
 	const status = $derived(
 		resolveLiveImageStatus({
-			hasStream: mediaStream !== undefined,
+			hasStream: stream.mediaStream !== null,
 			hasFrame,
-			error: cameraStreams.errorFor(name),
+			error: stream.error,
 			isOverdue,
 		})
 	)
-
-	$effect(() => cameraStreams.request(name))
 
 	$effect(() => {
 		if (hasFrame) return
@@ -46,7 +50,8 @@ camera's image shape. Shows progress until the first frame is drawn.
 	})
 
 	function showStream(video: HTMLVideoElement) {
-		video.srcObject = mediaStream ?? null
+		const { mediaStream } = stream
+		video.srcObject = mediaStream
 		hasFrame = false
 		if (!mediaStream) return
 
