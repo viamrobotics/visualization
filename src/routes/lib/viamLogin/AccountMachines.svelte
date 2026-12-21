@@ -12,9 +12,10 @@
 	import { appApi } from '@viamrobotics/sdk'
 	import { PersistedState } from 'runed'
 	import { type Snippet, untrack } from 'svelte'
-	import { VList } from 'virtua/svelte'
+	import { VList, type VListHandle } from 'virtua/svelte'
 
 	import { useActiveConnectionConfig } from '../hooks/useConnectionConfigs.svelte'
+	import { findPickedItemIndex } from './findPickedItemIndex'
 	import {
 		formatMachineListItemKey,
 		machineListItemHeight,
@@ -79,6 +80,18 @@
 	const items = $derived(toMachineListItems(rows))
 	// The list's full height. Flex shrinks it to the space left in the popover, where it scrolls.
 	const contentHeight = $derived(items.reduce((sum, item) => sum + machineListItemHeight(item), 0))
+
+	const pickedItemIndex = $derived(findPickedItemIndex(items, accountPart.current?.partId))
+
+	let list = $state<VListHandle>()
+	let hasScrolledToPicked = false
+
+	// Each open mounts a fresh panel, so this centers the picked machine once per open.
+	$effect(() => {
+		if (!list || hasScrolledToPicked || pickedItemIndex === -1) return
+		hasScrolledToPicked = true
+		list.scrollToIndex(pickedItemIndex, { align: 'center' })
+	})
 
 	const error = $derived(pickError ?? session.error ?? machines.error ?? favorites.error)
 
@@ -432,6 +445,7 @@
 				</p>
 			{:else}
 				<VList
+					bind:this={list}
 					class="min-h-0"
 					style="height: {contentHeight}px"
 					data={items}

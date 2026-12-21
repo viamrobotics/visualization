@@ -10,7 +10,7 @@ import devtoolsJson from 'vite-plugin-devtools-json'
 import mkcert from 'vite-plugin-mkcert'
 import { defineConfig } from 'vitest/config'
 
-import { version } from './package.json'
+import packageJson from './package.json' with { type: 'json' }
 
 dns.setDefaultResultOrder('verbatim')
 
@@ -25,7 +25,7 @@ export default defineConfig({
 			project: 'motion-tools',
 			// Must match `release` in hooks.client.ts. The default is the git HEAD SHA, which no
 			// event references, so uploaded maps would never be applied to a stack trace.
-			release: { name: version },
+			release: { name: packageJson.version },
 			// Symbolication needs these uploaded, not served. Deletion is not gated on the auth
 			// token, so a build without one still keeps them out of the deployed site.
 			sourcemaps: { filesToDeleteAfterUpload: ['./build/**/*.map'] },
