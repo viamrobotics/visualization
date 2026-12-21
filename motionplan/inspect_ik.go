@@ -16,7 +16,7 @@ import (
 // TODO: replace with go.viam.com/rdk/motionplan/armplanning/mpserver.InspectIK once it moves to a
 // package that does not import github.com/viam-labs/motion-tools. Linking mpserver registers
 // motion-tools' copy of draw/v1, which panics against this repo's draw/v1 at init.
-// Copied from rdk v1.17.0 mpserver/ik.go.
+// Copied from rdk v1.17.0 mpserver/ik.go, which is unchanged through v1.20.1.
 
 // ikInspectCell describes a single IK solution emitted from one seed, scored and validated the
 // same way getSolutions would score and validate it.

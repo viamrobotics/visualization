@@ -1,6 +1,7 @@
 package rdkmath
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
@@ -177,6 +178,43 @@ func southPoleRadiusVector() *sm.OrientationVector {
 	return ov(1, 0.003, -0.004, -math.Sqrt(1-0.003*0.003-0.004*0.004))
 }
 
+// tiltedVector leans 25 degrees from +Z toward an azimuth of 37 degrees, well outside the pole
+// radius, as TestQuatToOVGeneralBranchRoundTrip does.
+func tiltedVector(theta float64) *sm.OrientationVector {
+	lat, lon := 25*math.Pi/180, 37*math.Pi/180
+	return ov(theta, math.Sin(lat)*math.Cos(lon), math.Sin(lat)*math.Sin(lon), math.Cos(lat))
+}
+
+// mirroredPoleRadiusVectors are TestOrientationVectorPoleRadiusMirrored's vectors, which lean away
+// from the +X that decoders before rdk#6630 assumed.
+func mirroredPoleRadiusVectors() []*sm.OrientationVector {
+	return []*sm.OrientationVector{
+		ov(90.2029644505*math.Pi/180, -0.0050164674, -0.0079070413, 0.9999561559),
+		ov(-89.2515361355*math.Pi/180, 0.0037393949, -0.009106087, -0.9999515469),
+	}
+}
+
+// roundTripCases reads each vector back out of the quaternion RDK builds for it. Since rdk#6880
+// QuatToOV is the exact inverse of OrientationVector.Quaternion, so each case expects its own vector.
+func roundTripCases(source string, vectors []*sm.OrientationVector) []fromQuaternionCase {
+	cases := make([]fromQuaternionCase, 0, len(vectors))
+	for _, vector := range vectors {
+		expected := snapshotVector(vector)
+		expected.X, expected.Y, expected.Z = normalized(vector.OX, vector.OY, vector.OZ)
+		cases = append(cases, fromQuaternionCase{
+			name:     fmt.Sprintf("round-tripping theta %g at (%.4g, %.4g, %.4g), from %s", vector.Theta, vector.OX, vector.OY, vector.OZ, source),
+			input:    vector.Quaternion(),
+			expected: expected,
+		})
+	}
+	return cases
+}
+
+func normalized(x, y, z float64) (float64, float64, float64) {
+	length := math.Sqrt(x*x + y*y + z*z)
+	return x / length, y / length, z / length
+}
+
 func fromVectorCases() []fromVectorCase {
 	return []fromVectorCase{
 		{
@@ -244,7 +282,7 @@ func fromVectorCases() []fromVectorCase {
 			name:          "that once gave trouble, at theta zero, from TestQuatConversion",
 			input:         ov(0, -0.32439089809469324, -0.9441256803955101, -0.05828588895294498),
 			expectedQuat:  quatOf(0.3986572455869837, 0.5920660484957303, 0.42261180614734833, -0.5585064512291035),
-			expectedEuler: eulerOf(3.141592653589793, 1.5124773853816689, 1.2398445277366923),
+			expectedEuler: eulerOf(-3.141592653589792, 1.5124773853816689, 1.2398445277366923),
 		},
 		{
 			name:          "that once gave trouble, rotated, from TestQuatConversion",
@@ -325,7 +363,12 @@ func fromVectorCases() []fromVectorCase {
 }
 
 func fromQuaternionCases() []fromQuaternionCase {
-	return []fromQuaternionCase{
+	generalBranch := []*sm.OrientationVector{}
+	for _, theta := range []float64{1e-5, -5e-5, 9e-5, math.Pi - 1e-5, -math.Pi + 1e-5} {
+		generalBranch = append(generalBranch, tiltedVector(theta))
+	}
+
+	cases := []fromQuaternionCase{
 		{
 			name:     "a 45 degree turn about x, from testCompatibility",
 			input:    q45x,
@@ -409,7 +452,31 @@ func fromQuaternionCases() []fromQuaternionCase {
 			input:    quat.Number{Real: 0.002275232030194584, Imag: 0.47942404038768993, Jmag: 0.877579819423441, Kmag: -0.001036030053491365},
 			expected: vectorOf(1, 0.0029999999999933747, -0.003999999999991169, -0.9999874999218736),
 		},
+
+		{
+			name:     "a vector at (1, 1, 1), whose theta noise snaps to zero, from TestQuatToOVGeneralBranchRoundTrip",
+			input:    (&sm.OrientationVectorDegrees{OX: 1, OY: 1, OZ: 1}).Quaternion(),
+			expected: vectorOf(0, 1/math.Sqrt(3), 1/math.Sqrt(3), 1/math.Sqrt(3)),
+		},
+		{
+			name:     "at the north pole, rotated a radian, from TestOrientationVectorExactPolesUnchanged",
+			input:    quat.Number{Real: math.Cos(0.5), Kmag: math.Sin(0.5)},
+			expected: vectorOf(1, 0, 0, 1),
+		},
+		{
+			name:     "at the south pole about Y, from TestOrientationVectorExactPolesUnchanged",
+			input:    quat.Number{Jmag: 1},
+			expected: vectorOf(0, 0, 0, -1),
+		},
+		{
+			name:     "at the south pole about X, from TestOrientationVectorExactPolesUnchanged",
+			input:    quat.Number{Imag: 1},
+			expected: vectorOf(-math.Pi, 0, 0, -1),
+		},
 	}
+
+	cases = append(cases, roundTripCases("TestQuatToOVGeneralBranchRoundTrip", generalBranch)...)
+	return append(cases, roundTripCases("TestOrientationVectorPoleRadiusMirrored", mirroredPoleRadiusVectors())...)
 }
 
 func normalizeCases() []normalizeCase {

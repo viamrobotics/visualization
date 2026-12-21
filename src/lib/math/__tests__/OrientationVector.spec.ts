@@ -157,4 +157,17 @@ describe('OrientationVector', () => {
 			).toBe(true)
 		})
 	})
+
+	describe('toQuaternion', () => {
+		it('turns by the same angle after switching to degrees, since the stored theta is radians', () => {
+			const ov = new OrientationVector(0, 0, 1, Math.PI / 2).setUnits('degrees')
+
+			const quaternion = ov.toQuaternion(new Quaternion())
+
+			expect(quaternion.x).toBeCloseTo(0, 12)
+			expect(quaternion.y).toBeCloseTo(0, 12)
+			expect(quaternion.z).toBeCloseTo(Math.SQRT1_2, 12)
+			expect(quaternion.w).toBeCloseTo(Math.SQRT1_2, 12)
+		})
+	})
 })
