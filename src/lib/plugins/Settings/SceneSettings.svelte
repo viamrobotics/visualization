@@ -6,6 +6,12 @@
 	const ENVIRONMENT_INTENSITY_STEP = 0.05
 	const FULL_TURN_DEGREES = 360
 	const ENVIRONMENT_ROTATION_STEP = 1
+
+	const ARM_MODEL_ITEMS = [
+		{ label: 'Colliders', value: 'colliders' },
+		{ label: 'Models', value: 'model' },
+		{ label: 'Both', value: 'colliders+model' },
+	]
 </script>
 
 <script lang="ts">
@@ -13,7 +19,7 @@
 	import { Switch } from '@viamrobotics/prime-ui'
 
 	import { useEnvironmentMap } from '#lib/hooks/useEnvironmentMap.svelte.js'
-	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
+	import { type Settings, useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { RENDER_MODES, type RenderMode } from '#lib/three/surfaceShading.js'
 
 	const settings = useSettings()
@@ -75,25 +81,6 @@
 	}
 
 	const renderModeItems = RENDER_MODES.map((mode) => ({ label: mode, value: mode }))
-
-	type ArmModel = 'colliders' | 'model'
-
-	const armModelItems: { label: string; value: ArmModel }[] = [
-		{ label: 'Colliders', value: 'colliders' },
-		{ label: 'Model', value: 'model' },
-	]
-
-	// The setting is a `+`-joined set, and at least colliders always draws, so turning everything off keeps them.
-	const toggleArmModel = (model: ArmModel) => {
-		const shown = new Set(settings.current.renderArmModels.split('+'))
-		if (shown.has(model)) shown.delete(model)
-		else shown.add(model)
-
-		settings.current.renderArmModels = (armModelItems
-			.filter((item) => shown.has(item.value))
-			.map((item) => item.value)
-			.join('+') || 'colliders') as 'colliders' | 'model' | 'colliders+model'
-	}
 </script>
 
 <div class="text-gray-9 flex flex-col gap-1 text-xs">
@@ -133,23 +120,18 @@
 	<div class="flex items-center justify-between gap-2 py-1">
 		<span id="{uid}-arm-models">Arm Models</span>
 
-		<div
-			class="button-group"
-			role="group"
+		<ToggleButtons
 			aria-labelledby="{uid}-arm-models"
-		>
-			{#each armModelItems as item (item.value)}
-				{@const isShown = settings.current.renderArmModels.includes(item.value)}
-				<button
-					type="button"
-					class={['button button-compact', isShown && 'button-dark']}
-					aria-pressed={isShown}
-					onclick={() => toggleArmModel(item.value)}
-				>
-					{item.label}
-				</button>
-			{/each}
-		</div>
+			items={ARM_MODEL_ITEMS}
+			bind:value={
+				() => settings.current.renderArmModels,
+				(models) => {
+					// Pressing the active button clears the group's value. An arm always draws
+					// something, so an empty selection keeps the current one.
+					if (models) settings.current.renderArmModels = models as Settings['renderArmModels']
+				}
+			}
+		/>
 	</div>
 
 	<Slider
