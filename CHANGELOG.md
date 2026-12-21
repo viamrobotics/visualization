@@ -1,5 +1,23 @@
 # visualization
 
+## 4.11.0
+
+### Minor Changes
+
+- b52da5f: Show self-collisions as their own outcome in IK inspection.
+- 5c053b5: `useHotkey` accepts an `alternateKey` that runs the same shortcut, listed on one row.
+- 5c053b5: Ctrl+A or ⌘A selects every visible object the world tree shows.
+- b52da5f: List captured motion plans directly in the replayer panel, replacing the import dialog.
+- b52da5f: Redesign IK inspection to group solutions by outcome and draw each solution's direct path in the scene.
+- 5c053b5: Delete or Backspace removes the selected drawn items, dropped files, and build-mode frames and obstacles.
+- 5c053b5: Alt+click selects an object with everything under it, in the tree or the scene.
+
+### Patch Changes
+
+- 3d10709: The POV live image shares one stream with other views of the camera, so opening both no longer fails.
+- b52da5f: Make frame axes clickable to select their frame.
+- b52da5f: Fix hovering and clicking lines in the scene, and widen their hit area.
+
 ## 4.10.0
 
 ### Minor Changes
