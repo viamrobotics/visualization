@@ -10,11 +10,13 @@
 		isSelected: boolean
 		/** The plan moved to this solution. */
 		isRan: boolean
+		/** How many seeds converged on this pose, this solution included. */
+		seedCount: number
 		onselect: () => void
 		onhover: (isHovered: boolean) => void
 	}
 
-	const { candidate, travel, isSelected, isRan, onselect, onhover }: Props = $props()
+	const { candidate, travel, isSelected, isRan, seedCount, onselect, onhover }: Props = $props()
 </script>
 
 <button
@@ -35,6 +37,12 @@
 		Solution {candidate.ordinal}
 		{#if isRan}
 			<span class="badge ml-1">Ran</span>
+		{/if}
+		{#if seedCount > 1}
+			<span class="text-subtle-1 ml-1 tabular-nums">
+				<span aria-hidden="true">×{seedCount}</span>
+				<span class="sr-only">found by {seedCount} seeds</span>
+			</span>
 		{/if}
 	</span>
 	{#if travel}

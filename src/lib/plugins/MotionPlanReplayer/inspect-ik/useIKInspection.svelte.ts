@@ -29,6 +29,7 @@ import {
 	namespaceFrameNames,
 	setDrawnSetVisible,
 } from './draw-pose-set'
+import { collectDuplicateSolutions, findLeaderId } from './duplicate-solutions'
 import { type IKCandidate, toCandidates } from './ik-candidates'
 import { formatOutcomeHeadline, type IKOutcomeCounts } from './ik-outcome'
 import { type ResolveIKSolutions } from './inspect-ik-client'
@@ -114,6 +115,8 @@ export interface IKInspectionContext {
 	readonly groups: OutcomeGroup[]
 	/** By candidate id. Empty when the request has no start configuration to measure from. */
 	readonly jointTravel: ReadonlyMap<string, JointTravel>
+	/** Each listed solution's id mapped to every solution it stands for, itself first. */
+	readonly duplicateSets: ReadonlyMap<string, IKCandidate[]>
 	/** Empty when the request has no start configuration or no goal frame to trace. */
 	readonly solutionLines: SolutionLine[]
 	/** The end effector's path along the plan that ran. Undefined for a plan that failed. */
@@ -195,17 +198,27 @@ export const provideIKInspection = (
 	let failureStepIndex = $state<number | null>(null)
 	let candidates = $state.raw<IKCandidate[]>([])
 	let jointTravel = $state.raw<ReadonlyMap<string, JointTravel>>(new Map())
+	let duplicateSets = $state.raw<ReadonlyMap<string, IKCandidate[]>>(new Map())
 	let solutionLines = $state.raw<SolutionLine[]>([])
 	let whatRanPositions = $state.raw<Float32Array | undefined>()
 	let ranCandidateId = $state<string | null>(null)
 	let isRouteDirect = $state(false)
 	let scrubberPoint = $state.raw<[number, number, number] | undefined>()
 
-	const counts = $derived(countByOutcome(candidates))
-	const headline = $derived(formatOutcomeHeadline(counts))
+	/** One solution per pose that seeds converged on, the rest folded into its duplicate set. */
+	const distinctCandidates = $derived(
+		candidates.filter((candidate) => duplicateSets.has(candidate.id))
+	)
+	const counts = $derived(countByOutcome(distinctCandidates))
+	const headline = $derived(
+		formatOutcomeHeadline(
+			counts,
+			candidates.filter((candidate) => candidate.outcome !== 'no-solution').length
+		)
+	)
 	const groups = $derived(
 		groupByOutcome(
-			candidates.toSorted((a, b) => {
+			distinctCandidates.toSorted((a, b) => {
 				// The solution that ran leads its group, so it is the first row a user sees.
 				if (a.id === ranCandidateId) return -1
 				if (b.id === ranCandidateId) return 1
@@ -450,10 +463,13 @@ export const provideIKInspection = (
 		const motions = collectJointMotions(descriptors)
 		const hasStart = Object.keys(startConfiguration).length > 0
 		tool = findToolFrame(parsedRequest.goals, descriptors)
+		duplicateSets = collectDuplicateSolutions(candidates)
 
 		const travel = new Map<string, JointTravel>()
 		const lines: SolutionLine[] = []
 		for (const candidate of candidates) {
+			if (!duplicateSets.has(candidate.id)) continue
+
 			const end = candidate.solution.configuration
 			if (!hasStart || !end) continue
 
@@ -470,7 +486,8 @@ export const provideIKInspection = (
 			trajectory.length > 0
 				? collectMovingFrames(parsedPlanToSnapshots({ ...parsedRequest, trajectory }))
 				: undefined
-		ranCandidateId = findRanCandidateId(candidates, trajectory)
+		const ranId = findRanCandidateId(candidates, trajectory)
+		ranCandidateId = ranId === null ? null : (findLeaderId(duplicateSets, ranId) ?? null)
 		isRouteDirect = isDirectRoute(trajectory)
 	}
 
@@ -481,6 +498,7 @@ export const provideIKInspection = (
 		obstacleTransforms = []
 		candidates = []
 		jointTravel = new Map()
+		duplicateSets = new Map()
 		solutionLines = []
 		whatRanPositions = undefined
 		planMovingFrames = undefined
@@ -559,6 +577,9 @@ export const provideIKInspection = (
 		},
 		get jointTravel() {
 			return jointTravel
+		},
+		get duplicateSets() {
+			return duplicateSets
 		},
 		get solutionLines() {
 			return solutionLines

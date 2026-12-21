@@ -109,13 +109,21 @@ export function buildEmptyOutcomeCounts(): IKOutcomeCounts {
 /**
  * For example `18 solutions · 6 successful · 9 mid-path collisions · 3 end collisions`. An attempt
  * that couldn't reach the target is not a solution, so it is left out of the total and counted on its own.
+ *
+ * @param counts Distinct solutions per outcome, after merging the ones seeds converged on together.
+ * @param foundTotal Every solution the solver returned before merging. When merging removed some,
+ *   the headline leads with `7 distinct of 18 solutions`.
  */
-export function formatOutcomeHeadline(counts: IKOutcomeCounts): string {
+export function formatOutcomeHeadline(counts: IKOutcomeCounts, foundTotal: number): string {
 	let total = 0
 	for (const outcome of IK_OUTCOME_ORDER) {
 		if (outcome !== 'no-solution') total += counts[outcome]
 	}
-	const parts = [`${total} ${total === 1 ? 'solution' : 'solutions'}`]
+	const parts = [
+		total === foundTotal
+			? `${total} ${total === 1 ? 'solution' : 'solutions'}`
+			: `${total} distinct of ${foundTotal} solutions`,
+	]
 
 	for (const outcome of IK_OUTCOME_ORDER) {
 		const count = counts[outcome]

@@ -29,7 +29,7 @@
 	const travel = $derived(ik.jointTravel.get(candidate.id))
 	const isRan = $derived(candidate.id === ik.ranCandidateId)
 	const failureMessage = $derived(findFailureMessage(candidate.solution))
-	const cost = $derived(candidate.solution.cost)
+	const seedSolutions = $derived(ik.duplicateSets.get(candidate.id) ?? [candidate])
 </script>
 
 <div class="border-light flex shrink-0 flex-col gap-2 border-t p-2">
@@ -78,14 +78,25 @@
 		</Collapsible.Trigger>
 		<Collapsible.Content>
 			<div class="flex flex-col gap-2 pt-1">
-				<dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
-					<dt class="text-subtle-1">Seed</dt>
-					<dd class="min-w-0 truncate">{candidate.seed} · #{candidate.indexInSeed + 1}</dd>
-					<dt class="text-subtle-1">Cost</dt>
-					<dd class="font-roboto-mono tabular-nums">
-						{isScored(cost) ? cost.toFixed(4) : 'unscored'}
-					</dd>
-				</dl>
+				<table class="w-full table-fixed">
+					<thead>
+						<tr class="text-subtle-1 text-left">
+							<th class="font-normal">{seedSolutions.length > 1 ? 'Seeds' : 'Seed'}</th>
+							<th class="w-20 font-normal">Cost</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each seedSolutions as seedSolution (seedSolution.id)}
+							{@const cost = seedSolution.solution.cost}
+							<tr>
+								<td class="truncate">{seedSolution.seed} · #{seedSolution.indexInSeed + 1}</td>
+								<td class="font-roboto-mono tabular-nums">
+									{isScored(cost) ? cost.toFixed(4) : 'unscored'}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
 
 				{#if ik.poseSets.length > 0 || ik.pathPlayer.totalSteps > 0}
 					<div class="flex flex-wrap items-center gap-1">

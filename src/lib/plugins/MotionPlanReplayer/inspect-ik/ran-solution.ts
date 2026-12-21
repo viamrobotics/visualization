@@ -4,12 +4,7 @@ import { largestJointDelta, lerpTrajectoryStep } from '#lib/motion/interpolateTr
 
 import type { IKCandidate } from './ik-candidates'
 
-/**
- * How close two joint values must be to count as the same pose: radians for a revolute joint, about
- * half a degree, and millimeters for a prismatic one. Inspection re-solves IK, so the solution that
- * ran comes back close to the plan's last waypoint rather than equal to it.
- */
-const SAME_POSE_TOLERANCE = 0.01
+import { SAME_POSE_TOLERANCE } from './same-pose'
 
 /**
  * The solution the plan moved to: the one whose pose matches the trajectory's last waypoint, the

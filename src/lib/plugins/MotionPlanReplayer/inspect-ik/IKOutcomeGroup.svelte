@@ -52,6 +52,7 @@
 								travel={ik.jointTravel.get(candidate.id)}
 								isSelected={candidate.id === ik.selectedCandidate?.id}
 								isRan={candidate.id === ik.ranCandidateId}
+								seedCount={ik.duplicateSets.get(candidate.id)?.length ?? 1}
 								onselect={() => ik.toggleSelected(candidate.id)}
 								onhover={(isHovered) => {
 									if (isHovered) ik.hover(candidate.id)
