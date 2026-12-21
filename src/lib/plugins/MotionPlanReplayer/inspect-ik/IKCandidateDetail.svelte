@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { NumberField } from '@viamrobotics/prime-controls'
+	import { NumberField, ToggleButtons } from '@viamrobotics/prime-controls'
 	import { Collapsible } from '@viamrobotics/prime-ui'
 
 	import TrajectoryScrubber from '#lib/components/motion/TrajectoryScrubber.svelte'
@@ -30,9 +30,19 @@
 	const isRan = $derived(candidate.id === ik.ranCandidateId)
 	const failureMessage = $derived(findFailureMessage(candidate.solution))
 	const seedSolutions = $derived(ik.duplicateSets.get(candidate.id) ?? [candidate])
+	const poseOptions = $derived([
+		...ik.poseSets.map((poseSet) => ({
+			kind: poseSet.kind,
+			label: poseSet.label,
+			swatchClass: poseSet.style.swatchClass,
+		})),
+		...(ik.pathPlayer.totalSteps > 0
+			? [{ kind: 'path' as const, label: 'Arm', swatchClass: PATH_STYLE.swatchClass }]
+			: []),
+	])
 </script>
 
-<div class="border-light flex shrink-0 flex-col gap-2 border-t p-2">
+<div class="border-light flex max-h-3/5 shrink-0 flex-col gap-2 overflow-y-auto border-t p-2">
 	<div class="flex items-center gap-2">
 		<span
 			class={['size-2 shrink-0 rounded-full', OUTCOME_STYLE[candidate.outcome].swatchClass]}
@@ -98,57 +108,27 @@
 					</tbody>
 				</table>
 
-				{#if ik.poseSets.length > 0 || ik.pathPlayer.totalSteps > 0}
-					<div class="flex flex-wrap items-center gap-1">
-						<span class="text-subtle-1 mr-0.5">Show</span>
-						{#each ik.poseSets as poseSet (poseSet.kind)}
-							{@const isShown = ik.poseVisibility[poseSet.kind]}
-							<button
-								type="button"
-								class={[
-									'flex items-center gap-1 rounded border px-1.5 py-0.5',
-									'hover:bg-ghost-light focus-visible:ring-info-dark focus-visible:ring-1 focus-visible:outline-none',
-									isShown ? 'border-medium bg-light' : 'border-light text-subtle-2',
-								]}
-								aria-pressed={isShown}
-								onclick={() => ik.setPoseVisible(poseSet.kind, !isShown)}
-							>
+				{#if poseOptions.length > 1}
+					<ToggleButtons
+						label="Show"
+						bind:value={
+							() => ik.shownPose,
+							(next) => {
+								const option = poseOptions.find((candidateOption) => candidateOption.kind === next)
+								if (option) ik.showPose(option.kind)
+							}
+						}
+					>
+						{#each poseOptions as option (option.kind)}
+							<ToggleButtons.Item value={option.kind}>
 								<span
-									class={[
-										'size-2 shrink-0 rounded-full',
-										poseSet.style.swatchClass,
-										!isShown && 'opacity-40',
-									]}
+									class={['size-2 shrink-0 rounded-full', option.swatchClass]}
 									aria-hidden="true"
 								></span>
-								{poseSet.label}
-							</button>
+								{option.label}
+							</ToggleButtons.Item>
 						{/each}
-
-						{#if ik.pathPlayer.totalSteps > 0}
-							{@const isShown = ik.poseVisibility.path}
-							<button
-								type="button"
-								class={[
-									'flex items-center gap-1 rounded border px-1.5 py-0.5',
-									'hover:bg-ghost-light focus-visible:ring-info-dark focus-visible:ring-1 focus-visible:outline-none',
-									isShown ? 'border-medium bg-light' : 'border-light text-subtle-2',
-								]}
-								aria-pressed={isShown}
-								onclick={() => ik.setPoseVisible('path', !isShown)}
-							>
-								<span
-									class={[
-										'size-2 shrink-0 rounded-full',
-										PATH_STYLE.swatchClass,
-										!isShown && 'opacity-40',
-									]}
-									aria-hidden="true"
-								></span>
-								Arm
-							</button>
-						{/if}
-					</div>
+					</ToggleButtons>
 				{/if}
 
 				{#if ik.pathPlayer.totalSteps > 0}

@@ -130,7 +130,8 @@ export interface IKInspectionContext {
 	readonly hoveredId: string | null
 	readonly selectedCandidate: IKCandidate | undefined
 	readonly poseSets: PoseSet[]
-	readonly poseVisibility: Record<PoseKind, boolean>
+	/** The one pose set in the scene. Layering them stacks several arms into one unreadable shape. */
+	readonly shownPose: PoseKind
 	/** Requested interpolation resolution; the built path can be one longer once last-good splices in. */
 	readonly pathSteps: number
 	/** Walks the interpolated path. `totalSteps` is 0 when the candidate has no interpolatable path. */
@@ -141,7 +142,7 @@ export interface IKInspectionContext {
 	/** Selects `id`, or clears the selection when `id` is already the selected solution. */
 	toggleSelected: (id: string) => void
 	hover: (id: string | null) => void
-	setPoseVisible: (kind: PoseKind, visible: boolean) => void
+	showPose: (kind: PoseKind) => void
 	setPathSteps: (steps: number) => void
 	clear: () => void
 }
@@ -187,12 +188,7 @@ export const provideIKInspection = (
 	let planName = $state<string | null>(null)
 	let selectedId = $state<string | null>(null)
 	let hoveredId = $state<string | null>(null)
-	let poseVisibility = $state<Record<PoseKind, boolean>>({
-		start: true,
-		lastGood: true,
-		end: true,
-		path: true,
-	})
+	let shownPose = $state<PoseKind>('path')
 	let pathSteps = $state(DEFAULT_PATH_STEPS)
 	let pathLength = $state(0)
 	let failureStepIndex = $state<number | null>(null)
@@ -348,7 +344,7 @@ export const provideIKInspection = (
 
 		const drawn = createDrawnSet(world, PREFIX.path)
 		drawnSets.set('path', drawn)
-		setDrawnSetVisible(drawn, poseVisibility.path)
+		setDrawnSetVisible(drawn, shownPose === 'path')
 		pathPlayer.seek(Math.round(heldFraction * (pathLength - 1)))
 	}
 
@@ -364,15 +360,9 @@ export const provideIKInspection = (
 		drawnObstacles = drawObstacles(world, obstacleTransforms)
 	}
 
-	/**
-	 * A candidate with a scrubbable path has the endpoint ghosts hidden: they are three more arms
-	 * stacked around the one the user is actually moving, and the path already passes through every
-	 * one of them. Only a candidate without a pose has no path, and then the ghosts are the whole picture.
-	 */
-	const defaultVisibility = (candidate: IKCandidate | undefined): Record<PoseKind, boolean> => {
-		const ghosts = !(candidate && supportsInterpolation(candidate, startConfiguration))
-		return { start: ghosts, lastGood: ghosts, end: ghosts, path: true }
-	}
+	/** The arm on its direct path, which passes through every other pose, or the start pose without one. */
+	const resolveDefaultPose = (candidate: IKCandidate | undefined): PoseKind =>
+		candidate && supportsInterpolation(candidate, startConfiguration) ? 'path' : 'start'
 
 	const collectCandidateMovingFrames = (candidate: IKCandidate): Set<string> | undefined => {
 		const end = candidate.solution.configuration
@@ -403,9 +393,9 @@ export const provideIKInspection = (
 		clearPoseSets()
 
 		const candidate = candidates.find((entry) => entry.id === selectedId)
-		// Reset per selection rather than carrying toggles over: the right default differs between a
+		// Reset per selection rather than carrying the choice over: the right default differs between a
 		// candidate that has a path and one that does not.
-		poseVisibility = defaultVisibility(candidate)
+		shownPose = resolveDefaultPose(candidate)
 
 		if (!candidate || !parsedRequest) {
 			drawStartPose()
@@ -425,7 +415,7 @@ export const provideIKInspection = (
 			if (!snapshot) continue
 
 			const drawn = drawPoseSet(world, poseSet, snapshot, candidateMovingFrames)
-			setDrawnSetVisible(drawn, poseVisibility[poseSet.kind])
+			setDrawnSetVisible(drawn, shownPose === poseSet.kind)
 			drawnSets.set(poseSet.kind, drawn)
 		}
 
@@ -605,8 +595,8 @@ export const provideIKInspection = (
 		get poseSets() {
 			return poseSets
 		},
-		get poseVisibility() {
-			return poseVisibility
+		get shownPose() {
+			return shownPose
 		},
 		get pathSteps() {
 			return pathSteps
@@ -625,10 +615,9 @@ export const provideIKInspection = (
 			hoveredId = id
 			invalidate()
 		},
-		setPoseVisible: (kind, visible) => {
-			poseVisibility = { ...poseVisibility, [kind]: visible }
-			const drawn = drawnSets.get(kind)
-			if (drawn) setDrawnSetVisible(drawn, visible)
+		showPose: (kind) => {
+			shownPose = kind
+			for (const [drawnKind, drawn] of drawnSets) setDrawnSetVisible(drawn, drawnKind === kind)
 			invalidate()
 		},
 		setPathSteps: (steps) => {
