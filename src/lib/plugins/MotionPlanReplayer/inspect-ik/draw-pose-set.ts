@@ -3,7 +3,7 @@ import type { Entity, World } from 'koota'
 import type { Transform } from '#lib/buf/common/v1/common_pb.js'
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
 
-import { traits } from '#lib/ecs/index.js'
+import { setOrAddTrait, traits } from '#lib/ecs/index.js'
 import { type SnapshotEntity } from '#lib/snapshot.js'
 
 import { drawSnapshotStep } from '../draw-snapshot-step'
@@ -62,6 +62,24 @@ const drawSnapshot = (
 }
 
 /**
+ * Recolours the frames of a drawn set that move, leaving still frames gray and axes-only frames as
+ * they are. Uses the same test as the first draw, so the two never disagree about which frames move.
+ *
+ * @param movingFrames The frames that move, by drawn name, or `undefined` to recolour every frame.
+ */
+export const recolorMovingFrames = (
+	world: World,
+	drawn: DrawnSet,
+	movingFrames: ReadonlySet<string> | undefined,
+	rgb: PoseStyle['rgb']
+): void => {
+	for (const entity of world.query(inspectRelations.PartOfInspection(drawn.root))) {
+		const isMoving = movingFrames?.has(entity.get(traits.Name) ?? '') ?? true
+		if (isMoving && !entity.has(traits.ReferenceFrame)) setOrAddTrait(entity, traits.Color, rgb)
+	}
+}
+
+/**
  * Names a set of unprefixed frame names the way `namespaceSnapshot` draws them under `prefix`.
  */
 export const namespaceFrameNames = (
@@ -96,14 +114,4 @@ export const destroyDrawnSet = (drawn: DrawnSet): void => {
 	// `PartOfInspection` is autoDestroy: 'source', so the root takes every member with it.
 	if (drawn.root.isAlive()) drawn.root.destroy()
 	drawn.entityMap.clear()
-}
-
-/**
- * Toggles the root only. Every frame in a pose set is a `ChildOf` descendant of it, and
- * `useInheritedInvisible` walks that chain, so one trait hides the whole arm.
- */
-export const setDrawnSetVisible = (drawn: DrawnSet, visible: boolean): void => {
-	if (!drawn.root.isAlive()) return
-	if (visible) drawn.root.remove(traits.Invisible)
-	else drawn.root.add(traits.Invisible)
 }

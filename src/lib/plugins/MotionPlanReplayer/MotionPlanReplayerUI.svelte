@@ -28,7 +28,7 @@
 	// Module-stable objects: FloatingPanel re-applies `size` whenever the reference changes, so a
 	// fresh literal per render would undo the user's manual resizes.
 	const REPLAYER_SIZE = { width: 340, height: 440 }
-	const INSPECT_SIZE = { width: 380, height: 520 }
+	const INSPECT_SIZE = { width: 380, height: 600 }
 
 	const ctx = useMotionPlanReplayer()
 	const ik = useIKInspection()

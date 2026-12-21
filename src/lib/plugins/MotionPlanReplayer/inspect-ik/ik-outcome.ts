@@ -25,7 +25,7 @@ const ALWAYS_COUNTED: ReadonlySet<IKOutcome> = new Set([
 
 /** What each outcome means, one plain sentence per group for its info tooltip. */
 export const IK_OUTCOME_HINT: Record<IKOutcome, string> = {
-	successful: 'The end pose and the direct path to it pass every check.',
+	successful: 'The arm can reach this pose without hitting anything.',
 	'mid-path-collision': 'The end pose is fine, but the direct path to it collides with something.',
 	'end-collision': 'The end pose itself collides with something.',
 	'constraint-violation':
@@ -145,14 +145,20 @@ export function formatOutcomeHeadline(counts: IKOutcomeCounts, foundTotal: numbe
 	return parts.join(' · ')
 }
 
-/** One sentence on what happened, naming the colliding pair when there is one. */
-export function formatOutcomeSentence(solution: IKSolution, outcome: IKOutcome): string {
+/**
+ * One sentence on what went wrong, naming the colliding pair when there is one. `undefined` for a
+ * successful solution, which its outcome's name already describes.
+ */
+export function formatOutcomeSentence(
+	solution: IKSolution,
+	outcome: IKOutcome
+): string | undefined {
 	const pair = findCollisionPair(findFailureMessage(solution))
 	const collision = pair ? `: ${formatCollisionPair(pair)}` : ''
 
 	switch (outcome) {
 		case 'successful': {
-			return 'The end pose and the direct path to it pass every check.'
+			return undefined
 		}
 		case 'mid-path-collision': {
 			return `The direct path collides${collision}.`

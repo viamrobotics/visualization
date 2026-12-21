@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { HTMLAttributes } from 'svelte/elements'
+	import type { ClassValue, HTMLAttributes } from 'svelte/elements'
 
 	import {
 		ChevronLeft,
@@ -22,11 +22,14 @@
 		 * ascending, deduplicated, and within `[0, player.lastStep]`. Omit when every frame is real.
 		 */
 		markers?: number[]
-		/** One step worth landing on exactly, marked on the track and named in the counter while current. */
-		highlight?: { step: number; label: string }
+		/**
+		 * Steps worth landing on exactly, each marked on the track in its own colour and named in the
+		 * counter while current. Where two share a step, the later one is named.
+		 */
+		highlights?: { step: number; label: string; colorClass: ClassValue }[]
 	}
 
-	const { player, label = 'trajectory', markers, highlight, ...rest }: Props = $props()
+	const { player, label = 'trajectory', markers, highlights = [], ...rest }: Props = $props()
 
 	/**
 	 * The thumb's diameter, handed to the style block as `--thumb-size`. The tick offsets correct for
@@ -58,8 +61,17 @@
 		return markers.map((frame) => frame / player.lastStep)
 	})
 
-	const highlightFraction = $derived(
-		highlight && player.lastStep > 0 ? highlight.step / player.lastStep : null
+	const highlightTicks = $derived(
+		player.lastStep > 0
+			? highlights.map((highlight) => ({
+					...highlight,
+					fraction: highlight.step / player.lastStep,
+				}))
+			: []
+	)
+
+	const currentHighlight = $derived(
+		highlights.findLast((highlight) => highlight.step === player.currentStep)
 	)
 
 	const currentWaypoint = $derived.by(() => {
@@ -85,7 +97,7 @@
 			style="--thumb-size: {THUMB_PX}px"
 		>
 			<input
-				class="scrubber w-full"
+				class="scrubber m-0 w-full"
 				type="range"
 				min="0"
 				max={player.lastStep}
@@ -108,7 +120,7 @@
 				>
 					{#each tickFractions as fraction, index (index)}
 						<span
-							class="tick bg-gray-8 absolute top-0 h-1 w-px"
+							class="tick bg-gray-8 absolute top-0 h-1 w-px -translate-x-1/2"
 							style="--tick-fraction: {fraction}"
 							data-testid="waypoint-tick"
 						></span>
@@ -116,14 +128,17 @@
 				</div>
 			{/if}
 
-			{#if highlightFraction !== null}
+			{#each highlightTicks as tick, index (index)}
 				<span
-					class="tick bg-warning-dark pointer-events-none absolute top-1/2 h-2.5 w-0.5 -translate-y-1/2 rounded-full"
-					style="--tick-fraction: {highlightFraction}"
+					class={[
+						'tick pointer-events-none absolute top-1/2 h-2.5 w-0.5 -translate-1/2 rounded-full',
+						tick.colorClass,
+					]}
+					style="--tick-fraction: {tick.fraction}"
 					aria-hidden="true"
 					data-testid="highlight-tick"
 				></span>
-			{/if}
+			{/each}
 		</div>
 
 		<div class="flex items-center gap-1">
@@ -205,8 +220,8 @@
 			</button>
 
 			<span class="text-subtle-1 font-roboto-mono ml-auto whitespace-nowrap tabular-nums">
-				{#if highlight && player.currentStep === highlight.step}
-					<span class="text-warning-dark">{highlight.label}</span>
+				{#if currentHighlight}
+					<span class="text-heading">{currentHighlight.label}</span>
 				{/if}
 				{player.currentStep + 1} / {player.totalSteps}
 				{#if currentWaypoint}
@@ -253,7 +268,8 @@
 
 	/*
 	 * The thumb's center travels from half a thumb in to half a thumb short of the end, not the full
-	 * width, so a mark at a bare percentage misses the frame it marks by up to half a thumb.
+	 * width, so a mark at a bare percentage misses the frame it marks by up to half a thumb. This places
+	 * the mark's left edge on that center, and each mark centers itself on it with `-translate-x-1/2`.
 	 */
 	.tick {
 		left: calc(var(--tick-fraction) * (100% - var(--thumb-size)) + var(--thumb-size) / 2);

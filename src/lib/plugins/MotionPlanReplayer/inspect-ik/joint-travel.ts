@@ -34,13 +34,44 @@ export function collectJointMotions(descriptors: FrameDescriptor[]): JointMotion
 	return motions
 }
 
-/** RDK inputs are radians for a revolute joint and millimeters for a prismatic one. */
+/** How far every joint moves between two configurations, summed per unit. */
 export function computeJointTravel(
 	start: Record<string, number[]>,
 	end: Record<string, number[]>,
 	motions: JointMotions
 ): JointTravel {
 	const travel: JointTravel = { degrees: 0, millimeters: 0 }
+	for (const { motion, amount } of collectJointMoves(start, end, motions)) {
+		if (motion === 'rotational') travel.degrees += amount
+		else travel.millimeters += amount
+	}
+	return travel
+}
+
+/** The farthest any single joint moves between two configurations, per unit. */
+export function computeLargestJointMove(
+	start: Record<string, number[]>,
+	end: Record<string, number[]>,
+	motions: JointMotions
+): JointTravel {
+	const largest: JointTravel = { degrees: 0, millimeters: 0 }
+	for (const { motion, amount } of collectJointMoves(start, end, motions)) {
+		if (motion === 'rotational') largest.degrees = Math.max(largest.degrees, amount)
+		else largest.millimeters = Math.max(largest.millimeters, amount)
+	}
+	return largest
+}
+
+/**
+ * Each joint's move between two configurations, in degrees or millimeters. RDK inputs are radians for
+ * a revolute joint and millimeters for a prismatic one.
+ */
+function collectJointMoves(
+	start: Record<string, number[]>,
+	end: Record<string, number[]>,
+	motions: JointMotions
+): { motion: JointMotion; amount: number }[] {
+	const moves: { motion: JointMotion; amount: number }[] = []
 
 	for (const [component, columns] of motions) {
 		const from = start[component]
@@ -53,12 +84,11 @@ export function computeJointTravel(
 			if (a === undefined || b === undefined) continue
 
 			const delta = Math.abs(b - a)
-			if (motion === 'rotational') travel.degrees += MathUtils.radToDeg(delta)
-			else travel.millimeters += delta
+			moves.push({ motion, amount: motion === 'rotational' ? MathUtils.radToDeg(delta) : delta })
 		}
 	}
 
-	return travel
+	return moves
 }
 
 /** For example `Moves joints 84°`, or `Moves joints 84° and 120 mm` with a prismatic joint. */

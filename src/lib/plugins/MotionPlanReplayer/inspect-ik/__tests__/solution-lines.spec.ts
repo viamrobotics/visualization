@@ -34,7 +34,7 @@ describe('formatFailureLabel', () => {
 		{
 			failure: 'a path collision, marked on the last pose that passed',
 			overrides: { checkpathValid: false, firstError: WRIST_HITS_TABLE },
-			label: 'Collides next',
+			label: 'Before collision',
 		},
 		{
 			failure: 'an end pose that collides',
@@ -44,7 +44,7 @@ describe('formatFailureLabel', () => {
 		{
 			failure: 'a path constraint failure',
 			overrides: { checkpathValid: false, firstError: 'orientation off by 3°' },
-			label: 'Fails next',
+			label: 'Before failure',
 		},
 		{
 			failure: 'an end pose that breaks a constraint',

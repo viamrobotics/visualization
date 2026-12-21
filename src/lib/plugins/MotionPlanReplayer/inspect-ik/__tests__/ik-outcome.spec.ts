@@ -104,6 +104,10 @@ describe('formatOutcomeHeadline', () => {
 })
 
 describe('formatOutcomeSentence', () => {
+	it('adds nothing for a successful solution, whose outcome name already says it', () => {
+		expect(formatOutcomeSentence(buildSolution({}), 'successful')).toBeUndefined()
+	})
+
 	it('names the colliding pair', () => {
 		const solution = buildSolution({ checkpathValid: false, firstError: COLLISION })
 

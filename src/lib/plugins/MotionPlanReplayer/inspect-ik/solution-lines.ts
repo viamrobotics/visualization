@@ -96,8 +96,8 @@ export function findFailureIndex(
  */
 export function formatFailureLabel(candidate: IKCandidate): string {
 	const isEndFailure = !candidate.solution.configurationValid
-	if (candidate.collisionPair) return isEndFailure ? 'Collides here' : 'Collides next'
-	return isEndFailure ? 'Fails here' : 'Fails next'
+	if (candidate.collisionPair) return isEndFailure ? 'Collides here' : 'Before collision'
+	return isEndFailure ? 'Fails here' : 'Before failure'
 }
 
 export function buildSolutionLine(

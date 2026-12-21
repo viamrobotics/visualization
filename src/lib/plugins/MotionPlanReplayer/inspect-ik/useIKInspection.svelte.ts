@@ -1,5 +1,5 @@
 import { useThrelte } from '@threlte/core/webgpu'
-import { onDestroy } from 'svelte'
+import { onDestroy, untrack } from 'svelte'
 
 import type { Transform } from '#lib/buf/common/v1/common_pb.js'
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
@@ -28,19 +28,20 @@ import {
 	drawObstacles,
 	drawPoseSet,
 	namespaceFrameNames,
-	setDrawnSetVisible,
+	recolorMovingFrames,
 } from './draw-pose-set'
 import { collectDuplicateSolutions, findLeaderId } from './duplicate-solutions'
 import { type IKCandidate, toCandidates } from './ik-candidates'
 import { formatOutcomeHeadline, type IKOutcome, type IKOutcomeCounts } from './ik-outcome'
 import { type ResolveIKSolutions } from './inspect-ik-client'
+import { buildInterpolatedPath, computePathSteps } from './interpolate-configuration'
 import {
-	buildInterpolatedPath,
-	DEFAULT_PATH_STEPS,
-	MAX_PATH_STEPS,
-	MIN_PATH_STEPS,
-} from './interpolate-configuration'
-import { collectJointMotions, computeJointTravel, type JointTravel } from './joint-travel'
+	collectJointMotions,
+	computeJointTravel,
+	computeLargestJointMove,
+	type JointMotions,
+	type JointTravel,
+} from './joint-travel'
 import {
 	resolveGroupMode,
 	resolveSortMode,
@@ -50,10 +51,13 @@ import {
 import { namespaceSnapshot } from './namespace-snapshot'
 import { countByOutcome, groupByOutcome, type OutcomeGroup } from './outcome-groups'
 import {
+	buildPathStops,
+	type DrawnSetKind,
+	findStopAt,
 	PATH_STYLE,
-	type PoseKind,
-	type PoseSet,
-	poseSetsForCandidate,
+	type PathStop,
+	type PathStopKind,
+	type PoseStyle,
 	PREFIX,
 	supportsInterpolation,
 } from './pose-sets'
@@ -143,11 +147,10 @@ export interface IKInspectionContext {
 	/** Outcome groups the user collapsed. Their lines leave the scene, except a selected one. */
 	readonly collapsedOutcomes: ReadonlySet<IKOutcome>
 	readonly selectedCandidate: IKCandidate | undefined
-	readonly poseSets: PoseSet[]
-	/** The one pose set in the scene. Layering them stacks several arms into one unreadable shape. */
-	readonly shownPose: PoseKind
-	/** Requested interpolation resolution; the built path can be one longer once last-good splices in. */
-	readonly pathSteps: number
+	/** The selected solution's named stops along its direct path, empty when it has no path. */
+	readonly pathStops: PathStop[]
+	/** The stop the scrubber sits on, if any. */
+	readonly activeStop: PathStop | undefined
 	/** Walks the interpolated path. `totalSteps` is 0 when the candidate has no interpolatable path. */
 	readonly pathPlayer: TrajectoryPlayer
 	readonly failureStepIndex: number | null
@@ -159,8 +162,8 @@ export interface IKInspectionContext {
 	setOutcomeOpen: (outcome: IKOutcome, isOpen: boolean) => void
 	setSortMode: (mode: SolutionSortMode) => void
 	setGroupMode: (mode: SolutionGroupMode) => void
-	showPose: (kind: PoseKind) => void
-	setPathSteps: (steps: number) => void
+	/** Pauses and moves the scrubber to a stop. */
+	seekStop: (kind: PathStopKind) => void
 	clear: () => void
 }
 
@@ -182,7 +185,7 @@ export const provideIKInspection = (
 	let parsedRequest: ParsedPlan | undefined
 	let startConfiguration: Record<string, number[]> = {}
 	let obstacleTransforms: Transform[] = []
-	const drawnSets = new Map<PoseKind, DrawnSet>()
+	const drawnSets = new Map<DrawnSetKind, DrawnSet>()
 	let drawnObstacles: DrawnSet | undefined
 	let pathSnapshots: Snapshot[] = []
 	/**
@@ -194,9 +197,13 @@ export const provideIKInspection = (
 	let planMovingFrames: Set<string> | undefined
 	/** `candidateMovingFrames` under the path set's prefix. */
 	let pathMovingFrames: Set<string> | undefined
+	/** The colour last applied to the path arm's moving frames, so a step only recolours on a change. */
+	let pathArmRgb: PoseStyle['rgb'] | undefined
 	/** The joint values behind each `pathSnapshots` step, for placing the scrubber dot. */
 	let pathConfigurations: Record<string, number[]>[] = []
 	let tool: ToolFrame | undefined
+	/** Which joint columns rotate and which slide, for sizing each path's frames. */
+	let jointMotions: JointMotions = new Map()
 	/** Playback has already stopped at the failure this run, so the next Play continues past it. */
 	let hasPausedAtFailure = false
 	/** The colliding pair's geometries while the scrubber sits on the failure frame. */
@@ -209,8 +216,7 @@ export const provideIKInspection = (
 	let selectedId = $state<string | null>(null)
 	let hoveredId = $state<string | null>(null)
 	let collapsedOutcomes = $state.raw<ReadonlySet<IKOutcome>>(new Set())
-	let shownPose = $state<PoseKind>('path')
-	let pathSteps = $state(DEFAULT_PATH_STEPS)
+	let pathStops = $state.raw<PathStop[]>([])
 	let pathLength = $state(0)
 	let failureStepIndex = $state<number | null>(null)
 	let candidates = $state.raw<IKCandidate[]>([])
@@ -259,9 +265,6 @@ export const provideIKInspection = (
 	const groups = $derived(groupByOutcome(sortedCandidates))
 	const seedGroups = $derived(groupBySeed(sortedCandidates))
 	const selectedCandidate = $derived(candidates.find((candidate) => candidate.id === selectedId))
-	const poseSets = $derived(
-		selectedCandidate ? poseSetsForCandidate(selectedCandidate, startConfiguration) : []
-	)
 
 	const pathPlayer = createTrajectoryPlayer({
 		totalSteps: () => pathLength,
@@ -271,12 +274,32 @@ export const provideIKInspection = (
 			if (!drawn || !snapshot) return false
 
 			applySnapshot(world, drawn, snapshot, PATH_STYLE, pathMovingFrames)
-			updateCollisionHighlight(step)
+			// The highlight restores the colours it replaced, so it lifts before the arm recolours, or
+			// leaving a stop would paint the previous stop's colour back over the pair.
+			releaseCollisionHighlight()
+			recolorPathArm(drawn, step)
+			highlightCollisionAt(step)
 			updateScrubberPoint(step)
 			invalidate()
 			pauseAtFailure(step)
 		},
 	})
+
+	const activeStop = $derived(findStopAt(pathStops, pathPlayer.currentStep))
+
+	/** Colours the arm's moving frames for the stop at `step`, or the path's blue between stops. */
+	const recolorPathArm = (drawn: DrawnSet, step: number) => {
+		// Read untracked: this runs inside the player's playback effect, which must not follow the stops.
+		const rgb = (
+			findStopAt(
+				untrack(() => pathStops),
+				step
+			)?.style ?? PATH_STYLE
+		).rgb
+		if (rgb === pathArmRgb) return
+		recolorMovingFrames(world, drawn, pathMovingFrames, rgb)
+		pathArmRgb = rgb
+	}
 
 	const updateScrubberPoint = (step: number) => {
 		const configuration = pathConfigurations[step]
@@ -288,11 +311,13 @@ export const provideIKInspection = (
 		scrubberPoint = [x, y, z]
 	}
 
-	/** Recolors the two colliding geometries on the failure frame only. */
-	const updateCollisionHighlight = (step: number) => {
+	const releaseCollisionHighlight = () => {
 		clearCollisionHighlight(highlighted)
 		highlighted = []
+	}
 
+	/** Recolors the two colliding geometries on the failure frame only. */
+	const highlightCollisionAt = (step: number) => {
 		const pair = candidates.find((candidate) => candidate.id === selectedId)?.collisionPair
 		if (!pair || step !== failureStepIndex) return
 		highlighted = highlightCollision(world, pair, PREFIX.path)
@@ -322,6 +347,8 @@ export const provideIKInspection = (
 		failureStepIndex = null
 		pathConfigurations = []
 		pathMovingFrames = undefined
+		pathArmRgb = undefined
+		pathStops = []
 		scrubberPoint = undefined
 		hasPausedAtFailure = false
 	}
@@ -333,16 +360,8 @@ export const provideIKInspection = (
 		drawnSets.clear()
 	}
 
-	/**
-	 * Rebuilds the scrubbable straight-line path for a candidate. Called on selection and whenever
-	 * the resolution changes; the static pose ghosts are left alone either way.
-	 */
+	/** Builds the scrubbable straight-line path for a candidate, starting at its first frame. */
 	const rebuildPath = (candidate: IKCandidate | undefined) => {
-		// A resolution change should leave the user roughly where they were looking, so position is
-		// held as a fraction rather than an index. A candidate change arrives via drawSelection,
-		// which has already cleared the path — so this reads 0 there and the new path starts at its
-		// beginning.
-		const heldFraction = pathLength > 1 ? pathPlayer.currentStep / (pathLength - 1) : 0
 		clearPath()
 
 		const end = candidate?.solution.configuration
@@ -357,7 +376,7 @@ export const provideIKInspection = (
 		const path = buildInterpolatedPath(
 			startConfiguration,
 			end,
-			pathSteps,
+			computePathSteps(computeLargestJointMove(startConfiguration, end, jointMotions)),
 			candidate.solution.lastGoodInputs
 		)
 
@@ -374,11 +393,11 @@ export const provideIKInspection = (
 			path.findIndex((step) => step.isLastGood),
 			path.length - 1
 		)
+		pathStops = buildPathStops(candidate, failureStepIndex, pathLength - 1)
 
 		const drawn = createDrawnSet(world, PREFIX.path)
 		drawnSets.set('path', drawn)
-		setDrawnSetVisible(drawn, shownPose === 'path')
-		pathPlayer.seek(Math.round(heldFraction * (pathLength - 1)))
+		pathPlayer.seek(0)
 	}
 
 	const teardownScene = () => {
@@ -392,10 +411,6 @@ export const provideIKInspection = (
 		if (drawnObstacles || obstacleTransforms.length === 0) return
 		drawnObstacles = drawObstacles(world, obstacleTransforms)
 	}
-
-	/** The arm on its direct path, which passes through every other pose, or the start pose without one. */
-	const resolveDefaultPose = (candidate: IKCandidate | undefined): PoseKind =>
-		candidate && supportsInterpolation(candidate, startConfiguration) ? 'path' : 'start'
 
 	const collectCandidateMovingFrames = (candidate: IKCandidate): Set<string> | undefined => {
 		const end = candidate.solution.configuration
@@ -412,46 +427,22 @@ export const provideIKInspection = (
 		const [snapshot] = parsedPlanToSnapshots({ ...parsedRequest, trajectory: [startConfiguration] })
 		if (!snapshot) return
 
-		const poseSet: PoseSet = {
-			kind: 'start',
-			prefix: PREFIX.start,
-			label: 'Start',
-			configuration: startConfiguration,
-			style: PATH_STYLE,
-		}
+		const poseSet = { prefix: PREFIX.start, configuration: startConfiguration, style: PATH_STYLE }
 		drawnSets.set('start', drawPoseSet(world, poseSet, snapshot, planMovingFrames))
 	}
 
+	/** Draws the selected solution's arm on its direct path, or the arm at the start without one. */
 	const drawSelection = () => {
 		clearPoseSets()
 
 		const candidate = candidates.find((entry) => entry.id === selectedId)
-		// Reset per selection rather than carrying the choice over: the right default differs between a
-		// candidate that has a path and one that does not.
-		shownPose = resolveDefaultPose(candidate)
-
-		if (!candidate || !parsedRequest) {
+		if (!candidate || !parsedRequest || !supportsInterpolation(candidate, startConfiguration)) {
 			drawStartPose()
 			invalidate()
 			return
 		}
 
 		candidateMovingFrames = collectCandidateMovingFrames(candidate)
-		for (const poseSet of poseSetsForCandidate(candidate, startConfiguration)) {
-			// One call per pose set, each with a single-step trajectory: a solution's configuration
-			// is already exactly the shape of one trajectory step, and a fresh call mints fresh
-			// frame uuids so the sets stay independent.
-			const [snapshot] = parsedPlanToSnapshots({
-				...parsedRequest,
-				trajectory: [poseSet.configuration],
-			})
-			if (!snapshot) continue
-
-			const drawn = drawPoseSet(world, poseSet, snapshot, candidateMovingFrames)
-			setDrawnSetVisible(drawn, shownPose === poseSet.kind)
-			drawnSets.set(poseSet.kind, drawn)
-		}
-
 		rebuildPath(candidate)
 		invalidate()
 	}
@@ -484,6 +475,7 @@ export const provideIKInspection = (
 
 		const descriptors = buildFrameDescriptors(parsedRequest)
 		const motions = collectJointMotions(descriptors)
+		jointMotions = motions
 		const hasStart = Object.keys(startConfiguration).length > 0
 		tool = findToolFrame(parsedRequest.goals, descriptors)
 		duplicateSets = collectDuplicateSolutions(candidates)
@@ -526,6 +518,7 @@ export const provideIKInspection = (
 		ranSolutionId = null
 		isRouteDirect = false
 		tool = undefined
+		jointMotions = new Map()
 		selectedId = null
 		hoveredId = null
 		collapsedOutcomes = new Set()
@@ -642,14 +635,11 @@ export const provideIKInspection = (
 		get selectedCandidate() {
 			return selectedCandidate
 		},
-		get poseSets() {
-			return poseSets
+		get pathStops() {
+			return pathStops
 		},
-		get shownPose() {
-			return shownPose
-		},
-		get pathSteps() {
-			return pathSteps
+		get activeStop() {
+			return activeStop
 		},
 		pathPlayer,
 		get failureStepIndex() {
@@ -686,17 +676,11 @@ export const provideIKInspection = (
 			hoveredId = id
 			invalidate()
 		},
-		showPose: (kind) => {
-			shownPose = kind
-			for (const [drawnKind, drawn] of drawnSets) setDrawnSetVisible(drawn, drawnKind === kind)
-			invalidate()
-		},
-		setPathSteps: (steps) => {
-			const next = Math.min(MAX_PATH_STEPS, Math.max(MIN_PATH_STEPS, Math.trunc(steps)))
-			if (!Number.isFinite(next) || next === pathSteps) return
-			pathSteps = next
-			rebuildPath(candidates.find((candidate) => candidate.id === selectedId))
-			invalidate()
+		seekStop: (kind) => {
+			const stop = pathStops.find((candidateStop) => candidateStop.kind === kind)
+			if (!stop) return
+			pathPlayer.pause()
+			pathPlayer.seek(stop.step)
 		},
 		clear,
 	}

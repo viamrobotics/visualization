@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import type { FrameDescriptor } from '#lib/motion/frameDescriptors.js'
 
-import { collectJointMotions, computeJointTravel, formatJointTravel } from '../joint-travel'
+import {
+	collectJointMotions,
+	computeJointTravel,
+	computeLargestJointMove,
+	formatJointTravel,
+} from '../joint-travel'
 
 function buildJoint(
 	motion: 'rotational' | 'translational',
@@ -59,5 +64,23 @@ describe('formatJointTravel', () => {
 		expect(formatJointTravel({ degrees: 84.4, millimeters: 0 })).toBe('Moves joints 84°')
 		expect(formatJointTravel({ degrees: 0, millimeters: 120 })).toBe('Moves joints 120 mm')
 		expect(formatJointTravel({ degrees: 10, millimeters: 5 })).toBe('Moves joints 10° and 5 mm')
+	})
+})
+
+describe('computeLargestJointMove', () => {
+	it('keeps the farthest single joint per unit rather than the sum', () => {
+		const motions = collectJointMotions([
+			buildJoint('rotational', 'arm', 0),
+			buildJoint('rotational', 'arm', 1),
+			buildJoint('translational', 'arm', 2),
+		])
+
+		const largest = computeLargestJointMove(
+			{ arm: [0, 0, 0] },
+			{ arm: [Math.PI / 2, -Math.PI, 40] },
+			motions
+		)
+
+		expect(largest).toEqual({ degrees: 180, millimeters: 40 })
 	})
 })
