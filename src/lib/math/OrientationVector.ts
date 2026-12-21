@@ -11,15 +11,6 @@ const quatC = new Quaternion()
 const quatD = new Quaternion()
 const quatE = new Quaternion()
 
-const vecA = new Vector3()
-const vecB = new Vector3()
-const vecC = new Vector3()
-const vecD = new Vector3()
-const vecE = new Vector3()
-const vecF = new Vector3()
-const vecG = new Vector3()
-const vecH = new Vector3()
-
 type OrientationVectorLike = OrientationVector | { x: number; y: number; z: number; th: number }
 
 /**
@@ -29,9 +20,21 @@ type OrientationVectorLike = OrientationVector | { x: number; y: number; z: numb
 const isInPoleRadius = (x: number, y: number, z: number): boolean =>
 	1 - Math.abs(z / Math.hypot(x, y, z)) <= EPSILON
 
-/** `Math.remainder` from Go: the signed remainder whose magnitude is at most half the divisor. */
-const remainder = (dividend: number, divisor: number): number =>
-	dividend - divisor * Math.round(dividend / divisor)
+/**
+ * Below this, a theta is float noise from the conversion, such as 1.9e-17 for (1, 1, 1), and reads
+ * as exactly 0, as rdk's `QuatToOV` snaps it.
+ */
+const THETA_NOISE_RADIANS = 1e-15
+
+/**
+ * `math.Remainder` from Go: the signed remainder whose magnitude is at most half the divisor. A
+ * quotient exactly halfway rounds to even, as Go's does, so a theta of exactly π keeps its sign.
+ */
+const remainder = (dividend: number, divisor: number): number => {
+	const quotient = dividend / divisor
+	const isHalfway = Math.abs(quotient % 1) === 0.5
+	return dividend - divisor * (isHalfway ? 2 * Math.round(quotient / 2) : Math.round(quotient))
+}
 
 /**
  * Viam’s orientation vector is a method for describing the orientation of an object in 3D space.
@@ -230,56 +233,31 @@ export class OrientationVector {
 	}
 
 	setFromQuaternion(quaternion: Quaternion): this {
-		// Get the transform of our +X and +Z points
+		// Get the transform of our +Z point
 		const conj = quatA.copy(quaternion).conjugate()
-		const newX = quatB.multiplyQuaternions(quaternion, xAxis).multiply(conj)
 		const newZ = quatC.multiplyQuaternions(quaternion, zAxis).multiply(conj)
 
-		let th = 0
+		// Solve q = Rz(lon) Ry(lat) Rz(twist) directly, the exact inverse of toQuaternion.
+		// Mirrors QuatToOV in rdk spatialmath/quaternion.go, as of rdk#6880.
+		const lon = Math.atan2(newZ.y, newZ.x)
+		const lat = Math.atan2(Math.hypot(newZ.x, newZ.y), newZ.z)
+		const inverseLonLat = quatD
+			.set(0, 0, Math.sin(lon / 2), Math.cos(lon / 2))
+			.multiply(quatE.set(0, Math.sin(lat / 2), 0, Math.cos(lat / 2)))
+			.conjugate()
+		const twist = inverseLonLat.multiply(quaternion)
+		const twistTheta = 2 * Math.atan2(twist.z, twist.w)
 
+		let th = remainder(twistTheta, 2 * Math.PI)
 		if (isInPoleRadius(newZ.x, newZ.y, newZ.z)) {
-			// Pointing along Z: theta comes from the local-x, global-z, origin plane instead.
+			// Pointing along Z: theta comes from the local-x, global-z, origin plane instead, which is exact only on the
+			// pole itself. The twist corrects it off the pole, keeping the choice between -π and π made here.
+			const newX = quatB.multiplyQuaternions(quaternion, xAxis).multiply(conj)
 			th = newZ.z < 0 ? -Math.atan2(newX.y, newX.x) : -Math.atan2(newX.y, -newX.x)
-
-			// That is only exact on the pole itself. Off it, solve q = Rz(lon) Ry(lat) Rz(theta ∓ lon) exactly, as
-			// toQuaternion decodes it, keeping the choice between -π and π made above. Mirrors rdk#6630.
-			const lon = Math.atan2(newZ.y, newZ.x)
-			const lat = Math.acos(MathUtils.clamp(newZ.z, -1, 1))
-			const inverseLonLat = quatD
-				.set(0, 0, Math.sin(lon / 2), Math.cos(lon / 2))
-				.multiply(quatE.set(0, Math.sin(lat / 2), 0, Math.cos(lat / 2)))
-				.conjugate()
-			const twist = inverseLonLat.multiply(quaternion)
-			const twistTheta = 2 * Math.atan2(twist.z, twist.w) + (newZ.z > 0 ? lon : -lon)
-			th += remainder(twistTheta - th, 2 * Math.PI)
-		} else {
-			const newZimag = vecA.set(newZ.x, newZ.y, newZ.z)
-			const newXimag = vecB.set(newX.x, newX.y, newX.z)
-			const zImagAxis = vecC.set(zAxis.x, zAxis.y, zAxis.z)
-
-			// Get the vector normal to the local-x, local-z, origin plane
-			const normal1 = vecD.copy(newZimag).cross(newXimag)
-
-			// Get the vector normal to the global-z, local-z, origin plane
-			const normal2 = vecE.copy(newZimag).cross(zImagAxis)
-
-			// For theta, find the angle between the planes defined by local-x, global-z, origin and local-x, local-z, origin
-			const cosThetaCand = normal1.dot(normal2) / (normal1.length() * normal2.length())
-			const cosTheta = MathUtils.clamp(cosThetaCand, -1, 1)
-			const theta = Math.acos(cosTheta)
-
-			if (theta > EPSILON) {
-				const newZImagUnit = vecF.copy(newZimag).normalize()
-				const rotQuatUnit = quatD.setFromAxisAngle(newZImagUnit, -theta)
-				const conj2 = quatE.copy(rotQuatUnit).conjugate()
-				const testZ = rotQuatUnit.multiplyQuaternions(rotQuatUnit.multiply(zAxis), conj2)
-				const normal3 = vecG.copy(newZimag).cross(vecH.set(testZ.x, testZ.y, testZ.z))
-				const cosTest = normal1.dot(normal3) / (normal1.length() * normal3.length())
-				th = 1 - cosTest < EPSILON ** 2 ? -theta : theta
-			} else {
-				th = 0
-			}
+			th += remainder(twistTheta + (newZ.z > 0 ? lon : -lon) - th, 2 * Math.PI)
 		}
+
+		if (Math.abs(th) < THETA_NOISE_RADIANS) th = 0
 
 		this.set(newZ.x, newZ.y, newZ.z, th)
 
@@ -289,12 +267,15 @@ export class OrientationVector {
 	}
 
 	toQuaternion(dest: Quaternion): Quaternion {
-		const lat = Math.acos(this.z)
+		// atan2 rather than acos(z) keeps full precision near the poles. Mirrors OrientationVector.Quaternion in
+		// rdk spatialmath/orientationVector.go, as of rdk#6880.
+		const lat = Math.atan2(Math.hypot(this.x, this.y), this.z)
 		const lon = Math.atan2(this.y, this.x)
 
 		// Near a pole theta is measured as if lon were 0 (see setFromQuaternion). Rz(lon) Ry(lat) Rz(theta ∓ lon)
 		// keeps that meaning while still pointing along x/y. Mirrors rdk#6630.
-		let th = this.th
+		// The stored radians, not the `th` getter, which reads in degrees after `setUnits('degrees')`.
+		let th = this.#th
 		if (isInPoleRadius(this.x, this.y, this.z)) {
 			th += this.z > 0 ? -lon : lon
 		}

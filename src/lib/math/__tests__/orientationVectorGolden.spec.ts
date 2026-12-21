@@ -60,8 +60,8 @@ describe('OrientationVector.toQuaternion, against the quaternions RDK derived', 
 })
 
 describe('OrientationVector.setFromQuaternion, against the vectors RDK read out of a quaternion', () => {
-	it('reads all 16 quaternion cases the Go generator wrote', () => {
-		expect(fromQuaternionCases.length).toBe(16)
+	it('reads all 27 quaternion cases the Go generator wrote', () => {
+		expect(fromQuaternionCases.length).toBe(27)
 	})
 
 	it.each(fromQuaternionCases)(
