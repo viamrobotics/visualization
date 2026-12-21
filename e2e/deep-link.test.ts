@@ -29,7 +29,7 @@ test.describe('deep-link mode', () => {
 		})
 
 		await expect(page.getByRole('radio', { name: 'Replay and inspect motion plans' })).toBeChecked()
-		await expect(page.getByRole('button', { name: 'Upload plan JSON' })).toBeVisible()
+		await expect(page.getByText('Uploaded plans (0)')).toBeVisible()
 	})
 
 	test('an unrecognized viz.mode leaves the Monitor default selected', async ({
