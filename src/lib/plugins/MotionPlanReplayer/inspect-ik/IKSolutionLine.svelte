@@ -16,6 +16,8 @@
 	import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 	import { Line2NodeMaterial } from 'three/webgpu'
 
+	import { markPriorityPointerTarget } from '#lib/three/pointerHit.js'
+
 	interface Props {
 		positions: Float32Array
 		color: string
@@ -45,6 +47,7 @@
 	const cursor = useCursor()
 
 	const line = new Line2()
+	markPriorityPointerTarget(line)
 	// Plain, not $state: only the unmount teardown reads it, to release a cursor this line still holds.
 	let isHovered = false
 

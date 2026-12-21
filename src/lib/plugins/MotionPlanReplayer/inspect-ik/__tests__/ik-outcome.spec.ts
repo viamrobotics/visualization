@@ -11,6 +11,9 @@ import {
 } from '../ik-outcome'
 
 const COLLISION = 'obstacle constraint: violation between arm:wrist and table geometries'
+const ROBOT_COLLISION = 'robot constraint: violation between arm:wrist and gantry:base geometries'
+const SELF_COLLISION =
+	'self-collision constraint: violation between arm:wrist and arm:upper_arm geometries'
 
 function buildSolution(overrides: Partial<IKSolution>): IKSolution {
 	return {
@@ -55,6 +58,21 @@ describe('classifyIKOutcome', () => {
 			outcome: 'end-collision',
 		},
 		{
+			name: 'the end pose hits a stationary part of the machine',
+			overrides: { configurationValid: false, checkpathValid: false, error: ROBOT_COLLISION },
+			outcome: 'end-collision',
+		},
+		{
+			name: 'the path check reports the arm hitting itself',
+			overrides: { checkpathValid: false, firstError: SELF_COLLISION },
+			outcome: 'self-collision',
+		},
+		{
+			name: 'the end pose reports the arm hitting itself',
+			overrides: { configurationValid: false, checkpathValid: false, error: SELF_COLLISION },
+			outcome: 'self-collision',
+		},
+		{
 			name: 'the end pose fails without a pair',
 			overrides: { configurationValid: false, checkpathValid: false, error: 'out of bounds' },
 			outcome: 'constraint-violation',
@@ -94,6 +112,14 @@ describe('formatOutcomeHeadline', () => {
 		)
 	})
 
+	it('counts self-collisions only when they happened', () => {
+		const counts = { ...buildEmptyOutcomeCounts(), successful: 1, 'self-collision': 2 }
+
+		expect(formatOutcomeHeadline(counts, 3)).toBe(
+			'3 solutions · 1 successful · 0 direct paths blocked · 0 end collisions · 2 self-collisions'
+		)
+	})
+
 	it('leaves attempts that could not reach the target out of the solution total', () => {
 		const counts = { ...buildEmptyOutcomeCounts(), successful: 1, 'no-solution': 2 }
 
@@ -113,6 +139,22 @@ describe('formatOutcomeSentence', () => {
 
 		expect(formatOutcomeSentence(solution, 'mid-path-collision')).toBe(
 			'The direct path collides: arm:wrist ↔ table.'
+		)
+	})
+
+	it('says where the arm hit itself and names the pair', () => {
+		const onPath = buildSolution({ checkpathValid: false, firstError: SELF_COLLISION })
+		const atEnd = buildSolution({
+			configurationValid: false,
+			checkpathValid: false,
+			error: SELF_COLLISION,
+		})
+
+		expect(formatOutcomeSentence(onPath, 'self-collision')).toBe(
+			'The direct path makes the arm hit itself: arm:wrist ↔ arm:upper_arm.'
+		)
+		expect(formatOutcomeSentence(atEnd, 'self-collision')).toBe(
+			'The end pose makes the arm hit itself: arm:wrist ↔ arm:upper_arm.'
 		)
 	})
 })

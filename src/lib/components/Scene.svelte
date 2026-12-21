@@ -26,6 +26,7 @@
 	import { providePointBudget } from '#lib/hooks/usePointBudget.svelte.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { useHotkey } from '#lib/keybindings/index.js'
+	import { findPointerHit } from '#lib/three/pointerHit.js'
 
 	import BatchedArrows from './BatchedArrows.svelte'
 	import CameraControls from './CameraControls.svelte'
@@ -47,11 +48,9 @@
 
 	const { raycaster, enabled } = interactivity({
 		filter: (intersections) => {
-			const match = intersections.find((intersection) => {
-				return intersection.object.visible === undefined || intersection.object.visible === true
-			})
-
-			return match ? [match] : []
+			// Replay's path lines are the thing being inspected, so they win clicks over the arm and obstacles.
+			const hit = findPointerHit(intersections, environment.current.mode === 'replay')
+			return hit ? [hit] : []
 		},
 	})
 

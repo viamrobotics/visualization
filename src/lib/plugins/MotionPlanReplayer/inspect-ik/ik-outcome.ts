@@ -1,17 +1,26 @@
 import type { IKSolution } from './parse-ik-solutions'
 
 /**
- * What happened to one IK solution, in the words the panel shows. A collision and a constraint
- * violation are told apart by RDK's error text, since the solution carries no flag for it.
+ * What happened to one IK solution, in the words the panel shows. Read from RDK's error text, which
+ * names the constraint that failed for both the end pose and the direct path. RDK's own
+ * `isObstacleCollision` flag is derived from that same text and covers only the direct path.
+ * `mid-path-collision` and `end-collision` are collisions with an obstacle or a stationary part of
+ * the machine. The arm hitting itself is `self-collision`, wherever it happened.
  */
 export type IKOutcome =
-	'successful' | 'mid-path-collision' | 'end-collision' | 'constraint-violation' | 'no-solution'
+	| 'successful'
+	| 'mid-path-collision'
+	| 'end-collision'
+	| 'self-collision'
+	| 'constraint-violation'
+	| 'no-solution'
 
 /** Headline and group order: what worked, then failures from the most to the least actionable. */
 export const IK_OUTCOME_ORDER: readonly IKOutcome[] = [
 	'successful',
 	'mid-path-collision',
 	'end-collision',
+	'self-collision',
 	'constraint-violation',
 	'no-solution',
 ]
@@ -26,8 +35,10 @@ const ALWAYS_COUNTED: ReadonlySet<IKOutcome> = new Set([
 /** What each outcome means, one plain sentence per group for its info tooltip. */
 export const IK_OUTCOME_HINT: Record<IKOutcome, string> = {
 	successful: 'The arm can reach this pose without hitting anything.',
-	'mid-path-collision': 'The end pose is fine, but the direct path to it collides with something.',
-	'end-collision': 'The end pose itself collides with something.',
+	'mid-path-collision':
+		'The end pose is fine, but the direct path to it hits an obstacle or a stationary part of the machine.',
+	'end-collision': 'The end pose itself hits an obstacle or a stationary part of the machine.',
+	'self-collision': 'The arm hits itself, either at the end pose or along the direct path to it.',
 	'constraint-violation':
 		'The end pose or the direct path breaks a constraint, such as orientation, without colliding.',
 	'no-solution': 'These attempts ended without an arm pose that reaches the target.',
@@ -51,6 +62,12 @@ export const IK_OUTCOME_LABEL: Record<
 		one: 'end collision',
 		many: 'end collisions',
 	},
+	'self-collision': {
+		group: 'Self-collisions',
+		single: 'Self-collision',
+		one: 'self-collision',
+		many: 'self-collisions',
+	},
 	'constraint-violation': {
 		group: 'Constraint violations',
 		single: 'Constraint violation',
@@ -71,6 +88,12 @@ export const IK_OUTCOME_LABEL: Record<
  * may arrive wrapped in a constraint description, so the pattern is not anchored.
  */
 const COLLISION_PATTERN = /violation between (.+?) and (.+?) geometries/
+
+/**
+ * RDK wraps a self-collision in `self-collision constraint` (`selfCollisionConstraintDescription`),
+ * where obstacle and robot collisions carry `obstacle constraint` and `robot constraint`.
+ */
+const SELF_COLLISION_DESCRIPTION = 'self-collision constraint'
 
 export interface CollisionPair {
 	first: string
@@ -100,10 +123,12 @@ export function findFailureMessage(solution: IKSolution): string | undefined {
 export function classifyIKOutcome(solution: IKSolution): IKOutcome {
 	if (solution.configuration === null) return 'no-solution'
 
-	const isCollision = findCollisionPair(findFailureMessage(solution)) !== undefined
-	if (!solution.configurationValid) return isCollision ? 'end-collision' : 'constraint-violation'
-	if (!solution.checkpathValid) return isCollision ? 'mid-path-collision' : 'constraint-violation'
-	return 'successful'
+	if (solution.configurationValid && solution.checkpathValid) return 'successful'
+
+	const message = findFailureMessage(solution)
+	if (findCollisionPair(message) === undefined) return 'constraint-violation'
+	if (message?.includes(SELF_COLLISION_DESCRIPTION)) return 'self-collision'
+	return solution.configurationValid ? 'mid-path-collision' : 'end-collision'
 }
 
 export function buildEmptyOutcomeCounts(): IKOutcomeCounts {
@@ -111,6 +136,7 @@ export function buildEmptyOutcomeCounts(): IKOutcomeCounts {
 		successful: 0,
 		'mid-path-collision': 0,
 		'end-collision': 0,
+		'self-collision': 0,
 		'constraint-violation': 0,
 		'no-solution': 0,
 	}
@@ -165,6 +191,11 @@ export function formatOutcomeSentence(
 		}
 		case 'end-collision': {
 			return `The end pose itself collides${collision}.`
+		}
+		case 'self-collision': {
+			return solution.configurationValid
+				? `The direct path makes the arm hit itself${collision}.`
+				: `The end pose makes the arm hit itself${collision}.`
 		}
 		case 'constraint-violation': {
 			return solution.configurationValid

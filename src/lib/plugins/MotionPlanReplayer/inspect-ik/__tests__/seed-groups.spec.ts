@@ -32,6 +32,7 @@ describe('groupBySeed', () => {
 			successful: 1,
 			'mid-path-collision': 0,
 			'end-collision': 0,
+			'self-collision': 0,
 			'constraint-violation': 0,
 			'no-solution': 1,
 		})
