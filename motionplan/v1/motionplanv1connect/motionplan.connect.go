@@ -42,7 +42,7 @@ const (
 
 // MotionPlanServiceClient is a client for the motionplan.v1.MotionPlanService service.
 type MotionPlanServiceClient interface {
-	// Per-seed IK solutions for the request's first goal, scored and constraint-checked.
+	// Per-seed IK solutions for one of the request's goals, scored and constraint-checked.
 	GetIKSolutions(context.Context, *connect.Request[v1.GetIKSolutionsRequest]) (*connect.Response[v1.GetIKSolutionsResponse], error)
 }
 
@@ -78,7 +78,7 @@ func (c *motionPlanServiceClient) GetIKSolutions(ctx context.Context, req *conne
 
 // MotionPlanServiceHandler is an implementation of the motionplan.v1.MotionPlanService service.
 type MotionPlanServiceHandler interface {
-	// Per-seed IK solutions for the request's first goal, scored and constraint-checked.
+	// Per-seed IK solutions for one of the request's goals, scored and constraint-checked.
 	GetIKSolutions(context.Context, *connect.Request[v1.GetIKSolutionsRequest]) (*connect.Response[v1.GetIKSolutionsResponse], error)
 }
 

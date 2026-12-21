@@ -12,8 +12,10 @@ import {
 	type TrajectoryPlayer,
 } from '#lib/motion/trajectoryPlayer.svelte.js'
 
+import { computeGoalSteps } from '../goal-steps'
 import { collectMovingFrames } from '../moving-frames'
 import { type ParsedPlan, parsePlan, splitJsonObjects } from '../parse-plan'
+import { type PlanGoals, readPlanGoals } from '../plan-goals'
 import { parsedPlanToSnapshots } from '../plan-to-snapshots'
 import {
 	clearCollisionHighlight,
@@ -31,9 +33,15 @@ import {
 	recolorMovingFrames,
 } from './draw-pose-set'
 import { collectDuplicateSolutions, findLeaderId } from './duplicate-solutions'
+import {
+	buildGoalChoice,
+	buildGoalSegment,
+	collectGoalBlockers,
+	type GoalChoice,
+} from './goal-segments'
 import { type IKCandidate, toCandidates } from './ik-candidates'
 import { formatOutcomeHeadline, type IKOutcome, type IKOutcomeCounts } from './ik-outcome'
-import { type ResolveIKSolutions } from './inspect-ik-client'
+import { type InspectIKResult, type ResolveIKSolutions } from './inspect-ik-client'
 import { buildInterpolatedPath, computePathSteps } from './interpolate-configuration'
 import {
 	collectJointMotions,
@@ -100,21 +108,14 @@ const readRequestExtras = (
 	}
 }
 
-/** A plan file that failed to plan has no trajectory, which is not an error here: nothing ran. */
-const readTrajectory = (planContent: string): ParsedPlan['trajectory'] => {
-	try {
-		return parsePlan(planContent).trajectory
-	} catch {
-		return []
-	}
-}
-
 export interface IKInspectionContext {
 	/** Whether the replayer panel is currently handed over to IK inspection. */
 	readonly isActive: boolean
 	readonly status: IKInspectionStatus
 	readonly error: string | null
 	readonly planName: string | null
+	/** The goal stepper's state. `undefined` for a plan with fewer than two goals. */
+	readonly goalChoice: GoalChoice | undefined
 	readonly candidates: IKCandidate[]
 	readonly counts: IKOutcomeCounts
 	/** `18 solutions · 6 successful · 9 direct paths blocked · 3 end collisions`. */
@@ -154,7 +155,13 @@ export interface IKInspectionContext {
 	/** Walks the interpolated path. `totalSteps` is 0 when the candidate has no interpolatable path. */
 	readonly pathPlayer: TrajectoryPlayer
 	readonly failureStepIndex: number | null
-	inspect: (planName: string, planContent: string) => Promise<void>
+	/**
+	 * Opens inspection on the goal at `goalIndex`, or on the first goal when that one cannot be
+	 * inspected.
+	 */
+	inspect: (planName: string, planContent: string, goalIndex: number) => Promise<void>
+	/** Inspects another of the plan's goals. Results are kept per goal until the next `inspect`. */
+	selectGoal: (goalIndex: number) => void
 	exit: () => void
 	/** Selects `id`, or clears the selection when `id` is already the selected solution. */
 	toggleSelected: (id: string) => void
@@ -183,7 +190,14 @@ export const provideIKInspection = (
 	// Proto objects and ECS handles live outside $state — a Svelte 5 deep proxy over a Snapshot or
 	// a 130-element candidate list is pure overhead, and koota entities must not be proxied.
 	let parsedRequest: ParsedPlan | undefined
+	let planContent = ''
+	let planGoals: PlanGoals | undefined
+	let goalSteps: (number | undefined)[] = []
+	const goalResults = new Map<number, InspectIKResult>()
+	/** Where the inspected goal's segment starts: the plan's start, or where the previous goal was reached. */
 	let startConfiguration: Record<string, number[]> = {}
+	/** The waypoints the plan took to the inspected goal. Empty for a plan that failed to plan. */
+	let segmentTrajectory: Record<string, number[]>[] = []
 	let obstacleTransforms: Transform[] = []
 	const drawnSets = new Map<DrawnSetKind, DrawnSet>()
 	let drawnObstacles: DrawnSet | undefined
@@ -213,6 +227,9 @@ export const provideIKInspection = (
 	let status = $state<IKInspectionStatus>('idle')
 	let error = $state<string | null>(null)
 	let planName = $state<string | null>(null)
+	let goalIndex = $state(0)
+	/** Per goal, why it cannot be inspected, or `undefined` when it can. */
+	let goalBlockers = $state.raw<(string | undefined)[]>([])
 	let selectedId = $state<string | null>(null)
 	let hoveredId = $state<string | null>(null)
 	let collapsedOutcomes = $state.raw<ReadonlySet<IKOutcome>>(new Set())
@@ -239,6 +256,9 @@ export const provideIKInspection = (
 			counts,
 			candidates.filter((candidate) => candidate.outcome !== 'no-solution').length
 		)
+	)
+	const goalChoice = $derived(
+		goalBlockers.length > 1 ? buildGoalChoice(goalBlockers, goalIndex) : undefined
 	)
 	const sortMode = $derived(resolveSortMode(storedSortMode.current))
 	const groupMode = $derived(resolveGroupMode(storedGroupMode.current))
@@ -469,15 +489,15 @@ export const provideIKInspection = (
 		}
 	}
 
-	/** Lines, travel and the plan's own path: everything measured from the start configuration. */
-	const buildMeasurements = (planContent: string) => {
+	/** Lines, travel and the plan's own path: everything measured from the segment's start. */
+	const buildMeasurements = () => {
 		if (!parsedRequest) return
 
 		const descriptors = buildFrameDescriptors(parsedRequest)
 		const motions = collectJointMotions(descriptors)
 		jointMotions = motions
 		const hasStart = Object.keys(startConfiguration).length > 0
-		tool = findToolFrame(parsedRequest.goals, descriptors)
+		tool = findToolFrame(parsedRequest.goals[goalIndex], descriptors)
 		duplicateSets = collectDuplicateSolutions(candidates)
 
 		const travel = new Map<string, JointTravel>()
@@ -493,7 +513,7 @@ export const provideIKInspection = (
 
 		jointTravel = travel
 		solutionLines = lines
-		const trajectory = readTrajectory(planContent)
+		const trajectory = segmentTrajectory
 		whatRanPositions = tool ? buildWhatRanPositions(trajectory, tool) : undefined
 		planMovingFrames =
 			trajectory.length > 0
@@ -504,10 +524,12 @@ export const provideIKInspection = (
 		isRouteDirect = isDirectRoute(trajectory)
 	}
 
-	const clear = () => {
+	/** Drops everything drawn and measured for the inspected goal, keeping the plan and its goals. */
+	const clearGoal = () => {
 		teardownScene()
 		parsedRequest = undefined
 		startConfiguration = {}
+		segmentTrajectory = []
 		obstacleTransforms = []
 		candidates = []
 		jointTravel = new Map()
@@ -526,31 +548,64 @@ export const provideIKInspection = (
 		status = 'idle'
 	}
 
+	const clear = () => {
+		clearGoal()
+		planContent = ''
+		planGoals = undefined
+		goalSteps = []
+		goalResults.clear()
+		goalBlockers = []
+		goalIndex = 0
+	}
+
 	const exit = () => {
 		clear()
 		planName = null
 		isActive = false
 	}
 
-	const inspect = async (name: string, planContent: string) => {
+	const inspect = async (name: string, content: string, initialGoalIndex: number) => {
 		clear()
 		planName = name
-		status = 'loading'
 		isActive = true
+		planContent = content
+		planGoals = readPlanGoals(content)
+		goalSteps = computeGoalSteps(planGoals)
+		goalBlockers = collectGoalBlockers(planGoals, goalSteps)
 
-		// Exiting (e.g. leaving replay mode) or inspecting another plan mid-request makes this result stale.
-		const isStale = () => !isActive || planName !== name
+		await loadGoal(goalBlockers[initialGoalIndex] === undefined ? initialGoalIndex : 0)
+	}
+
+	const loadGoal = async (index: number) => {
+		clearGoal()
+		goalIndex = index
+		status = 'loading'
+
+		// Exiting, inspecting another plan, or switching goals mid-request makes this result stale.
+		const name = planName
+		const isStale = () => !isActive || planName !== name || goalIndex !== index
 
 		try {
-			const result = await resolveIKSolutions(planContent)
+			const planStart = readRequestExtras(planContent).startConfiguration
+			const segment = planGoals
+				? buildGoalSegment(planGoals, goalSteps, index, planStart)
+				: { startConfiguration: planStart, trajectory: [] }
+			const result =
+				goalResults.get(index) ??
+				(await resolveIKSolutions(planContent, {
+					goalIndex: index,
+					startConfiguration: segment.startConfiguration,
+				}))
 			if (isStale()) return
+			goalResults.set(index, result)
 
 			parsedRequest = parsePlan(result.requestContent)
 			const extras = readRequestExtras(result.requestContent)
-			startConfiguration = extras.startConfiguration
+			startConfiguration = segment.startConfiguration
+			segmentTrajectory = segment.trajectory
 			obstacleTransforms = worldStateObstacleTransforms(extras.worldState, parsedRequest.parents)
 			candidates = toCandidates(result.seedGroups)
-			buildMeasurements(planContent)
+			buildMeasurements()
 
 			ensureObstacles()
 			status = 'ready'
@@ -577,6 +632,9 @@ export const provideIKInspection = (
 		},
 		get planName() {
 			return planName
+		},
+		get goalChoice() {
+			return goalChoice
 		},
 		get candidates() {
 			return candidates
@@ -646,6 +704,10 @@ export const provideIKInspection = (
 			return failureStepIndex
 		},
 		inspect,
+		selectGoal: (index) => {
+			if (index === goalIndex || goalBlockers[index] !== undefined) return
+			void loadGoal(index)
+		},
 		exit,
 		toggleSelected: (id) => {
 			selectedId = selectedId === id ? null : id

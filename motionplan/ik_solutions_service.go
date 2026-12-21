@@ -29,7 +29,8 @@ func NewMotionPlanService() *MotionPlanService {
 	return &MotionPlanService{logger: logging.NewLogger("ik-inspect")}
 }
 
-// GetIKSolutions returns per-seed IK solutions for the plan request's first goal.
+// GetIKSolutions returns per-seed IK solutions for the goal the request names, solved from the
+// start of that goal's segment.
 func (s *MotionPlanService) GetIKSolutions(
 	ctx context.Context,
 	req *connect.Request[motionplanv1.GetIKSolutionsRequest],
@@ -49,19 +50,17 @@ func (s *MotionPlanService) GetIKSolutions(
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("plan is missing start_state"))
 	}
 
+	segment, err := resolveIKSegment(planRequest, req.Msg.GetGoalIndex(), req.Msg.GetStartConfiguration())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+
 	numSolutions := int(req.Msg.GetNumSolutions())
 	if numSolutions <= 0 {
 		numSolutions = defaultNumSolutions
 	}
 
-	table, err := inspectIK(
-		ctx,
-		s.logger,
-		planRequest,
-		planRequest.StartState.Configuration(),
-		planRequest.Goals[0].Poses(),
-		numSolutions,
-	)
+	table, err := inspectIK(ctx, s.logger, planRequest, segment.start, segment.goal, numSolutions)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("inspect IK: %w", err))
 	}

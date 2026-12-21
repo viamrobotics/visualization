@@ -12,13 +12,17 @@ import { ikSeedGroupsFromProto, type ResolveIKSolutions } from '#lib/plugins/ind
  *   while the `drawPort` override can change afterwards.
  */
 export const createIKSolutionsResolver = (getBaseUrl: () => string): ResolveIKSolutions => {
-	return async (planContent) => {
+	return async (planContent, { goalIndex, startConfiguration }) => {
 		const client = createClient(
 			MotionPlanService,
 			createConnectTransport({ baseUrl: getBaseUrl() })
 		)
 		const response = await client.getIKSolutions({
 			planContent: new TextEncoder().encode(planContent),
+			goalIndex,
+			startConfiguration: Object.fromEntries(
+				Object.entries(startConfiguration).map(([frame, values]) => [frame, { values }])
+			),
 		})
 		return { requestContent: planContent, seedGroups: ikSeedGroupsFromProto(response) }
 	}

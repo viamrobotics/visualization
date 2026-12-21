@@ -10,10 +10,12 @@ import { createTrajectoryPlayer } from '#lib/motion/trajectoryPlayer.svelte.js'
 import { type SnapshotEntity } from '#lib/snapshot.js'
 
 import { drawSnapshotStep } from './draw-snapshot-step'
+import { computeGoalSteps } from './goal-steps'
 import { namespacedFrameName, namespaceSnapshot } from './inspect-ik/namespace-snapshot'
 import { PATH_STYLE } from './inspect-ik/pose-sets'
 import { collectMovingFrames } from './moving-frames'
 import { parsePlan, PlanParseError } from './parse-plan'
+import { readPlanGoals } from './plan-goals'
 import { parsedPlanToSnapshots } from './plan-to-snapshots'
 import * as planRelations from './relations'
 
@@ -52,6 +54,11 @@ export interface MotionPlanReplayerContext {
 	readonly activePlanIndex: number | null
 	readonly currentStep: number
 	readonly totalSteps: number
+	/**
+	 * The step where the active plan reaches each of its goals, `undefined` for one that could not be
+	 * located. Empty for a plan with fewer than two goals, which has no segments to tell apart.
+	 */
+	readonly goalSteps: readonly (number | undefined)[]
 	/** Playback state, shared with `TrajectoryScrubber`. */
 	readonly player: TrajectoryPlayer
 	addPlan: (
@@ -108,6 +115,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 	/** The active plan's frames that move, by their drawn name. Everything else draws in gray. */
 	let movingFrames = new Set<string>()
 	let isPlanHidden = false
+	let goalSteps = $state.raw<readonly (number | undefined)[]>([])
 
 	const totalSteps = $derived(
 		activePlanIndex === null ? 0 : (plans[activePlanIndex]?.stepCount ?? 0)
@@ -129,8 +137,19 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		planEntity = undefined
 		entityMap = new Map()
 		movingFrames = new Set()
+		goalSteps = []
 		player.reset()
 		activePlanIndex = null
+	}
+
+	/**
+	 * Goal steps index the plan's own trajectory, so they only mark the replay when its steps are that
+	 * trajectory's, one per waypoint.
+	 */
+	const computeReplayGoalSteps = (content: string, stepCount: number) => {
+		const plan = readPlanGoals(content)
+		if (plan.goals.length < 2 || plan.trajectory.length !== stepCount) return []
+		return computeGoalSteps(plan)
 	}
 
 	const collectDrawnMovingFrames = (snapshots: Snapshot[]): Set<string> =>
@@ -188,6 +207,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 				planPrefix = planState.name
 			}
 			movingFrames = collectDrawnMovingFrames(stored)
+			goalSteps = computeReplayGoalSteps(planState.content, stored.length)
 			applyStep(stored, 0)
 			return
 		}
@@ -209,6 +229,7 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 				planPrefix = planState.name
 			}
 			movingFrames = collectDrawnMovingFrames(snapshots)
+			goalSteps = computeReplayGoalSteps(planState.content, snapshots.length)
 			applyStep(snapshots, 0)
 		} catch (error) {
 			const msg = error instanceof PlanParseError ? error.message : 'Failed to parse plan.'
@@ -300,6 +321,9 @@ export const provideMotionPlanReplayer = (initialPlans?: PlanEntry[]) => {
 		},
 		get totalSteps() {
 			return totalSteps
+		},
+		get goalSteps() {
+			return goalSteps
 		},
 		get player() {
 			return player

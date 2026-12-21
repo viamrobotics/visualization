@@ -78,6 +78,9 @@ Once a plan is selected, the scrubber appears at the bottom of the viewport:
 2. **Previous / next** advance one step at a time.
 3. **Jump to start / end** snap to the first or last step.
 4. The **slider** seeks to any step directly.
+5. For a plan with two or more goals, the slider marks the step where each goal is reached, and the **goal stepper** beside the step buttons jumps to the previous or next goal. It reads `Goal 2/3` on a goal and `→ Goal 2/3` on the way to it.
+
+A goal counts as reached at the first waypoint after the previous goal's where every frame it names is within 1 mm and 1° of its goal pose. Orientation is ignored for a `position_only` plan, and a goal given as joint positions matches the trajectory directly. The waypoint poses come from the `path` RDK writes beside the trajectory. A goal that is never reached gets no mark, and neither does any goal after it.
 
 Each step reconciles the scene against that step's snapshot, moving joints and links to their pose for that frame.
 
@@ -93,7 +96,9 @@ Display edits are session-only: reloading the plan or refreshing the page restor
 
 ## Inspecting IK solutions
 
-A plan's bug icon runs inverse kinematics (IK) on the plan's goal through `resolveIKSolutions` and lists every arm pose IK found for it. The panel answers why the arm moved the way it did, or why it could not move.
+A plan's bug icon runs inverse kinematics (IK) on one of the plan's goals through `resolveIKSolutions` and lists every arm pose IK found for it. The panel answers why the arm moved the way it did, or why it could not move.
+
+A plan with two or more goals is inspected one goal at a time. IK for a goal starts where the plan reached the previous goal, and the solution that ran, the plan's own route, and the direct-route note cover only that goal's stretch of the trajectory. Inspection opens on the goal the replay playhead is on or moving toward, or on the first goal when the plan isn't replaying. The goal stepper beside **Back to plans** moves to another goal. Each goal's results are kept until the next inspection, so moving back is instant. The stepper skips a goal it can't inspect, and hovering its disabled arrow says why: the goal has no pose to solve for, or the goal before it was never reached.
 
 The headline counts each outcome, such as `18 solutions · 6 successful · 9 direct paths blocked · 3 end collisions`. Constraint violations and attempts that couldn't reach the target are counted only when there are any.
 
@@ -123,16 +128,16 @@ In the scene, each solution draws as a dashed line tracing the end effector alon
 - When a failing solution is selected, a dot on its line shows where the move first fails. It marks when the move fails, not the contact point, since RDK reports which geometries collided but not where.
 - When the plan has a trajectory, a solid line shows the path the planner actually chose. The solution it moved to is marked **Ran** and listed first in its group. When the plan moved straight there, the solid line stands in for that solution's dashed line.
 
-The solution that ran is selected when inspection opens, or the first solution in the list when none matches where the plan ended. With nothing selected, hovering a row or a line thickens that line and fades every other line to gray, and clicking a line selects its row. Clicking the selected solution again, in the list or the scene, deselects it. Selecting a solution loads its direct path into the scrubber, and a dot on its line follows the scrubber's frame. Buttons above the scrubber jump to the path's stops: **Start**, the last pose that passed when the path fails partway, and **End**. Scrubbing onto a stop selects its button, and on a stop the arm's moving parts take that button's color. On a failing path, the scrubber marks the failure. When the direct path fails partway, the mark sits on the last pose that passed and reads **Before collision** or **Before failure**. When the end pose fails, the mark sits on the end pose and reads **Collides here** or **Fails here**. Playing a failing path stops there once, and pressing Play again continues to the end. On a collision mark, the two colliding geometries turn red. **Details** holds each solver seed that found the pose and its cost, and RDK's raw error message for a collision. It stays open or closed across solutions and reloads.
+The solution that ran is selected when inspection opens, or the first solution in the list when none matches where the plan reached the goal. With nothing selected, hovering a row or a line thickens that line and fades every other line to gray, and clicking a line selects its row. Clicking the selected solution again, in the list or the scene, deselects it. Selecting a solution loads its direct path into the scrubber, and a dot on its line follows the scrubber's frame. Buttons above the scrubber jump to the path's stops: **Start**, the last pose that passed when the path fails partway, and **End**. Scrubbing onto a stop selects its button, and on a stop the arm's moving parts take that button's color. On a failing path, the scrubber marks the failure. When the direct path fails partway, the mark sits on the last pose that passed and reads **Before collision** or **Before failure**. When the end pose fails, the mark sits on the end pose and reads **Collides here** or **Fails here**. Playing a failing path stops there once, and pressing Play again continues to the end. On a collision mark, the two colliding geometries turn red. **Details** holds each solver seed that found the pose and its cost, and RDK's raw error message for a collision. It stays open or closed across solutions and reloads.
 
 ## Props
 
-| Prop                 | Type                 | Default | Description                                                                                       |
-| -------------------- | -------------------- | ------- | ------------------------------------------------------------------------------------------------- |
-| `plans`              | `PlanEntry[]`        | —       | Seeds the plan list on mount — useful when your app already has plan payloads (e.g. from a DB).   |
-| `children`           | `Snippet`            | —       | Rendered inside the panel's action area, above the upload button — a place for your own controls. |
-| `partID`             | `string`             | —       | The connected part. Enables [captured plans](#captured-plans).                                    |
-| `resolveIKSolutions` | `ResolveIKSolutions` | —       | Runs IK on a plan for [inspection](#inspecting-ik-solutions). Required.                           |
+| Prop                 | Type                 | Default | Description                                                                                                                                                    |
+| -------------------- | -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plans`              | `PlanEntry[]`        | —       | Seeds the plan list on mount — useful when your app already has plan payloads (e.g. from a DB).                                                                |
+| `children`           | `Snippet`            | —       | Rendered inside the panel's action area, above the upload button — a place for your own controls.                                                              |
+| `partID`             | `string`             | —       | The connected part. Enables [captured plans](#captured-plans).                                                                                                 |
+| `resolveIKSolutions` | `ResolveIKSolutions` | —       | Runs IK on one of a plan's goals for [inspection](#inspecting-ik-solutions), given the goal's index and the joint positions its stretch starts from. Required. |
 
 ```svelte
 <MotionPlanReplayer plans={[{ name: 'grab-cup', content: planJson }]} />

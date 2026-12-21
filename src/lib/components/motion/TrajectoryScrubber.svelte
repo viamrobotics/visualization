@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte'
 	import type { ClassValue, HTMLAttributes } from 'svelte/elements'
 
 	import {
@@ -12,6 +13,12 @@
 
 	import type { TrajectoryPlayer } from '#lib/motion/trajectoryPlayer.svelte.js'
 
+	import {
+		SCRUBBER_BUTTON_CLASS as BUTTON_CLASS,
+		SCRUBBER_BUTTON_DISABLED_CLASS as DISABLED_CLASS,
+		SCRUBBER_BUTTON_ENABLED_CLASS as ENABLED_CLASS,
+	} from './scrubber-button-classes'
+
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		/** Playback state to drive. See `createTrajectoryPlayer`. */
 		player: TrajectoryPlayer
@@ -23,13 +30,22 @@
 		 */
 		markers?: number[]
 		/**
-		 * Steps worth landing on exactly, each marked on the track in its own colour and named in the
-		 * counter while current. Where two share a step, the later one is named.
+		 * Steps worth landing on exactly, each marked on the track in its own colour and, when it has a
+		 * label, named in the counter while current. Where two share a step, the later one is named.
 		 */
-		highlights?: { step: number; label: string; colorClass: ClassValue }[]
+		highlights?: { step: number; label?: string; colorClass: ClassValue }[]
+		/** More controls for the playback row, placed after the step buttons. */
+		controls?: Snippet
 	}
 
-	const { player, label = 'trajectory', markers, highlights = [], ...rest }: Props = $props()
+	const {
+		player,
+		label = 'trajectory',
+		markers,
+		highlights = [],
+		controls,
+		...rest
+	}: Props = $props()
 
 	/**
 	 * The thumb's diameter, handed to the style block as `--thumb-size`. The tick offsets correct for
@@ -45,11 +61,6 @@
 	})
 
 	const atStart = $derived(player.currentStep <= 0)
-
-	const BUTTON_CLASS =
-		'border-light text-subtle-1 focus-visible:ring-info-medium flex h-6 w-6 shrink-0 items-center justify-center rounded border focus-visible:ring-2 focus-visible:outline-none'
-	const ENABLED_CLASS = 'hover:bg-light active:bg-medium'
-	const DISABLED_CLASS = 'opacity-40'
 
 	/**
 	 * Where each mark sits along the track, as a fraction of the way from the first frame to the
@@ -219,8 +230,10 @@
 				/>
 			</button>
 
+			{@render controls?.()}
+
 			<span class="text-subtle-1 font-roboto-mono ml-auto whitespace-nowrap tabular-nums">
-				{#if currentHighlight}
+				{#if currentHighlight?.label}
 					<span class="text-heading">{currentHighlight.label}</span>
 				{/if}
 				{player.currentStep + 1} / {player.totalSteps}

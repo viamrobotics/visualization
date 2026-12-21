@@ -41,14 +41,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * The frame whose path the lines trace: the one the plan's first goal moves. A goal names a
+ * The frame whose path the lines trace: the one the inspected goal moves. A goal names a
  * component, and a model component resolves to the frame RDK treats as its end, `terminalOf`.
  */
 export function findToolFrame(
-	goals: unknown[],
+	goal: unknown,
 	descriptors: FrameDescriptor[]
 ): ToolFrame | undefined {
-	const [goal] = goals
 	const poses = isRecord(goal) && isRecord(goal.poses) ? goal.poses : undefined
 	const [goalFrame] = poses ? Object.keys(poses) : []
 	if (!goalFrame) return undefined

@@ -9,6 +9,12 @@
 	import { hasViamAppClient } from '#lib/hooks/hasViamAppClient.js'
 
 	import CapturedPlanList from './captured-plans/CapturedPlanList.svelte'
+	import {
+		buildGoalNavigation,
+		GOAL_MARKER_CLASS,
+		resolveInspectedGoalIndex,
+	} from './goal-navigation'
+	import GoalStepper from './GoalStepper.svelte'
 	import IKInspectionView from './inspect-ik/IKInspectionView.svelte'
 	import { useIKInspection } from './inspect-ik/useIKInspection.svelte'
 	import { planDropper, type ResolvePlanSnapshots } from './plan-dropper'
@@ -43,6 +49,15 @@
 	)
 
 	let isUploadedOpen = $state(false)
+
+	const goalMarkers = $derived(
+		ctx.goalSteps.flatMap((step) =>
+			step === undefined ? [] : { step, colorClass: GOAL_MARKER_CLASS }
+		)
+	)
+	const goalNavigation = $derived(
+		ctx.goalSteps.length > 1 ? buildGoalNavigation(ctx.goalSteps, ctx.currentStep) : undefined
+	)
 
 	// Mounted only in replay mode. Leaving hides the active plan rather than clearing it, so coming
 	// back resumes at the same plan and step.
@@ -163,9 +178,13 @@
 							onselect={() =>
 								ctx.activePlanIndex === index ? ctx.clearActivePlan() : ctx.selectPlan(index)}
 							oninspect={() => {
+								const goalIndex =
+									ctx.activePlanIndex === index
+										? resolveInspectedGoalIndex(ctx.goalSteps, ctx.currentStep)
+										: 0
 								// Inspect mode takes the panel over, leaving no control for a replayed plan's geometry.
 								ctx.clearActivePlan()
-								void ik.inspect(plan.name, plan.content)
+								void ik.inspect(plan.name, plan.content, goalIndex)
 							}}
 							onremove={() => ctx.removePlan(index)}
 						/>
@@ -198,6 +217,8 @@
 					<TrajectoryScrubber
 						player={ctx.player}
 						label="motion plan"
+						highlights={goalMarkers}
+						controls={goalNavigation && goalStepper}
 					/>
 					{@render children?.()}
 				</div>
@@ -205,3 +226,17 @@
 		</div>
 	{/if}
 </FloatingPanel>
+
+{#snippet goalStepper()}
+	{#if goalNavigation}
+		{@const { label, previousStep, nextStep, nextDisabledReason } = goalNavigation}
+		<GoalStepper
+			{label}
+			isPreviousDisabled={previousStep === undefined}
+			isNextDisabled={nextStep === undefined}
+			{nextDisabledReason}
+			onprevious={() => previousStep !== undefined && ctx.setStep(previousStep)}
+			onnext={() => nextStep !== undefined && ctx.setStep(nextStep)}
+		/>
+	{/if}
+{/snippet}

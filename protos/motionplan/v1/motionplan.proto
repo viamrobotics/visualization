@@ -8,7 +8,7 @@ option go_package = "github.com/viamrobotics/visualization/motionplan/v1;motionp
 // Runs RDK offline against uploaded motion-plan JSON: FK for world-space frames,
 // IK for per-seed solution inspection.
 service MotionPlanService {
-  // Per-seed IK solutions for the request's first goal, scored and constraint-checked.
+  // Per-seed IK solutions for one of the request's goals, scored and constraint-checked.
   rpc GetIKSolutions(GetIKSolutionsRequest) returns (GetIKSolutionsResponse);
 }
 
@@ -17,6 +17,11 @@ message GetIKSolutionsRequest {
   bytes plan_content = 2;
   // Solutions to request per seed; 0 means the server default.
   int32 num_solutions = 3;
+  // Which of the plan's goals to solve, counting from 0.
+  int32 goal_index = 4;
+  // Joint positions the goal's segment starts from, by frame: where the plan reached the
+  // previous goal. A frame left out keeps its value from the plan's start_state.
+  map<string, JointPositions> start_configuration = 5;
 }
 
 message GetIKSolutionsResponse {
@@ -36,8 +41,8 @@ message IKSolution {
   optional bool checkpath_valid = 5;
   optional string first_error = 6;
   map<string, JointPositions> last_good_inputs = 7;
-  // Whether first_error was a collision (obstacle or self) rather than another
-  // constraint violation. Set only alongside first_error.
+  // Whether first_error was a collision with an obstacle or a stationary part of the
+  // machine. False for a self-collision. Set only alongside first_error.
   optional bool is_obstacle_collision = 8;
 }
 

@@ -2,6 +2,7 @@
 	import { mdiAlertCircleOutline, mdiChevronLeft } from '@mdi/js'
 	import { Icon } from '@viamrobotics/prime-ui'
 
+	import GoalStepper from '../GoalStepper.svelte'
 	import IKSolutionList from './IKSolutionList.svelte'
 	import { useIKInspection } from './useIKInspection.svelte'
 
@@ -9,17 +10,32 @@
 </script>
 
 <div class="flex h-full flex-col text-xs">
-	<button
-		type="button"
-		class="border-light text-subtle-1 hover:bg-ghost-light hover:text-default focus-visible:ring-info-dark flex shrink-0 items-center gap-1 border-b px-2 py-1.5 text-left focus-visible:ring-1 focus-visible:outline-none"
-		onclick={() => ctx.exit()}
-	>
-		<Icon
-			icon={mdiChevronLeft}
-			size="sm"
-		/>
-		Back to plans
-	</button>
+	<div class="border-light flex shrink-0 items-center border-b pr-2">
+		<button
+			type="button"
+			class="text-subtle-1 hover:bg-ghost-light hover:text-default focus-visible:ring-info-dark flex grow items-center gap-1 px-2 py-1.5 text-left focus-visible:ring-1 focus-visible:outline-none"
+			onclick={() => ctx.exit()}
+		>
+			<Icon
+				icon={mdiChevronLeft}
+				size="sm"
+			/>
+			Back to plans
+		</button>
+
+		{#if ctx.goalChoice}
+			{@const choice = ctx.goalChoice}
+			<GoalStepper
+				label={choice.label}
+				isPreviousDisabled={choice.previousIndex === undefined}
+				isNextDisabled={choice.nextIndex === undefined}
+				nextDisabledReason={choice.nextDisabledReason}
+				onprevious={() =>
+					choice.previousIndex !== undefined && ctx.selectGoal(choice.previousIndex)}
+				onnext={() => choice.nextIndex !== undefined && ctx.selectGoal(choice.nextIndex)}
+			/>
+		{/if}
+	</div>
 
 	{#if ctx.status === 'loading'}
 		<div

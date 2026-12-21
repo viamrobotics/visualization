@@ -27,9 +27,14 @@ type GetIKSolutionsRequest struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	PlanContent []byte                 `protobuf:"bytes,2,opt,name=plan_content,json=planContent,proto3" json:"plan_content,omitempty"`
 	// Solutions to request per seed; 0 means the server default.
-	NumSolutions  int32 `protobuf:"varint,3,opt,name=num_solutions,json=numSolutions,proto3" json:"num_solutions,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	NumSolutions int32 `protobuf:"varint,3,opt,name=num_solutions,json=numSolutions,proto3" json:"num_solutions,omitempty"`
+	// Which of the plan's goals to solve, counting from 0.
+	GoalIndex int32 `protobuf:"varint,4,opt,name=goal_index,json=goalIndex,proto3" json:"goal_index,omitempty"`
+	// Joint positions the goal's segment starts from, by frame: where the plan reached the
+	// previous goal. A frame left out keeps its value from the plan's start_state.
+	StartConfiguration map[string]*JointPositions `protobuf:"bytes,5,rep,name=start_configuration,json=startConfiguration,proto3" json:"start_configuration,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GetIKSolutionsRequest) Reset() {
@@ -74,6 +79,20 @@ func (x *GetIKSolutionsRequest) GetNumSolutions() int32 {
 		return x.NumSolutions
 	}
 	return 0
+}
+
+func (x *GetIKSolutionsRequest) GetGoalIndex() int32 {
+	if x != nil {
+		return x.GoalIndex
+	}
+	return 0
+}
+
+func (x *GetIKSolutionsRequest) GetStartConfiguration() map[string]*JointPositions {
+	if x != nil {
+		return x.StartConfiguration
+	}
+	return nil
 }
 
 type GetIKSolutionsResponse struct {
@@ -181,8 +200,8 @@ type IKSolution struct {
 	CheckpathValid     *bool                      `protobuf:"varint,5,opt,name=checkpath_valid,json=checkpathValid,proto3,oneof" json:"checkpath_valid,omitempty"`
 	FirstError         *string                    `protobuf:"bytes,6,opt,name=first_error,json=firstError,proto3,oneof" json:"first_error,omitempty"`
 	LastGoodInputs     map[string]*JointPositions `protobuf:"bytes,7,rep,name=last_good_inputs,json=lastGoodInputs,proto3" json:"last_good_inputs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Whether first_error was a collision (obstacle or self) rather than another
-	// constraint violation. Set only alongside first_error.
+	// Whether first_error was a collision with an obstacle or a stationary part of the
+	// machine. False for a self-collision. Set only alongside first_error.
 	IsObstacleCollision *bool `protobuf:"varint,8,opt,name=is_obstacle_collision,json=isObstacleCollision,proto3,oneof" json:"is_obstacle_collision,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -322,10 +341,16 @@ var File_motionplan_v1_motionplan_proto protoreflect.FileDescriptor
 
 const file_motionplan_v1_motionplan_proto_rawDesc = "" +
 	"\n" +
-	"\x1emotionplan/v1/motionplan.proto\x12\rmotionplan.v1\"e\n" +
+	"\x1emotionplan/v1/motionplan.proto\x12\rmotionplan.v1\"\xd9\x02\n" +
 	"\x15GetIKSolutionsRequest\x12!\n" +
 	"\fplan_content\x18\x02 \x01(\fR\vplanContent\x12#\n" +
-	"\rnum_solutions\x18\x03 \x01(\x05R\fnumSolutionsJ\x04\b\x01\x10\x02\"O\n" +
+	"\rnum_solutions\x18\x03 \x01(\x05R\fnumSolutions\x12\x1d\n" +
+	"\n" +
+	"goal_index\x18\x04 \x01(\x05R\tgoalIndex\x12m\n" +
+	"\x13start_configuration\x18\x05 \x03(\v2<.motionplan.v1.GetIKSolutionsRequest.StartConfigurationEntryR\x12startConfiguration\x1ad\n" +
+	"\x17StartConfigurationEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x123\n" +
+	"\x05value\x18\x02 \x01(\v2\x1d.motionplan.v1.JointPositionsR\x05value:\x028\x01J\x04\b\x01\x10\x02\"O\n" +
 	"\x16GetIKSolutionsResponse\x125\n" +
 	"\aresults\x18\x01 \x03(\v2\x1b.motionplan.v1.IKSeedResultR\aresults\"[\n" +
 	"\fIKSeedResult\x12\x12\n" +
@@ -369,30 +394,33 @@ func file_motionplan_v1_motionplan_proto_rawDescGZIP() []byte {
 	return file_motionplan_v1_motionplan_proto_rawDescData
 }
 
-var file_motionplan_v1_motionplan_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_motionplan_v1_motionplan_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_motionplan_v1_motionplan_proto_goTypes = []any{
 	(*GetIKSolutionsRequest)(nil),  // 0: motionplan.v1.GetIKSolutionsRequest
 	(*GetIKSolutionsResponse)(nil), // 1: motionplan.v1.GetIKSolutionsResponse
 	(*IKSeedResult)(nil),           // 2: motionplan.v1.IKSeedResult
 	(*IKSolution)(nil),             // 3: motionplan.v1.IKSolution
 	(*JointPositions)(nil),         // 4: motionplan.v1.JointPositions
-	nil,                            // 5: motionplan.v1.IKSolution.ConfigurationEntry
-	nil,                            // 6: motionplan.v1.IKSolution.LastGoodInputsEntry
+	nil,                            // 5: motionplan.v1.GetIKSolutionsRequest.StartConfigurationEntry
+	nil,                            // 6: motionplan.v1.IKSolution.ConfigurationEntry
+	nil,                            // 7: motionplan.v1.IKSolution.LastGoodInputsEntry
 }
 var file_motionplan_v1_motionplan_proto_depIdxs = []int32{
-	2, // 0: motionplan.v1.GetIKSolutionsResponse.results:type_name -> motionplan.v1.IKSeedResult
-	3, // 1: motionplan.v1.IKSeedResult.solutions:type_name -> motionplan.v1.IKSolution
-	5, // 2: motionplan.v1.IKSolution.configuration:type_name -> motionplan.v1.IKSolution.ConfigurationEntry
-	6, // 3: motionplan.v1.IKSolution.last_good_inputs:type_name -> motionplan.v1.IKSolution.LastGoodInputsEntry
-	4, // 4: motionplan.v1.IKSolution.ConfigurationEntry.value:type_name -> motionplan.v1.JointPositions
-	4, // 5: motionplan.v1.IKSolution.LastGoodInputsEntry.value:type_name -> motionplan.v1.JointPositions
-	0, // 6: motionplan.v1.MotionPlanService.GetIKSolutions:input_type -> motionplan.v1.GetIKSolutionsRequest
-	1, // 7: motionplan.v1.MotionPlanService.GetIKSolutions:output_type -> motionplan.v1.GetIKSolutionsResponse
-	7, // [7:8] is the sub-list for method output_type
-	6, // [6:7] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	5, // 0: motionplan.v1.GetIKSolutionsRequest.start_configuration:type_name -> motionplan.v1.GetIKSolutionsRequest.StartConfigurationEntry
+	2, // 1: motionplan.v1.GetIKSolutionsResponse.results:type_name -> motionplan.v1.IKSeedResult
+	3, // 2: motionplan.v1.IKSeedResult.solutions:type_name -> motionplan.v1.IKSolution
+	6, // 3: motionplan.v1.IKSolution.configuration:type_name -> motionplan.v1.IKSolution.ConfigurationEntry
+	7, // 4: motionplan.v1.IKSolution.last_good_inputs:type_name -> motionplan.v1.IKSolution.LastGoodInputsEntry
+	4, // 5: motionplan.v1.GetIKSolutionsRequest.StartConfigurationEntry.value:type_name -> motionplan.v1.JointPositions
+	4, // 6: motionplan.v1.IKSolution.ConfigurationEntry.value:type_name -> motionplan.v1.JointPositions
+	4, // 7: motionplan.v1.IKSolution.LastGoodInputsEntry.value:type_name -> motionplan.v1.JointPositions
+	0, // 8: motionplan.v1.MotionPlanService.GetIKSolutions:input_type -> motionplan.v1.GetIKSolutionsRequest
+	1, // 9: motionplan.v1.MotionPlanService.GetIKSolutions:output_type -> motionplan.v1.GetIKSolutionsResponse
+	9, // [9:10] is the sub-list for method output_type
+	8, // [8:9] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_motionplan_v1_motionplan_proto_init() }
@@ -407,7 +435,7 @@ func file_motionplan_v1_motionplan_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_motionplan_v1_motionplan_proto_rawDesc), len(file_motionplan_v1_motionplan_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

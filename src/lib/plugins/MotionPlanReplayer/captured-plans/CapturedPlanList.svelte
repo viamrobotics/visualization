@@ -5,6 +5,7 @@
 	import type { ResolvePlanSnapshots } from '../plan-dropper'
 	import type { CapturedPlan } from './list-captured-plans'
 
+	import { resolveInspectedGoalIndex } from '../goal-navigation'
 	import { useIKInspection } from '../inspect-ik/useIKInspection.svelte'
 	import PlanRow from '../PlanRow.svelte'
 	import { useMotionPlanReplayer } from '../useMotionPlanReplayer.svelte'
@@ -102,9 +103,11 @@
 		const loaded = ctx.plans[index]
 		if (!loaded) return
 
+		const goalIndex =
+			ctx.activePlanIndex === index ? resolveInspectedGoalIndex(ctx.goalSteps, ctx.currentStep) : 0
 		// Inspect mode takes the panel over, leaving no control for a replayed plan's geometry.
 		ctx.clearActivePlan()
-		void ik.inspect(loaded.name, loaded.content)
+		void ik.inspect(loaded.name, loaded.content, goalIndex)
 	}
 </script>
 
