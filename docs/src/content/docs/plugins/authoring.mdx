@@ -392,6 +392,17 @@ useHotkey({
 })
 ```
 
+Pass `alternateKey` when a second key should do the same thing, such as a key whose name differs by platform. The settings listing shows both on one row:
+
+```ts
+useHotkey({
+	key: 'delete',
+	alternateKey: 'backspace',
+	description: 'Delete the selection',
+	run: deleteSelection,
+})
+```
+
 Dispatch policy belongs to the dispatcher, not to your binding: keys typed into inputs are skipped, presses with a modifier held are skipped, and nothing dispatches while the host sets `inputBindingsEnabled` to `false`. Two bindings may share a key only when their `when` conditions cannot hold at once — the built-in build and move dashboards both bind `1` this way — and overlapping dispatches are logged in dev builds.
 
 ## Contributing a workspace mode

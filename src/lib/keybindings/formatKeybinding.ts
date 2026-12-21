@@ -18,17 +18,35 @@ export const formatKey = (key: string): string => {
 	return ARROW_SYMBOLS[key] ?? (key.length === 1 ? key.toUpperCase() : key)
 }
 
-/** The keys of a binding, in press order, before any of them are printed. */
-const toTokens = (binding: Keybinding): string[] => {
-	if (binding.kind !== 'hotkey') return [binding.key]
+/** Keys whose printed name differs by platform. Apple keyboards label Backspace "delete". */
+const EDITING_KEY_LABELS: Record<string, { apple: string; other: string }> = {
+	backspace: { apple: '⌫', other: 'Backspace' },
+	delete: { apple: '⌦', other: 'Delete' },
+}
+
+/** The keys of a binding pressing `key`, in press order, before any of them are printed. */
+const toTokens = (binding: Keybinding, key: string): string[] => {
+	if (binding.kind !== 'hotkey') return [key]
 
 	const tokens: string[] = []
 
 	if (binding.mod) tokens.push('Mod')
 	if (binding.shift) tokens.push('Shift')
-	tokens.push(binding.key)
+	tokens.push(key)
 
 	return tokens
+}
+
+const formatTokens = (tokens: string[]): string[] => {
+	const apple = isAppleDevice()
+
+	return tokens.map((token) => {
+		if (token === 'Mod') return apple ? '⌘' : 'Ctrl'
+		if (token === 'Shift') return apple ? '⇧' : 'Shift'
+		const label = EDITING_KEY_LABELS[token]
+		if (label) return apple ? label.apple : label.other
+		return formatKey(token)
+	})
 }
 
 /**
@@ -37,17 +55,26 @@ const toTokens = (binding: Keybinding): string[] => {
  * `formatKeybinding` prints the same keys as one string. Use that where markup will not
  * fit, such as an attribute.
  */
-export const keybindingParts = (binding: Keybinding): string[] => {
-	const apple = isAppleDevice()
+export const keybindingParts = (binding: Keybinding): string[] =>
+	formatTokens(toTokens(binding, binding.key))
 
-	return toTokens(binding).map((token) => {
-		if (token === 'Mod') return apple ? '⌘' : 'Ctrl'
-		if (token === 'Shift') return apple ? '⇧' : 'Shift'
-		return formatKey(token)
-	})
+/**
+ * The printed keys of each press that triggers a binding: its key, then its alternate key if it
+ * has one. Shown joined by "or".
+ */
+export const keybindingAlternatives = (binding: Keybinding): string[][] => {
+	const alternatives = [keybindingParts(binding)]
+	if (binding.kind === 'hotkey' && binding.alternateKey) {
+		alternatives.push(formatTokens(toTokens(binding, binding.alternateKey)))
+	}
+
+	return alternatives
 }
 
 /** A binding as one run of text. */
 export const formatKeybinding = (binding: Keybinding): string => {
-	return keybindingParts(binding).join(isAppleDevice() ? '' : '+')
+	const separator = isAppleDevice() ? '' : '+'
+	return keybindingAlternatives(binding)
+		.map((parts) => parts.join(separator))
+		.join(' or ')
 }

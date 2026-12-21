@@ -47,11 +47,16 @@ export interface Press {
 	mod: boolean
 }
 
-const matchesPress = (binding: Keybinding, press: Press): binding is HotkeyKeybinding =>
-	binding.kind === 'hotkey' &&
-	binding.key === press.key.toLowerCase() &&
-	(binding.shift ?? false) === press.shift &&
-	(binding.mod ?? false) === press.mod
+const matchesPress = (binding: Keybinding, press: Press): binding is HotkeyKeybinding => {
+	if (binding.kind !== 'hotkey') return false
+
+	const key = press.key.toLowerCase()
+	return (
+		(binding.key === key || binding.alternateKey === key) &&
+		(binding.shift ?? false) === press.shift &&
+		(binding.mod ?? false) === press.mod
+	)
+}
 
 export const createKeybindings = (): Context => {
 	const registrations = new SvelteSet<Registration>()
@@ -59,14 +64,12 @@ export const createKeybindings = (): Context => {
 	const warnOnCollision = (binding: Keybinding) => {
 		if (binding.kind !== 'hotkey') return
 
-		const press: Press = {
-			key: binding.key,
-			shift: binding.shift ?? false,
-			mod: binding.mod ?? false,
-		}
+		const keys = binding.alternateKey ? [binding.key, binding.alternateKey] : [binding.key]
+		const shift = binding.shift ?? false
+		const mod = binding.mod ?? false
 
 		for (const existing of registrations) {
-			if (matchesPress(existing.binding, press)) {
+			if (keys.some((key) => matchesPress(existing.binding, { key, shift, mod }))) {
 				console.warn(
 					`[keybindings] "${binding.id}" and "${existing.binding.id}" both claim the same press`
 				)
