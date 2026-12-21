@@ -2,6 +2,8 @@
 	import { mdiInformationOutline } from '@mdi/js'
 	import { Collapsible, Icon, Tooltip } from '@viamrobotics/prime-ui'
 
+	import type { IKCandidate } from './ik-candidates'
+
 	import { IK_OUTCOME_HINT, IK_OUTCOME_LABEL } from './ik-outcome'
 	import IKSolutionRow from './IKSolutionRow.svelte'
 	import { countFailureMessages, type OutcomeGroup } from './outcome-groups'
@@ -79,23 +81,38 @@
 		{:else}
 			<div class="flex flex-col gap-1 py-1">
 				{#each group.causes as cause (cause.cause ?? '')}
-					<div class="flex flex-col">
-						{#if cause.cause}
-							<p class="text-subtle-1 px-2 pt-1">
-								<span class="font-roboto-mono">{cause.cause}</span>
-								<span class="tabular-nums">· {cause.candidates.length}</span>
-							</p>
-						{/if}
-						{#each cause.candidates as candidate (candidate.id)}
-							<IKSolutionRow
-								{candidate}
-								seedCount={ik.duplicateSets.get(candidate.id)?.length ?? 1}
-								isOutcomeShown={false}
-							/>
-						{/each}
-					</div>
+					{#if cause.cause}
+						<div
+							class="flex flex-col pt-1"
+							role="group"
+							aria-label={cause.cause}
+						>
+							<div class="border-light flex items-center gap-2 border-b px-2 pb-1">
+								<span class="font-roboto-mono text-default min-w-0 grow truncate">
+									{cause.cause}
+								</span>
+							</div>
+							<div class="flex flex-col pt-0.5">
+								{@render rows(cause.candidates)}
+							</div>
+						</div>
+					{:else}
+						<div class="flex flex-col">
+							{@render rows(cause.candidates)}
+						</div>
+					{/if}
 				{/each}
 			</div>
 		{/if}
 	</Collapsible.Content>
 </Collapsible>
+
+{#snippet rows(candidates: IKCandidate[])}
+	{#each candidates as candidate (candidate.id)}
+		<IKSolutionRow
+			{candidate}
+			seedCount={ik.duplicateSets.get(candidate.id)?.length ?? 1}
+			isOutcomeShown={false}
+		/>
+	{/each}
+{/snippet}
