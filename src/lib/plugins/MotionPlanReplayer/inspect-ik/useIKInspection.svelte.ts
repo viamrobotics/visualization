@@ -199,7 +199,7 @@ export const provideIKInspection = (
 	let tool: ToolFrame | undefined
 	/** Playback has already stopped at the failure this run, so the next Play continues past it. */
 	let hasPausedAtFailure = false
-	/** The colliding pair's geometries while the scrubber sits on the "Collides here" frame. */
+	/** The colliding pair's geometries while the scrubber sits on the failure frame. */
 	let highlighted: HighlightedEntity[] = []
 
 	let isActive = $state(false)
@@ -288,7 +288,7 @@ export const provideIKInspection = (
 		scrubberPoint = [x, y, z]
 	}
 
-	/** Recolors the two colliding geometries on the "Collides here" frame only. */
+	/** Recolors the two colliding geometries on the failure frame only. */
 	const updateCollisionHighlight = (step: number) => {
 		clearCollisionHighlight(highlighted)
 		highlighted = []

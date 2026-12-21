@@ -12,6 +12,7 @@
 	import { OUTCOME_STYLE } from './outcome-style'
 	import { isScored } from './parse-ik-solutions'
 	import { PATH_STYLE } from './pose-sets'
+	import { formatFailureLabel } from './solution-lines'
 	import { useIKInspection } from './useIKInspection.svelte'
 
 	interface Props {
@@ -83,7 +84,7 @@
 				? undefined
 				: {
 						step: ik.failureStepIndex,
-						label: candidate.collisionPair ? 'Collides here' : 'Fails here',
+						label: formatFailureLabel(candidate),
 					}}
 		/>
 	{/if}

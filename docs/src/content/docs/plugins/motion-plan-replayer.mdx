@@ -97,9 +97,9 @@ A plan's bug icon runs inverse kinematics (IK) on the plan's goal through `resol
 
 The headline counts each outcome, such as `18 solutions · 6 successful · 9 direct paths blocked · 3 end collisions`. Constraint violations and attempts that couldn't reach the target are counted only when there are any.
 
-Several solver seeds often converge on the same pose. Solutions with the same outcome, the same colliding pair, and end poses within about half a degree merge into one row, marked with how many seeds found it, such as `×4`. The headline then counts distinct solutions, such as `7 distinct of 18 solutions`.
+Several solver seeds often converge on the same pose. Solutions with the same outcome, the same cause, and end poses within about half a degree merge into one row, marked with how many seeds found it, such as `×4`. The cause is the colliding pair for a collision and RDK's message for any other failure. The seed with the lowest cost leads the row, so the row's name and cost belong to one solution. The headline then counts distinct solutions, such as `7 distinct of 18 solutions`.
 
-Solutions are grouped by outcome:
+Solutions are grouped by outcome. The info button beside each group says what its outcome means:
 
 - **Successful**: the end pose and the direct path to it pass every check.
 - **Direct path blocked**: the end pose is fine, but the direct path to it collides.
@@ -123,7 +123,7 @@ In the scene, each solution draws as a dashed line tracing the end effector alon
 - When a failing solution is selected, a dot on its line shows where the move first fails. It marks when the move fails, not the contact point, since RDK reports which geometries collided but not where.
 - When the plan has a trajectory, a solid line shows the path the planner actually chose. The solution it moved to is marked **Ran** and listed first in its group. When the plan moved straight there, the solid line stands in for that solution's dashed line.
 
-The solution that ran is selected when inspection opens, or the first solution in the list when none matches where the plan ended. With nothing selected, hovering a row highlights its line, and clicking a line selects its row. Clicking the selected solution again, in the list or the scene, deselects it. Selecting a solution loads its direct path into the scrubber, and a dot on its line follows the scrubber's frame. On a failing path, the scrubber marks where the move fails as **Collides here** or **Fails here**: the last pose that passes on a mid-path failure, and the end pose on an end failure. Playing a failing path stops there once, and pressing Play again continues to the end. On the **Collides here** frame, the two colliding geometries turn red. **Details** holds each solver seed that found the pose and its cost, a **Show** choice of one pose at a time (start, before the failure, end, or the arm on its direct path), the interpolation resolution, and RDK's raw error message for a collision.
+The solution that ran is selected when inspection opens, or the first solution in the list when none matches where the plan ended. With nothing selected, hovering a row highlights its line, and clicking a line selects its row. Clicking the selected solution again, in the list or the scene, deselects it. Selecting a solution loads its direct path into the scrubber, and a dot on its line follows the scrubber's frame. On a failing path, the scrubber marks the failure. When the direct path fails partway, the mark sits on the last pose that passed and reads **Collides next** or **Fails next**. When the end pose fails, the mark sits on the end pose and reads **Collides here** or **Fails here**. Playing a failing path stops there once, and pressing Play again continues to the end. On a collision mark, the two colliding geometries turn red. **Details** holds each solver seed that found the pose and its cost, a **Show** choice of one pose at a time (start, before the failure, end, or the arm on its direct path), the interpolation resolution, and RDK's raw error message for a collision.
 
 ## Props
 

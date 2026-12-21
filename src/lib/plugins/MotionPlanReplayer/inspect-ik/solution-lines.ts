@@ -76,7 +76,6 @@ export function buildToolPositions(tool: ToolFrame, steps: TrajectoryStep[]): Fl
 	return positions
 }
 
-/** An end pose that fails its own check is marked at the goal, a path failure where it begins. */
 /**
  * The path step where a candidate fails: the last step when the end pose itself fails, otherwise the
  * last pose the path check accepted. `null` for a successful candidate.
@@ -89,6 +88,16 @@ export function findFailureIndex(
 	if (candidate.outcome === 'successful') return null
 	if (!candidate.solution.configurationValid) return lastIndex
 	return lastGoodIndex === -1 ? null : lastGoodIndex
+}
+
+/**
+ * The scrubber's label for {@link findFailureIndex}'s step. A path failure is marked on the last
+ * pose that passed, so the failure comes next. An end pose that fails is marked on itself.
+ */
+export function formatFailureLabel(candidate: IKCandidate): string {
+	const isEndFailure = !candidate.solution.configurationValid
+	if (candidate.collisionPair) return isEndFailure ? 'Collides here' : 'Collides next'
+	return isEndFailure ? 'Fails here' : 'Fails next'
 }
 
 export function buildSolutionLine(

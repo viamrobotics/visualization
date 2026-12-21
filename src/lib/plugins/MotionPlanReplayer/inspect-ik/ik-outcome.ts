@@ -23,6 +23,16 @@ const ALWAYS_COUNTED: ReadonlySet<IKOutcome> = new Set([
 	'end-collision',
 ])
 
+/** What each outcome means, one plain sentence per group for its info tooltip. */
+export const IK_OUTCOME_HINT: Record<IKOutcome, string> = {
+	successful: 'The end pose and the direct path to it pass every check.',
+	'mid-path-collision': 'The end pose is fine, but the direct path to it collides with something.',
+	'end-collision': 'The end pose itself collides with something.',
+	'constraint-violation':
+		'The end pose or the direct path breaks a constraint, such as orientation, without colliding.',
+	'no-solution': 'These attempts ended without an arm pose that reaches the target.',
+}
+
 /** `group` heads a list, `single` names one solution, and `one`/`many` read after a count. */
 export const IK_OUTCOME_LABEL: Record<
 	IKOutcome,

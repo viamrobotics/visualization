@@ -77,6 +77,31 @@ describe('collectDuplicateSolutions', () => {
 
 		expect(collectSetIds(candidates)).toEqual([['0:0'], ['0:1']])
 	})
+
+	it('leads a merged set with its lowest scored cost', () => {
+		const candidates = buildCandidates(
+			buildSolution({ arm: [0.5, 0.25] }, { cost: 0.9 }),
+			buildSolution({ arm: [0.5, 0.25] }, { cost: -1 }),
+			buildSolution({ arm: [0.505, 0.25] }, { cost: 0.2 })
+		)
+
+		expect(collectSetIds(candidates)).toEqual([['0:2', '0:0', '0:1']])
+	})
+
+	it('keeps the same pose apart when it broke a different constraint', () => {
+		const candidates = buildCandidates(
+			buildSolution(
+				{ arm: [0.5, 0.25] },
+				{ configurationValid: false, error: 'orientation off by 3°' }
+			),
+			buildSolution(
+				{ arm: [0.5, 0.25] },
+				{ configurationValid: false, error: 'linear deviation 4 mm' }
+			)
+		)
+
+		expect(collectSetIds(candidates)).toEqual([['0:0'], ['0:1']])
+	})
 })
 
 describe('findLeaderId', () => {

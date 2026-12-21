@@ -2,16 +2,18 @@ import { largestJointDelta } from '#lib/motion/interpolateTrajectory.js'
 
 import type { IKCandidate } from './ik-candidates'
 
-import { formatCollisionPair } from './ik-outcome'
+import { findFailureMessage, formatCollisionPair } from './ik-outcome'
+import { isScored } from './parse-ik-solutions'
 import { SAME_POSE_TOLERANCE } from './same-pose'
 
 /**
- * Merges solutions that seeds converged on together: the same outcome, the same colliding pair, and
- * end poses within {@link SAME_POSE_TOLERANCE}. Those share a direct path, so they draw the same line.
- * A solution without a pose is never merged, since there is no pose to compare.
+ * Merges solutions that seeds converged on together: the same outcome, the same cause, and end poses
+ * within {@link SAME_POSE_TOLERANCE}. A collision's cause is its colliding pair, and any other failure's
+ * is RDK's message, so solutions that broke different constraints stay apart. Merged solutions share a
+ * direct path, so they draw the same line. A solution without a pose is never merged.
  *
- * @returns Each leading solution's id mapped to every solution it stands for, leader first. Leaders
- *   follow the input order, so the earliest solution of each set leads it.
+ * @returns Each leading solution's id mapped to every solution it stands for, leader first. The
+ *   lowest scored cost leads, so a row's name and cost belong to the same solution. Ties keep input order.
  */
 export function collectDuplicateSolutions(
 	candidates: IKCandidate[]
@@ -24,7 +26,13 @@ export function collectDuplicateSolutions(
 		else sets.set(candidate.id, [candidate])
 	}
 
-	return sets
+	const leaders = new Map<string, IKCandidate[]>()
+	for (const members of sets.values()) {
+		const ordered = members.toSorted(compareCost)
+		const [leader] = ordered
+		if (leader) leaders.set(leader.id, ordered)
+	}
+	return leaders
 }
 
 /** The id of the set leader `id` was merged into, or `id` itself when it leads one. */
@@ -61,5 +69,15 @@ function findMatchingLeader(
 }
 
 function formatCause(candidate: IKCandidate): string | undefined {
-	return candidate.collisionPair ? formatCollisionPair(candidate.collisionPair) : undefined
+	return candidate.collisionPair
+		? formatCollisionPair(candidate.collisionPair)
+		: findFailureMessage(candidate.solution)
+}
+
+/** Lowest scored cost first, unscored last. */
+function compareCost(a: IKCandidate, b: IKCandidate): number {
+	const left = a.solution.cost
+	const right = b.solution.cost
+	if (!isScored(left) || !isScored(right)) return Number(!isScored(left)) - Number(!isScored(right))
+	return left - right
 }
