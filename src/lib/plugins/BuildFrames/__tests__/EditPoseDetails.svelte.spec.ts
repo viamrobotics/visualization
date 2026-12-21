@@ -53,20 +53,17 @@ describe('EditPoseDetails', () => {
 		it('opens on Euler angles', () => {
 			renderPose()
 
-			expect(screen.getByRole('tab', { name: 'Euler (deg)' })).toHaveAttribute(
-				'aria-selected',
-				'true'
-			)
+			expect(screen.getByRole('tab', { name: 'Euler' })).toHaveAttribute('aria-selected', 'true')
 		})
 
 		it('keeps the picked format for the next panel in the same visualizer', async () => {
 			const { unmount } = renderPose()
-			await userEvent.click(screen.getByRole('tab', { name: 'OV (deg)' }))
+			await userEvent.click(screen.getByRole('tab', { name: 'OV' }))
 			unmount()
 
 			renderPose()
 
-			expect(screen.getByRole('tab', { name: 'OV (deg)' })).toHaveAttribute('aria-selected', 'true')
+			expect(screen.getByRole('tab', { name: 'OV' })).toHaveAttribute('aria-selected', 'true')
 		})
 	})
 })

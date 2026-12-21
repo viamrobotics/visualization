@@ -170,6 +170,7 @@ The local position and orientation of one or more poses. A value that differs ac
 
 <div>
 	<strong class="font-semibold">local orientation</strong>
+	<span class="text-subtle-2">(deg)</span>
 
 	{#if editable}
 		<Tabs
@@ -179,8 +180,8 @@ The local position and orientation of one or more poses. A value that differs ac
 			}
 		>
 			<Tabs.List aria-label="local orientation format">
-				<Tabs.Trigger value="ov">OV (deg)</Tabs.Trigger>
-				<Tabs.Trigger value="euler">Euler (deg)</Tabs.Trigger>
+				<Tabs.Trigger value="ov">OV</Tabs.Trigger>
+				<Tabs.Trigger value="euler">Euler</Tabs.Trigger>
 			</Tabs.List>
 			<Tabs.Content value="ov">
 				<SharedNumberFields
