@@ -1,18 +1,18 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
 
-	import { mdiBugOutline } from '@mdi/js'
-	import { Icon, Tooltip, useToast } from '@viamrobotics/prime-ui'
-	import { Eye, EyeOff } from 'lucide-svelte'
+	import { mdiChevronRight, mdiUpload } from '@mdi/js'
+	import { Icon, useToast } from '@viamrobotics/prime-ui'
 
 	import TrajectoryScrubber from '#lib/components/motion/TrajectoryScrubber.svelte'
 	import FloatingPanel from '#lib/components/overlay/FloatingPanel.svelte'
 	import { hasViamAppClient } from '#lib/hooks/hasViamAppClient.js'
 
-	import ImportFromData from './import-from-data/ImportFromData.svelte'
+	import CapturedPlanList from './captured-plans/CapturedPlanList.svelte'
 	import IKInspectionView from './inspect-ik/IKInspectionView.svelte'
 	import { useIKInspection } from './inspect-ik/useIKInspection.svelte'
 	import { planDropper, type ResolvePlanSnapshots } from './plan-dropper'
+	import PlanRow from './PlanRow.svelte'
 	import { useMotionPlanReplayer } from './useMotionPlanReplayer.svelte'
 
 	interface Props {
@@ -27,13 +27,22 @@
 
 	// Module-stable objects: FloatingPanel re-applies `size` whenever the reference changes, so a
 	// fresh literal per render would undo the user's manual resizes.
-	const REPLAYER_SIZE = { width: 320, height: 260 }
-	const INSPECT_SIZE = { width: 380, height: 520 }
+	const REPLAYER_SIZE = { width: 340, height: 440 }
+	const INSPECT_SIZE = { width: 380, height: 600 }
 
 	const ctx = useMotionPlanReplayer()
 	const ik = useIKInspection()
 	const toast = useToast()
 	const isAppClientMounted = hasViamAppClient()
+	const hasCapturedPlans = $derived(Boolean(partID) && isAppClientMounted)
+
+	// Plans downloaded from Viam data show in the captured list, so only uploads and seeded plans
+	// belong here. Indexes are kept because the replayer addresses plans by position.
+	const uploadedPlans = $derived(
+		ctx.plans.flatMap((plan, index) => (plan.binaryDataId ? [] : { plan, index }))
+	)
+
+	let isUploadedOpen = $state(false)
 
 	// Mounted only in replay mode. Leaving hides the active plan rather than clearing it, so coming
 	// back resumes at the same plan and step.
@@ -60,6 +69,7 @@
 			}
 
 			ctx.addPlan(result.name, result.content, result.snapshots)
+			isUploadedOpen = true
 		} finally {
 			uploadsInFlight -= 1
 		}
@@ -107,112 +117,91 @@
 		<IKInspectionView />
 	{:else}
 		<div class="flex h-full flex-col gap-1 p-2 text-xs">
-			{#if ctx.plans.length === 0}
-				<div class="text-subtle-1 flex grow items-center justify-center text-center">
-					Use the button below to upload a plan JSON file
-				</div>
-			{/if}
-
-			{#each ctx.plans as plan, i (plan.id)}
-				{@const isActive = ctx.activePlanIndex === i}
-				<div
-					class={[
-						'group flex cursor-pointer items-center gap-1 rounded px-2 py-1',
-						isActive ? 'bg-light font-medium' : 'hover:bg-ghost-light',
-					]}
-					role="button"
-					tabindex="0"
-					onclick={() => (isActive ? ctx.clearActivePlan() : ctx.selectPlan(i))}
-					onkeydown={(e) =>
-						e.target === e.currentTarget &&
-						e.key === 'Enter' &&
-						(isActive ? ctx.clearActivePlan() : ctx.selectPlan(i))}
-				>
-					<span class="text-subtle-1 mr-1 shrink-0">
-						{#if isActive}
-							<Eye size={14} />
-						{:else}
-							<EyeOff size={14} />
-						{/if}
-					</span>
-					<span class="grow truncate">{plan.name}</span>
-					<Tooltip openDelay={0}>
-						<Tooltip.Trigger>
-							<button
-								type="button"
-								class="border-success-medium text-success-dark hover:bg-success-light active:bg-success-light focus-visible:ring-success-dark ml-1 rounded border p-0.5 focus-visible:ring-1 focus-visible:outline-none aria-disabled:opacity-50"
-								aria-label={`Inspect IK for ${plan.name}`}
-								aria-disabled={ik.status === 'loading'}
-								onclick={(e) => {
-									e.stopPropagation()
-									if (ik.status === 'loading') return
-									// Inspect mode takes the panel over, leaving no control for a replayed plan's
-									// geometry — so it goes rather than lingering unreachable in the scene.
-									ctx.clearActivePlan()
-									void ik.inspect(plan.name, plan.content)
-								}}
-							>
-								<Icon
-									icon={mdiBugOutline}
-									size="sm"
-								/>
-							</button>
-						</Tooltip.Trigger>
-						<Tooltip.Content side="bottom">Inspect IK plans</Tooltip.Content>
-					</Tooltip>
-
-					<button
-						type="button"
-						class="text-subtle-1 hover:text-danger-dark ml-1 rounded px-1"
-						onclick={(e) => {
-							e.stopPropagation()
-							ctx.removePlan(i)
-						}}
-						aria-label="Remove plan"
-						title="Remove plan"
-					>
-						×
-					</button>
-				</div>
-
-				{#if plan.status === 'error'}
-					<div class="text-danger-dark pl-5 text-[10px]">{plan.error}</div>
-				{/if}
-				{#if plan.status === 'no-trajectory'}
-					<div class="text-warning-dark pl-5 text-[10px]">No trajectory — nothing to replay</div>
-				{/if}
-			{/each}
-
-			<div class="mt-auto flex flex-col gap-2 pt-1">
-				<TrajectoryScrubber
-					player={ctx.player}
-					label="motion plan"
-				/>
-				{@render children?.()}
-				<input
-					bind:this={fileInput}
-					type="file"
-					accept=".json"
-					class="hidden"
-					onchange={onFileChange}
-				/>
-				<div class="flex gap-2">
-					<button
-						type="button"
-						class="border-light text-subtle-1 hover:bg-light w-full rounded border px-2 py-1 aria-disabled:opacity-50"
-						aria-disabled={uploadsInFlight > 0}
-						onclick={() => uploadsInFlight === 0 && fileInput?.click()}
-					>
-						{uploadsInFlight > 0 ? 'Uploading…' : 'Upload plan JSON'}
-					</button>
-					{#if partID && isAppClientMounted}
-						<ImportFromData
+			{#if hasCapturedPlans && partID}
+				<div class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+					<!-- Keyed so a machine switch starts a fresh list, with no downloads or errors carried over. -->
+					{#key partID}
+						<CapturedPlanList
 							{partID}
 							{resolvePlanSnapshots}
 						/>
-					{/if}
+					{/key}
 				</div>
-			</div>
+			{/if}
+
+			<!-- Styled after the machine picker's "Manual configs" section. -->
+			<details
+				class={[
+					'group',
+					hasCapturedPlans && 'border-medium border-t pt-2',
+					isUploadedOpen ? 'min-h-0 flex-1 overflow-y-auto' : 'shrink-0',
+				]}
+				open={isUploadedOpen}
+				ontoggle={(event) => {
+					isUploadedOpen = event.currentTarget.open
+				}}
+			>
+				<summary
+					class="text-subtle-1 hover:text-default flex cursor-pointer items-center gap-1 rounded px-1 py-1 text-xs focus-visible:outline-2"
+				>
+					<Icon
+						icon={mdiChevronRight}
+						class="group-open:rotate-90"
+					/>
+					Uploaded plans ({uploadedPlans.length})
+				</summary>
+				<div class="flex flex-col gap-0.5 pt-2">
+					{#each uploadedPlans as { plan, index } (plan.id)}
+						<PlanRow
+							name={plan.name}
+							time={plan.addedAt}
+							isActive={ctx.activePlanIndex === index}
+							isBusy={false}
+							isInspectDisabled={ik.status === 'loading'}
+							error={plan.status === 'error' ? (plan.error ?? undefined) : undefined}
+							warning={plan.status === 'no-trajectory' ? 'No trajectory to replay' : undefined}
+							onselect={() =>
+								ctx.activePlanIndex === index ? ctx.clearActivePlan() : ctx.selectPlan(index)}
+							oninspect={() => {
+								// Inspect mode takes the panel over, leaving no control for a replayed plan's geometry.
+								ctx.clearActivePlan()
+								void ik.inspect(plan.name, plan.content)
+							}}
+							onremove={() => ctx.removePlan(index)}
+						/>
+					{/each}
+
+					<input
+						bind:this={fileInput}
+						type="file"
+						accept=".json"
+						class="hidden"
+						onchange={onFileChange}
+					/>
+					<div class="flex justify-center pt-1">
+						<button
+							type="button"
+							class="button button-compact"
+							aria-disabled={uploadsInFlight > 0}
+							onclick={() => uploadsInFlight === 0 && fileInput?.click()}
+						>
+							<Icon icon={mdiUpload} />
+							{uploadsInFlight > 0 ? 'Uploading…' : 'Upload plan JSON'}
+						</button>
+					</div>
+				</div>
+			</details>
+
+			<!-- Only when it has content, so an empty footer adds no space under the uploaded plans trigger. -->
+			{#if ctx.player.totalSteps > 0 || children}
+				<div class="flex shrink-0 flex-col gap-2 pt-1">
+					<TrajectoryScrubber
+						player={ctx.player}
+						label="motion plan"
+					/>
+					{@render children?.()}
+				</div>
+			{/if}
 		</div>
 	{/if}
 </FloatingPanel>

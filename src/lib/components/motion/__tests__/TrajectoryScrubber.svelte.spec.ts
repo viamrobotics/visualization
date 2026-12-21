@@ -236,33 +236,54 @@ describe('TrajectoryScrubber', () => {
 		})
 	})
 
-	describe('highlight', () => {
-		const LAST_GOOD = { step: 5, label: 'last good' }
+	describe('highlights', () => {
+		const START = { step: 0, label: 'Start', colorClass: 'bg-info-bright' }
+		const LAST_GOOD = { step: 5, label: 'Before collision', colorClass: 'bg-warning-dark' }
 
-		it('marks the highlighted step by where it falls in the trajectory', () => {
-			render(TrajectoryScrubber, { player: stubPlayer(ELEVEN_FRAMES), highlight: LAST_GOOD })
+		it('marks each highlighted step by where it falls in the trajectory', () => {
+			render(TrajectoryScrubber, {
+				player: stubPlayer(ELEVEN_FRAMES),
+				highlights: [START, LAST_GOOD],
+			})
 
-			const tick = screen.getByTestId('highlight-tick')
+			const fractions = screen
+				.getAllByTestId('highlight-tick')
+				.map((tick) => Number(tick.style.getPropertyValue('--tick-fraction')))
 
-			expect(Number(tick.style.getPropertyValue('--tick-fraction'))).toBe(0.5)
+			expect(fractions).toEqual([0, 0.5])
+		})
+
+		it('colors each mark with its own class', () => {
+			render(TrajectoryScrubber, { player: stubPlayer(ELEVEN_FRAMES), highlights: [LAST_GOOD] })
+
+			expect(screen.getByTestId('highlight-tick')).toHaveClass('bg-warning-dark')
 		})
 
 		it('names the step in the counter while the player sits on it', () => {
 			render(TrajectoryScrubber, {
 				player: stubPlayer({ ...ELEVEN_FRAMES, currentStep: 5 }),
-				highlight: LAST_GOOD,
+				highlights: [START, LAST_GOOD],
 			})
 
-			expect(screen.getByText('last good')).toBeInTheDocument()
+			expect(screen.getByText('Before collision')).toBeInTheDocument()
 		})
 
 		it('leaves the name out on any other step', () => {
 			render(TrajectoryScrubber, {
 				player: stubPlayer({ ...ELEVEN_FRAMES, currentStep: 4 }),
-				highlight: LAST_GOOD,
+				highlights: [START, LAST_GOOD],
 			})
 
-			expect(screen.queryByText('last good')).not.toBeInTheDocument()
+			expect(screen.queryByText('Before collision')).not.toBeInTheDocument()
+		})
+
+		it('names the later of two highlights on the same step', () => {
+			render(TrajectoryScrubber, {
+				player: stubPlayer({ ...ELEVEN_FRAMES, currentStep: 0 }),
+				highlights: [START, { ...LAST_GOOD, step: 0 }],
+			})
+
+			expect(screen.getByText('Before collision')).toBeInTheDocument()
 		})
 	})
 

@@ -1,9 +1,30 @@
-export const MIN_PATH_STEPS = 2
-export const MAX_PATH_STEPS = 200
-export const DEFAULT_PATH_STEPS = 25
+import type { JointTravel } from './joint-travel'
+
+const MIN_PATH_STEPS = 2
+const MAX_PATH_STEPS = 200
+/** How far the farthest-moving joint may travel between two frames of a path. */
+const DEGREES_PER_STEP = 2
+const MILLIMETERS_PER_STEP = 5
+/** Enough frames for a short move to still scrub rather than jump. */
+const FEWEST_SCRUB_STEPS = 10
 
 /** A uniform step is treated as already being the last-good keyframe within this fraction. */
 const SPLICE_EPSILON = 1e-4
+
+/**
+ * How many frames a direct path gets, from the farthest any one joint moves: one per 2 degrees or 5
+ * millimeters, whichever needs more, between 10 and 200.
+ */
+export function computePathSteps(largestMove: JointTravel): number {
+	const steps =
+		Math.ceil(
+			Math.max(
+				largestMove.degrees / DEGREES_PER_STEP,
+				largestMove.millimeters / MILLIMETERS_PER_STEP
+			)
+		) + 1
+	return Math.min(MAX_PATH_STEPS, Math.max(FEWEST_SCRUB_STEPS, steps))
+}
 
 export interface PathStep {
 	configuration: Record<string, number[]>

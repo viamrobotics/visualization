@@ -54,19 +54,6 @@ export class IKSolutionsParseError extends Error {
 	}
 }
 
-export const IK_STATUS_LABEL: Record<IKStatus, string> = {
-	valid: 'Valid',
-	'path-invalid': 'Path blocked',
-	invalid: 'Goal blocked',
-}
-
-/** Legend-length. The full reasoning lives in the MotionPlanFailure Debugging guide. */
-export const IK_STATUS_DESCRIPTION: Record<IKStatus, string> = {
-	valid: 'End pose and the direct joint-space path are both clear.',
-	'path-invalid': 'End pose is reachable, but interpolating straight to it collides.',
-	invalid: 'The end pose itself collides — the goal is the problem, not the route.',
-}
-
 export const classifyIKSolution = (solution: {
 	configurationValid: boolean
 	checkpathValid: boolean

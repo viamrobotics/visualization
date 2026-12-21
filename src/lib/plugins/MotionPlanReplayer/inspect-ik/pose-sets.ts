@@ -1,6 +1,12 @@
 import type { IKCandidate } from './ik-candidates'
 
-export type PoseKind = 'start' | 'lastGood' | 'end' | 'path'
+import { formatFailureLabel } from './solution-lines'
+
+/** The arm sets inspection draws: the arm waiting at the start, or the arm scrubbed along a path. */
+export type DrawnSetKind = 'start' | 'path'
+
+/** A named stop on a selected solution's direct path, which the scrubber can jump to. */
+export type PathStopKind = 'start' | 'lastGood' | 'end'
 
 export interface PoseStyle {
 	/** Scene colour, 0-1 floats. Three.js materials can't read Tailwind tokens. */
@@ -10,37 +16,48 @@ export interface PoseStyle {
 	swatchClass: string
 }
 
+/** A single arm pose drawn on its own, under its own frame-name prefix. */
 export interface PoseSet {
-	kind: PoseKind
 	/** Frame-name namespace, and the name of the set's root entity. */
 	prefix: string
-	label: string
 	configuration: Record<string, number[]>
 	style: PoseStyle
 }
 
-/** Onion-skin of PATH_STYLE: same hue, faded, so a pose and where it came from read as one arm. */
-const START: PoseStyle = {
-	rgb: { r: 0, g: 0.47, b: 1 },
-	opacity: 0.25,
-	swatchClass: 'bg-info-medium',
+export interface PathStop {
+	kind: PathStopKind
+	label: string
+	step: number
+	/** The arm's colour while the scrubber sits on this stop. */
+	style: PoseStyle
 }
 
+// Each stop's rgb is its swatch token's hex, so the arm and the button beside the scrubber match.
+/** `info-bright`, #2b95ff. */
+const START: PoseStyle = {
+	rgb: { r: 0.169, g: 0.584, b: 1 },
+	opacity: 0.8,
+	swatchClass: 'bg-info-bright',
+}
+
+/** `warning-dark`, #b88a09. */
 const LAST_GOOD: PoseStyle = {
-	rgb: { r: 0.95, g: 0.66, b: 0.15 },
-	opacity: 0.5,
+	rgb: { r: 0.722, g: 0.541, b: 0.035 },
+	opacity: 0.8,
 	swatchClass: 'bg-warning-dark',
 }
 
+/** `success-dark`, #3d7d3f. */
 const END_VALID: PoseStyle = {
-	rgb: { r: 0.13, g: 0.65, b: 0.35 },
-	opacity: 0.6,
+	rgb: { r: 0.239, g: 0.49, b: 0.247 },
+	opacity: 0.8,
 	swatchClass: 'bg-success-dark',
 }
 
+/** `danger-dark`, #be3536. */
 const END_FAILED: PoseStyle = {
-	rgb: { r: 0.85, g: 0.25, b: 0.25 },
-	opacity: 0.6,
+	rgb: { r: 0.745, g: 0.208, b: 0.212 },
+	opacity: 0.8,
 	swatchClass: 'bg-danger-dark',
 }
 
@@ -51,86 +68,68 @@ const END_FAILED: PoseStyle = {
  */
 export const PATH_STYLE: PoseStyle = {
 	rgb: { r: 0, g: 0.47, b: 1 },
-	opacity: 0.6,
+	opacity: 0.8,
 	swatchClass: 'bg-info-bright',
 }
 
 /** Deliberately desaturated: obstacles are the fixed world, not one of the candidate poses. */
 export const OBSTACLE_STYLE: PoseStyle = {
 	rgb: { r: 0.45, g: 0.45, b: 0.48 },
-	opacity: 0.35,
+	opacity: 0.6,
 	swatchClass: 'bg-medium',
 }
 
-export const PREFIX: Record<PoseKind, string> = {
+export const PREFIX: Record<DrawnSetKind, string> = {
 	start: 'ik-start',
-	lastGood: 'ik-last-good',
-	end: 'ik-end',
 	path: 'ik-path',
 }
 
 /**
- * A red candidate's end pose is itself in collision, so interpolating towards it only animates the
- * arm into a goal already known to be unreachable — the failure is the goal, not the route.
+ * Whether a candidate has a direct path to scrub. Every candidate with a pose has one, including a
+ * failing end pose, so each outcome is inspected the same way.
  */
 export const supportsInterpolation = (
 	candidate: IKCandidate,
 	startConfiguration: Record<string, number[]>
 ): boolean =>
-	candidate.status !== 'invalid' &&
-	candidate.solution.configuration !== null &&
-	Object.keys(startConfiguration).length > 0
+	candidate.solution.configuration !== null && Object.keys(startConfiguration).length > 0
 
 /**
- * Which poses a candidate is worth drawing. A green candidate only needs start and end; a yellow
- * one also needs the last configuration the path check accepted, which is where the useful
- * information is — the end pose itself was fine.
+ * The stops on a selected solution's direct path: its start, the last pose that passed when the
+ * path fails partway, and its end. A failing end pose takes the failure colour.
+ *
+ * @param failureStep The step `findFailureIndex` chose, or `null` for a successful solution.
  */
-export const poseSetsForCandidate = (
+export function buildPathStops(
 	candidate: IKCandidate,
-	startConfiguration: Record<string, number[]>
-): PoseSet[] => {
-	const { solution, status } = candidate
-	const sets: PoseSet[] = []
+	failureStep: number | null,
+	lastStep: number
+): PathStop[] {
+	const isEndValid = candidate.solution.configurationValid
+	const stops: PathStop[] = [{ kind: 'start', label: 'Start', step: 0, style: START }]
 
-	// An empty start configuration would draw an all-zeros arm that reads as a real pose. Leaving
-	// the set out is honest about not knowing where the arm started.
-	if (Object.keys(startConfiguration).length > 0) {
-		sets.push({
-			kind: 'start',
-			prefix: PREFIX.start,
-			label: 'Start',
-			configuration: startConfiguration,
-			style: START,
-		})
-	}
-
-	// A seed the solver returned nothing for has no pose to show — only the start. 35 of the 130
-	// demo candidates are like this, all of them `cost: -1` with no error.
-	if (!solution.configuration) return sets
-
-	if (status === 'path-invalid' && solution.lastGoodInputs) {
-		sets.push({
+	if (isEndValid && failureStep !== null) {
+		stops.push({
 			kind: 'lastGood',
-			prefix: PREFIX.lastGood,
-			label: 'Last good',
-			configuration: solution.lastGoodInputs,
+			label: formatFailureLabel(candidate),
+			step: failureStep,
 			style: LAST_GOOD,
 		})
 	}
 
-	// Only a red candidate's end pose actually collides. A yellow one reached a valid configuration
-	// and failed on the way there, so drawing its end pose as a failure would point the user at the
-	// goal when the goal is fine.
-	const endFailed = status === 'invalid'
-
-	sets.push({
+	stops.push({
 		kind: 'end',
-		prefix: PREFIX.end,
-		label: endFailed ? 'Failing pose' : 'End',
-		configuration: solution.configuration,
-		style: endFailed ? END_FAILED : END_VALID,
+		label: 'End',
+		step: lastStep,
+		style: isEndValid ? END_VALID : END_FAILED,
 	})
+	return stops
+}
 
-	return sets
+/**
+ * The stop the scrubber sits on at `step`, if any. A failure on the first step is reported over the
+ * start, since it is the more specific of the two.
+ */
+export function findStopAt(stops: PathStop[], step: number): PathStop | undefined {
+	return stops.findLast((stop) => stop.step === step)
 }

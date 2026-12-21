@@ -1,5 +1,6 @@
 import type { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 
+import { meshBounds } from '@threlte/extras/webgpu'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { Line } from '#lib/buf/draw/v1/drawing_pb.js'
@@ -49,5 +50,13 @@ describe('Line', () => {
 		const line = await drawThreePointLine(scene)
 
 		expect(line.geometry.getAttribute('instanceStart').getX(1)).toBe(1)
+	})
+
+	it('keeps its own raycast rather than a BVH over the quad each segment is drawn from', async () => {
+		scene = await mountScene()
+
+		const line = await drawThreePointLine(scene)
+
+		expect(line.raycast).toBe(meshBounds)
 	})
 })

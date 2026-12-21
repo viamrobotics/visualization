@@ -1,3 +1,11 @@
+<script
+	module
+	lang="ts"
+>
+	/** Screen pixels added to every screen-space line's width when hovering or clicking it, so thin lines are easy to hit. */
+	const LINE_HIT_MARGIN = 12
+</script>
+
 <script lang="ts">
 	import type { Snippet } from 'svelte'
 
@@ -18,6 +26,7 @@
 	import { providePointBudget } from '#lib/hooks/usePointBudget.svelte.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { useHotkey } from '#lib/keybindings/index.js'
+	import { findPointerHit } from '#lib/three/pointerHit.js'
 
 	import BatchedArrows from './BatchedArrows.svelte'
 	import CameraControls from './CameraControls.svelte'
@@ -39,11 +48,9 @@
 
 	const { raycaster, enabled } = interactivity({
 		filter: (intersections) => {
-			const match = intersections.find((intersection) => {
-				return intersection.object.visible === undefined || intersection.object.visible === true
-			})
-
-			return match ? [match] : []
+			// Replay's path lines are the thing being inspected, so they win clicks over the arm and obstacles.
+			const hit = findPointerHit(intersections, environment.current.mode === 'replay')
+			return hit ? [hit] : []
 		},
 	})
 
@@ -51,6 +58,7 @@
 		enabled.set(settings.current.interactionMode === 'navigate')
 	})
 
+	raycaster.params.Line2 = { threshold: LINE_HIT_MARGIN }
 	bvh(raycaster, () => ({ helper: false }))
 
 	providePointBudget(() => settings.current.pointBudget)

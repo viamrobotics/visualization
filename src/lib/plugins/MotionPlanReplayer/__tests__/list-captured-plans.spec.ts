@@ -2,7 +2,7 @@ import { Timestamp } from '@bufbuild/protobuf'
 import { dataApi, type DataClient } from '@viamrobotics/sdk'
 import { describe, expect, it, vi } from 'vitest'
 
-import { CAPTURED_PLAN_PAGE_SIZE, listCapturedPlans } from '../import-from-data/list-captured-plans'
+import { CAPTURED_PLAN_PAGE_SIZE, listCapturedPlans } from '../captured-plans/list-captured-plans'
 
 type BinaryDataByFilter = DataClient['binaryDataByFilter']
 

@@ -1,58 +1,55 @@
 <script lang="ts">
-	import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
-	import { Icon } from '@viamrobotics/prime-ui'
+	import { Collapsible } from '@viamrobotics/prime-ui'
+	import { untrack } from 'svelte'
 
-	import type { IKSeedBucket } from './ik-candidates'
+	import type { SeedGroup } from './seed-groups'
 
-	import IKCandidateRow from './IKCandidateRow.svelte'
-	import IKStatusDot from './IKStatusDot.svelte'
-	import { IK_STATUS_LABEL, type IKStatus } from './parse-ik-solutions'
+	import { IK_OUTCOME_LABEL, IK_OUTCOME_ORDER } from './ik-outcome'
+	import IKSolutionRow from './IKSolutionRow.svelte'
+	import { OUTCOME_STYLE } from './outcome-style'
 
 	interface Props {
-		bucket: IKSeedBucket
-		expanded: boolean
-		selectedId: string | null
-		ontoggle: () => void
-		onselect: (id: string) => void
+		group: SeedGroup
+		/** Opens the group on mount, such as the first seed or the one holding the selection. */
+		isInitiallyOpen: boolean
 	}
 
-	const { bucket, expanded, selectedId, ontoggle, onselect }: Props = $props()
+	const { group, isInitiallyOpen }: Props = $props()
 
-	const ORDER: IKStatus[] = ['valid', 'path-invalid', 'invalid']
+	let open = $state(untrack(() => isInitiallyOpen))
+
+	const outcomes = $derived(IK_OUTCOME_ORDER.filter((outcome) => group.counts[outcome] > 0))
 </script>
 
-<div class="flex flex-col">
-	<button
-		type="button"
-		aria-expanded={expanded}
-		class="hover:bg-ghost-light focus-visible:ring-info-dark flex w-full items-center gap-1 rounded px-1 py-1 text-left focus-visible:ring-1 focus-visible:outline-none"
-		onclick={ontoggle}
-	>
-		<Icon
-			icon={expanded ? mdiChevronDown : mdiChevronRight}
-			size="sm"
-		/>
-		<span class="grow truncate">{bucket.seed}</span>
-		{#each ORDER as status (status)}
-			<span
-				class="text-subtle-1 flex items-center gap-1 tabular-nums"
-				title={`${bucket.counts[status]} ${IK_STATUS_LABEL[status]}`}
-			>
-				<IKStatusDot {status} />
-				{bucket.counts[status]}
-			</span>
-		{/each}
-	</button>
-
-	{#if expanded}
-		<div class="flex flex-col gap-0.5 pb-1 pl-4">
-			{#each bucket.candidates as candidate (candidate.id)}
-				<IKCandidateRow
+<Collapsible bind:open>
+	<Collapsible.Trigger>
+		<span class="flex w-full min-w-0 items-center gap-2">
+			<span class="text-heading min-w-0 grow truncate font-medium">{group.seed}</span>
+			{#each outcomes as outcome (outcome)}
+				<span class="text-subtle-1 flex shrink-0 items-center gap-1 tabular-nums">
+					<span
+						class={['size-2 rounded-full', OUTCOME_STYLE[outcome].swatchClass]}
+						aria-hidden="true"
+					></span>
+					{group.counts[outcome]}
+					<span class="sr-only">
+						{group.counts[outcome] === 1
+							? IK_OUTCOME_LABEL[outcome].one
+							: IK_OUTCOME_LABEL[outcome].many}
+					</span>
+				</span>
+			{/each}
+		</span>
+	</Collapsible.Trigger>
+	<Collapsible.Content>
+		<div class="flex flex-col py-1">
+			{#each group.candidates as candidate (candidate.id)}
+				<IKSolutionRow
 					{candidate}
-					selected={candidate.id === selectedId}
-					onselect={() => onselect(candidate.id)}
+					seedCount={1}
+					isOutcomeShown
 				/>
 			{/each}
 		</div>
-	{/if}
-</div>
+	</Collapsible.Content>
+</Collapsible>
