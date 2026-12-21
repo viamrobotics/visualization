@@ -5,6 +5,7 @@ import type { Transform } from '#lib/buf/common/v1/common_pb.js'
 import type { Snapshot } from '#lib/buf/draw/v1/snapshot_pb.js'
 
 import { useWorld } from '#lib/ecs/index.js'
+import { usePersistedStates } from '#lib/hooks/usePersistedStates.svelte.js'
 import { buildFrameDescriptors } from '#lib/motion/frameDescriptors.js'
 import {
 	createTrajectoryPlayer,
@@ -31,7 +32,7 @@ import {
 } from './draw-pose-set'
 import { collectDuplicateSolutions, findLeaderId } from './duplicate-solutions'
 import { type IKCandidate, toCandidates } from './ik-candidates'
-import { formatOutcomeHeadline, type IKOutcomeCounts } from './ik-outcome'
+import { formatOutcomeHeadline, type IKOutcome, type IKOutcomeCounts } from './ik-outcome'
 import { type ResolveIKSolutions } from './inspect-ik-client'
 import {
 	buildInterpolatedPath,
@@ -39,12 +40,13 @@ import {
 	MAX_PATH_STEPS,
 	MIN_PATH_STEPS,
 } from './interpolate-configuration'
+import { collectJointMotions, computeJointTravel, type JointTravel } from './joint-travel'
 import {
-	collectJointMotions,
-	compareJointTravel,
-	computeJointTravel,
-	type JointTravel,
-} from './joint-travel'
+	resolveGroupMode,
+	resolveSortMode,
+	type SolutionGroupMode,
+	type SolutionSortMode,
+} from './list-view'
 import { namespaceSnapshot } from './namespace-snapshot'
 import { countByOutcome, groupByOutcome, type OutcomeGroup } from './outcome-groups'
 import {
@@ -56,6 +58,7 @@ import {
 	supportsInterpolation,
 } from './pose-sets'
 import { findRanCandidateId, isDirectRoute } from './ran-solution'
+import { groupBySeed, type SeedGroup } from './seed-groups'
 import {
 	buildSolutionLine,
 	buildToolPositions,
@@ -65,6 +68,7 @@ import {
 	type SolutionLine,
 	type ToolFrame,
 } from './solution-lines'
+import { compareRows, computeLowestCost, type RowMeasures } from './solution-order'
 import { worldStateObstacleTransforms } from './world-state-obstacles'
 
 export type IKInspectionStatus = 'idle' | 'loading' | 'ready' | 'error'
@@ -109,7 +113,7 @@ export interface IKInspectionContext {
 	readonly planName: string | null
 	readonly candidates: IKCandidate[]
 	readonly counts: IKOutcomeCounts
-	/** `18 solutions · 6 successful · 9 mid-path collisions · 3 end collisions`. */
+	/** `18 solutions · 6 successful · 9 direct paths blocked · 3 end collisions`. */
 	readonly headline: string
 	/** Outcome groups, each cause's solutions ordered by joint travel. */
 	readonly groups: OutcomeGroup[]
@@ -122,12 +126,22 @@ export interface IKInspectionContext {
 	/** The end effector's path along the plan that ran. Undefined for a plan that failed. */
 	readonly whatRanPositions: Float32Array | undefined
 	/** The solution the plan moved to, or `null` when none of them matches where it ended. */
+	/** The solution the plan moved to, as the current view lists it. */
 	readonly ranCandidateId: string | null
+	readonly sortMode: SolutionSortMode
+	readonly groupMode: SolutionGroupMode
+	/** The rows the current view lists: one per distinct pose by outcome, every solution by seed. */
+	readonly listedCandidates: IKCandidate[]
+	readonly seedGroups: SeedGroup[]
+	/** Each listed row's travel and cost, for ordering and labeling it. */
+	readonly rowMeasures: RowMeasures
 	/** Whether the plan moved straight to its solution, so its route and that solution's line coincide. */
 	readonly isRouteDirect: boolean
 	/** Where the end effector is on the selected line at the scrubber's frame, in world meters. */
 	readonly scrubberPoint: [x: number, y: number, z: number] | undefined
 	readonly hoveredId: string | null
+	/** Outcome groups the user collapsed. Their lines leave the scene, except a selected one. */
+	readonly collapsedOutcomes: ReadonlySet<IKOutcome>
 	readonly selectedCandidate: IKCandidate | undefined
 	readonly poseSets: PoseSet[]
 	/** The one pose set in the scene. Layering them stacks several arms into one unreadable shape. */
@@ -142,6 +156,9 @@ export interface IKInspectionContext {
 	/** Selects `id`, or clears the selection when `id` is already the selected solution. */
 	toggleSelected: (id: string) => void
 	hover: (id: string | null) => void
+	setOutcomeOpen: (outcome: IKOutcome, isOpen: boolean) => void
+	setSortMode: (mode: SolutionSortMode) => void
+	setGroupMode: (mode: SolutionGroupMode) => void
 	showPose: (kind: PoseKind) => void
 	setPathSteps: (steps: number) => void
 	clear: () => void
@@ -156,6 +173,9 @@ export const provideIKInspection = (
 ): IKInspectionContext => {
 	const world = useWorld()
 	const { invalidate } = useThrelte()
+	const persisted = usePersistedStates()
+	const storedSortMode = persisted<unknown>('ik-inspection-sort', 'travel')
+	const storedGroupMode = persisted<unknown>('ik-inspection-group', 'outcome')
 
 	// Proto objects and ECS handles live outside $state — a Svelte 5 deep proxy over a Snapshot or
 	// a 130-element candidate list is pure overhead, and koota entities must not be proxied.
@@ -188,6 +208,7 @@ export const provideIKInspection = (
 	let planName = $state<string | null>(null)
 	let selectedId = $state<string | null>(null)
 	let hoveredId = $state<string | null>(null)
+	let collapsedOutcomes = $state.raw<ReadonlySet<IKOutcome>>(new Set())
 	let shownPose = $state<PoseKind>('path')
 	let pathSteps = $state(DEFAULT_PATH_STEPS)
 	let pathLength = $state(0)
@@ -197,7 +218,8 @@ export const provideIKInspection = (
 	let duplicateSets = $state.raw<ReadonlyMap<string, IKCandidate[]>>(new Map())
 	let solutionLines = $state.raw<SolutionLine[]>([])
 	let whatRanPositions = $state.raw<Float32Array | undefined>()
-	let ranCandidateId = $state<string | null>(null)
+	/** The closest solution to where the plan ended, before merging duplicates. */
+	let ranSolutionId = $state<string | null>(null)
 	let isRouteDirect = $state(false)
 	let scrubberPoint = $state.raw<[number, number, number] | undefined>()
 
@@ -212,19 +234,30 @@ export const provideIKInspection = (
 			candidates.filter((candidate) => candidate.outcome !== 'no-solution').length
 		)
 	)
-	const groups = $derived(
-		groupByOutcome(
-			distinctCandidates.toSorted((a, b) => {
-				// The solution that ran leads its group, so it is the first row a user sees.
-				if (a.id === ranCandidateId) return -1
-				if (b.id === ranCandidateId) return 1
-				const left = jointTravel.get(a.id)
-				const right = jointTravel.get(b.id)
-				if (left && right) return compareJointTravel(left, right)
-				return a.ordinal - b.ordinal
-			})
-		)
+	const sortMode = $derived(resolveSortMode(storedSortMode.current))
+	const groupMode = $derived(resolveGroupMode(storedGroupMode.current))
+	const ranCandidateId = $derived(
+		groupMode === 'outcome' && ranSolutionId !== null
+			? (findLeaderId(duplicateSets, ranSolutionId) ?? null)
+			: ranSolutionId
 	)
+	const listedCandidates = $derived(groupMode === 'outcome' ? distinctCandidates : candidates)
+	const rowMeasures: RowMeasures = $derived({
+		travel: jointTravel,
+		cost: new Map(
+			listedCandidates.map((candidate) => [
+				candidate.id,
+				computeLowestCost(
+					groupMode === 'outcome' ? (duplicateSets.get(candidate.id) ?? [candidate]) : [candidate]
+				),
+			])
+		),
+	})
+	const sortedCandidates = $derived(
+		listedCandidates.toSorted((a, b) => compareRows(a, b, sortMode, rowMeasures, ranCandidateId))
+	)
+	const groups = $derived(groupByOutcome(sortedCandidates))
+	const seedGroups = $derived(groupBySeed(sortedCandidates))
 	const selectedCandidate = $derived(candidates.find((candidate) => candidate.id === selectedId))
 	const poseSets = $derived(
 		selectedCandidate ? poseSetsForCandidate(selectedCandidate, startConfiguration) : []
@@ -458,8 +491,6 @@ export const provideIKInspection = (
 		const travel = new Map<string, JointTravel>()
 		const lines: SolutionLine[] = []
 		for (const candidate of candidates) {
-			if (!duplicateSets.has(candidate.id)) continue
-
 			const end = candidate.solution.configuration
 			if (!hasStart || !end) continue
 
@@ -477,7 +508,7 @@ export const provideIKInspection = (
 				? collectMovingFrames(parsedPlanToSnapshots({ ...parsedRequest, trajectory }))
 				: undefined
 		const ranId = findRanCandidateId(candidates, trajectory)
-		ranCandidateId = ranId === null ? null : (findLeaderId(duplicateSets, ranId) ?? null)
+		ranSolutionId = ranId
 		isRouteDirect = isDirectRoute(trajectory)
 	}
 
@@ -492,11 +523,12 @@ export const provideIKInspection = (
 		solutionLines = []
 		whatRanPositions = undefined
 		planMovingFrames = undefined
-		ranCandidateId = null
+		ranSolutionId = null
 		isRouteDirect = false
 		tool = undefined
 		selectedId = null
 		hoveredId = null
+		collapsedOutcomes = new Set()
 		error = null
 		status = 'idle'
 	}
@@ -580,6 +612,21 @@ export const provideIKInspection = (
 		get ranCandidateId() {
 			return ranCandidateId
 		},
+		get sortMode() {
+			return sortMode
+		},
+		get groupMode() {
+			return groupMode
+		},
+		get listedCandidates() {
+			return listedCandidates
+		},
+		get seedGroups() {
+			return seedGroups
+		},
+		get rowMeasures() {
+			return rowMeasures
+		},
 		get isRouteDirect() {
 			return isRouteDirect
 		},
@@ -588,6 +635,9 @@ export const provideIKInspection = (
 		},
 		get hoveredId() {
 			return hoveredId
+		},
+		get collapsedOutcomes() {
+			return collapsedOutcomes
 		},
 		get selectedCandidate() {
 			return selectedCandidate
@@ -610,6 +660,27 @@ export const provideIKInspection = (
 		toggleSelected: (id) => {
 			selectedId = selectedId === id ? null : id
 			drawSelection()
+		},
+		setSortMode: (mode) => {
+			storedSortMode.current = mode
+		},
+		setGroupMode: (mode) => {
+			storedGroupMode.current = mode
+			// Merging hides every duplicate but its leader, so a selected duplicate moves to the row that lists it.
+			const leaderId = selectedId === null ? undefined : findLeaderId(duplicateSets, selectedId)
+			if (mode !== 'outcome' || leaderId === undefined || leaderId === selectedId) {
+				return
+			}
+
+			selectedId = leaderId
+			drawSelection()
+		},
+		setOutcomeOpen: (outcome, isOpen) => {
+			const next = new Set(collapsedOutcomes)
+			if (isOpen) next.delete(outcome)
+			else next.add(outcome)
+			collapsedOutcomes = next
+			invalidate()
 		},
 		hover: (id) => {
 			hoveredId = id

@@ -41,11 +41,15 @@
 	const isMergedFocused = $derived(
 		mergedId !== null && (mergedId === selectedId || mergedId === ik.hoveredId)
 	)
-	/** Every solution until one is selected, then that one alone. */
+	const listedIds = $derived(new Set(ik.listedCandidates.map((candidate) => candidate.id)))
+	/** Every listed solution in an open group until one is selected, then that one alone. */
 	const visibleLines = $derived(
-		ik.solutionLines.filter(
-			(line) => line.id !== mergedId && (selectedId === null || line.id === selectedId)
-		)
+		ik.solutionLines.filter((line) => {
+			if (line.id === mergedId) return false
+			if (selectedId !== null) return line.id === selectedId
+			if (!listedIds.has(line.id)) return false
+			return ik.groupMode === 'seed' || !ik.collapsedOutcomes.has(line.outcome)
+		})
 	)
 	/** The plan's route belongs to no other solution, so it shows only beside all of them or as the ran one. */
 	const isWhatRanVisible = $derived(selectedId === null || selectedId === mergedId)

@@ -2,6 +2,7 @@ import type { IKCandidate } from './ik-candidates'
 
 import {
 	buildEmptyOutcomeCounts,
+	findFailureMessage,
 	formatCollisionPair,
 	IK_OUTCOME_ORDER,
 	type IKOutcome,
@@ -62,4 +63,26 @@ export function groupByOutcome(candidates: IKCandidate[]): OutcomeGroup[] {
 	}
 
 	return groups
+}
+
+/** One distinct failure message and how many solutions reported it. */
+export interface FailureMessageCount {
+	message: string
+	count: number
+}
+
+/**
+ * The failure messages RDK recorded across `candidates`, the most common first. Solutions that
+ * recorded none are left out, so an empty list means nothing was recorded.
+ */
+export function countFailureMessages(candidates: IKCandidate[]): FailureMessageCount[] {
+	const counts = new Map<string, number>()
+	for (const candidate of candidates) {
+		const message = findFailureMessage(candidate.solution)
+		if (message) counts.set(message, (counts.get(message) ?? 0) + 1)
+	}
+
+	return [...counts]
+		.map(([message, count]) => ({ message, count }))
+		.toSorted((a, b) => b.count - a.count)
 }

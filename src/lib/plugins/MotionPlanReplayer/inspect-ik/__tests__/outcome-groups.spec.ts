@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { IKSeedGroup, IKSolution } from '../parse-ik-solutions'
 
 import { toCandidates } from '../ik-candidates'
-import { groupByOutcome } from '../outcome-groups'
+import { countFailureMessages, groupByOutcome } from '../outcome-groups'
 
 function buildSolution(overrides: Partial<IKSolution>): IKSolution {
 	return {
@@ -23,6 +23,10 @@ function buildMidPathCollision(first: string, second: string): IKSolution {
 		checkpathValid: false,
 		firstError: `violation between ${first} and ${second} geometries`,
 	})
+}
+
+function buildUnreachable(error: string | undefined): IKSolution {
+	return buildSolution({ configuration: null, configurationValid: false, error })
 }
 
 describe('groupByOutcome', () => {
@@ -58,5 +62,26 @@ describe('groupByOutcome', () => {
 		])
 
 		expect(candidates.map((candidate) => candidate.ordinal)).toEqual([1, 2, 3])
+	})
+})
+
+describe('countFailureMessages', () => {
+	it('counts each recorded message, most common first, and skips solutions without one', () => {
+		const candidates = toCandidates([
+			{
+				seed: 'seed',
+				solutions: [
+					buildUnreachable('joint limits exceeded'),
+					buildUnreachable('solver timed out'),
+					buildUnreachable(undefined),
+					buildUnreachable('solver timed out'),
+				],
+			},
+		])
+
+		expect(countFailureMessages(candidates)).toEqual([
+			{ message: 'solver timed out', count: 2 },
+			{ message: 'joint limits exceeded', count: 1 },
+		])
 	})
 })

@@ -82,7 +82,7 @@ describe('formatOutcomeHeadline', () => {
 		}
 
 		expect(formatOutcomeHeadline(counts, 18)).toBe(
-			'18 solutions · 6 successful · 9 mid-path collisions · 3 end collisions'
+			'18 solutions · 6 successful · 9 direct paths blocked · 3 end collisions'
 		)
 	})
 
@@ -90,7 +90,7 @@ describe('formatOutcomeHeadline', () => {
 		const counts = { ...buildEmptyOutcomeCounts(), successful: 2, 'end-collision': 5 }
 
 		expect(formatOutcomeHeadline(counts, 18)).toBe(
-			'7 distinct of 18 solutions · 2 successful · 0 mid-path collisions · 5 end collisions'
+			'7 distinct of 18 solutions · 2 successful · 0 direct paths blocked · 5 end collisions'
 		)
 	})
 
@@ -98,7 +98,7 @@ describe('formatOutcomeHeadline', () => {
 		const counts = { ...buildEmptyOutcomeCounts(), successful: 1, 'no-solution': 2 }
 
 		expect(formatOutcomeHeadline(counts, 1)).toBe(
-			"1 solution · 1 successful · 0 mid-path collisions · 0 end collisions · 2 attempts couldn't reach the target"
+			"1 solution · 1 successful · 0 direct paths blocked · 0 end collisions · 2 attempts couldn't reach the target"
 		)
 	})
 })

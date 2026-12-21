@@ -29,6 +29,8 @@
 	const travel = $derived(ik.jointTravel.get(candidate.id))
 	const isRan = $derived(candidate.id === ik.ranCandidateId)
 	const failureMessage = $derived(findFailureMessage(candidate.solution))
+	/** Only RDK's message says which constraint failed and by how much. A collision names its pair above. */
+	const isMessageInline = $derived(candidate.outcome === 'constraint-violation')
 	const seedSolutions = $derived(ik.duplicateSets.get(candidate.id) ?? [candidate])
 	const poseOptions = $derived([
 		...ik.poseSets.map((poseSet) => ({
@@ -63,6 +65,10 @@
 				? 'The plan moved straight to this pose.'
 				: 'The plan moved to this pose by a different route than the direct path.'}
 		</p>
+	{/if}
+
+	{#if failureMessage && isMessageInline}
+		{@render rawMessage(failureMessage)}
 	{/if}
 
 	{#if travel}
@@ -158,14 +164,18 @@
 					</div>
 				{/if}
 
-				{#if failureMessage}
-					<p
-						class="border-light bg-extralight font-roboto-mono rounded border p-1.5 text-[11px] break-words"
-					>
-						{failureMessage}
-					</p>
+				{#if failureMessage && !isMessageInline}
+					{@render rawMessage(failureMessage)}
 				{/if}
 			</div>
 		</Collapsible.Content>
 	</Collapsible>
 </div>
+
+{#snippet rawMessage(message: string)}
+	<p
+		class="border-light bg-extralight font-roboto-mono rounded border p-1.5 text-[11px] break-words"
+	>
+		{message}
+	</p>
+{/snippet}

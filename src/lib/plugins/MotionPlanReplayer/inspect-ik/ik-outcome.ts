@@ -30,10 +30,10 @@ export const IK_OUTCOME_LABEL: Record<
 > = {
 	successful: { group: 'Successful', single: 'Successful', one: 'successful', many: 'successful' },
 	'mid-path-collision': {
-		group: 'Mid-path collisions',
-		single: 'Mid-path collision',
-		one: 'mid-path collision',
-		many: 'mid-path collisions',
+		group: 'Direct path blocked',
+		single: 'Direct path blocked',
+		one: 'direct path blocked',
+		many: 'direct paths blocked',
 	},
 	'end-collision': {
 		group: 'End collisions',
@@ -107,7 +107,7 @@ export function buildEmptyOutcomeCounts(): IKOutcomeCounts {
 }
 
 /**
- * For example `18 solutions · 6 successful · 9 mid-path collisions · 3 end collisions`. An attempt
+ * For example `18 solutions · 6 successful · 9 direct paths blocked · 3 end collisions`. An attempt
  * that couldn't reach the target is not a solution, so it is left out of the total and counted on its own.
  *
  * @param counts Distinct solutions per outcome, after merging the ones seeds converged on together.

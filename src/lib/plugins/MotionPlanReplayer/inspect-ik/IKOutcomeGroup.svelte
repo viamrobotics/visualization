@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { Collapsible } from '@viamrobotics/prime-ui'
 
-	import type { OutcomeGroup } from './outcome-groups'
-
 	import { IK_OUTCOME_LABEL } from './ik-outcome'
 	import IKSolutionRow from './IKSolutionRow.svelte'
+	import { countFailureMessages, type OutcomeGroup } from './outcome-groups'
 	import { OUTCOME_STYLE } from './outcome-style'
 	import { useIKInspection } from './useIKInspection.svelte'
 
@@ -16,10 +15,19 @@
 
 	const ik = useIKInspection()
 
-	let open = $state(true)
+	const failureMessages = $derived(
+		group.outcome === 'no-solution'
+			? countFailureMessages(group.causes.flatMap((cause) => cause.candidates))
+			: []
+	)
 </script>
 
-<Collapsible bind:open>
+<Collapsible
+	bind:open={
+		() => !ik.collapsedOutcomes.has(group.outcome),
+		(isOpen) => ik.setOutcomeOpen(group.outcome, isOpen)
+	}
+>
 	<Collapsible.Trigger>
 		<span class="flex w-full items-center gap-2">
 			<span
@@ -36,6 +44,20 @@
 				These attempts ended without an arm pose that reaches the target, so there's nothing to
 				show.
 			</p>
+			{#if failureMessages.length > 0}
+				<ul class="flex flex-col gap-1 px-2 pb-1">
+					{#each failureMessages as { message, count } (message)}
+						<li class="flex items-start gap-2">
+							<span class="text-subtle-1 shrink-0 tabular-nums">×{count}</span>
+							<span
+								class="border-light bg-extralight font-roboto-mono min-w-0 grow rounded border p-1.5 text-[11px] break-words"
+							>
+								{message}
+							</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		{:else}
 			<div class="flex flex-col gap-1 py-1">
 				{#each group.causes as cause (cause.cause ?? '')}
@@ -49,15 +71,8 @@
 						{#each cause.candidates as candidate (candidate.id)}
 							<IKSolutionRow
 								{candidate}
-								travel={ik.jointTravel.get(candidate.id)}
-								isSelected={candidate.id === ik.selectedCandidate?.id}
-								isRan={candidate.id === ik.ranCandidateId}
 								seedCount={ik.duplicateSets.get(candidate.id)?.length ?? 1}
-								onselect={() => ik.toggleSelected(candidate.id)}
-								onhover={(isHovered) => {
-									if (isHovered) ik.hover(candidate.id)
-									else if (ik.hoveredId === candidate.id) ik.hover(null)
-								}}
+								isOutcomeShown={false}
 							/>
 						{/each}
 					</div>

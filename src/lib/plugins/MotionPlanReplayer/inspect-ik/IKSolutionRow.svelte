@@ -1,22 +1,31 @@
 <script lang="ts">
 	import type { IKCandidate } from './ik-candidates'
-	import type { JointTravel } from './joint-travel'
 
-	import { formatJointTravel } from './joint-travel'
+	import { IK_OUTCOME_LABEL } from './ik-outcome'
+	import { OUTCOME_STYLE } from './outcome-style'
+	import { formatRowMeasure } from './solution-order'
+	import { useIKInspection } from './useIKInspection.svelte'
 
 	interface Props {
 		candidate: IKCandidate
-		travel: JointTravel | undefined
-		isSelected: boolean
-		/** The plan moved to this solution. */
-		isRan: boolean
 		/** How many seeds converged on this pose, this solution included. */
 		seedCount: number
-		onselect: () => void
-		onhover: (isHovered: boolean) => void
+		/** Marks the outcome on the row, for a list not already grouped by it. */
+		isOutcomeShown: boolean
 	}
 
-	const { candidate, travel, isSelected, isRan, seedCount, onselect, onhover }: Props = $props()
+	const { candidate, seedCount, isOutcomeShown }: Props = $props()
+
+	const ik = useIKInspection()
+
+	const isSelected = $derived(candidate.id === ik.selectedCandidate?.id)
+	const isRan = $derived(candidate.id === ik.ranCandidateId)
+	const measure = $derived(formatRowMeasure(candidate.id, ik.sortMode, ik.rowMeasures))
+
+	function onhover(isHovered: boolean): void {
+		if (isHovered) ik.hover(candidate.id)
+		else if (ik.hoveredId === candidate.id) ik.hover(null)
+	}
 </script>
 
 <button
@@ -27,14 +36,23 @@
 		isSelected && 'bg-light text-heading font-medium',
 	]}
 	aria-pressed={isSelected}
-	onclick={onselect}
+	onclick={() => ik.toggleSelected(candidate.id)}
 	onpointerenter={() => onhover(true)}
 	onpointerleave={() => onhover(false)}
 	onfocus={() => onhover(true)}
 	onblur={() => onhover(false)}
 >
+	{#if isOutcomeShown}
+		<span
+			class={['size-2 shrink-0 rounded-full', OUTCOME_STYLE[candidate.outcome].swatchClass]}
+			aria-hidden="true"
+		></span>
+	{/if}
 	<span class="grow">
 		Solution {candidate.ordinal}
+		{#if isOutcomeShown}
+			<span class="sr-only">, {IK_OUTCOME_LABEL[candidate.outcome].single}</span>
+		{/if}
 		{#if isRan}
 			<span class="badge ml-1">Ran</span>
 		{/if}
@@ -45,9 +63,7 @@
 			</span>
 		{/if}
 	</span>
-	{#if travel}
-		<span class="text-subtle-1 font-roboto-mono shrink-0 tabular-nums">
-			{formatJointTravel(travel)}
-		</span>
+	{#if measure}
+		<span class="text-subtle-1 font-roboto-mono shrink-0 tabular-nums">{measure}</span>
 	{/if}
 </button>
