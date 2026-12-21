@@ -522,9 +522,15 @@ func assertEulerAngles(t *testing.T, actual, expected *goldenEulerAngles) {
 	t.Helper()
 
 	test.That(t, expected, test.ShouldNotBeNil)
-	test.That(t, actual.Roll, test.ShouldAlmostEqual, expected.Roll, quaternionTolerance)
-	test.That(t, actual.Pitch, test.ShouldAlmostEqual, expected.Pitch, quaternionTolerance)
-	test.That(t, actual.Yaw, test.ShouldAlmostEqual, expected.Yaw, quaternionTolerance)
+	test.That(t, angleDifference(actual.Roll, expected.Roll), test.ShouldAlmostEqual, 0, quaternionTolerance)
+	test.That(t, angleDifference(actual.Pitch, expected.Pitch), test.ShouldAlmostEqual, 0, quaternionTolerance)
+	test.That(t, angleDifference(actual.Yaw, expected.Yaw), test.ShouldAlmostEqual, 0, quaternionTolerance)
+}
+
+// angleDifference is the signed gap between two angles, wrapped into [-π, π]. An angle at the
+// ±π seam can round to either sign by platform, and both name the same rotation.
+func angleDifference(a, b float64) float64 {
+	return math.Remainder(a-b, 2*math.Pi)
 }
 
 func vectorOf(th, x, y, z float64) *goldenOrientationVector {
