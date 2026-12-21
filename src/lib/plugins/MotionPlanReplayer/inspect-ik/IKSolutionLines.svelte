@@ -7,6 +7,8 @@
 	/** Screen pixels. */
 	const LINE_WIDTH = { idle: 2, hovered: 4, selected: 5, whatRan: 4, whatRanFocused: 6 } as const
 	const LINE_OPACITY = 0.9
+	/** Every line but the hovered one, while nothing is selected: `gray-6`, faded behind it. */
+	const DIMMED_LINE = { hex: '#9c9ca4', opacity: 0.3 } as const
 	/** World meters. */
 	const FAILURE_MARKER_RADIUS = 0.016
 	/** Smaller than the failure dot, so the two stay apart on the collision frame. */
@@ -51,6 +53,8 @@
 			return ik.groupMode === 'seed' || !ik.collapsedOutcomes.has(line.outcome)
 		})
 	)
+	/** The hovered solution all other lines fade behind, while nothing is selected. */
+	const focusedId = $derived(selectedId === null ? ik.hoveredId : null)
 	/** The plan's route belongs to no other solution, so it shows only beside all of them or as the ran one. */
 	const isWhatRanVisible = $derived(selectedId === null || selectedId === mergedId)
 
@@ -58,6 +62,11 @@
 		if (line.id === selectedId) return LINE_WIDTH.selected
 		if (line.id === ik.hoveredId) return LINE_WIDTH.hovered
 		return LINE_WIDTH.idle
+	}
+
+	/** Whether the line for `id` fades behind a hovered one. The plan's route has no id of its own. */
+	function isDimmed(id: string | null): boolean {
+		return focusedId !== null && id !== focusedId
 	}
 
 	function readFailurePoint(line: SolutionLine): [number, number, number] | undefined {
@@ -72,9 +81,9 @@
 	{@const failurePoint = line.id === selectedId ? readFailurePoint(line) : undefined}
 	<IKSolutionLine
 		positions={line.positions}
-		color={OUTCOME_STYLE[line.outcome].hex}
+		color={isDimmed(line.id) ? DIMMED_LINE.hex : OUTCOME_STYLE[line.outcome].hex}
 		width={computeWidth(line)}
-		opacity={LINE_OPACITY}
+		opacity={isDimmed(line.id) ? DIMMED_LINE.opacity : LINE_OPACITY}
 		isDashed
 		renderOrder={isFocused ? RENDER_ORDER.focused : RENDER_ORDER.line}
 		onclick={(event) => {
@@ -108,11 +117,11 @@
 	{@const id = mergedId}
 	<IKSolutionLine
 		positions={ik.whatRanPositions}
-		color={WHAT_RAN_HEX}
+		color={isDimmed(id) ? DIMMED_LINE.hex : WHAT_RAN_HEX}
 		width={isMergedFocused ? LINE_WIDTH.whatRanFocused : LINE_WIDTH.whatRan}
-		opacity={LINE_OPACITY}
+		opacity={isDimmed(id) ? DIMMED_LINE.opacity : LINE_OPACITY}
 		isDashed={false}
-		renderOrder={RENDER_ORDER.focused}
+		renderOrder={isDimmed(id) ? RENDER_ORDER.line : RENDER_ORDER.focused}
 		onclick={(event) => {
 			stopClick(event)
 			ik.toggleSelected(id)
@@ -125,11 +134,11 @@
 {:else if ik.whatRanPositions && isWhatRanVisible}
 	<IKSolutionLine
 		positions={ik.whatRanPositions}
-		color={WHAT_RAN_HEX}
+		color={isDimmed(null) ? DIMMED_LINE.hex : WHAT_RAN_HEX}
 		width={LINE_WIDTH.whatRan}
-		opacity={LINE_OPACITY}
+		opacity={isDimmed(null) ? DIMMED_LINE.opacity : LINE_OPACITY}
 		isDashed={false}
-		renderOrder={RENDER_ORDER.focused}
+		renderOrder={isDimmed(null) ? RENDER_ORDER.line : RENDER_ORDER.focused}
 	/>
 {/if}
 
