@@ -1,6 +1,6 @@
-import type { InterleavedBufferAttribute } from 'three'
+import type { InterleavedBufferAttribute, Intersection } from 'three'
 
-import { Matrix4 } from 'three'
+import { Matrix4, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 
 import { BatchedAxesHelpers } from '../BatchedAxesHelper'
@@ -91,5 +91,50 @@ describe('BatchedAxesHelpers', () => {
 		helpers.addHelper(translation(3))
 
 		expect(drawnAxesByOrigin(helpers)).toEqual([axesAt(1), axesAt(2), axesAt(3)])
+	})
+
+	const HIT_LINE_WIDTH = 0.1
+
+	const buildHittableHelpers = () =>
+		new BatchedAxesHelpers({
+			axisLength: AXIS_LENGTH,
+			worldUnits: true,
+			linewidth: HIT_LINE_WIDTH,
+		})
+
+	const raycastHandlesAt = (helpers: BatchedAxesHelpers, x: number) => {
+		const raycaster = new Raycaster(new Vector3(x, AXIS_LENGTH / 2, 5), new Vector3(0, 0, -1))
+		const hits: Intersection[] = []
+		helpers.raycast(raycaster, hits)
+		return hits.map((hit) => hit.instanceId)
+	}
+
+	it('reports the handle of the helper a ray hits', () => {
+		const helpers = buildHittableHelpers()
+		helpers.addHelper(translation(0))
+		const target = helpers.addHelper(translation(5))
+
+		expect(raycastHandlesAt(helpers, 5)).toEqual([target])
+	})
+
+	it('reports the right handle after removing a helper moves another into its slot', () => {
+		const helpers = buildHittableHelpers()
+		const removed = helpers.addHelper(translation(0))
+		helpers.addHelper(translation(5))
+		const target = helpers.addHelper(translation(10))
+
+		helpers.removeHelper(removed)
+
+		expect(raycastHandlesAt(helpers, 10)).toEqual([target])
+	})
+
+	it('hits a helper that moved after an earlier raycast', () => {
+		const helpers = buildHittableHelpers()
+		const moved = helpers.addHelper(translation(0))
+		raycastHandlesAt(helpers, 0)
+
+		helpers.setMatrixAt(moved, translation(20))
+
+		expect(raycastHandlesAt(helpers, 20)).toEqual([moved])
 	})
 })

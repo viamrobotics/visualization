@@ -11,6 +11,7 @@
 	import type { IntersectionEvent } from '@threlte/extras/webgpu'
 
 	import { T, useThrelte } from '@threlte/core/webgpu'
+	import { useCursor } from '@threlte/extras/webgpu'
 	import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 	import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 	import { Line2NodeMaterial } from 'three/webgpu'
@@ -41,8 +42,16 @@
 	}: Props = $props()
 
 	const { invalidate } = useThrelte()
+	const cursor = useCursor()
 
 	const line = new Line2()
+	// Plain, not $state: only the unmount teardown reads it, to release a cursor this line still holds.
+	let isHovered = false
+
+	// A line without a click handler only shows a route, so it never takes the pointer from lines behind it.
+	line.raycast = (raycaster, intersects) => {
+		if (onclick) Line2.prototype.raycast.call(line, raycaster, intersects)
+	}
 
 	const geometry = $derived.by(() => {
 		const next = new LineGeometry()
@@ -59,14 +68,26 @@
 		invalidate()
 		return () => current.dispose()
 	})
+
+	$effect(() => () => {
+		if (isHovered) cursor.onPointerLeave()
+	})
 </script>
 
 <T
 	is={line}
 	{renderOrder}
 	{onclick}
-	{onpointerenter}
-	{onpointerleave}
+	onpointerenter={(event) => {
+		isHovered = true
+		cursor.onPointerEnter()
+		onpointerenter?.(event)
+	}}
+	onpointerleave={(event) => {
+		isHovered = false
+		cursor.onPointerLeave()
+		onpointerleave?.(event)
+	}}
 >
 	<T
 		is={Line2NodeMaterial}

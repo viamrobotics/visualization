@@ -1,3 +1,11 @@
+<script
+	module
+	lang="ts"
+>
+	/** Screen pixels added to every screen-space line's width when hovering or clicking it, so thin lines are easy to hit. */
+	const LINE_HIT_MARGIN = 12
+</script>
+
 <script lang="ts">
 	import type { Snippet } from 'svelte'
 
@@ -51,6 +59,7 @@
 		enabled.set(settings.current.interactionMode === 'navigate')
 	})
 
+	raycaster.params.Line2 = { threshold: LINE_HIT_MARGIN }
 	bvh(raycaster, () => ({ helper: false }))
 
 	providePointBudget(() => settings.current.pointBudget)

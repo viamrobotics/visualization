@@ -7,18 +7,26 @@
 	import { traits, useWorld } from '#lib/ecs/index.js'
 	import { BatchedAxesHelpers } from '#lib/three/BatchedAxesHelper.js'
 
+	import { useInstancedEntityEvents } from './hooks/useEntityEvents.svelte'
+
 	const { invalidate } = useThrelte()
 	const world = useWorld()
+	const events = useInstancedEntityEvents((event) =>
+		event.instanceId === undefined ? undefined : entitiesByHandle.get(event.instanceId)
+	)
 
 	const axesHelpers = new BatchedAxesHelpers()
 
 	const instances = new Map<Entity, number>()
+	/** The reverse of `instances`, so a pointer hit on a helper finds its frame. */
+	const entitiesByHandle = new Map<number, Entity>()
 	const dirty = new Set<Entity>()
 	let scheduled = false
 
 	const addInstance = (entity: Entity, matrix: Matrix4): number => {
 		const instance = axesHelpers.addHelper(matrix)
 		instances.set(entity, instance)
+		entitiesByHandle.set(instance, entity)
 		return instance
 	}
 
@@ -31,6 +39,7 @@
 
 		axesHelpers.removeHelper(instance)
 		instances.delete(entity)
+		entitiesByHandle.delete(instance)
 	}
 
 	const flush = () => {
@@ -105,4 +114,7 @@
 	})
 </script>
 
-<T is={axesHelpers} />
+<T
+	is={axesHelpers}
+	{...events}
+/>

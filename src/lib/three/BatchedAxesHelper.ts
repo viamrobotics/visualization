@@ -3,7 +3,9 @@ import {
 	type ColorRepresentation,
 	DynamicDrawUsage,
 	InterleavedBufferAttribute,
+	type Intersection,
 	Matrix4,
+	type Raycaster,
 	Vector3,
 } from 'three'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
@@ -158,6 +160,23 @@ export class BatchedAxesHelpers extends LineSegments2 {
 		this.markPositionsDirty()
 	}
 
+	/**
+	 * Raycasts the visible segments, then sets each hit's `instanceId` to the handle of the helper
+	 * it landed on, as `addHelper` returned it.
+	 */
+	override raycast(raycaster: Raycaster, intersects: Intersection[]): void {
+		const firstHit = intersects.length
+		super.raycast(raycaster, intersects)
+
+		for (const hit of intersects.slice(firstHit)) {
+			const handle =
+				hit.faceIndex === undefined || hit.faceIndex === null
+					? FREED
+					: this.slotToHandle[Math.floor(hit.faceIndex / SEGMENTS_PER_AXES)]
+			hit.instanceId = handle === FREED ? undefined : handle
+		}
+	}
+
 	private swapSlots(a: number, b: number): void {
 		if (a === b) return
 
@@ -262,6 +281,9 @@ export class BatchedAxesHelpers extends LineSegments2 {
 
 		// instanceStart and instanceEnd share the same interleaved buffer.
 		instanceStart.needsUpdate = true
+		// Raycasting caches these once, so a helper that moved would fall outside stale bounds.
+		this.geometry.boundingSphere = null
+		this.geometry.boundingBox = null
 	}
 
 	private assertHandle(handle: number): void {
