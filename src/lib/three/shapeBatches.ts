@@ -3,7 +3,6 @@ import {
 	type BufferGeometry,
 	type Color,
 	CylinderGeometry,
-	EdgesGeometry,
 	type Material,
 	type MaterialParameters,
 	Matrix4,
@@ -21,6 +20,7 @@ import {
 	type ShapePassName,
 } from './createShapePass'
 import { setBatchedColorAt } from './setBatchedColorAt'
+import { toEdgesBatchLayout } from './toEdgesBatchLayout'
 import { toFacesBatchLayout } from './toFacesBatchLayout'
 
 const UNIT_BOX = new BoxGeometry(1, 1, 1)
@@ -55,15 +55,13 @@ export type Shape = keyof typeof FACE_GEOMETRIES
 
 /**
  * Outlines are derived from the faces they wrap, so the two cannot drift apart.
- * `EdgesGeometry` already emits non-indexed `position` alone, which is the
- * layout the edges batch wants, so these need no further flattening.
  */
 const EDGE_GEOMETRIES: Record<Shape, BufferGeometry> = {
-	box: new EdgesGeometry(UNIT_BOX, 0),
-	capsuleHead: new EdgesGeometry(UNIT_CAPSULE_HEAD, 0),
-	cappedCylinder: new EdgesGeometry(UNIT_CAPPED_CYLINDER, 0),
-	sphere: new EdgesGeometry(UNIT_SPHERE, 0),
-	tube: new EdgesGeometry(UNIT_TUBE, 0),
+	box: toEdgesBatchLayout(UNIT_BOX),
+	capsuleHead: toEdgesBatchLayout(UNIT_CAPSULE_HEAD),
+	cappedCylinder: toEdgesBatchLayout(UNIT_CAPPED_CYLINDER),
+	sphere: toEdgesBatchLayout(UNIT_SPHERE),
+	tube: toEdgesBatchLayout(UNIT_TUBE),
 }
 
 const SHAPES = Object.keys(FACE_GEOMETRIES) as Shape[]
@@ -286,7 +284,7 @@ export const createShapeBatches = (
 			// index would otherwise reach `EdgesGeometry` unrepaired and put NaN
 			// positions into the shared outline buffer, which takes the whole
 			// batch's bounding sphere with it.
-			const edgeGeometry = new EdgesGeometry(faceGeometry, 0)
+			const edgeGeometry = toEdgesBatchLayout(faceGeometry)
 
 			const slot = allocate(faceGeometry, edgeGeometry)
 

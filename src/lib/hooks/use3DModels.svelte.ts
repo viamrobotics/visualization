@@ -9,7 +9,7 @@ import { getContext, setContext } from 'svelte'
 import { setOrAddTrait, traits, useWorld } from '#lib/ecs/index.js'
 import { trackAssetLoad } from '#lib/loaders/asset-loading.js'
 import { gltfLoader } from '#lib/loaders/gltf.js'
-import { AMBIENT_OCCLUSION_LAYER } from '#lib/three/renderLayers.js'
+import { enableAmbientOcclusion } from '#lib/three/enableAmbientOcclusion.js'
 
 import { type Settings, useSettings } from './useSettings.svelte'
 
@@ -79,7 +79,7 @@ const applyModelAppearance = (object: Object3D) => {
 	// frame, and `clone()` carries these flags across.
 	object.castShadow = true
 	object.receiveShadow = true
-	object.layers.enable(AMBIENT_OCCLUSION_LAYER)
+	enableAmbientOcclusion(object)
 
 	const { material } = object
 

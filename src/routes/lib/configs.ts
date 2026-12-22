@@ -2,11 +2,6 @@ import type { ConnectionConfig } from './connectionConfig'
 
 const parseConfigs = () => {
 	const rawRobots = import.meta.env.VITE_CONFIGS
-
-	if (!rawRobots) {
-		console.warn('Cannot find configs. Please read the README.md for more info')
-	}
-
 	return JSON.parse(rawRobots ?? '{}')
 }
 

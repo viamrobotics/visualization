@@ -10,7 +10,7 @@
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { trackAssetLoad } from '#lib/loaders/asset-loading.js'
 	import { gltfLoader } from '#lib/loaders/gltf.js'
-	import { AMBIENT_OCCLUSION_LAYER } from '#lib/three/renderLayers.js'
+	import { enableAmbientOcclusion } from '#lib/three/enableAmbientOcclusion.js'
 
 	import { useEntityEvents } from './hooks/useEntityEvents.svelte'
 	import { setModelOpacity } from './setModelOpacity'
@@ -87,7 +87,7 @@
 		$gltf?.scene.traverse((object) => {
 			object.castShadow = true
 			object.receiveShadow = true
-			object.layers.enable(AMBIENT_OCCLUSION_LAYER)
+			enableAmbientOcclusion(object)
 		})
 	})
 
