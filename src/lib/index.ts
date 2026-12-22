@@ -21,6 +21,7 @@ export {
 	useEnvironment,
 } from './hooks/useEnvironment.svelte'
 export { default as SettingsPortal } from './components/overlay/Portals/SettingsPortal.svelte'
+export type { SettingsTabSection } from './components/overlay/Portals/useSettingsTabs.svelte'
 export { default as DashboardPortal } from './components/overlay/Portals/DashboardPortal.svelte'
 export { default as WorkspacePortal } from './components/overlay/Portals/WorkspacePortal.svelte'
 export { default as ModeTogglePortal } from './components/overlay/Portals/ModeTogglePortal.svelte'

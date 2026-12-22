@@ -28,6 +28,7 @@ inside it.
 	import DomPortal from '#lib/components/overlay/Portals/DomPortal.svelte'
 	import ModeTogglePortal from '#lib/components/overlay/Portals/ModeTogglePortal.svelte'
 	import SettingsPortal from '#lib/components/overlay/Portals/SettingsPortal.svelte'
+	import { settingsTabPortalId } from '#lib/components/overlay/Portals/useSettingsTabs.svelte.js'
 	import ModeButton from '#lib/components/overlay/workspace/ModeButton.svelte'
 	import { folderSettingsPortalId, traits } from '#lib/ecs/index.js'
 	import { provideResourceHealth } from '#lib/hooks/resources/useResourceHealth.svelte.js'
@@ -185,12 +186,9 @@ inside it.
 	<FramesSettings />
 </SettingsPortal>
 
-<SettingsPortal
-	label="Cameras"
-	order={25}
->
+<DomPortal id={settingsTabPortalId('Pointclouds')}>
 	<CameraSettings />
-</SettingsPortal>
+</DomPortal>
 
 <SettingsPortal
 	label="Vision"

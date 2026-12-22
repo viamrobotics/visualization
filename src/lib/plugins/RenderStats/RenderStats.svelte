@@ -18,7 +18,10 @@ on the page is visible.
 	const environment = useEnvironment()
 </script>
 
-<SettingsPortal label="Debug">
+<SettingsPortal
+	label="Debug"
+	section="advanced"
+>
 	<RenderStatsSettings />
 </SettingsPortal>
 

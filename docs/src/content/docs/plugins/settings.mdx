@@ -3,9 +3,13 @@ title: <Settings />
 description: The settings popover — connection, scene, point cloud, and vision controls, plus the host for SettingsPortal tabs.
 ---
 
-`<Settings />` adds the cog button to the workspace controls and the popover behind it. The popover is tabbed: **Connection**, **Scene**, **Pointclouds**, **Vision**, and **Weblabs**, followed by any tabs plugins contribute through [`SettingsPortal`](../authoring/#adding-overlay-ui), such as the **Debug** tab from [`<RenderStats />`](../render-stats/).
+`<Settings />` adds the cog button to the workspace controls and the popover behind it. The popover is tabbed: **Scene**, **Pointclouds**, **Controls**, and **Keybindings**, interleaved with any tabs plugins contribute through [`SettingsPortal`](../authoring/#adding-overlay-ui). Rarely used tabs sit below the rest under an **Advanced** heading: **Weblabs**, plus contributed tabs such as **Debug** from [`<RenderStats />`](../render-stats/).
 
 The values it edits live in the `useSettings` store, which is persisted to IndexedDB — grid size and fade, point size and colour, line widths, refresh rates, disabled cameras, render toggles, and the measurement axis constraints.
+
+## Point clouds
+
+The **Pointclouds** tab sets how point clouds draw: default point size and color, the point budget while the camera moves, and the maximum point size. With [`<Machine />`](../machine/) mounted, the tab also holds the point cloud refresh rate and a switch per camera that turns its point cloud on or off.
 
 ## Environment
 
@@ -58,6 +62,22 @@ Every setting remains readable and writable through `useSettings`, whether or no
 	Without `<Settings />` mounted, nothing repaints the canvas in response to a settings change. Call
 	`invalidate()` from `useThrelte()` yourself after writing one.
 </aside>
+
+## Contributing a tab
+
+`SettingsPortal` takes a `label`, and two optional props that place the tab:
+
+- `order` positions the tab within its section, lowest first. The built-in tabs use `0`, `20`, `40`, `50`, and `60`, so a tab can sit between two of them. A tab without an `order` goes last in its section.
+- `section` is `'main'` (the default) or `'advanced'`. Use `'advanced'` for settings most users never open, such as debugging or experimental controls.
+
+```svelte
+<SettingsPortal
+	label="Debug"
+	section="advanced"
+>
+	<MySettings />
+</SettingsPortal>
+```
 
 ## SettingsPortal without Settings
 

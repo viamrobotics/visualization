@@ -54,7 +54,11 @@
 		{/snippet}
 	</DetailsSection>
 
-	<SettingsPortal label="Widgets">
+	<SettingsPortal
+		label="Widgets"
+		section="advanced"
+		order={0}
+	>
 		<ResourceWidgetList />
 	</SettingsPortal>
 

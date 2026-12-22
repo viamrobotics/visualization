@@ -150,7 +150,10 @@ session so their settings stay mounted, and read this component's origin context
 	/>
 {/if}
 
-<SettingsPortal label="AR">
+<SettingsPortal
+	label="AR"
+	section="advanced"
+>
 	<XRSettings />
 </SettingsPortal>
 
