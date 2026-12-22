@@ -68,6 +68,8 @@ The arm is drawn only once its joint positions are known and fit its kinematics.
 
 Models come from the machine. A link with no model, one still loading, or one that failed to load draws its collider, even when `display` is `'model'`.
 
+Each model sits at its link's GLB `visual` offset in the kinematic model, measured from the link's parent, the same convention as a collider's offset. `viam kinematics convert` writes it from a URDF's `<visual><origin>`. A link with no GLB visual, from a module that ships its models without one, sits at its collider's offset instead.
+
 ## Runtime requirements
 
 - `<ViamProvider>` from `@viamrobotics/svelte-sdk` around it, with a dial config for `partID`.

@@ -102,8 +102,15 @@ vi.mock('@viamrobotics/svelte-sdk', () => ({
 }))
 vi.mock('#lib/hooks/usePartID.svelte.js', () => ({ usePartID: vi.fn() }))
 vi.mock('#lib/hooks/use3DModels.svelte.js', () => ({
-	use3DModels: () => ({ current: {}, arms: [], shouldRender: false, parseArm: vi.fn() }),
+	use3DModels: () => ({
+		current: {},
+		arms: [],
+		shouldRender: false,
+		modelCenters: new Map(),
+		parseArm: vi.fn(),
+	}),
 	matchModel: () => undefined,
+	resolveCenter: () => undefined,
 }))
 vi.mock('#lib/hooks/useArmClient.svelte.js', () => ({
 	useArmClient: () => ({ names: [], currentPositions: {} }),

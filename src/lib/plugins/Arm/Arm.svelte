@@ -74,11 +74,6 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 
 	const settings = useSettings()
 
-	provide3DModels(
-		() => partID,
-		() => display ?? settings.current.renderArmModels
-	)
-
 	const world = useWorld()
 	const robotClient = useRobotClient(() => partID)
 	const connectionStatus = useConnectionStatus(() => partID)
@@ -88,6 +83,12 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 		refetchOnWindowFocus: false,
 		enabled: isConnected,
 	}))
+
+	provide3DModels(
+		() => partID,
+		() => display ?? settings.current.renderArmModels,
+		() => frameSystem.data ?? []
+	)
 
 	const armClient = createResourceClient(
 		ArmClient,

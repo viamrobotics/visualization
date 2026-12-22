@@ -12,8 +12,15 @@ import {
 } from './__fixtures__/previewMoveHarness.svelte'
 
 vi.mock('#lib/hooks/use3DModels.svelte.js', () => ({
-	use3DModels: () => ({ current: {}, arms: [], shouldRender: false, parseArm: vi.fn() }),
+	use3DModels: () => ({
+		current: {},
+		arms: [],
+		shouldRender: false,
+		modelCenters: new Map(),
+		parseArm: vi.fn(),
+	}),
 	matchModel: () => undefined,
+	resolveCenter: () => undefined,
 }))
 
 const PLAN_REPLY: JsonValue = {
