@@ -1,7 +1,10 @@
 import { TimestampQuery, type WebGPURenderer } from 'three/webgpu'
 
-/** Not in `@types/three`: the switch the backend checks before writing timestamp queries. */
+import { computeAverageFrameGpuMs } from './computeAverageFrameGpuMs'
+
+/** Not in `@types/three`: the backend's timestamp switch and the pools it resolves. */
 interface TimestampBackend {
+	timestampQueryPool: Partial<Record<string, { timestamps: ReadonlyMap<string, number> }>>
 	trackTimestamp: boolean
 }
 
@@ -30,19 +33,22 @@ export const createGpuFrameTimer = (renderer: WebGPURenderer): GpuFrameTimer | u
 	backend.trackTimestamp = true
 
 	let elapsedMs = 0
-	let framesSinceResolve = 0
 	let isResolving = false
 	let isDisposed = false
 	// Queries an earlier timer left unresolved in the pool would skew the first average.
 	let isFirstResolve = true
 
-	const resolve = async (frames: number): Promise<void> => {
+	const resolve = async (): Promise<void> => {
 		isResolving = true
 
 		try {
-			const totalMs = await renderer.resolveTimestampsAsync(TimestampQuery.RENDER)
+			// The return value is only the latest frame's total, with unusable passes summed in.
+			// Average the per-pass durations the pool keeps instead.
+			await renderer.resolveTimestampsAsync(TimestampQuery.RENDER)
 
-			if (isDisposed || totalMs === undefined) {
+			const pool = backend.timestampQueryPool[TimestampQuery.RENDER]
+
+			if (isDisposed || pool === undefined) {
 				return
 			}
 
@@ -51,7 +57,7 @@ export const createGpuFrameTimer = (renderer: WebGPURenderer): GpuFrameTimer | u
 				return
 			}
 
-			elapsedMs = totalMs / frames
+			elapsedMs = computeAverageFrameGpuMs(pool.timestamps) ?? elapsedMs
 		} finally {
 			isResolving = false
 		}
@@ -68,15 +74,9 @@ export const createGpuFrameTimer = (renderer: WebGPURenderer): GpuFrameTimer | u
 		},
 
 		end() {
-			framesSinceResolve += 1
-
-			if (isResolving) {
-				return
+			if (!isResolving) {
+				void resolve()
 			}
-
-			const frames = framesSinceResolve
-			framesSinceResolve = 0
-			void resolve(frames)
 		},
 	}
 }
