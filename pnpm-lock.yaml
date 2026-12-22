@@ -49,8 +49,8 @@ importers:
         specifier: 1.6.4
         version: 1.6.4(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       three-mesh-bvh:
-        specifier: ^0.10.0
-        version: 0.10.0(three@0.187.0)
+        specifier: ^0.10.1
+        version: 0.10.1(three@0.187.0)
       urdf-loader:
         specifier: 0.13.1
         version: 0.13.1(three@0.187.0)
@@ -4605,11 +4605,6 @@ packages:
     resolution: {integrity: sha512-6HrT4tNoSSw83yVAxqPmBZDLg9T7blWsZCqfHjPu7MKxHLt3pV4RMA+NxEwLokbqh7qFGDadhfYwjL0aLhb5fw==}
     peerDependencies:
       three: '>=0.125.0'
-
-  three-mesh-bvh@0.10.0:
-    resolution: {integrity: sha512-QHKCD67pgd7YkAcPa4rvuPJjeUm1shFKcFSW8QqnJ0t2uhwi+yyadLpDWI8t0VQsivfFjhVCYvf6rVk9Z0R1gQ==}
-    peerDependencies:
-      three: '>= 0.159.0'
 
   three-mesh-bvh@0.10.1:
     resolution: {integrity: sha512-iFaMOwSfUV34x6t5b5rxjfQ/uiobViRUh2xEZhFsNjsFB20mYeNfSSkLgSibysLuxMA0yPXhSrXiTvZNBjKRIw==}
@@ -9597,10 +9592,6 @@ snapshots:
     dependencies:
       three: 0.187.0
       troika-three-utils: 0.52.5(three@0.187.0)
-
-  three-mesh-bvh@0.10.0(three@0.187.0):
-    dependencies:
-      three: 0.187.0
 
   three-mesh-bvh@0.10.1(three@0.187.0):
     dependencies:

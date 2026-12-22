@@ -902,7 +902,7 @@
 		"lodash-es": "4.18.1",
 		"svd-js": "^1.1.1",
 		"svelte-tweakpane-ui": "1.6.4",
-		"three-mesh-bvh": "^0.10.0",
+		"three-mesh-bvh": "^0.10.1",
 		"urdf-loader": "0.13.1",
 		"uuid-tool": "^2.0.3",
 		"zod": "^4.6.7"
