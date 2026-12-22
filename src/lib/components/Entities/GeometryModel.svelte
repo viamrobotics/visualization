@@ -32,6 +32,7 @@ Renders an entity's `Model`
 	const source = useTrait(() => entity, traits.Model)
 	const worldMatrix = useTrait(() => entity, traits.WorldMatrix)
 	const center = useTrait(() => entity, traits.Center)
+	const modelCenter = useTrait(() => entity, traits.ModelCenter)
 	const invisible = useTrait(() => entity, traits.InheritedInvisible)
 	/**
 	 * The override alone, not `useOpacity`. This entity is a collider frame that
@@ -49,6 +50,8 @@ Renders an entity's `Model`
 	const opacity = $derived(isGhost ? (ghostOpacity.current ?? 1) : (override.current ?? 1))
 
 	const model = $derived(source.current ? cloneWithOwnMaterials(source.current) : undefined)
+	// A model built against its collider's offset, from a module with no visual geometry, sits at `Center`.
+	const placement = $derived(modelCenter.current ?? center.current)
 
 	const group = new Group()
 	group.matrixAutoUpdate = false
@@ -63,11 +66,14 @@ Renders an entity's `Model`
 	const tempPose = new Pose()
 
 	$effect(() => {
-		if (!(model && center.current)) {
-			return
-		}
+		if (!model) return
 
-		tempPose.copy(center.current).toObject3D(model)
+		if (placement) {
+			tempPose.copy(placement).toObject3D(model)
+		} else {
+			model.position.set(0, 0, 0)
+			model.quaternion.identity()
+		}
 		invalidate()
 	})
 

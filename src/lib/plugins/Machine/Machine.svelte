@@ -40,7 +40,7 @@ inside it.
 	import { useEnvironment, useEnvironmentMode } from '#lib/hooks/useEnvironment.svelte.js'
 	import { provideFragmentInfo } from '#lib/hooks/useFragmentInfo.svelte.js'
 	import { provideFramelessComponents } from '#lib/hooks/useFramelessComponents.svelte.js'
-	import { provideFrames } from '#lib/hooks/useFrames.svelte.js'
+	import { provideFrames, useFrames } from '#lib/hooks/useFrames.svelte.js'
 	import { providePartConfig } from '#lib/hooks/usePartConfig.svelte.js'
 	import { createPartIDContext } from '#lib/hooks/usePartID.svelte.js'
 	import { providePointcloudObjects } from '#lib/hooks/usePointcloudObjects.svelte.js'
@@ -117,11 +117,13 @@ inside it.
 	provideConfigFrames()
 	provideResourceAppearance(() => partID)
 	provideFrames(() => partID)
+	const frames = useFrames()
 	provideComponentInputs(() => partID)
 	providePoses(() => partID)
 	provide3DModels(
 		() => partID,
-		() => settings.current.renderArmModels
+		() => settings.current.renderArmModels,
+		() => frames.parts
 	)
 	providePointclouds(() => partID)
 	providePointcloudObjects(() => partID)

@@ -14,7 +14,7 @@ import type {
  * `referenceframe/model_proto.go`. Euler and axis angles arrive in degrees and are written in
  * radians, as rdk's `EulerAngles` and `R4AA` marshal them.
  */
-const orientationJson = (pose: commonApi.LinkPose): RawKinematicsOrientation | undefined => {
+export const orientationJson = (pose: commonApi.LinkPose): RawKinematicsOrientation | undefined => {
 	const { orientation } = pose
 
 	switch (orientation.case) {

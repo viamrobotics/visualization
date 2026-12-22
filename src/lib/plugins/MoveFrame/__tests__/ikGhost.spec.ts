@@ -32,6 +32,7 @@ vi.mock('#lib/hooks/use3DModels.svelte.js', async (importOriginal) => ({
 		arms: [],
 		shouldRender: true,
 		display: 'model',
+		modelCenters: new Map(),
 		parseArm: vi.fn(),
 	}),
 }))

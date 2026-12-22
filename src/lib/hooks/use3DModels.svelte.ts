@@ -2,11 +2,14 @@ import type { Entity } from 'koota'
 import type { Group, Object3D } from 'three'
 
 import { isInstanceOf } from '@threlte/core/webgpu'
-import { type ArmClient, MachineConnectionEvent } from '@viamrobotics/sdk'
+import { type ArmClient, MachineConnectionEvent, type robotApi } from '@viamrobotics/sdk'
 import { useConnectionStatus, useResourceStatuses } from '@viamrobotics/svelte-sdk'
 import { getContext, setContext } from 'svelte'
 
+import type { Pose } from '#lib/math/index.js'
+
 import { setOrAddTrait, traits, useWorld } from '#lib/ecs/index.js'
+import { collectLinkModelCenters } from '#lib/linkModelCenters.js'
 import { trackAssetLoad } from '#lib/loaders/asset-loading.js'
 import { gltfLoader } from '#lib/loaders/gltf.js'
 import { enableAmbientOcclusion } from '#lib/three/enableAmbientOcclusion.js'
@@ -30,6 +33,8 @@ interface Context {
 	readonly shouldRender: boolean
 	/** What the links this provider serves draw, for anyone attaching its models elsewhere. */
 	readonly display: ModelDisplay
+	/** Where each link's model sits, keyed `<component>:<id>`. A link missing here uses `Center`. */
+	readonly modelCenters: ReadonlyMap<string, Pose>
 	/** Hands one arm's fetched meshes to the shared parse queue. */
 	parseArm: (armName: string, meshes: ArmMeshes) => void
 }
@@ -47,13 +52,16 @@ export const matchModel = (name: string | undefined, models: Models): Group | un
 }
 
 /**
- * Attaches `model` as the entity's `Model`, or removes its `Model` when there is none. Hides the
- * entity's collider only while a model is attached and `display` is `'model'`, so a link whose
- * model is missing, still loading, or failed to parse draws its collider instead.
+ * Attaches `model` as the entity's `Model` placed at `center`, or removes both when there is no
+ * model. Hides the entity's collider only while a model is attached and `display` is `'model'`, so
+ * a link whose model is missing, still loading, or failed to parse draws its collider instead.
+ *
+ * @param center The model's own offset. Undefined places the model by the collider's `Center`.
  */
 export const syncModelTrait = (
 	entity: Entity,
 	model: Group | undefined,
+	center: Pose | undefined,
 	display: ModelDisplay
 ): void => {
 	if (model === undefined) {
@@ -62,6 +70,8 @@ export const syncModelTrait = (
 		setOrAddTrait(entity, traits.Model, model)
 	}
 
+	syncModelCenter(entity, model === undefined ? undefined : center)
+
 	const shouldHideCollider = model !== undefined && display === 'model'
 	if (shouldHideCollider === entity.has(traits.ColliderHidden)) return
 
@@ -69,6 +79,14 @@ export const syncModelTrait = (
 		entity.add(traits.ColliderHidden)
 	} else {
 		entity.remove(traits.ColliderHidden)
+	}
+}
+
+const syncModelCenter = (entity: Entity, center: Pose | undefined) => {
+	if (center === undefined) {
+		if (entity.has(traits.ModelCenter)) entity.remove(traits.ModelCenter)
+	} else if (!center.equals(entity.get(traits.ModelCenter))) {
+		setOrAddTrait(entity, traits.ModelCenter, center)
 	}
 }
 
@@ -96,8 +114,13 @@ const applyModelAppearance = (object: Object3D) => {
  *
  * @param display What the links draw. Read here and nowhere else, so pass the setting, or a
  *   caller's own choice in its place.
+ * @param parts The part's `frameSystemConfig` reply, whose kinematic models place each model.
  */
-export const provide3DModels = (partID: () => string, display: () => ModelDisplay) => {
+export const provide3DModels = (
+	partID: () => string,
+	display: () => ModelDisplay,
+	parts: () => readonly robotApi.FrameSystemConfig[]
+) => {
 	const settings = useSettings()
 	const world = useWorld()
 	const connectionStatus = useConnectionStatus(partID)
@@ -126,6 +149,8 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 	const parsedSources = new Map<string, Uint8Array>()
 
 	let current = $state.raw<Models>({})
+
+	const modelCenters = $derived(collectLinkModelCenters(parts()))
 
 	const publish = () => {
 		current = { ...parsedModels }
@@ -224,8 +249,11 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 	$effect(() => {
 		const models = shouldRenderModels ? current : {}
 		const currentDisplay = display()
-		const sync = (entity: Entity) =>
-			syncModelTrait(entity, matchModel(entity.get(traits.Name), models), currentDisplay)
+		const centers = modelCenters
+		const sync = (entity: Entity) => {
+			const name = entity.get(traits.Name)
+			syncModelTrait(entity, matchModel(name, models), resolveCenter(name, centers), currentDisplay)
+		}
 
 		for (const entity of world.query(traits.KinematicLink)) sync(entity)
 
@@ -272,9 +300,18 @@ export const provide3DModels = (partID: () => string, display: () => ModelDispla
 		get display() {
 			return display()
 		},
+		get modelCenters() {
+			return modelCenters
+		},
 		parseArm,
 	})
 }
+
+/** The model offset for a link named `<component>:<id>`, if its kinematic model gives one. */
+export const resolveCenter = (
+	name: string | undefined,
+	centers: ReadonlyMap<string, Pose>
+): Pose | undefined => (name === undefined ? undefined : centers.get(name))
 
 export const use3DModels = () => {
 	return getContext<Context>(key)

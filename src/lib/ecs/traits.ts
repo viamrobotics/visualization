@@ -112,11 +112,20 @@ export const InheritedInvisible = trait(() => true)
 export const ColliderHidden = trait()
 
 /**
- * A loaded 3D model drawn at the entity's pose, offset by its `Center`. The value is shared
- * between every entity showing the same model, so the renderer clones it rather than mounting it.
- * Whoever loads the model attaches it, and removes it when the model should no longer show.
+ * A loaded 3D model drawn at the entity's pose, offset by its `ModelCenter`, or by its `Center`
+ * when it has none. The value is shared between every entity showing the same model, so the
+ * renderer clones it rather than mounting it. Whoever loads the model attaches it, and removes it
+ * when the model should no longer show.
  */
 export const Model = trait(() => new Group())
+
+/**
+ * Where an arm link's `Model` sits, link-local: the link's visual geometry offset from its
+ * kinematic model. Set apart from `Center`, the collider's offset, so a collider edit never moves
+ * the model. A link without one, from a module that ships no visual geometry, falls back to
+ * `Center`, which is where such modules built their models to sit.
+ */
+export const ModelCenter = trait({ x: 0, y: 0, z: 0, oX: 0, oY: 0, oZ: 1, theta: 0 })
 
 /**
  * The `<component>:<id>` of the arm link this ghost copies, so it finds that link's 3D model the
