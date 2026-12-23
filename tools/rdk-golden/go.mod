@@ -4,7 +4,7 @@ go 1.26.10
 
 require (
 	github.com/golang/geo v0.0.0-20230421003525-6adc56603217
-	go.viam.com/rdk v1.20.1
+	go.viam.com/rdk v1.21.0
 	go.viam.com/test v1.2.5
 	go.viam.com/utils v0.18.0
 	gonum.org/v1/gonum v0.17.0
@@ -140,7 +140,7 @@ require (
 	go.uber.org/goleak v1.3.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.uber.org/zap v1.28.0 // indirect
-	go.viam.com/api v0.1.622 // indirect
+	go.viam.com/api v0.1.623 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/exp v0.0.0-20260611194520-c48552f49976 // indirect
