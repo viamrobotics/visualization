@@ -1,5 +1,21 @@
 # visualization
 
+## 4.11.1
+
+### Patch Changes
+
+- 7770820: Place arm 3D models by their visual offset from the kinematic model, not the collider offset.
+- 8d1e4d7: Scroll the machine selector to the picked machine when it opens.
+- b80e41e: Bump RDK to v1.20.1.
+- 3b99c45: Fix render stats GPU time reading as a large negative number.
+- d18cea1: Fix the THREE.TSL "Vertex attribute normal not found" warning from shape outlines.
+- 51cd127: Merge the Cameras settings tab into the Pointclouds tab.
+- 883db22: Show the `(deg)` unit next to "local orientation" in the details panel.
+- d18cea1: Ambient occlusion skips glTF lines, points, and meshes without normals.
+- b80e41e: Match RDK v1.20.1 orientation vector math, so small thetas no longer read as zero.
+- 51cd127: Group the rarely used Debug, AR, Weblabs, and Widgets settings tabs under an Advanced heading.
+- b80e41e: Fix OrientationVector.toQuaternion reading theta as radians after setUnits('degrees').
+
 ## 4.11.0
 
 ### Minor Changes
