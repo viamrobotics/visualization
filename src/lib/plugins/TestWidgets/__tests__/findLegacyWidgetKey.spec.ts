@@ -12,8 +12,8 @@ describe('findLegacyWidgetKey', () => {
 		expect(findLegacyWidgetKey(resource('motor'), 'set-rpm')).toBe('setRpm')
 	})
 
-	it('maps the arm quick-move widget to the joints control that replaced it', () => {
-		expect(findLegacyWidgetKey(resource('arm'), 'quick-move')).toBe('joints')
+	it('maps the arm quick-move widget to the control that jogs its joints', () => {
+		expect(findLegacyWidgetKey(resource('arm'), 'quick-move')).toBe('moveToJointPositions')
 	})
 
 	it('converts the DoCommand id for any resource', () => {
