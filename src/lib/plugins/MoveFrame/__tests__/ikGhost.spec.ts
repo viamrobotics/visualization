@@ -30,10 +30,12 @@ vi.mock('#lib/hooks/use3DModels.svelte.js', async (importOriginal) => ({
 	use3DModels: () => ({
 		current: { swing: { tip: tipModel.current } },
 		arms: [],
+		grippers: [],
+		generics: [],
 		shouldRender: true,
 		display: 'model',
 		modelCenters: new Map(),
-		parseArm: vi.fn(),
+		parseComponent: vi.fn(),
 	}),
 }))
 

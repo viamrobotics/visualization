@@ -20,7 +20,7 @@ func TestScene(t *testing.T) {
 	})
 
 	t.Run("NewSceneMetadata", func(t *testing.T) {
-		metadata := NewSceneMetadata(WithGridCellSize(1000), WithGridSectionSize(50), WithRenderArmModels(drawv1.RenderArmModels_RENDER_ARM_MODELS_MODEL))
+		metadata := NewSceneMetadata(WithGridCellSize(1000), WithGridSectionSize(50), WithRenderComponentModels(drawv1.RenderArmModels_RENDER_ARM_MODELS_MODEL))
 		test.That(t, metadata, test.ShouldNotBeNil)
 		test.That(t, metadata.SceneCamera, test.ShouldResemble, DefaultSceneCamera)
 		test.That(t, metadata.Grid, test.ShouldBeTrue)
@@ -29,5 +29,11 @@ func TestScene(t *testing.T) {
 		test.That(t, metadata.RenderArmModels, test.ShouldEqual, drawv1.RenderArmModels_RENDER_ARM_MODELS_MODEL)
 
 		test.That(t, metadata.Validate(), test.ShouldBeNil)
+	})
+
+	t.Run("deprecated WithRenderArmModels still sets the models", func(t *testing.T) {
+		//nolint:staticcheck // Covers the deprecated alias on purpose.
+		metadata := NewSceneMetadata(WithRenderArmModels(drawv1.RenderArmModels_RENDER_ARM_MODELS_COLLIDERS))
+		test.That(t, metadata.RenderArmModels, test.ShouldEqual, drawv1.RenderArmModels_RENDER_ARM_MODELS_COLLIDERS)
 	})
 }

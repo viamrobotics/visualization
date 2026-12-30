@@ -56,7 +56,7 @@ export const applySceneMetadata = (settings: Settings, metadata: SceneMetadata):
 		next.lineDotSize = metadata.lineDotSize / 1000
 	}
 	if (metadata.renderArmModels !== undefined) {
-		next.renderArmModels = getRenderArmModels(metadata.renderArmModels)
+		next.renderComponentModels = getRenderComponentModels(metadata.renderArmModels)
 	}
 
 	if (metadata.sceneCamera?.cameraType.case === 'orthographicCamera') {
@@ -188,7 +188,7 @@ export const reconcileSnapshotEntities = (
 	return { current: next, unkeyed, spawned, updated }
 }
 
-const getRenderArmModels = (
+const getRenderComponentModels = (
 	renderArmModels: RenderArmModels
 ): 'colliders' | 'colliders+model' | 'model' => {
 	switch (renderArmModels) {

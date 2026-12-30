@@ -23,6 +23,12 @@ const migrations: ((stored: StoredSettings) => void)[] = [
 	(stored) => {
 		delete stored.openFramePovWidgets
 	},
+	// The arm models setting came to cover every component with models, and was renamed.
+	(stored) => {
+		if (stored.renderArmModels === undefined) return
+		stored.renderComponentModels = stored.renderArmModels
+		delete stored.renderArmModels
+	},
 ]
 
 /** Stamped onto every record written, so the next load can tell what it has already seen. */

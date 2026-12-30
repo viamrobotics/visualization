@@ -10,7 +10,7 @@ import { geometryCenterInFrame } from '#lib/math/spatialJson.js'
 const MODEL_CONTENT_TYPE = 'glb'
 
 /**
- * Where each arm link's 3D model sits, link-local, keyed `<component>:<id>` like the link's frame.
+ * Where each link's 3D model sits, link-local, keyed `<component>:<id>` like the link's frame.
  * Read from the typed `model` only: the deprecated `kinematics` struct carries no visual geometry,
  * so a part sending only that contributes nothing, and its links fall back to the collider offset.
  *

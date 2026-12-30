@@ -5,6 +5,7 @@ import { getContext, setContext } from 'svelte'
 
 import type { RenderMode } from '#lib/three/surfaceShading.js'
 
+import { withDeprecatedSettings } from './deprecatedSettings'
 import {
 	migrateStoredSettings,
 	SETTINGS_MIGRATION_COUNT,
@@ -75,7 +76,10 @@ export interface Settings {
 	disabledCoverageCameras: Record<string, boolean>
 
 	renderStats: boolean
-	renderArmModels: 'colliders' | 'colliders+model' | 'model'
+	/** What each kinematic link of an arm, gripper or generic component draws. */
+	renderComponentModels: 'colliders' | 'colliders+model' | 'model'
+	/** @deprecated Use `renderComponentModels`, which this reads and writes. */
+	renderArmModels?: Settings['renderComponentModels']
 	/** How entity surfaces are shaded. `realistic` is the only mode that casts shadows. */
 	renderMode: RenderMode
 	/** Darkens creases and contacts between surfaces. Applies in `realistic` mode only. */
@@ -191,7 +195,7 @@ const defaults = (): Settings => ({
 	disabledCoverageCameras: {},
 
 	renderStats: false,
-	renderArmModels: 'colliders+model',
+	renderComponentModels: 'colliders+model',
 	renderMode: 'realistic',
 	ambientOcclusion: true,
 	ambientOcclusionIntensity: 4,
@@ -231,13 +235,16 @@ export const SETTINGS_STORAGE_KEY = 'settings'
 export const provideSettings = (storageKey: string | undefined) => {
 	const databaseKey = storageKey === undefined ? undefined : `${storageKey}:${SETTINGS_STORAGE_KEY}`
 	let isLoaded = $state(databaseKey === undefined)
-	let settings = $state<Settings>(defaults())
+	let settings = $state<Settings>(withDeprecatedSettings(defaults()))
 
 	if (databaseKey !== undefined) {
 		get<StoredSettings>(databaseKey)
 			.then((response) => {
 				if (response) {
-					settings = { ...settings, ...migrateStoredSettings(response) }
+					settings = withDeprecatedSettings({
+						...settings,
+						...migrateStoredSettings(response),
+					})
 				}
 			})
 			.finally(() => {
@@ -266,13 +273,13 @@ export const provideSettings = (storageKey: string | undefined) => {
 			return settings
 		},
 		set current(value: Settings) {
-			settings = value
+			settings = withDeprecatedSettings(value)
 		},
 		get isLoaded() {
 			return isLoaded
 		},
 		merge(value: Settings) {
-			settings = { ...settings, ...value }
+			settings = withDeprecatedSettings({ ...settings, ...value })
 		},
 	}
 
