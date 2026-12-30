@@ -23,11 +23,15 @@ const migrations: ((stored: StoredSettings) => void)[] = [
 	(stored) => {
 		delete stored.openFramePovWidgets
 	},
-	// The arm models setting came to cover every component with models, and was renamed.
+	// The arm models setting was renamed. Its saved choice is not carried over, because the next
+	// migration sets the new name for everyone.
 	(stored) => {
-		if (stored.renderArmModels === undefined) return
-		stored.renderComponentModels = stored.renderArmModels
 		delete stored.renderArmModels
+	},
+	// Drawing models without their colliders became the default, and it is meant to be what
+	// everyone sees. Overrides a deliberate choice, which the settings panel can set back.
+	(stored) => {
+		stored.renderComponentModels = 'model'
 	},
 ]
 

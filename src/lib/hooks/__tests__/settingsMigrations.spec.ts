@@ -9,15 +9,18 @@ describe('migrateStoredSettings', () => {
 		expect(migrated).not.toHaveProperty('migrationsApplied')
 	})
 
-	it('carries a saved arm models choice over to the component models setting', () => {
+	it('moves a saved arm models choice to drawing component models alone', () => {
 		const migrated = migrateStoredSettings({ migrationsApplied: 2, renderArmModels: 'colliders' })
 
-		expect(migrated).toEqual({ renderComponentModels: 'colliders' })
+		expect(migrated).toEqual({ renderComponentModels: 'model' })
 	})
 
-	it('leaves the component models default alone when no choice was saved', () => {
-		const migrated = migrateStoredSettings({ migrationsApplied: 2 })
+	it('keeps a component models choice made after the default changed', () => {
+		const migrated = migrateStoredSettings({
+			migrationsApplied: SETTINGS_MIGRATION_COUNT,
+			renderComponentModels: 'colliders',
+		})
 
-		expect(migrated).not.toHaveProperty('renderComponentModels')
+		expect(migrated).toEqual({ renderComponentModels: 'colliders' })
 	})
 })

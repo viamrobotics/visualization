@@ -195,7 +195,7 @@ const defaults = (): Settings => ({
 	disabledCoverageCameras: {},
 
 	renderStats: false,
-	renderComponentModels: 'colliders+model',
+	renderComponentModels: 'model',
 	renderMode: 'realistic',
 	ambientOcclusion: true,
 	ambientOcclusionIntensity: 4,
