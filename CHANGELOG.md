@@ -1,5 +1,20 @@
 # visualization
 
+## 4.12.0
+
+### Minor Changes
+
+- 8a51b7d: Add `createArmMoveEstimator` to `/lib`, which estimates how far each arm joint would move to reach a pose.
+
+### Patch Changes
+
+- a75a2d4: Draw component models without their colliders by default.
+- a75a2d4: Add `WithRenderComponentModels` to the Go API and deprecate `WithRenderArmModels`.
+- a75a2d4: Rename the arm models setting to component models, keeping `renderArmModels` as a deprecated alias.
+- a8e7d62: Bump `@viamrobotics/test-widgets` to 1.6.0.
+- a75a2d4: Render 3D models for grippers, placed on their kinematic links like arm models.
+- a75a2d4: Render 3D models for generic components that provide kinematics.
+
 ## 4.11.1
 
 ### Patch Changes
