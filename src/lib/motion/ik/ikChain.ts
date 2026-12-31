@@ -72,6 +72,11 @@ const MIN_ROUND_IMPROVEMENT = 0.01
  * so without this it would run all `MAX_SOLVE_ROUNDS`.
  */
 const MAX_STALLED_ROUNDS = 1
+/**
+ * The same for a chain with mimic joints, whose descent can pause for a few rounds near a straight
+ * arm and then go on to reach the goal.
+ */
+const MAX_STALLED_MIMIC_ROUNDS = 8
 
 const TRANSLATION_TOLERANCE_M = IK_TRANSLATION_TOLERANCE_MM * MM_TO_M
 const ROTATION_TOLERANCE_RAD = MathUtils.degToRad(IK_ROTATION_TOLERANCE_DEG)
@@ -512,17 +517,26 @@ const solveUntilStalled = (state: SolvableChainState): void => {
 /**
  * Runs the solver in bounded rounds, holding mimic joints fixed within a round and moving them
  * toward their sources between rounds, until they follow or the rounds run out. The secant step can
- * go several rounds without a gain and still settle, so this has no stall stop.
+ * go several rounds without a gain and still settle, so only rounds that keep the mimics held, which
+ * continue one descent, count as stalled.
  */
 const settleMimicJoints = (state: SolvableChainState, componentName: string): void => {
 	let held = followedMimicValues(state, componentName, solverJointValues(state))
 	let previous: MimicRound | undefined
+	let bestClosure = Number.POSITIVE_INFINITY
+	let stalledRounds = 0
 
 	for (let round = 0; round < MAX_SOLVE_ROUNDS; round++) {
 		poseMimicJoints(state, held)
 		const statuses = state.solver.solve()
 		// A pass cut off mid-solve has not reached its own minimum yet, so keep the mimics held.
-		if (statuses.some((status) => Number(status) === SOLVE_STATUS.TIMEOUT)) continue
+		if (statuses.some((status) => Number(status) === SOLVE_STATUS.TIMEOUT)) {
+			const closure = closureScore(state)
+			stalledRounds = isImprovement(closure, bestClosure) ? 0 : stalledRounds + 1
+			bestClosure = Math.min(bestClosure, closure)
+			if (stalledRounds >= MAX_STALLED_MIMIC_ROUNDS) return
+			continue
+		}
 
 		const followed = followedMimicValues(state, componentName, solverJointValues(state))
 		const current = { held, mismatch: held.map((value, index) => value - (followed[index] ?? 0)) }
@@ -530,6 +544,8 @@ const settleMimicJoints = (state: SolvableChainState, componentName: string): vo
 
 		held = nextMimicValues(current, previous)
 		previous = current
+		bestClosure = Number.POSITIVE_INFINITY
+		stalledRounds = 0
 	}
 }
 

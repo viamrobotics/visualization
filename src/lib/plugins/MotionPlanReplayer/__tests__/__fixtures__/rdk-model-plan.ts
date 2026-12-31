@@ -1,3 +1,5 @@
+import type { RawOrientation } from '#lib/math/spatialJson.js'
+
 import type { ParsedPlan } from '../../parse-plan'
 
 interface Vec3 {
@@ -10,6 +12,7 @@ interface RdkLink {
 	id: string
 	parent?: string
 	translation?: Vec3
+	orientation?: RawOrientation
 }
 
 interface RdkJoint {
@@ -64,7 +67,7 @@ export const rdkModelPlan = (
 			frame: {
 				inner_frame: {
 					frame_type: 'static',
-					frame: { translation: upper(link.translation), orientation: null },
+					frame: { translation: upper(link.translation), orientation: link.orientation ?? null },
 				},
 			},
 		}

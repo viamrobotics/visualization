@@ -9,7 +9,12 @@ import type { RdkIkCase, RdkIkFixture, RdkIkModelFile } from './rdkIkFixture'
 
 import gripperModel from '../../../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-mimic-gripper-model.json'
 import serialModel from '../../../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-mimic-serial-model.json'
-import { rdkModelPlan } from '../../../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-model-plan'
+import {
+	type RdkModel,
+	rdkModelPlan,
+} from '../../../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-model-plan'
+import ur5eModel from '../../../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-ur5e-model.json'
+import xarm6Model from '../../../../plugins/MotionPlanReplayer/__tests__/__fixtures__/rdk-xarm6-model.json'
 import { type ClosedChainIk, frameMatricesAt } from '../../ikChain'
 import { IK_ROTATION_TOLERANCE_DEG, IK_TRANSLATION_TOLERANCE_MM } from '../../ikTolerances'
 import { buildIkChain, type IkResult, solveIk } from '../../solveIk'
@@ -33,9 +38,11 @@ const NAMED_CASE_GOAL_JOINTS_RAD = [-0.4, -2.6]
 
 const fixture: RdkIkFixture = fixtureJson as RdkIkFixture
 
-const MODELS: Record<RdkIkModelFile, typeof serialModel> = {
+const MODELS: Record<RdkIkModelFile, RdkModel> = {
 	'rdk-mimic-serial-model.json': serialModel,
 	'rdk-mimic-gripper-model.json': gripperModel,
+	'rdk-xarm6-model.json': xarm6Model,
+	'rdk-ur5e-model.json': ur5eModel,
 }
 
 interface ModelFixture {

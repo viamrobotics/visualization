@@ -12,7 +12,11 @@ export interface RdkIkFixture {
 }
 
 /** Which fixture model a case loads, by its file name in the MotionPlanReplayer fixtures. */
-export type RdkIkModelFile = 'rdk-mimic-serial-model.json' | 'rdk-mimic-gripper-model.json'
+export type RdkIkModelFile =
+	| 'rdk-mimic-serial-model.json'
+	| 'rdk-mimic-gripper-model.json'
+	| 'rdk-xarm6-model.json'
+	| 'rdk-ur5e-model.json'
 
 /**
  * How a case's goal was drawn. `fk-random` is forward kinematics of in-limit joints from the

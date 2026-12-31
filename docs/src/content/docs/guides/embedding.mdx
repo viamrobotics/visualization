@@ -399,3 +399,29 @@ A few components are exported via the `/lib` subpath and work without a `<Visual
 The standalone components use node materials, so they render only inside a `WebGPURenderer`. Use the `Canvas` from `@threlte/core/webgpu`, not the one from `@threlte/core`.
 
 `<Snapshot />` is also exported from `/lib`, but unlike `<AxesHelper />` it requires the context that `<Visualizer />` provides — use it as a child of `<Visualizer />`, not standalone.
+
+## Estimating an arm move without a scene
+
+`createArmMoveEstimator`, exported from `/lib`, estimates how far each joint of an arm would move to reach a pose. It draws nothing and needs no `<Visualizer />`, so you can use it to warn someone before they send a large move.
+
+```ts
+import { createArmMoveEstimator } from '@viamrobotics/visualization/lib'
+
+const estimator = createArmMoveEstimator(await arm.getKinematicModel())
+const { values } = await arm.getJointPositions()
+
+const estimate = estimator?.estimate({
+	jointPositions: values,
+	currentPose: await arm.getEndPosition(),
+	targetPose,
+})
+
+if (estimate?.isReachable) {
+	const turns = estimate.jointChanges.filter(({ motion }) => motion === 'rotational')
+	console.log('Largest joint turn:', Math.max(...turns.map(({ change }) => Math.abs(change))))
+}
+```
+
+`currentPose` and `targetPose` can be in any reference frame, as long as it is the same one. `isReachable: false` means no joint angles were found, so the arm probably can't reach the target.
+
+This is an estimate. The motion service or the arm itself can choose other joint angles, or a longer path around an obstacle.
