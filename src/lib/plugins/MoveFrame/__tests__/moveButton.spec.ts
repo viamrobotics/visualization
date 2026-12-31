@@ -105,9 +105,11 @@ vi.mock('#lib/hooks/use3DModels.svelte.js', () => ({
 	use3DModels: () => ({
 		current: {},
 		arms: [],
+		grippers: [],
+		generics: [],
 		shouldRender: false,
 		modelCenters: new Map(),
-		parseArm: vi.fn(),
+		parseComponent: vi.fn(),
 	}),
 	matchModel: () => undefined,
 	resolveCenter: () => undefined,

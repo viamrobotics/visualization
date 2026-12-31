@@ -20,23 +20,26 @@ const key = Symbol('3d-models-context')
 
 type Models = Record<string, Record<string, Group>>
 
-/** What an arm link draws: its collider, its 3D model, or both. */
-type ModelDisplay = Settings['renderArmModels']
+/** What a kinematic link draws: its collider, its 3D model, or both. */
+type ModelDisplay = Settings['renderComponentModels']
 
 /** The GLB buffers `get3DModels` returns, keyed by kinematics link id. */
-type ArmMeshes = Awaited<ReturnType<ArmClient['get3DModels']>>
+type ComponentMeshes = Awaited<ReturnType<ArmClient['get3DModels']>>
 
 interface Context {
 	current: Models
 	readonly arms: string[]
-	/** Whether an arm's models are worth fetching at all. */
+	readonly grippers: string[]
+	/** Generic components only. Generic services share the subtype but have no models. */
+	readonly generics: string[]
+	/** Whether a component's models are worth fetching at all. */
 	readonly shouldRender: boolean
 	/** What the links this provider serves draw, for anyone attaching its models elsewhere. */
 	readonly display: ModelDisplay
 	/** Where each link's model sits, keyed `<component>:<id>`. A link missing here uses `Center`. */
 	readonly modelCenters: ReadonlyMap<string, Pose>
-	/** Hands one arm's fetched meshes to the shared parse queue. */
-	parseArm: (armName: string, meshes: ArmMeshes) => void
+	/** Hands one component's fetched meshes to the shared parse queue. */
+	parseComponent: (componentName: string, meshes: ComponentMeshes) => void
 }
 
 /**
@@ -109,8 +112,12 @@ const applyModelAppearance = (object: Object3D) => {
 	material.metalness = 0.1
 }
 
+/** The names in a resource status list, skipping any status without one. */
+const collectResourceNames = (statuses: readonly { name?: { name: string } }[]): string[] =>
+	statuses.map((status) => status.name?.name).filter((name): name is string => name !== undefined)
+
 /**
- * Fetches, parses and attaches arm models for `partID`, and owns what its links draw.
+ * Fetches, parses and attaches arm, gripper and generic component models for `partID`, and owns what their links draw.
  *
  * @param display What the links draw. Read here and nowhere else, so pass the setting, or a
  *   caller's own choice in its place.
@@ -129,21 +136,25 @@ export const provide3DModels = (
 	const shouldRenderModels = $derived(settings.isLoaded && display().includes('model'))
 
 	const armStatuses = useResourceStatuses(partID, 'arm')
+	const gripperStatuses = useResourceStatuses(partID, 'gripper')
+	const genericStatuses = useResourceStatuses(partID, 'generic')
 
-	const arms = $derived(
-		armStatuses.current
-			.map((status) => status.name?.name)
-			.filter((name): name is string => name !== undefined)
+	const arms = $derived(collectResourceNames(armStatuses.current))
+	const grippers = $derived(collectResourceNames(gripperStatuses.current))
+	const generics = $derived(
+		collectResourceNames(
+			genericStatuses.current.filter((status) => status.name?.type === 'component')
+		)
 	)
 
 	/**
 	 * Parsed models are owned here rather than derived from the queries. A
 	 * disconnect re-keys every resource query onto an empty one, and mirroring
 	 * that into the scene is what dropped the arms back to their primitive
-	 * colliders. An entry leaves only when its arm leaves the machine's config.
+	 * colliders. An entry leaves only when its component leaves the machine's config.
 	 */
 	const parsedModels: Models = {}
-	// The buffer each parsed model came from, keyed `<arm>:<id>`. A reconnect
+	// The buffer each parsed model came from, keyed `<component>:<id>`. A reconnect
 	// replays the same cached buffers, and re-parsing them would rebuild every
 	// model's GPU resources for nothing.
 	const parsedSources = new Map<string, Uint8Array>()
@@ -156,36 +167,36 @@ export const provide3DModels = (
 		current = { ...parsedModels }
 	}
 
-	const forgetArm = (armName: string) => {
-		delete parsedModels[armName]
+	const forgetComponent = (componentName: string) => {
+		delete parsedModels[componentName]
 
 		for (const cacheKey of parsedSources.keys()) {
-			if (cacheKey.startsWith(`${armName}:`)) {
+			if (cacheKey.startsWith(`${componentName}:`)) {
 				parsedSources.delete(cacheKey)
 			}
 		}
 	}
 
 	/** @returns Whether anything new was parsed. */
-	const parseArmMeshes = async (armName: string, meshes: ArmMeshes) => {
+	const parseComponentMeshes = async (componentName: string, meshes: ComponentMeshes) => {
 		let didParse = false
 
 		for (const [id, mesh] of Object.entries(meshes)) {
 			const source = mesh.mesh
-			const cacheKey = `${armName}:${id}`
+			const cacheKey = `${componentName}:${id}`
 
 			if (parsedSources.get(cacheKey) === source) continue
 
 			try {
 				const buffer = source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength)
 				const gltf = await trackAssetLoad(
-					`arm-model:${cacheKey}`,
+					`component-model:${cacheKey}`,
 					gltfLoader.parseAsync(buffer as ArrayBuffer, '')
 				)
 				gltf.scene.traverse(applyModelAppearance)
 
-				parsedModels[armName] ??= {}
-				parsedModels[armName][id] = gltf.scene
+				parsedModels[componentName] ??= {}
+				parsedModels[componentName][id] = gltf.scene
 				parsedSources.set(cacheKey, source)
 				didParse = true
 			} catch (error) {
@@ -196,13 +207,13 @@ export const provide3DModels = (
 		return didParse
 	}
 
-	// Sequential: parsing a GLB is CPU-bound, and racing every arm at once stalls
-	// the frame loop. Each arm queues onto the chain rather than parsing directly.
+	// Sequential: parsing a GLB is CPU-bound, and racing every component at once stalls
+	// the frame loop. Each component queues onto the chain rather than parsing directly.
 	let parseQueue = Promise.resolve()
 
-	const parseArm = (armName: string, meshes: ArmMeshes) => {
+	const parseComponent = (componentName: string, meshes: ComponentMeshes) => {
 		parseQueue = parseQueue.then(async () => {
-			if (await parseArmMeshes(armName, meshes)) {
+			if (await parseComponentMeshes(componentName, meshes)) {
 				publish()
 			}
 		})
@@ -214,28 +225,30 @@ export const provide3DModels = (
 		partID()
 
 		return () => {
-			for (const armName of Object.keys(parsedModels)) {
-				forgetArm(armName)
+			for (const componentName of Object.keys(parsedModels)) {
+				forgetComponent(componentName)
 			}
 			current = {}
 		}
 	})
 
 	/**
-	 * Drops an arm's models once it leaves the machine's config. Gated on a live
-	 * connection, because a disconnect empties the resource list too, and reading
-	 * that as "the arm is gone" is the wipe this hook exists to avoid.
+	 * Drops a component's models once it leaves the machine's config. Gated on a live
+	 * connection, because a disconnect empties the resource lists too, and reading
+	 * that as "the component is gone" is the wipe this hook exists to avoid.
 	 */
 	$effect(() => {
 		if (!isConnected) return
 
-		const configured = new Set(arms)
-		const stale = Object.keys(parsedModels).filter((armName) => !configured.has(armName))
+		const configured = new Set([...arms, ...grippers, ...generics])
+		const stale = Object.keys(parsedModels).filter(
+			(componentName) => !configured.has(componentName)
+		)
 
 		if (stale.length === 0) return
 
-		for (const armName of stale) {
-			forgetArm(armName)
+		for (const componentName of stale) {
+			forgetComponent(componentName)
 		}
 
 		publish()
@@ -294,6 +307,12 @@ export const provide3DModels = (
 		get arms() {
 			return arms
 		},
+		get grippers() {
+			return grippers
+		},
+		get generics() {
+			return generics
+		},
 		get shouldRender() {
 			return shouldRenderModels
 		},
@@ -303,7 +322,7 @@ export const provide3DModels = (
 		get modelCenters() {
 			return modelCenters
 		},
-		parseArm,
+		parseComponent,
 	})
 }
 

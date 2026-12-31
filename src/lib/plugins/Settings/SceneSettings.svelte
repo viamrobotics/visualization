@@ -7,7 +7,7 @@
 	const FULL_TURN_DEGREES = 360
 	const ENVIRONMENT_ROTATION_STEP = 1
 
-	const ARM_MODEL_ITEMS = [
+	const COMPONENT_MODEL_ITEMS = [
 		{ label: 'Colliders', value: 'colliders' },
 		{ label: 'Models', value: 'model' },
 		{ label: 'Both', value: 'colliders+model' },
@@ -118,17 +118,18 @@
 	{/if}
 
 	<div class="flex items-center justify-between gap-2 py-1">
-		<span id="{uid}-arm-models">Arm Models</span>
+		<span id="{uid}-component-models">Component models</span>
 
 		<ToggleButtons
-			aria-labelledby="{uid}-arm-models"
-			items={ARM_MODEL_ITEMS}
+			aria-labelledby="{uid}-component-models"
+			items={COMPONENT_MODEL_ITEMS}
 			bind:value={
-				() => settings.current.renderArmModels,
+				() => settings.current.renderComponentModels,
 				(models) => {
-					// Pressing the active button clears the group's value. An arm always draws
+					// Pressing the active button clears the group's value. A link always draws
 					// something, so an empty selection keeps the current one.
-					if (models) settings.current.renderArmModels = models as Settings['renderArmModels']
+					if (models)
+						settings.current.renderComponentModels = models as Settings['renderComponentModels']
 				}
 			}
 		/>

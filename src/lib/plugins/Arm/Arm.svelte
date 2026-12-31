@@ -30,7 +30,7 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 	import type { Settings } from '#lib/hooks/useSettings.svelte.js'
 	import type { TrajectoryStep } from '#lib/motion/jointPose.js'
 
-	import ArmModel from '#lib/components/ArmModel.svelte'
+	import ComponentModel from '#lib/components/ComponentModel.svelte'
 	import { traits, useQuery, useWorld } from '#lib/ecs/index.js'
 	import { provide3DModels } from '#lib/hooks/use3DModels.svelte.js'
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
@@ -57,9 +57,9 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 
 		/**
 		 * What the arm draws: its colliders, its 3D models, or both. A link without a model draws its
-		 * collider either way. Defaults to the visualizer's arm models setting.
+		 * collider either way. Defaults to the visualizer's component models setting.
 		 */
-		display?: Settings['renderArmModels']
+		display?: Settings['renderComponentModels']
 
 		/**
 		 * Called once the arm is drawn and placed in the scene, and again whenever it is redrawn: when
@@ -86,7 +86,7 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 
 	provide3DModels(
 		() => partID,
-		() => display ?? settings.current.renderArmModels,
+		() => display ?? settings.current.renderComponentModels,
 		() => frameSystem.data ?? []
 	)
 
@@ -176,7 +176,8 @@ the motion previews use. Until the arm reports positions that fit its kinematics
 	})
 </script>
 
-<ArmModel
+<ComponentModel
 	{partID}
 	{name}
+	client={ArmClient}
 />

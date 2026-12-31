@@ -154,8 +154,9 @@ type SceneMetadata struct {
 	// LineDotSize is the default rendered diameter (millimeters) for vertex dots
 	// on line entities that do not specify their own dot size.
 	LineDotSize float32
-	// RenderArmModels controls how robot arm entities are rendered (model only,
-	// colliders only, or both).
+	// RenderArmModels controls how arm, gripper and generic component links are
+	// rendered (model only, colliders only, or both). It keeps its original name
+	// so existing callers and snapshots stay valid.
 	RenderArmModels drawv1.RenderArmModels
 	// RenderShapes lists the shape categories that are rendered. Categories not
 	// listed are hidden.
@@ -268,12 +269,19 @@ func WithSceneLineDotSize(lineDotSize float32) sceneMetadataOption {
 	}
 }
 
-// WithRenderArmModels creates a metadata option that controls how robot arm models are rendered.
-// Options include showing models, colliders, or both.
-func WithRenderArmModels(renderArmModels drawv1.RenderArmModels) sceneMetadataOption {
+// WithRenderComponentModels creates a metadata option that controls how arm, gripper and generic
+// component models are rendered. Options include showing models, colliders, or both.
+func WithRenderComponentModels(renderModels drawv1.RenderArmModels) sceneMetadataOption {
 	return func(config *sceneMetadataConfig) {
-		config.renderArmModels = renderArmModels
+		config.renderArmModels = renderModels
 	}
+}
+
+// WithRenderArmModels creates a metadata option that controls how component models are rendered.
+//
+// Deprecated: Use WithRenderComponentModels, which does the same.
+func WithRenderArmModels(renderArmModels drawv1.RenderArmModels) sceneMetadataOption {
+	return WithRenderComponentModels(renderArmModels)
 }
 
 // WithRenderShapes creates a metadata option that specifies which shape types to render.

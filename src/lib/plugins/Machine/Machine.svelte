@@ -51,8 +51,8 @@ inside it.
 	import { useSettings } from '#lib/hooks/useSettings.svelte.js'
 	import { provideWorldStates } from '#lib/hooks/useWorldState.svelte.js'
 
-	import ArmModels from './ArmModels.svelte'
 	import CameraLiveImageControls from './CameraLiveImageControls.svelte'
+	import ComponentModels from './ComponentModels.svelte'
 	import FramePoses from './FramePoses.svelte'
 	import PointCloudObjects from './PointCloudObjects.svelte'
 	import PointClouds from './PointClouds.svelte'
@@ -122,7 +122,7 @@ inside it.
 	providePoses(() => partID)
 	provide3DModels(
 		() => partID,
-		() => settings.current.renderArmModels,
+		() => settings.current.renderComponentModels,
 		() => frames.parts
 	)
 	providePointclouds(() => partID)
@@ -178,7 +178,7 @@ inside it.
 <FramePoses />
 <PointClouds />
 <PointCloudObjects />
-<ArmModels />
+<ComponentModels />
 <WorldStates />
 
 <SettingsPortal
