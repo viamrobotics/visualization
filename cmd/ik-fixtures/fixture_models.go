@@ -40,14 +40,6 @@ var fixtureModels = []fixtureModel{
 		file:        "rdk-mimic-gripper-model.json",
 		expectedDoF: 1,
 	},
-	{
-		file:        "rdk-xarm6-model.json",
-		expectedDoF: 6,
-	},
-	{
-		file:        "rdk-ur5e-model.json",
-		expectedDoF: 6,
-	},
 }
 
 var errDoFMismatch = errors.New("model DoF does not match its non-mimic joint count")

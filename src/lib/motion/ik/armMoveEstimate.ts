@@ -15,10 +15,12 @@ const ARM = 'arm'
 /** A full turn puts a rotational joint back at the same pose. */
 const FULL_TURN_DEG = 360
 /**
- * Starts to try after the arm's current joints. On the xArm6 and UR5e, a solve from one start finds
- * about half of the poses the arm can reach, and 30 more find nearly all of them.
+ * Starts to try after the arm's current joints, to find a smaller move. A solve from one start finds
+ * only about half of the poses an xArm6 or UR5e can reach.
  */
 const FALLBACK_START_COUNT = 30
+/** Starts to try before calling a target out of reach. Finds nearly every pose those arms can reach. */
+const OUT_OF_REACH_START_COUNT = 60
 /** Enough passes for the fixed point in `computeStartSteps` to settle. */
 const START_STEP_ITERATIONS = 32
 /** How far a rotational joint can usefully move: half a turn reaches any angle. */
@@ -55,7 +57,7 @@ export interface ArmMove {
 export interface ArmMoveEstimator {
 	/**
 	 * Estimates the joint angles `move` ends at. Runs on the calling thread: about
-	 * 20 ms for a target that is far away or out of reach, and up to about 200 ms for an arm where one
+	 * 20 ms for a far target, 40 ms for one out of reach, and up to about 200 ms for an arm where one
 	 * joint mimics another.
 	 *
 	 * @returns `undefined` when `move` has a non-finite number or the wrong count of joints.
@@ -156,6 +158,10 @@ export const createArmMoveEstimator = (
 
 	const joints = collectArmJoints(descriptors)
 	const startSteps = computeStartSteps(joints.length)
+	// Each solve is far slower when one joint follows another.
+	const outOfReachStartCount = joints.some(({ isMimicked }) => isMimicked)
+		? FALLBACK_START_COUNT
+		: OUT_OF_REACH_START_COUNT
 	const descriptorsByName = new Map(descriptors.map((descriptor) => [descriptor.name, descriptor]))
 
 	// An arm can read slightly past a limit, where the solver can't follow. Holding the joint at the
@@ -166,11 +172,11 @@ export const createArmMoveEstimator = (
 			return joint ? MathUtils.clamp(position, joint.min, joint.max) : position
 		})
 
+	// Near a limit the window slides rather than shrinks, so it still covers every angle.
 	const buildFallbackStart = (jointPositions: readonly number[], attempt: number): number[] =>
 		joints.map(({ min, max, span }, joint) => {
-			const position = jointPositions[joint]!
-			const low = Math.max(min, position - span)
-			const high = Math.min(max, position + span)
+			const high = Math.min(max, Math.max(jointPositions[joint]! + span, min + 2 * span))
+			const low = Math.max(min, Math.min(jointPositions[joint]! - span, max - 2 * span))
 			return MathUtils.lerp(low, high, (attempt * startSteps[joint]!) % 1)
 		})
 
@@ -207,7 +213,9 @@ export const createArmMoveEstimator = (
 	): ArmJointChange[] | undefined => {
 		let smallest: ArmJointChange[] | undefined
 		let smallestTotal = Infinity
-		for (let attempt = 0; attempt <= FALLBACK_START_COUNT; attempt++) {
+		for (let attempt = 0; attempt <= outOfReachStartCount; attempt++) {
+			if (smallest && attempt > FALLBACK_START_COUNT) break
+
 			const start = attempt === 0 ? jointPositions : buildFallbackStart(jointPositions, attempt)
 			const found = solveFrom(start, goal, jointPositions)
 			if (!found) continue
