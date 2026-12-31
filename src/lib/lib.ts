@@ -11,6 +11,14 @@ export { BatchedArrow } from './three/BatchedArrow'
 export { CapsuleGeometry } from './three/CapsuleGeometry'
 export { OrientationVector } from './math/OrientationVector'
 
+export {
+	type ArmJointChange,
+	type ArmMove,
+	type ArmMoveEstimate,
+	type ArmMoveEstimator,
+	createArmMoveEstimator,
+} from './motion/ik/armMoveEstimate'
+
 export { parsePcdInWorker } from './loaders/pcd'
 export { createBinaryPCD } from './pcd'
 export { metadataFromStruct } from './metadata'

@@ -1,0 +1,30 @@
+---
+title: Estimating an arm move
+description: Estimate how far each joint of an arm would move to reach a pose, without mounting the visualizer.
+---
+
+`createArmMoveEstimator`, exported from `@viamrobotics/visualization/lib`, estimates how far each joint of an arm would move to reach a pose. It draws nothing and needs no `<Visualizer />`, so you can use it to warn someone before they send a large move.
+
+In this example, `arm` is an `ArmClient` from `@viamrobotics/sdk`, and `targetPose` is the pose you plan to send.
+
+```ts
+import { createArmMoveEstimator } from '@viamrobotics/visualization/lib'
+
+const estimator = createArmMoveEstimator(await arm.getKinematicModel())
+const { values } = await arm.getJointPositions()
+
+const estimate = estimator?.estimate({
+	jointPositions: values,
+	currentPose: await arm.getEndPosition(),
+	targetPose,
+})
+
+if (estimate?.isReachable) {
+	const turns = estimate.jointChanges.filter(({ motion }) => motion === 'rotational')
+	console.log('Largest joint turn:', Math.max(...turns.map(({ change }) => Math.abs(change))))
+}
+```
+
+`currentPose` and `targetPose` can be in any reference frame, as long as it is the same one. `isReachable: false` means no joint angles were found, so the arm probably can't reach the target.
+
+This is an estimate. The motion service or the arm itself can choose other joint angles, or a longer path around an obstacle.
