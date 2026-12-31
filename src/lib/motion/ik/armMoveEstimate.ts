@@ -57,8 +57,8 @@ export interface ArmMove {
 export interface ArmMoveEstimator {
 	/**
 	 * Estimates the joint angles `move` ends at. Runs on the calling thread: about
-	 * 20 ms for a far target, 40 ms for one out of reach, and up to about 200 ms for an arm where one
-	 * joint mimics another.
+	 * 20 ms for a far target, 40 ms for one out of reach, and up to about a second for an arm where
+	 * one joint mimics another.
 	 *
 	 * @returns `undefined` when `move` has a non-finite number or the wrong count of joints.
 	 */
